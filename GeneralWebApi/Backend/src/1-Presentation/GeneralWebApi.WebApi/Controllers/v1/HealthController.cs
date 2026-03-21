@@ -2,6 +2,7 @@ using GeneralWebApi.Caching.Services;
 using GeneralWebApi.Caching.Configuration;
 using GeneralWebApi.Integration.Repository.BasesRepository;
 using GeneralWebApi.Integration.Context;
+using GeneralWebApi.Messaging.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
@@ -11,7 +12,7 @@ namespace GeneralWebApi.WebApi.Controllers.v1;
 
 /// <summary>
 /// Health check controller for monitoring system status
-/// Provides endpoints to check cache, database, and overall system health
+/// Provides endpoints to check cache, database, messaging (RabbitMQ), and overall system health
 /// </summary>
 [ApiController]
 [Route("api/v1/[controller]")]
@@ -25,6 +26,7 @@ public class HealthController : ControllerBase
     private readonly ApplicationDbContext _dbContext;
     private readonly CacheFallbackSettings _cacheFallbackSettings;
     private readonly HealthCheckSettings _healthCheckSettings;
+    private readonly IRabbitMqHealthService _rabbitMqHealthService;
 
     public HealthController(
         IRedisCacheService cacheService,
@@ -33,7 +35,8 @@ public class HealthController : ControllerBase
         IUserSessionRepository userSessionRepository,
         ApplicationDbContext dbContext,
         IOptions<CacheFallbackSettings> cacheFallbackOptions,
-        IOptions<HealthCheckSettings> healthCheckOptions)
+        IOptions<HealthCheckSettings> healthCheckOptions,
+        IRabbitMqHealthService rabbitMqHealthService)
     {
         _cacheService = cacheService;
         _userRepository = userRepository;
@@ -42,6 +45,7 @@ public class HealthController : ControllerBase
         _dbContext = dbContext;
         _cacheFallbackSettings = cacheFallbackOptions.Value;
         _healthCheckSettings = healthCheckOptions.Value;
+        _rabbitMqHealthService = rabbitMqHealthService;
     }
 
     /// <summary>
@@ -62,6 +66,7 @@ public class HealthController : ControllerBase
                 {
                     Cache = await CheckCacheHealthAsync(),
                     Database = await CheckDatabaseHealthAsync(),
+                    Messaging = await _rabbitMqHealthService.CheckAsync(),
                     RefreshTokens = await CheckRefreshTokenHealthAsync(),
                     UserSessions = await CheckUserSessionHealthAsync()
                 }
@@ -92,6 +97,30 @@ public class HealthController : ControllerBase
         {
             var cacheHealth = await CheckCacheHealthAsync();
             return Ok(cacheHealth);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new
+            {
+                Status = "Unhealthy",
+                Timestamp = DateTime.UtcNow,
+                Error = ex.Message
+            });
+        }
+    }
+
+    /// <summary>
+    /// Check RabbitMQ / messaging health (broker reachability when enabled)
+    /// </summary>
+    /// <returns>Messaging health status</returns>
+    [HttpGet("messaging")]
+    [Authorize(Policy = "ManagerOrAdmin")]
+    public async Task<IActionResult> GetMessagingHealth()
+    {
+        try
+        {
+            var messagingHealth = await _rabbitMqHealthService.CheckAsync();
+            return Ok(messagingHealth);
         }
         catch (Exception ex)
         {

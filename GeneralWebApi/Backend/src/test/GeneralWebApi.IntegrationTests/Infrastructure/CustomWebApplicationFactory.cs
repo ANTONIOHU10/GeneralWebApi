@@ -17,6 +17,9 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
         // Ensure JWT authentication has a valid secret in tests to avoid configuration exceptions
         Environment.SetEnvironmentVariable("JWT_SECRET", "TestSecretKey_For_IntegrationTests_1234567890");
 
+        // Integration tests do not run RabbitMQ; keep messaging disabled so MassTransit does not connect to a broker
+        builder.UseSetting("RabbitMq:Enabled", "false");
+
         // You can customize services for tests here later (e.g. in‑memory DB, fake auth, etc.)
         // builder.ConfigureServices(services => { ... });
     }

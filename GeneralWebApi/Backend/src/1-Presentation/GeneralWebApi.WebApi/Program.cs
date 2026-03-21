@@ -17,6 +17,7 @@ using GeneralWebApi.Caching.Extensions;
 using GeneralWebApi.HttpClient.Extensions;
 using GeneralWebApi.Scheduler.Extensions;
 using GeneralWebApi.Email.Extensions;
+using GeneralWebApi.Messaging.Extensions;
 using GeneralWebApi.Middleware;
 using GeneralWebApi.Integration.Services;
 
@@ -115,6 +116,9 @@ builder.Services.AddSchedulerServices(builder.Configuration);
 
 // add email service
 builder.Services.AddEmailService(builder.Configuration);
+
+// add RabbitMQ (MassTransit) for async email; requires broker when RabbitMq:Enabled is true
+builder.Services.AddRabbitMqMessaging(builder.Configuration);
 
 // add global exception handling
 builder.Services.AddGlobalExceptionHandling();

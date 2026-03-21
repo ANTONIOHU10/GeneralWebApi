@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
   </PropertyGroup>
@@ -28,6 +28,7 @@
     <ProjectReference Include="..\GeneralWebApi.Integration\GeneralWebApi.Integration.csproj" />
     <ProjectReference Include="..\GeneralWebApi.Caching\GeneralWebApi.Caching.csproj" />
     <ProjectReference Include="..\GeneralWebApi.Email\GeneralWebApi.Email.csproj" />
+    <ProjectReference Include="..\GeneralWebApiMessaging\GeneralWebApiMessaging.csproj" />
   </ItemGroup>
 
 </Project>

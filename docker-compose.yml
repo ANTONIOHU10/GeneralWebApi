@@ -1,5 +1,16 @@
 # no more need to specify the version of the copmose version
 services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq-generalwebapi
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    restart: unless-stopped
+
   redis:
     image: redis:latest
     container_name: redis-generalwebapi

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
   </PropertyGroup>
@@ -39,5 +39,7 @@
       Include="..\..\4-Infrastructure\GeneralWebApi.Scheduler\GeneralWebApi.Scheduler.csproj" />
     <ProjectReference
       Include="..\..\4-Infrastructure\GeneralWebApi.Email\GeneralWebApi.Email.csproj" />
+    <ProjectReference
+      Include="..\..\4-Infrastructure\GeneralWebApiMessaging\GeneralWebApiMessaging.csproj" />
   </ItemGroup>
 </Project>

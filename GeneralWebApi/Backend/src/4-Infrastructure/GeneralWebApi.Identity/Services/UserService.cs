@@ -10,6 +10,7 @@ using GeneralWebApi.Integration.Repository.AnagraphyRepository;
 using GeneralWebApi.Logging.Services;
 using GeneralWebApi.Logging.Templates;
 using GeneralWebApi.Email.Services;
+using GeneralWebApi.Messaging.Services;
 using Microsoft.AspNetCore.Cryptography.KeyDerivation;
 
 namespace GeneralWebApi.Identity.Services;
@@ -25,6 +26,7 @@ public class UserService : IUserService
     private readonly IRefreshTokenRepository _refreshTokenRepository;
     private readonly IPasswordResetTokenRepository _passwordResetTokenRepository;
     private readonly IEmailService? _emailService;
+    private readonly IEmailMessagePublisher _emailMessagePublisher;
 
     // need to save the refresh token in static, because it's a random byte array
     // but access token is a decoded string, it contains all users' information to be validated
@@ -34,7 +36,16 @@ public class UserService : IUserService
     private static readonly ConcurrentDictionary<string, (string UserId, DateTime Expiry)> _refreshTokens = new();
 
     // the registration of the UserService is in the ServiceCollectionExtensions.cs file
-    public UserService(IJwtService jwtService, ILoggingService logger, IUserRepository userRepository, IEmployeeRepository employeeRepository, IRedisCacheService cacheService, IRefreshTokenRepository refreshTokenRepository, IPasswordResetTokenRepository passwordResetTokenRepository, IEmailService? emailService = null)
+    public UserService(
+        IJwtService jwtService,
+        ILoggingService logger,
+        IUserRepository userRepository,
+        IEmployeeRepository employeeRepository,
+        IRedisCacheService cacheService,
+        IRefreshTokenRepository refreshTokenRepository,
+        IPasswordResetTokenRepository passwordResetTokenRepository,
+        IEmailMessagePublisher emailMessagePublisher,
+        IEmailService? emailService = null)
     {
         _jwtService = jwtService;
         _logger = logger;
@@ -43,6 +54,7 @@ public class UserService : IUserService
         _cacheService = cacheService;
         _refreshTokenRepository = refreshTokenRepository;
         _passwordResetTokenRepository = passwordResetTokenRepository;
+        _emailMessagePublisher = emailMessagePublisher;
         _emailService = emailService;
     }
 
@@ -629,7 +641,7 @@ public class UserService : IUserService
 
             // Find user by email
             var user = await _userRepository.GetByEmailAsync(email);
-            
+
             // Always return success message to prevent user enumeration
             // Don't reveal whether the email exists or not
             if (user == null)
@@ -666,8 +678,13 @@ public class UserService : IUserService
             // Save token to database
             await _passwordResetTokenRepository.AddAsync(resetToken);
 
-            // Send email with reset link
-            if (_emailService != null)
+            // Prefer RabbitMQ (async); fall back to direct SMTP if publish skipped or failed
+            var published = await _emailMessagePublisher.TryPublishPasswordResetAsync(user.Email, user.Name, token);
+            if (published)
+            {
+                _logger.LogInformation("Password reset email queued for: {Email}", email);
+            }
+            else if (_emailService != null)
             {
                 var emailSent = await _emailService.SendPasswordResetEmailAsync(user.Email, user.Name, token);
                 if (emailSent)
@@ -708,7 +725,7 @@ public class UserService : IUserService
             var base64Token = token.Replace("-", "+").Replace("_", "/");
             var padding = 4 - (base64Token.Length % 4);
             if (padding != 4) base64Token += new string('=', padding);
-            
+
             var tokenBytes = Convert.FromBase64String(base64Token);
             var tokenHash = Convert.ToBase64String(SHA256.HashData(tokenBytes));
 
@@ -787,7 +804,7 @@ public class UserService : IUserService
             var base64Token = token.Replace("-", "+").Replace("_", "/");
             var padding = 4 - (base64Token.Length % 4);
             if (padding != 4) base64Token += new string('=', padding);
-            
+
             var tokenBytes = Convert.FromBase64String(base64Token);
             var tokenHash = Convert.ToBase64String(SHA256.HashData(tokenBytes));
 
