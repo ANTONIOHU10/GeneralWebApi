@@ -1803,7 +1803,19 @@
     "loading": "加载系统健康数据中...",
     "connectionError": "连接错误",
     "tryAgain": "重试",
-    "info": "健康数据每30秒自动刷新一次。可通过上方按钮手动刷新。"
+    "info": "健康数据每30秒自动刷新一次。可通过上方按钮手动刷新。",
+    "messaging": {
+      "title": "消息队列",
+      "subtitle": "RabbitMQ / 异步邮件",
+      "brokerSection": "代理",
+      "brokerStatus": "代理状态",
+      "hostPort": "主机与端口",
+      "reachable": "可达",
+      "notReachable": "不可达",
+      "disabledHint": "未启用",
+      "latencySection": "连接耗时",
+      "refreshTitle": "刷新"
+    }
   },
   "view": {
     "switchToCard": "切换到卡片视图",

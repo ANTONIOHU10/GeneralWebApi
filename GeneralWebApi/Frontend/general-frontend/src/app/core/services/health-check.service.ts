@@ -40,6 +40,21 @@ export interface DatabaseStatistics {
   error?: string;
 }
 
+/**
+ * RabbitMQ / MassTransit health from GET /health (services.messaging)
+ */
+export interface MessagingHealth {
+  status: string;
+  enabled: boolean;
+  brokerReachable?: boolean | null;
+  host?: string | null;
+  port?: number | null;
+  responseTimeMs?: number | null;
+  message?: string | null;
+  error?: string | null;
+  timestamp: string;
+}
+
 export interface DatabaseHealth {
   status: string;
   available: boolean;
@@ -59,6 +74,7 @@ export interface SystemHealth {
   services: {
     cache: CacheHealth;
     database: DatabaseHealth;
+    messaging?: MessagingHealth;
     refreshTokens?: any;
     userSessions?: any;
   };
@@ -97,6 +113,13 @@ export class HealthCheckService extends BaseHttpService {
    */
   getDatabaseHealth(): Observable<DatabaseHealth> {
     return this.get<DatabaseHealth>(`${this.endpoint}/database`, undefined, { extractData: false });
+  }
+
+  /**
+   * Get messaging (RabbitMQ) health — requires ManagerOrAdmin
+   */
+  getMessagingHealth(): Observable<MessagingHealth> {
+    return this.get<MessagingHealth>(`${this.endpoint}/messaging`, undefined, { extractData: false });
   }
 
   /**

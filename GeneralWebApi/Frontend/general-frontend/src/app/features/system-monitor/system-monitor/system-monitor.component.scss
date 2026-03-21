@@ -104,10 +104,10 @@
     width: 100%;
   }
 
-  // Details Section - Two Column Grid
+  // Details Section — responsive grid (cache, database, messaging)
   .details-section {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: $spacing-6;
 
     .health-card-wrapper {
@@ -248,7 +248,7 @@
 @media (min-width: $breakpoint-md) and (max-width: #{$breakpoint-lg - 1px}) {
   .system-monitor-page {
     .details-section {
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(2, 1fr);
     }
 
     .page-header {

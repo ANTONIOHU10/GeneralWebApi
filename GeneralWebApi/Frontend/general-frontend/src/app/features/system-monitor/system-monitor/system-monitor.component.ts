@@ -3,13 +3,14 @@ import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subject, interval, EMPTY } from 'rxjs';
 import { takeUntil, catchError } from 'rxjs/operators';
-import { HealthCheckService, CacheHealth, DatabaseHealth, SystemHealth } from '../../../core/services/health-check.service';
+import { HealthCheckService, CacheHealth, DatabaseHealth, MessagingHealth, SystemHealth } from '../../../core/services/health-check.service';
 import { NotificationService } from '../../../Shared/services';
 import { BaseLoadingComponent, BaseErrorComponent } from '../../../Shared/components/base';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import {
   DatabaseHealthCardComponent,
   CacheHealthCardComponent,
+  MessagingHealthCardComponent,
   SystemOverviewCardComponent,
 } from '../components';
 
@@ -22,6 +23,7 @@ import {
     BaseErrorComponent,
     DatabaseHealthCardComponent,
     CacheHealthCardComponent,
+    MessagingHealthCardComponent,
     SystemOverviewCardComponent,
     TranslatePipe,
   ],
@@ -37,6 +39,7 @@ export class SystemMonitorComponent implements OnInit, OnDestroy {
   systemHealth: SystemHealth | null = null;
   cacheHealth: CacheHealth | null = null;
   databaseHealth: DatabaseHealth | null = null;
+  messagingHealth: MessagingHealth | null = null;
 
   // UI state
   isLoading = false;
@@ -81,6 +84,7 @@ export class SystemMonitorComponent implements OnInit, OnDestroy {
         this.systemHealth = health;
         this.cacheHealth = health.services.cache;
         this.databaseHealth = health.services.database;
+        this.messagingHealth = health.services.messaging ?? null;
         this.isLoading = false;
       }
     });

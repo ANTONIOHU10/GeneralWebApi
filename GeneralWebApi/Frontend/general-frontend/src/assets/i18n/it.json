@@ -1775,7 +1775,19 @@
     "loading": "Caricamento dati stato sistema...",
     "connectionError": "Errore di Connessione",
     "tryAgain": "Riprova",
-    "info": "I dati di stato vengono aggiornati automaticamente ogni 30 secondi. Aggiornamento manuale disponibile tramite i pulsanti sopra."
+    "info": "I dati di stato vengono aggiornati automaticamente ogni 30 secondi. Aggiornamento manuale disponibile tramite i pulsanti sopra.",
+    "messaging": {
+      "title": "Messaging",
+      "subtitle": "RabbitMQ / coda email asincrona",
+      "brokerSection": "Broker",
+      "brokerStatus": "Stato broker",
+      "hostPort": "Host e porta",
+      "reachable": "Raggiungibile",
+      "notReachable": "Non raggiungibile",
+      "disabledHint": "Non in uso",
+      "latencySection": "Latenza connessione",
+      "refreshTitle": "Aggiorna"
+    }
   },
   "view": {
     "switchToCard": "Passa alla vista a schede",

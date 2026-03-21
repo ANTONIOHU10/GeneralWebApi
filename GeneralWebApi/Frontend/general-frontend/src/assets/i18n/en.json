@@ -1843,7 +1843,19 @@
     "loading": "Loading system health data...",
     "connectionError": "Connection Error",
     "tryAgain": "Try Again",
-    "info": "Health data is automatically refreshed every 30 seconds. Manual refresh available via the buttons above."
+    "info": "Health data is automatically refreshed every 30 seconds. Manual refresh available via the buttons above.",
+    "messaging": {
+      "title": "Messaging",
+      "subtitle": "RabbitMQ / async email queue",
+      "brokerSection": "Broker",
+      "brokerStatus": "Broker status",
+      "hostPort": "Host & port",
+      "reachable": "Reachable",
+      "notReachable": "Unreachable",
+      "disabledHint": "Not in use",
+      "latencySection": "Connect latency",
+      "refreshTitle": "Refresh"
+    }
   },
   "view": {
     "switchToCard": "Switch to card view",

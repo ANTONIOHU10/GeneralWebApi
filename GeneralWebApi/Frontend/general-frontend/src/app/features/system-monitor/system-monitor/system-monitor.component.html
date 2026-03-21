@@ -59,6 +59,7 @@
         [systemHealth]="systemHealth"
         [cacheHealth]="cacheHealth"
         [databaseHealth]="databaseHealth"
+        [messagingHealth]="messagingHealth"
         [isLoading]="isLoading"
         (refresh)="loadHealthStatus()"
         (cleanup)="runCleanup()"
@@ -84,6 +85,15 @@
           [isLoading]="isLoading"
           (refresh)="loadHealthStatus()"
         ></app-database-health-card>
+      </div>
+
+      <!-- Messaging (RabbitMQ) Health Card -->
+      <div class="health-card-wrapper">
+        <app-messaging-health-card
+          [messagingHealth]="messagingHealth"
+          [isLoading]="isLoading"
+          (refresh)="loadHealthStatus()"
+        ></app-messaging-health-card>
       </div>
     </section>
 

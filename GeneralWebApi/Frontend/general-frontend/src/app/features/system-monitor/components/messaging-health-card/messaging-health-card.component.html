@@ -1,0 +1,104 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/system-monitor/components/messaging-health-card/messaging-health-card.component.html -->
+<div class="messaging-health-card">
+  <div class="card-header">
+    <div class="header-left">
+      <div class="icon-wrapper messaging">
+        <span class="material-icons">swap_horiz</span>
+      </div>
+      <div class="header-info">
+        <h3>{{ 'systemMonitor.messaging.title' | translate }}</h3>
+        <span class="subtitle">{{ 'systemMonitor.messaging.subtitle' | translate }}</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <app-base-badge
+        [text]="messagingHealth?.status || 'Unknown'"
+        [variant]="getStatusVariant()"
+        size="small"
+        shape="pill"
+      ></app-base-badge>
+      <button
+        class="refresh-btn"
+        type="button"
+        (click)="onRefresh()"
+        [disabled]="isLoading"
+        [title]="'systemMonitor.messaging.refreshTitle' | translate"
+      >
+        <span class="material-icons" [class.spinning]="isLoading">refresh</span>
+      </button>
+    </div>
+  </div>
+
+  @if (messagingHealth) {
+    <div class="metric-section">
+      <div class="section-title">
+        <span class="material-icons">cloud_queue</span>
+        {{ 'systemMonitor.messaging.brokerSection' | translate }}
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-item" [class]="messagingHealth.enabled ? (messagingHealth.brokerReachable ? 'excellent' : 'poor') : 'neutral'">
+          <div class="metric-icon">
+            <span class="material-icons">{{ messagingHealth.brokerReachable ? 'link' : 'link_off' }}</span>
+          </div>
+          <div class="metric-content">
+            <span class="metric-value">
+              @if (!messagingHealth.enabled) {
+                {{ 'systemMonitor.messaging.disabledHint' | translate }}
+              } @else if (messagingHealth.brokerReachable === true) {
+                {{ 'systemMonitor.messaging.reachable' | translate }}
+              } @else {
+                {{ 'systemMonitor.messaging.notReachable' | translate }}
+              }
+            </span>
+            <span class="metric-label">{{ 'systemMonitor.messaging.brokerStatus' | translate }}</span>
+          </div>
+        </div>
+
+        @if (messagingHealth.host) {
+          <div class="metric-item neutral">
+            <div class="metric-icon">
+              <span class="material-icons">dns</span>
+            </div>
+            <div class="metric-content">
+              <span class="metric-value metric-value--host">{{ messagingHealth.host }}:{{ messagingHealth.port ?? '—' }}</span>
+              <span class="metric-label">{{ 'systemMonitor.messaging.hostPort' | translate }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    @if (messagingHealth.enabled && messagingHealth.responseTimeMs != null) {
+      <div class="metric-section">
+        <div class="section-title">
+          <span class="material-icons">speed</span>
+          {{ 'systemMonitor.messaging.latencySection' | translate }}
+        </div>
+        <div class="latency-row" [class]="getConnectLatencyClass()">
+          <span class="latency-value">{{ messagingHealth.responseTimeMs }}<span class="metric-unit">ms</span></span>
+        </div>
+      </div>
+    }
+
+    @if (messagingHealth.message) {
+      <div class="info-banner">
+        <span class="material-icons">info</span>
+        <span>{{ messagingHealth.message }}</span>
+      </div>
+    }
+
+    @if (messagingHealth.error) {
+      <div class="error-banner">
+        <span class="material-icons">error_outline</span>
+        <span>{{ messagingHealth.error }}</span>
+      </div>
+    }
+  } @else {
+    <div class="loading-state">
+      <div class="loading-shimmer"></div>
+      <div class="loading-shimmer short"></div>
+      <div class="loading-shimmer"></div>
+    </div>
+  }
+</div>

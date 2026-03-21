@@ -1,7 +1,7 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/system-monitor/components/system-overview-card/system-overview-card.component.ts
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SystemHealth, CacheHealth, DatabaseHealth } from '../../../../core/services/health-check.service';
+import { SystemHealth, CacheHealth, DatabaseHealth, MessagingHealth } from '../../../../core/services/health-check.service';
 
 interface ServiceStatus {
   name: string;
@@ -21,6 +21,7 @@ export class SystemOverviewCardComponent {
   @Input() systemHealth: SystemHealth | null = null;
   @Input() cacheHealth: CacheHealth | null = null;
   @Input() databaseHealth: DatabaseHealth | null = null;
+  @Input() messagingHealth: MessagingHealth | null = null;
   @Input() isLoading = false;
   @Output() refresh = new EventEmitter<void>();
   @Output() cleanup = new EventEmitter<void>();
@@ -73,6 +74,31 @@ export class SystemOverviewCardComponent {
       });
     } else {
       services.push({ name: 'Database', icon: 'storage', status: 'unknown' });
+    }
+
+    // Messaging (RabbitMQ) — Disabled counts as healthy (feature intentionally off)
+    if (this.messagingHealth) {
+      const mh = this.messagingHealth;
+      let status: ServiceStatus['status'] = 'unknown';
+      let message: string | undefined;
+      if (mh.status === 'Disabled') {
+        status = 'healthy';
+        message = 'Disabled';
+      } else if (mh.status === 'Healthy') {
+        status = 'healthy';
+        message = mh.brokerReachable ? 'Reachable' : 'OK';
+      } else if (mh.status === 'Unhealthy') {
+        status = 'error';
+        message = 'Unreachable';
+      }
+      services.push({
+        name: 'Messaging',
+        icon: 'swap_horiz',
+        status,
+        message,
+      });
+    } else {
+      services.push({ name: 'Messaging', icon: 'swap_horiz', status: 'unknown' });
     }
 
     return services;

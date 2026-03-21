@@ -1597,7 +1597,19 @@
     "loading": "Cargando datos de salud del sistema...",
     "connectionError": "Error de Conexión",
     "tryAgain": "Intentar de Nuevo",
-    "info": "Los datos de salud se actualizan automáticamente cada 30 segundos. Actualización manual disponible a través de los botones arriba."
+    "info": "Los datos de salud se actualizan automáticamente cada 30 segundos. Actualización manual disponible a través de los botones arriba.",
+    "messaging": {
+      "title": "Mensajería",
+      "subtitle": "RabbitMQ / cola de correo asíncrona",
+      "brokerSection": "Broker",
+      "brokerStatus": "Estado del broker",
+      "hostPort": "Host y puerto",
+      "reachable": "Alcanzable",
+      "notReachable": "No alcanzable",
+      "disabledHint": "No utilizado",
+      "latencySection": "Latencia de conexión",
+      "refreshTitle": "Actualizar"
+    }
   },
   "view": {
     "switchToCard": "Cambiar a vista de tarjetas",
