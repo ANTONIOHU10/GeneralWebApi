@@ -14,4 +14,10 @@ public class DatabaseSettings
     public bool EnableSensitiveDataLogging { get; set; } = false;
     public bool EnableDetailedErrors { get; set; } = false;
     public int PoolSize { get; set; } = 128;
+
+    // Seeds the admin/manager/user accounts with well-known passwords: development only
+    public bool SeedDefaultUsers { get; set; } = false;
+
+    // When default users are not seeded, creates a single "admin" in an empty database
+    public string? InitialAdminPassword { get; set; }
 }

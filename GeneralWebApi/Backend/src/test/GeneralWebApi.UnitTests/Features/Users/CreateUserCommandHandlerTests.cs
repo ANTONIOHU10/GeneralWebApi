@@ -37,10 +37,10 @@ public sealed class CreateUserCommandHandlerTests
         };
 
         _userServiceMock
-            .Setup(s => s.CreateAsync(request, It.IsAny<CancellationToken>()))
+            .Setup(s => s.CreateAsync(request, true, It.IsAny<CancellationToken>()))
             .ReturnsAsync(expected);
 
-        var command = new CreateUserCommand { CreateUserRequest = request };
+        var command = new CreateUserCommand { CreateUserRequest = request, CallerIsAdmin = true };
 
         // Act
         var result = await _sut.Handle(command, CancellationToken.None);

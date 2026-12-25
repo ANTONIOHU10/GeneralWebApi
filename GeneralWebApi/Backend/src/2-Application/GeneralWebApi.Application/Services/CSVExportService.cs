@@ -9,6 +9,8 @@ using Microsoft.Extensions.Logging;
 
 namespace GeneralWebApi.Application.Services;
 
+public record UserCsvRow(int Id, string Username, string Email, string? PhoneNumber, string Role, int? EmployeeId, DateTime CreatedAt);
+
 public class CSVExportService(ILogger<CSVExportService> logger, IUserRepository userRepository, IProductRepository productRepository, IFileDocumentRepository fileDocumentRepository) : ICSVExportService
 {
 
@@ -78,7 +80,9 @@ public class CSVExportService(ILogger<CSVExportService> logger, IUserRepository 
         {
             _logger.LogDebug(LogTemplates.CSVExport.ExportStarted, "Users");
             var users = await _userRepository.GetAllAsync(cancellationToken);
-            return await ExportToCSVAsync(users, "users.csv");
+            // Export an explicit column list so PasswordHash can never end up in the file
+            var rows = users.Select(u => new UserCsvRow(u.Id, u.Name, u.Email, u.PhoneNumber, u.Role, u.EmployeeId, u.CreatedAt));
+            return await ExportToCSVAsync(rows, "users.csv");
         }
         catch (Exception ex)
         {

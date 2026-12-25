@@ -16,7 +16,7 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, UserW
 
     public async Task<UserWithEmployeeDto> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
     {
-        return await _userService.UpdateAsync(request.UserId, request.UpdateUserRequest, cancellationToken);
+        return await _userService.UpdateAsync(request.UserId, request.UpdateUserRequest, request.CallerUserId, request.CallerIsAdmin, cancellationToken);
     }
 }
 

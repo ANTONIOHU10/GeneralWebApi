@@ -13,7 +13,8 @@ namespace GeneralWebApi.Integration.Seeds;
 public class UserSeeder
 {
     /// <summary>
-    /// Seeds default users for different roles if they don't exist
+    /// Seeds default users for different roles if they don't exist.
+    /// The passwords are public, so this must only run in development.
     /// </summary>
     /// <param name="dbContext">Database context</param>
     /// <returns>Task representing the async operation</returns>
@@ -34,6 +35,18 @@ public class UserSeeder
             users.Add(CreateUser("user", "user@generalwebapi.com", "User@123456", Role.User, "+1234567892", 3));
 
             await dbContext.Users.AddRangeAsync(users);
+            await dbContext.SaveChangesAsync();
+        }
+    }
+
+    /// <summary>
+    /// Creates only the first admin, with a password supplied through configuration
+    /// </summary>
+    public static async Task SeedInitialAdminAsync(ApplicationDbContext dbContext, string password)
+    {
+        if (!dbContext.Users.Any())
+        {
+            dbContext.Users.Add(CreateUser("admin", "admin@generalwebapi.com", password, Role.Admin, "", 1));
             await dbContext.SaveChangesAsync();
         }
     }

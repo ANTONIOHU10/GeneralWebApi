@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Anagraphy;
+using GeneralWebApi.Domain.Enums;
 using GeneralWebApi.DTOs.Users;
 using GeneralWebApi.Integration.Repository.AnagraphyRepository;
 using GeneralWebApi.Integration.Repository.BasesRepository;
@@ -47,9 +48,15 @@ public class UserService : IUserService
         return user;
     }
 
-    public async Task<UserWithEmployeeDto> CreateAsync(CreateUserRequest createDto, CancellationToken cancellationToken = default)
+    public async Task<UserWithEmployeeDto> CreateAsync(CreateUserRequest createDto, bool callerIsAdmin, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Creating user with username: {Username}, email: {Email}", createDto.Username, createDto.Email);
+
+        if (!callerIsAdmin && createDto.Role != nameof(Role.User))
+        {
+            _logger.LogWarning("Non-admin tried to create a user with role {Role}", createDto.Role);
+            throw new UnauthorizedAccessException("Only administrators can assign roles other than User");
+        }
 
         // Check if username already exists
         if (await _userRepository.ExistsByNameAsync(createDto.Username, cancellationToken))
@@ -112,7 +119,7 @@ public class UserService : IUserService
         return await GetUserWithEmployeeAsync(createdUser.Id, cancellationToken);
     }
 
-    public async Task<UserWithEmployeeDto> UpdateAsync(int userId, UpdateUserRequest updateDto, CancellationToken cancellationToken = default)
+    public async Task<UserWithEmployeeDto> UpdateAsync(int userId, UpdateUserRequest updateDto, int? callerUserId, bool callerIsAdmin, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Updating user with ID: {UserId}", userId);
 
@@ -122,6 +129,11 @@ public class UserService : IUserService
         {
             _logger.LogWarning("User with ID {UserId} not found", userId);
             throw new KeyNotFoundException($"User with ID {userId} not found");
+        }
+
+        if (!callerIsAdmin)
+        {
+            EnsureNonAdminCanUpdate(user, updateDto, callerUserId);
         }
 
         // Check if username is being changed and if new username already exists
@@ -224,6 +236,26 @@ public class UserService : IUserService
 
         // Return updated user with employee information
         return await GetUserWithEmployeeAsync(userId, cancellationToken);
+    }
+
+    /// <summary>
+    /// Non-admins cannot change roles, nor edit other Admin/Manager accounts: changing such an
+    /// account's email would allow taking it over through the password reset flow.
+    /// </summary>
+    private void EnsureNonAdminCanUpdate(User user, UpdateUserRequest updateDto, int? callerUserId)
+    {
+        var isPrivileged = user.Role is nameof(Role.Admin) or nameof(Role.Manager);
+        if (isPrivileged && user.Id != callerUserId)
+        {
+            _logger.LogWarning("User {CallerId} tried to edit privileged user {UserId}", callerUserId, user.Id);
+            throw new UnauthorizedAccessException("Only administrators can edit Admin or Manager accounts");
+        }
+
+        if (!string.IsNullOrWhiteSpace(updateDto.Role) && updateDto.Role != user.Role)
+        {
+            _logger.LogWarning("User {CallerId} tried to change the role of user {UserId}", callerUserId, user.Id);
+            throw new UnauthorizedAccessException("Only administrators can change user roles");
+        }
     }
 
     public async Task<bool> DeleteAsync(int userId, CancellationToken cancellationToken = default)

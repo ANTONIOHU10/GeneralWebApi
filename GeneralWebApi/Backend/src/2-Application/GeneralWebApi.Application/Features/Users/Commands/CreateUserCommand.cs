@@ -6,5 +6,6 @@ namespace GeneralWebApi.Application.Features.Users.Commands;
 public class CreateUserCommand : IRequest<UserWithEmployeeDto>
 {
     public CreateUserRequest CreateUserRequest { get; set; } = null!;
+    public bool CallerIsAdmin { get; set; }
 }
 

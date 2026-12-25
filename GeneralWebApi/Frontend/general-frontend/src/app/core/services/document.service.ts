@@ -64,6 +64,14 @@ export class DocumentService extends BaseHttpService {
   }
 
   /**
+   * Download a file as a blob. The endpoint requires authentication, so the URL
+   * cannot be used directly in an <img> tag.
+   */
+  downloadFile(fileId: number): Observable<Blob> {
+    return this.http.get(this.getFileDownloadUrl(fileId), { responseType: 'blob' });
+  }
+
+  /**
    * Get file preview URL (same as download URL for images)
    * @param fileId - File ID
    * @returns File preview URL

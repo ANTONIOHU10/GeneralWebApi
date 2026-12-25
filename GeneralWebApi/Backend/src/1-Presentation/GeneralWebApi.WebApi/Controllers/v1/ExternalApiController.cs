@@ -2,6 +2,7 @@ using GeneralWebApi.Controllers.Base;
 using GeneralWebApi.Contracts.Common;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Integration.Repository;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using GeneralWebApi.HttpClient.Services;
 using GeneralWebApi.Contracts.Requests;
@@ -13,6 +14,7 @@ namespace GeneralWebApi.Controllers.v1;
 [ApiController]
 [Route("api/v1/[controller]")]
 [ApiVersion("1.0")]
+[Authorize(Policy = "AdminOnly")] // Configs hold credentials and control outgoing requests
 public class ExternalApiController : BaseController
 {
     private readonly IExternalApiConfigRepository _configRepository;

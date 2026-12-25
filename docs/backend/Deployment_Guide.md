@@ -147,6 +147,20 @@ dotnet run --project src/1-Presentation/GeneralWebApi.WebApi --launch-profile "I
 
 ## 🏭 Production Environment Deployment
 
+### Required Settings
+
+`appsettings.json` only contains development credentials. Override them in production with these environment variables (they are the names the application reads):
+
+| Variable | Purpose |
+|---|---|
+| `Database__ConnectionString` | SQL Server connection string |
+| `JWT_SECRET` | Token signing key, at least 32 random characters |
+| `Email__SmtpUsername`, `Email__SmtpPassword` | SMTP credentials |
+| `Database__InitialAdminPassword` | Only for an empty database: password of the first `admin` user. Remove it after the first start |
+| `Authentication__ApiKey__ValidApiKeys__<Client>` | Optional API keys |
+
+Keep `Database__SeedDefaultUsers` unset: it creates accounts with public passwords.
+
 ### 1. Server Preparation
 
 #### Windows Server Configuration

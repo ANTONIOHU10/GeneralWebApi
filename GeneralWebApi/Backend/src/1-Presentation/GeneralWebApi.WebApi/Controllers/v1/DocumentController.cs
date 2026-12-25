@@ -41,7 +41,7 @@ public class DocumentController : BaseController
     [HttpPost("upload")]
     [EnableRateLimiting("Default")]
     [DisableFormValueModelBinding]
-    [AllowAnonymous]
+    [Authorize(Policy = "AllRoles")]
     // Upload file to local file system using multipart/form-data
     public async Task<ActionResult<ApiResponse<FileUploadResponse>>> UploadDocumentAsync()
     {
@@ -80,7 +80,7 @@ public class DocumentController : BaseController
 
     [HttpPost("streamUpload")]
     [DisableFormValueModelBinding]
-    [AllowAnonymous]
+    [Authorize(Policy = "AllRoles")]
     // Stream upload for large files using multipart/form-data
     public async Task<IActionResult> StreamUploadAsync(CancellationToken cancellationToken)
     {
@@ -104,7 +104,7 @@ public class DocumentController : BaseController
     #region File Management Operations
 
     [HttpGet("files")]
-    [AllowAnonymous]
+    [Authorize(Policy = "ManagerOrAdmin")]
     // Get all files
     public async Task<ActionResult<ApiResponse<FileListResponse>>> GetAllFilesAsync(CancellationToken cancellationToken = default)
     {
@@ -125,7 +125,7 @@ public class DocumentController : BaseController
     [HttpPost("files/{id}/content")]
     [EnableRateLimiting("Default")]
     [DisableFormValueModelBinding]
-    [AllowAnonymous]
+    [Authorize(Policy = "ManagerOrAdmin")]
     // Update file content (multipart/form-data)
     public async Task<ActionResult<ApiResponse<FileDocument>>> UpdateFileContentAsync(int id, CancellationToken cancellationToken = default)
     {
@@ -171,7 +171,7 @@ public class DocumentController : BaseController
 
 
     [HttpGet("files/download/{id}")]
-    [AllowAnonymous]
+    [Authorize(Policy = "AllRoles")]
     // Download file by ID
     public async Task<IActionResult> DownloadFileByIdAsync(int id, CancellationToken cancellationToken = default)
     {
@@ -256,7 +256,7 @@ public class DocumentController : BaseController
 
 
     [HttpDelete("files/{id}")]
-    [AllowAnonymous]
+    [Authorize(Policy = "AdminOnly")]
     // Delete file by ID (both database record and local file)
     public async Task<ActionResult<ApiResponse<FileDeleteResponse>>> DeleteFileByIdAsync(int id, CancellationToken cancellationToken = default)
     {
@@ -283,7 +283,7 @@ public class DocumentController : BaseController
     }
 
     [HttpGet("export/csv/{entityType}")]
-    [AllowAnonymous]
+    [Authorize(Policy = "ManagerOrAdmin")]
     [EnableRateLimiting("Default")]
     public async Task<IActionResult> ExportCSVAsync(string entityType, CancellationToken cancellationToken = default)
     {

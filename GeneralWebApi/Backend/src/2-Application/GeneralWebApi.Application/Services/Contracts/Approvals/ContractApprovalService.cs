@@ -1,5 +1,6 @@
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Documents.Approvals;
+using GeneralWebApi.Domain.Enums;
 using GeneralWebApi.DTOs.Contracts.Approvals;
 using GeneralWebApi.DTOs.Notification;
 using GeneralWebApi.Integration.Repository.DocumentsRepository;
@@ -81,7 +82,7 @@ public class ContractApprovalService : IContractApprovalService
             {
                 StepOrder = 1,
                 StepName = "Department Manager Approval",
-                ApproverRole = "DepartmentManager",
+                ApproverRole = nameof(Role.Manager),
                 Status = "Pending"
             });
 
@@ -89,7 +90,7 @@ public class ContractApprovalService : IContractApprovalService
             {
                 StepOrder = 2,
                 StepName = "HR Approval",
-                ApproverRole = "HRManager",
+                ApproverRole = nameof(Role.Admin),
                 Status = "Pending"
             });
         }
@@ -140,7 +141,7 @@ public class ContractApprovalService : IContractApprovalService
         };
     }
 
-    public async Task<bool> ApproveAsync(int approvalId, string approverId, string? comments, CancellationToken cancellationToken = default)
+    public async Task<bool> ApproveAsync(int approvalId, string approverId, IReadOnlyCollection<string> approverRoles, string? comments, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Approving approval {ApprovalId} by {ApproverId}", approvalId, approverId);
 
@@ -158,13 +159,13 @@ public class ContractApprovalService : IContractApprovalService
             throw new InvalidOperationException("No pending step found for approval");
         }
 
-        // Verify that the approver is authorized for this step
-        // If ApproverUserId is specified, only that user can approve
-        if (!string.IsNullOrEmpty(current.ApproverUserId) && current.ApproverUserId != approverId)
+        EnsureCanProcessStep(approval, current, approverId, approverRoles);
+
+        // Requesters choose the approvers, so they must not be able to approve their own request
+        if (approval.RequestedBy == approverId && !approverRoles.Contains(nameof(Role.Admin)))
         {
-            _logger.LogWarning("User {ApproverId} is not authorized to approve step {StepOrder} of approval {ApprovalId}. Expected approver: {ExpectedApproverId}", 
-                approverId, current.StepOrder, approvalId, current.ApproverUserId);
-            throw new UnauthorizedAccessException($"You are not authorized to approve this step. Expected approver: {current.ApproverUserName ?? current.ApproverUserId}");
+            _logger.LogWarning("User {ApproverId} tried to approve their own request {ApprovalId}", approverId, approvalId);
+            throw new UnauthorizedAccessException("You cannot approve your own request");
         }
 
         current.Status = "Approved";
@@ -205,7 +206,7 @@ public class ContractApprovalService : IContractApprovalService
         return true;
     }
 
-    public async Task<bool> RejectAsync(int approvalId, string approverId, string reason, CancellationToken cancellationToken = default)
+    public async Task<bool> RejectAsync(int approvalId, string approverId, IReadOnlyCollection<string> approverRoles, string reason, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Rejecting approval {ApprovalId} by {ApproverId}", approvalId, approverId);
 
@@ -216,19 +217,24 @@ public class ContractApprovalService : IContractApprovalService
             throw new KeyNotFoundException($"Approval with ID {approvalId} not found");
         }
 
+        var current = approval.ApprovalSteps.FirstOrDefault(s => s.StepOrder == approval.CurrentApprovalLevel && s.Status == "Pending");
+        if (approval.Status != "Pending" || current == null)
+        {
+            _logger.LogWarning("No pending step found for approval {ApprovalId}", approvalId);
+            throw new InvalidOperationException("No pending step found for approval");
+        }
+
+        EnsureCanProcessStep(approval, current, approverId, approverRoles);
+
         approval.Status = "Rejected";
         approval.RejectedBy = approverId;
         approval.RejectedAt = DateTime.UtcNow;
         approval.RejectionReason = reason;
 
-        var current = approval.ApprovalSteps.FirstOrDefault(s => s.StepOrder == approval.CurrentApprovalLevel && s.Status == "Pending");
-        if (current != null)
-        {
-            current.Status = "Rejected";
-            current.Comments = reason;
-            current.ProcessedAt = DateTime.UtcNow;
-            current.ProcessedBy = approverId;
-        }
+        current.Status = "Rejected";
+        current.Comments = reason;
+        current.ProcessedAt = DateTime.UtcNow;
+        current.ProcessedBy = approverId;
 
         // Update contract status to Pending when approval is rejected
         var contract = await _contractRepository.GetByIdAsync(approval.ContractId, cancellationToken);
@@ -248,6 +254,27 @@ public class ContractApprovalService : IContractApprovalService
         return true;
     }
     
+    /// <summary>
+    /// A step assigned to a user can only be processed by that user. Otherwise the caller needs
+    /// the step's role; admins can process any step that is not assigned to a specific user.
+    /// </summary>
+    private void EnsureCanProcessStep(ContractApproval approval, ContractApprovalStep step, string userId, IReadOnlyCollection<string> roles)
+    {
+        var allowed = !string.IsNullOrEmpty(step.ApproverUserId)
+            ? step.ApproverUserId == userId
+            : roles.Contains(nameof(Role.Admin)) ||
+              (!string.IsNullOrEmpty(step.ApproverRole) && roles.Contains(step.ApproverRole));
+
+        if (allowed)
+        {
+            return;
+        }
+
+        _logger.LogWarning("User {UserId} is not authorized to process step {StepOrder} of approval {ApprovalId}",
+            userId, step.StepOrder, approval.Id);
+        throw new UnauthorizedAccessException("You are not authorized to process this approval step");
+    }
+
     /// <summary>
     /// Create notifications for all approvers in the first step
     /// </summary>
@@ -532,7 +559,8 @@ public class ContractApprovalService : IContractApprovalService
     {
         _logger.LogInformation("Getting pending approvals for user {UserId} with roles {Roles}, page {PageNumber}", approverUserId, string.Join(", ", approverRoles), pageNumber);
 
-        var paged = approverRoles.Length > 0
+        // Admins can process every role-based step, so they are not filtered by role
+        var paged = approverRoles.Length > 0 && !approverRoles.Contains(nameof(Role.Admin))
             ? await _approvalRepository.GetPendingForApproverAsync(approverUserId, approverRoles, pageNumber, pageSize, cancellationToken)
             : await _approvalRepository.GetPendingForApproverAsync(approverUserId, pageNumber, pageSize, cancellationToken);
         var mapped = new PagedResult<ContractApprovalDto>(

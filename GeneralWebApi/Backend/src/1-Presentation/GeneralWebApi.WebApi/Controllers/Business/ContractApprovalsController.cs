@@ -10,7 +10,7 @@ namespace GeneralWebApi.WebApi.Controllers.Business;
 
 [ApiController]
 [Route("api/v1/contracts")]
-[Authorize]
+[Authorize(Policy = "AllRoles")]
 public class ContractApprovalsController : ControllerBase
 {
     private readonly IContractApprovalService _approvalService;
@@ -22,7 +22,11 @@ public class ContractApprovalsController : ControllerBase
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
+    private string[] GetUserRoles() =>
+        User.FindAll(ClaimTypes.Role).Select(c => c.Value).ToArray();
+
     [HttpPost("{contractId}/submit-approval")]
+    [Authorize(Policy = "ManagerOrAdmin")]
     public async Task<IActionResult> SubmitForApproval(int contractId, [FromBody] SubmitApprovalRequest request)
     {
         try
@@ -64,13 +68,17 @@ public class ContractApprovalsController : ControllerBase
                 return Unauthorized(ApiResponse<object>.Unauthorized("User not authenticated"));
             }
 
-            var result = await _approvalService.ApproveAsync(approvalId, userId, request.Comments);
+            var result = await _approvalService.ApproveAsync(approvalId, userId, GetUserRoles(), request.Comments);
             return Ok(ApiResponse<bool>.SuccessResult(result, "Contract approved successfully"));
         }
         catch (KeyNotFoundException ex)
         {
             _logger.LogWarning(ex, "Approval {ApprovalId} not found for approval", approvalId);
             return NotFound(ApiResponse<object>.NotFound(ex.Message));
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(403, ApiResponse<object>.Forbidden(ex.Message));
         }
         catch (InvalidOperationException ex)
         {
@@ -95,13 +103,22 @@ public class ContractApprovalsController : ControllerBase
                 return Unauthorized(ApiResponse<object>.Unauthorized("User not authenticated"));
             }
 
-            var result = await _approvalService.RejectAsync(approvalId, userId, request.Reason);
+            var result = await _approvalService.RejectAsync(approvalId, userId, GetUserRoles(), request.Reason);
             return Ok(ApiResponse<bool>.SuccessResult(result, "Contract rejected successfully"));
         }
         catch (KeyNotFoundException ex)
         {
             _logger.LogWarning(ex, "Approval {ApprovalId} not found for rejection", approvalId);
             return NotFound(ApiResponse<object>.NotFound(ex.Message));
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(403, ApiResponse<object>.Forbidden(ex.Message));
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "Invalid operation for approval {ApprovalId}", approvalId);
+            return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
         }
         catch (Exception ex)
         {
@@ -121,13 +138,7 @@ public class ContractApprovalsController : ControllerBase
                 return Unauthorized(ApiResponse<object>.Unauthorized("User not authenticated"));
             }
 
-            // Get user roles from claims
-            var userRoles = User.Claims
-                .Where(c => c.Type == ClaimTypes.Role)
-                .Select(c => c.Value)
-                .ToArray();
-
-            var result = await _approvalService.GetPendingApprovalsAsync(userId, userRoles, pageNumber, pageSize);
+            var result = await _approvalService.GetPendingApprovalsAsync(userId, GetUserRoles(), pageNumber, pageSize);
             return Ok(ApiResponse<PagedResult<ContractApprovalDto>>.SuccessResult(result, "Pending approvals retrieved successfully"));
         }
         catch (Exception ex)

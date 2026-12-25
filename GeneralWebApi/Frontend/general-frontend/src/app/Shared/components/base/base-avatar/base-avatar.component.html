@@ -1,16 +1,16 @@
 <!-- src/app/Shared/components/base/base-avatar/base-avatar.component.html -->
 <div class="base-avatar" [class]="avatarClass" [attr.aria-label]="alt">
   <img
-    *ngIf="src && !error"
-    [src]="src"
+    *ngIf="imageSrc && !error"
+    [src]="imageSrc"
     [alt]="alt"
     (error)="onImageError()"
     class="avatar-image"
   />
-  <span *ngIf="!src || error" class="avatar-fallback">
+  <span *ngIf="!imageSrc || error" class="avatar-fallback">
     {{ fallbackText }}
   </span>
-  <span *ngIf="icon && (!src || error)" class="avatar-icon material-icons">
+  <span *ngIf="icon && (!imageSrc || error)" class="avatar-icon material-icons">
     {{ icon }}
   </span>
   <span *ngIf="showBadge" class="avatar-badge" [class]="badgeClass">

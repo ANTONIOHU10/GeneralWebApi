@@ -38,17 +38,17 @@ public sealed class UpdateUserCommandHandlerTests
         };
 
         _userServiceMock
-            .Setup(s => s.UpdateAsync(userId, updateRequest, It.IsAny<CancellationToken>()))
+            .Setup(s => s.UpdateAsync(userId, updateRequest, 7, true, It.IsAny<CancellationToken>()))
             .ReturnsAsync(updated);
 
-        var command = new UpdateUserCommand { UserId = userId, UpdateUserRequest = updateRequest };
+        var command = new UpdateUserCommand { UserId = userId, UpdateUserRequest = updateRequest, CallerUserId = 7, CallerIsAdmin = true };
 
         // Act
         var result = await _sut.Handle(command, CancellationToken.None);
 
         // Assert
         result.Should().BeSameAs(updated);
-        _userServiceMock.Verify(s => s.UpdateAsync(userId, updateRequest, It.IsAny<CancellationToken>()), Times.Once);
+        _userServiceMock.Verify(s => s.UpdateAsync(userId, updateRequest, 7, true, It.IsAny<CancellationToken>()), Times.Once);
     }
 }
 

@@ -3,6 +3,7 @@ using GeneralWebApi.Application.Features.Users.Queries;
 using GeneralWebApi.DTOs.Users;
 using GeneralWebApi.Contracts.Common;
 using GeneralWebApi.Controllers.Base;
+using GeneralWebApi.Identity.Helpers;
 using GeneralWebApi.DTOs.Users;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -68,10 +69,22 @@ public class UsersController : BaseController
     {
         return await ValidateAndExecuteAsync(createRequest, async (validatedRequest) =>
         {
-            var command = new CreateUserCommand { CreateUserRequest = validatedRequest };
-            var result = await _mediator.Send(command);
-            return CreatedAtAction(nameof(GetUserWithEmployee), new { id = result.UserId },
-                ApiResponse<UserWithEmployeeDto>.SuccessResult(result, "User created successfully"));
+            var command = new CreateUserCommand
+            {
+                CreateUserRequest = validatedRequest,
+                CallerIsAdmin = AuthorizationHelper.IsAdmin(User)
+            };
+
+            try
+            {
+                var result = await _mediator.Send(command);
+                return CreatedAtAction(nameof(GetUserWithEmployee), new { id = result.UserId },
+                    ApiResponse<UserWithEmployeeDto>.SuccessResult(result, "User created successfully"));
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return StatusCode(403, ApiResponse<UserWithEmployeeDto>.Forbidden(ex.Message));
+            }
         });
     }
 
@@ -87,9 +100,23 @@ public class UsersController : BaseController
     {
         return await ValidateAndExecuteAsync(updateRequest, async (validatedRequest) =>
         {
-            var command = new UpdateUserCommand { UserId = id, UpdateUserRequest = validatedRequest };
-            var result = await _mediator.Send(command);
-            return Ok(ApiResponse<UserWithEmployeeDto>.SuccessResult(result, "User updated successfully"));
+            var command = new UpdateUserCommand
+            {
+                UserId = id,
+                UpdateUserRequest = validatedRequest,
+                CallerUserId = int.TryParse(AuthorizationHelper.GetUserId(User), out var callerId) ? callerId : null,
+                CallerIsAdmin = AuthorizationHelper.IsAdmin(User)
+            };
+
+            try
+            {
+                var result = await _mediator.Send(command);
+                return Ok(ApiResponse<UserWithEmployeeDto>.SuccessResult(result, "User updated successfully"));
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return StatusCode(403, ApiResponse<UserWithEmployeeDto>.Forbidden(ex.Message));
+            }
         });
     }
 

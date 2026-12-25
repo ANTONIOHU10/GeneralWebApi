@@ -75,11 +75,11 @@ public static class ServiceCollectionExtensions
                 // EF Core 9: sync and async seed delegates are both required when using async seeding with MigrateAsync.
                 .UseSeeding((context, _) =>
                 {
-                    UserSeeder.SeedAsync((ApplicationDbContext)context).GetAwaiter().GetResult();
+                    SeedUsersAsync((ApplicationDbContext)context, databaseSettings).GetAwaiter().GetResult();
                 })
                 .UseAsyncSeeding(async (context, _, cancellationToken) =>
                 {
-                    await UserSeeder.SeedAsync((ApplicationDbContext)context);
+                    await SeedUsersAsync((ApplicationDbContext)context, databaseSettings);
                 });
 
 
@@ -105,6 +105,18 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
+
+    private static async Task SeedUsersAsync(ApplicationDbContext context, DatabaseSettings settings)
+    {
+        if (settings.SeedDefaultUsers)
+        {
+            await UserSeeder.SeedAsync(context);
+        }
+        else if (!string.IsNullOrWhiteSpace(settings.InitialAdminPassword))
+        {
+            await UserSeeder.SeedInitialAdminAsync(context, settings.InitialAdminPassword);
+        }
+    }
 
     public static IServiceCollection AddDatabaseHealthChecks(this IServiceCollection services, IConfiguration configuration)
     {

@@ -77,7 +77,6 @@ public class UserService : IUserService
             var accessToken = _jwtService.GenerateAccessToken(claims.Claims);
             var refreshToken = _jwtService.GenerateRefreshToken();
 
-            // Store refresh token in both cache and database for redundancy
             // Use longer expiration for "Remember Me" (30 days) vs normal (7 days)
             await StoreRefreshTokenAsync(refreshToken, username, claims.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value ?? string.Empty, rememberMe);
 
@@ -97,7 +96,6 @@ public class UserService : IUserService
         {
             _logger.LogInformation(LogTemplates.Identity.TokenRefreshAttempt);
 
-            // Try to validate refresh token from cache first, then database
             var tokenInfo = await GetRefreshTokenInfoAsync(refreshToken);
             if (tokenInfo == null)
             {
@@ -134,30 +132,16 @@ public class UserService : IUserService
     {
         try
         {
-            // Try to revoke refresh token from both cache and database
             var tokenInfo = await GetRefreshTokenInfoAsync(refreshToken);
             if (tokenInfo != null)
             {
-                // Remove from cache if available
-                if (_cacheService.IsCacheAvailable())
-                {
-                    try
-                    {
-                        await _cacheService.RemoveAsync($"refreshToken:{refreshToken}");
-                    }
-                    catch (Exception cacheEx)
-                    {
-                        _logger.LogWarning("Failed to remove refresh token from cache: {Error}", cacheEx.Message);
-                    }
-                }
-
                 // Revoke from database
                 await _refreshTokenRepository.RevokeTokenAsync(refreshToken);
                 _logger.LogInformation(LogTemplates.Identity.UserLogout, tokenInfo.Value.Username);
                 return true;
             }
 
-            _logger.LogWarning("Refresh token not found for logout: {Token}", refreshToken);
+            _logger.LogWarning("Refresh token not found for logout");
             return false;
         }
         catch (Exception ex)
@@ -507,7 +491,7 @@ public class UserService : IUserService
     }
 
     /// <summary>
-    /// Store refresh token in both cache and database for redundancy
+    /// Store refresh token in the database
     /// </summary>
     private async Task StoreRefreshTokenAsync(string refreshToken, string username, string userId, bool rememberMe = false)
     {
@@ -528,49 +512,14 @@ public class UserService : IUserService
         };
 
         await _refreshTokenRepository.AddAsync(refreshTokenEntity);
-
-        // Store in cache if available
-        if (_cacheService.IsCacheAvailable())
-        {
-            try
-            {
-                await _cacheService.SetAsync($"refreshToken:{refreshToken}", username, TimeSpan.FromDays(expirationDays));
-            }
-            catch (Exception cacheEx)
-            {
-                _logger.LogWarning("Failed to store refresh token in cache: {Error}", cacheEx.Message);
-            }
-        }
     }
 
     /// <summary>
-    /// Get refresh token information from cache or database
+    /// Get refresh token information. The database is the only source of truth: a cached copy
+    /// would keep working after the tokens are revoked (e.g. by a password reset).
     /// </summary>
     private async Task<(string Username, string UserId)?> GetRefreshTokenInfoAsync(string refreshToken)
     {
-        // Try cache first if available
-        if (_cacheService.IsCacheAvailable())
-        {
-            try
-            {
-                var username = await _cacheService.GetAsync<string>($"refreshToken:{refreshToken}");
-                if (!string.IsNullOrEmpty(username))
-                {
-                    // Get user ID from database
-                    var user = await _userRepository.GetByNameAsync(username);
-                    if (user != null)
-                    {
-                        return (username, user.Id.ToString());
-                    }
-                }
-            }
-            catch (Exception cacheEx)
-            {
-                _logger.LogWarning("Failed to get refresh token from cache: {Error}", cacheEx.Message);
-            }
-        }
-
-        // Fallback to database
         var tokenEntity = await _refreshTokenRepository.GetByTokenAsync(refreshToken);
         if (tokenEntity != null && tokenEntity.ExpiresAt > DateTime.UtcNow && !tokenEntity.IsRevoked)
         {
@@ -585,7 +534,7 @@ public class UserService : IUserService
     }
 
     /// <summary>
-    /// Replace old refresh token with new one in both cache and database
+    /// Replace old refresh token with new one
     /// </summary>
     private async Task ReplaceRefreshTokenAsync(string oldToken, string newToken, string username, string userId)
     {
@@ -611,22 +560,6 @@ public class UserService : IUserService
             };
 
             await _refreshTokenRepository.AddAsync(newTokenEntity);
-        }
-
-        // Update cache if available
-        if (_cacheService.IsCacheAvailable())
-        {
-            try
-            {
-                // Remove old token from cache
-                await _cacheService.RemoveAsync($"refreshToken:{oldToken}");
-                // Add new token to cache
-                await _cacheService.SetAsync($"refreshToken:{newToken}", username, TimeSpan.FromDays(7));
-            }
-            catch (Exception cacheEx)
-            {
-                _logger.LogWarning("Failed to update refresh token in cache: {Error}", cacheEx.Message);
-            }
         }
     }
 
@@ -693,13 +626,12 @@ public class UserService : IUserService
                 }
                 else
                 {
-                    _logger.LogWarning("Failed to send password reset email to: {Email}, but token was saved. Token: {Token}", email, token);
+                    _logger.LogWarning("Failed to send password reset email to: {Email}, but the token was saved", email);
                 }
             }
             else
             {
-                // Fallback: log the token if email service is not available (for development)
-                _logger.LogInformation("Email service not available. Password reset token generated for user: {Username}, Token: {Token}", user.Name, token);
+                _logger.LogWarning("Email service not available. Password reset email not sent for user: {Username}", user.Name);
             }
 
             return (true, "If the email exists, a password reset link has been sent.");

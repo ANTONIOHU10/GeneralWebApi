@@ -16,8 +16,9 @@ dotnet ef migrations add <Name> --project src/4-Infrastructure/GeneralWebApi.Int
 
 - Use the `https` profile (https://localhost:7297, Scalar UI at `/scalar/v1`). It is the only one that sets `JWT_SECRET`, and the frontend proxy targets it.
 - Needs SQL Server on `localhost:1433`, which is NOT in `docker-compose.yml` (that only has Redis and RabbitMQ).
-- Startup applies EF migrations and seeds default users when the Users table is empty.
-- `GeneralWebApi.IntegrationTests` needs external services: `TestContainer/` needs Docker, `LocalTests/` boots the real app with the Development config.
+- `appsettings.json` deliberately keeps the development credentials (local SQL Server, Mailtrap sandbox); do not remove them. Production values come from environment variables.
+- Startup applies EF migrations. If the Users table is empty it seeds `admin` / `manager` / `user` only when `Database:SeedDefaultUsers` is true (Development); elsewhere set `Database:InitialAdminPassword` to create the first admin.
+- `GeneralWebApi.IntegrationTests` needs external services: `TestContainer/` needs Docker, `LocalTests/` boots the real app with the Development config and writes to the local database, except `EndpointAuthorizationTests`, which needs nothing.
 
 Frontend (`GeneralWebApi/Frontend/general-frontend`):
 

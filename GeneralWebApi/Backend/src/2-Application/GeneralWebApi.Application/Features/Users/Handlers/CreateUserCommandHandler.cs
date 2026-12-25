@@ -16,7 +16,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, UserW
 
     public async Task<UserWithEmployeeDto> Handle(CreateUserCommand request, CancellationToken cancellationToken)
     {
-        return await _userService.CreateAsync(request.CreateUserRequest, cancellationToken);
+        return await _userService.CreateAsync(request.CreateUserRequest, request.CallerIsAdmin, cancellationToken);
     }
 }
 
