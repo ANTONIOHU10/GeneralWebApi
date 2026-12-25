@@ -87,7 +87,7 @@ public sealed class RabbitMqHealthService : IRabbitMqHealthService
                 Host = settings.Host,
                 Port = settings.Port,
                 ResponseTimeMs = sw.ElapsedMilliseconds,
-                Error = ex.Message,
+                Error = RabbitMqConnectionError.Describe(ex, settings),
                 Timestamp = DateTime.UtcNow,
             };
         }

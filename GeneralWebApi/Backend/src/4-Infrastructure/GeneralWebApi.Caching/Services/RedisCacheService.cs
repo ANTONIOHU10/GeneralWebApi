@@ -40,8 +40,7 @@ public class RedisCacheService : IRedisCacheService
         }
         catch (Exception ex)
         {
-            _logger?.LogError("Redis cache GetAsync failed for key {Key}: {Error}", key, ex.Message);
-            _isCacheAvailable = false;
+            HandleFailure(ex, "GetAsync", key);
             return default;
         }
     }
@@ -58,8 +57,7 @@ public class RedisCacheService : IRedisCacheService
         }
         catch (Exception ex)
         {
-            _logger?.LogError("Redis cache SetAsync failed for key {Key}: {Error}", key, ex.Message);
-            _isCacheAvailable = false;
+            HandleFailure(ex, "SetAsync", key);
         }
     }
 
@@ -74,8 +72,7 @@ public class RedisCacheService : IRedisCacheService
         }
         catch (Exception ex)
         {
-            _logger?.LogError("Redis cache RemoveAsync failed for key {Key}: {Error}", key, ex.Message);
-            _isCacheAvailable = false;
+            HandleFailure(ex, "RemoveAsync", key);
         }
     }
 
@@ -90,8 +87,7 @@ public class RedisCacheService : IRedisCacheService
         }
         catch (Exception ex)
         {
-            _logger?.LogError("Redis cache ExistsAsync failed for key {Key}: {Error}", key, ex.Message);
-            _isCacheAvailable = false;
+            HandleFailure(ex, "ExistsAsync", key);
             return false;
         }
     }
@@ -107,8 +103,7 @@ public class RedisCacheService : IRedisCacheService
         }
         catch (Exception ex)
         {
-            _logger?.LogError("Redis cache GetTimeToLiveAsync failed for key {Key}: {Error}", key, ex.Message);
-            _isCacheAvailable = false;
+            HandleFailure(ex, "GetTimeToLiveAsync", key);
             return null;
         }
     }
@@ -124,8 +119,7 @@ public class RedisCacheService : IRedisCacheService
         }
         catch (Exception ex)
         {
-            _logger?.LogError("Redis cache SetExpiryAsync failed for key {Key}: {Error}", key, ex.Message);
-            _isCacheAvailable = false;
+            HandleFailure(ex, "SetExpiryAsync", key);
             return false;
         }
     }
@@ -141,8 +135,7 @@ public class RedisCacheService : IRedisCacheService
         }
         catch (Exception ex)
         {
-            _logger?.LogError("Redis cache IncrementAsync failed for key {Key}: {Error}", key, ex.Message);
-            _isCacheAvailable = false;
+            HandleFailure(ex, "IncrementAsync", key);
             return 0;
         }
     }
@@ -158,8 +151,7 @@ public class RedisCacheService : IRedisCacheService
         }
         catch (Exception ex)
         {
-            _logger?.LogError("Redis cache IncrementAsync (double) failed for key {Key}: {Error}", key, ex.Message);
-            _isCacheAvailable = false;
+            HandleFailure(ex, "IncrementAsync", key);
             return 0;
         }
     }
@@ -187,13 +179,32 @@ public class RedisCacheService : IRedisCacheService
             // Simple ping to test connection
             await _database.PingAsync();
             _isCacheAvailable = true;
-            _logger?.LogInformation("Redis cache connection recovered successfully");
             return true;
         }
         catch (Exception ex)
         {
-            _logger?.LogError("Failed to recover Redis cache connection: {Error}", ex.Message);
+            // Callers report the outcome; the details are only useful when debugging
+            _isCacheAvailable = false;
+            _logger?.LogDebug(ex, "Redis ping failed");
             return false;
         }
+    }
+
+    /// <summary>
+    /// Stop using the cache for the rest of this scope and log the reason in one line
+    /// </summary>
+    private void HandleFailure(Exception ex, string operation, string key)
+    {
+        _isCacheAvailable = false;
+
+        if (ex is RedisConnectionException or RedisTimeoutException)
+        {
+            // The driver message is a long dump of connection internals, so keep it at Debug level
+            _logger?.LogWarning("Redis is unavailable, continuing without cache ({Operation} {Key})", operation, key);
+            _logger?.LogDebug(ex, "Redis {Operation} failed for key {Key}", operation, key);
+            return;
+        }
+
+        _logger?.LogError("Redis cache {Operation} failed for key {Key}: {Error}", operation, key, ex.Message);
     }
 }

@@ -3,6 +3,7 @@ using GeneralWebApi.Caching.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.DependencyInjection;
+using StackExchange.Redis;
 
 namespace GeneralWebApi.Caching.Services;
 
@@ -18,12 +19,17 @@ public class CacheHealthService : IHostedService, IDisposable
     private readonly Timer? _timer;
     private readonly TimeSpan _healthCheckInterval;
     private readonly TimeSpan _reconnectionInterval;
+    private readonly string _redisAddress;
+    private bool? _wasConnected;
 
-    public CacheHealthService(IServiceProvider serviceProvider, ILoggingService logger, IOptions<CacheFallbackSettings> settings)
+    public CacheHealthService(IServiceProvider serviceProvider, ILoggingService logger, IOptions<CacheFallbackSettings> settings, IOptions<RedisConfiguration> redisOptions)
     {
         _serviceProvider = serviceProvider;
         _logger = logger;
         _settings = settings.Value;
+        // Log only the address: the connection string may contain a password
+        _redisAddress = string.Join(", ", ConfigurationOptions.Parse(redisOptions.Value.ConnectionString!)
+            .EndPoints.Select(EndPointCollection.ToString));
         _healthCheckInterval = TimeSpan.FromMinutes(_settings.HealthCheckIntervalMinutes);
         _reconnectionInterval = TimeSpan.FromMinutes(_settings.ReconnectionIntervalMinutes);
 
@@ -38,7 +44,7 @@ public class CacheHealthService : IHostedService, IDisposable
     /// </summary>
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        _logger.LogInformation("Cache health monitoring service started");
+        _logger.LogDebug("Cache health monitoring service started");
         return Task.CompletedTask;
     }
 
@@ -47,13 +53,13 @@ public class CacheHealthService : IHostedService, IDisposable
     /// </summary>
     public Task StopAsync(CancellationToken cancellationToken)
     {
-        _logger.LogInformation("Cache health monitoring service stopped");
+        _logger.LogDebug("Cache health monitoring service stopped");
         _timer?.Change(Timeout.Infinite, 0);
         return Task.CompletedTask;
     }
 
     /// <summary>
-    /// Perform periodic health check and reconnection attempts
+    /// Ping Redis periodically and log only when the connection state changes
     /// </summary>
     private async void PerformHealthCheck(object? state)
     {
@@ -62,59 +68,31 @@ public class CacheHealthService : IHostedService, IDisposable
             using var scope = _serviceProvider.CreateScope();
             var cacheService = scope.ServiceProvider.GetRequiredService<IRedisCacheService>();
 
-            if (!cacheService.IsCacheAvailable())
-            {
-                _logger.LogWarning("Cache is not available, attempting to reconnect...");
+            var isConnected = await cacheService.TryRecoverCacheAsync();
+            if (isConnected == _wasConnected)
+                return;
 
-                var recoveryResult = await cacheService.TryRecoverCacheAsync();
-                if (recoveryResult)
-                {
-                    _logger.LogInformation("Cache connection recovered successfully");
-                }
-                else
-                {
-                    _logger.LogWarning("Failed to recover cache connection, will retry in {Interval}", _reconnectionInterval);
-                }
+            _wasConnected = isConnected;
+            if (isConnected)
+            {
+                _logger.LogInformation("Redis connected at {Address}", _redisAddress);
+                _timer?.Change(_healthCheckInterval, _healthCheckInterval);
             }
             else
             {
-                // Cache is available, perform a simple test
-                await TestCacheConnection(cacheService);
+                _logger.LogWarning(
+                    "Cannot connect to Redis at {Address}. Is it running? (docker compose up -d redis) The database is used instead; checking again every {Minutes} min.",
+                    _redisAddress, _reconnectionInterval.TotalMinutes);
+                _timer?.Change(_reconnectionInterval, _reconnectionInterval);
             }
+        }
+        catch (ObjectDisposedException)
+        {
+            // The application is shutting down
         }
         catch (Exception ex)
         {
             _logger.LogError("Error during cache health check: {Error}", ex.Message);
-        }
-    }
-
-    /// <summary>
-    /// Test cache connection with a simple operation
-    /// </summary>
-    private async Task TestCacheConnection(IRedisCacheService cacheService)
-    {
-        try
-        {
-            var testKey = $"health_check_{DateTime.UtcNow:yyyyMMddHHmmss}";
-            var testValue = "health_check_value";
-
-            // Test set operation
-            await cacheService.SetAsync(testKey, testValue, TimeSpan.FromMinutes(1));
-
-            // Test get operation
-            var retrievedValue = await cacheService.GetAsync<string>(testKey);
-
-            // Test remove operation
-            await cacheService.RemoveAsync(testKey);
-
-            if (retrievedValue != testValue)
-            {
-                _logger.LogWarning("Cache test failed: retrieved value does not match expected value");
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError("Cache connection test failed: {Error}", ex.Message);
         }
     }
 

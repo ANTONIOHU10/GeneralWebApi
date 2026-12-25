@@ -27,6 +27,8 @@ public static class ServiceCollectionExtensions
 
         if (settings.Enabled)
         {
+            services.AddReceiveEndpointObserver<RabbitMqConnectionObserver>();
+
             services.AddMassTransit(x =>
             {
                 x.AddConsumer<SendPasswordResetEmailConsumer>();

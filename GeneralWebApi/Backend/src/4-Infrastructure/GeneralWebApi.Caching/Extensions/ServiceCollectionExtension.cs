@@ -14,9 +14,10 @@ public static class ServiceCollectionExtension
         // Register cache fallback configuration
         services.Configure<CacheFallbackSettings>(configuration.GetSection(CacheFallbackSettings.SectionName));
         services.Configure<HealthCheckSettings>(configuration.GetSection(HealthCheckSettings.SectionName));
+        services.Configure<RedisConfiguration>(configuration.GetSection(RedisConfiguration.SectionName));
 
         // add the binder package, and get the appsettings.json configuration
-        var redisConfiguration = configuration.GetSection("Redis").Get<RedisConfiguration>() ?? throw new InvalidOperationException("Redis configuration is not set");
+        var redisConfiguration = configuration.GetSection(RedisConfiguration.SectionName).Get<RedisConfiguration>() ?? throw new InvalidOperationException("Redis configuration is not set");
 
         // setting ASP.NET Core Redis Cache
         services.AddStackExchangeRedisCache(options =>

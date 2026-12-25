@@ -298,6 +298,7 @@ public class HealthController : ControllerBase
                     Status = testPassed ? "Healthy" : "Unhealthy",
                     Available = testPassed,
                     TestResult = testPassed ? "Passed" : "Failed",
+                    Error = testPassed ? null : "Cannot read from or write to Redis. Is it running? (docker compose up -d redis)",
                     Performance = new
                     {
                         SetOperationMs = setTime,
