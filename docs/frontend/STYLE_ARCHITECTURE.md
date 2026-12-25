@@ -46,9 +46,8 @@ src/styles/
 │   ├── _status.scss            # 状态指示器
 │   ├── _layout.scss            # 布局组件
 │   └── _component-guidelines.scss # 组件开发指南
-├── utilities/                   # ⚡ 工具类
-│   └── _utilities.scss         # 通用工具类
-└── STYLE_ARCHITECTURE.md       # 📖 本文档
+└── utilities/                   # ⚡ 工具类
+    └── _utilities.scss         # 通用工具类
 ```
 
 ---

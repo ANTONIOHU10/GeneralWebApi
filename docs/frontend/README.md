@@ -467,6 +467,17 @@ html {
 
 ---
 
+## 🧭 Which Service to Use
+
+- **ActionService**: direct HTTP operations that need confirmation, loading and notifications.
+- **OperationNotificationService**: operations run through NgRx facades (`operationInProgress$`). Set `autoShowLoading: false` when combining it with `ActionService`.
+- **DialogService**: standalone confirmation dialogs; returns an Observable.
+- **LoadingService**: manual global loading state.
+
+For pages, use `app-base-private-page-container` for the layout and `BaseAsyncStateComponent` for loading, error and empty states.
+
+---
+
 ## 🧪 Testing Strategy
 
 ### Testing Framework (Planned)

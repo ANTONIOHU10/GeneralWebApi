@@ -344,6 +344,13 @@ A comprehensive, modern .NET Web API project built with enterprise-grade archite
 
 ---
 
+## 📐 Conventions
+
+- **Error responses**: in `ApiResponse<T>`, `error` is a short classification for logs and developers, and `message` is the detailed text shown to users. The frontend displays `message` first and falls back to `error`.
+- **Email**: set `Email:Enabled` to `false` to run without SMTP. For development, use a Mailtrap inbox and keep the credentials out of the repository.
+
+---
+
 ## 🧪 Testing Strategy
 
 ### Test Types

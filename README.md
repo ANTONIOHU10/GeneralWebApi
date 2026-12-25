@@ -152,32 +152,33 @@ ng serve
 ## Project Structure
 
 ```
-GeneralWebApi/
-├── Backend/              # .NET Web API
-│   ├── src/
-│   │   ├── 1-Presentation/    # API controllers
-│   │   ├── 2-Application/     # Business logic
-│   │   ├── 3-Domain/          # Domain models
-│   │   ├── 4-Infrastructure/  # Data access & services
-│   │   └── 5-Shared/          # Shared utilities
-│   └── docs/                  # Backend documentation
-├── Frontend/            # Angular application
-│   └── general-frontend/
-│       ├── src/
-│       │   ├── app/           # Application code
-│       │   ├── assets/        # Static assets
-│       │   └── styles/        # Global styles
-│       └── docs/              # Frontend documentation
-├── Preview/             # Project screenshots
-└── docker-compose.yml   # Docker configuration
+.
+├── GeneralWebApi/
+│   ├── Backend/                   # .NET Web API
+│   │   └── src/
+│   │       ├── 1-Presentation/    # API controllers
+│   │       ├── 2-Application/     # Business logic
+│   │       ├── 3-Domain/          # Domain models
+│   │       ├── 4-Infrastructure/  # Data access & services
+│   │       └── 5-Shared/          # Shared utilities
+│   ├── Frontend/                  # Angular application
+│   │   └── general-frontend/
+│   │       └── src/
+│   │           ├── app/           # Application code
+│   │           ├── assets/        # Static assets
+│   │           └── styles/        # Global styles
+│   └── Preview/                   # Project screenshots
+├── docs/                          # All documentation (backend/, frontend/)
+└── docker-compose.yml             # Docker configuration
 ```
 
 ##  Documentation
 
-- [Backend Documentation](./GeneralWebApi/Backend/README.md)
-- [Frontend Documentation](./GeneralWebApi/Frontend/README.md)
-- [API Documentation](./GeneralWebApi/Backend/docs/API_Documentation.md)
-- [Deployment Guide](./GeneralWebApi/Backend/docs/Deployment_Guide.md)
+- [Documentation Index](./docs/README.md)
+- [Backend Documentation](./docs/backend/README.md)
+- [Frontend Documentation](./docs/frontend/README.md)
+- [API Documentation](./docs/backend/API_Documentation.md)
+- [Deployment Guide](./docs/backend/Deployment_Guide.md)
 
 ## Development
 

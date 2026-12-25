@@ -1,0 +1,65 @@
+# GeneralWebApi
+
+HR / contract management system: .NET 9 Web API + Angular 19 SPA, SQL Server, Redis, RabbitMQ.
+The code lives in the nested `GeneralWebApi/` folder; all paths below are relative to the repo root.
+
+## Commands
+
+Backend (`GeneralWebApi/Backend`):
+
+```bash
+dotnet build GeneralWebApi.sln
+dotnet test src/test/GeneralWebApi.UnitTests
+dotnet run --project src/1-Presentation/GeneralWebApi.WebApi/GeneralWebApi.csproj --launch-profile https
+dotnet ef migrations add <Name> --project src/4-Infrastructure/GeneralWebApi.Integration --startup-project src/1-Presentation/GeneralWebApi.WebApi
+```
+
+- Use the `https` profile (https://localhost:7297, Scalar UI at `/scalar/v1`). It is the only one that sets `JWT_SECRET`, and the frontend proxy targets it.
+- Needs SQL Server on `localhost:1433`, which is NOT in `docker-compose.yml` (that only has Redis and RabbitMQ).
+- Startup applies EF migrations and seeds default users when the Users table is empty.
+- `GeneralWebApi.IntegrationTests` needs external services: `TestContainer/` needs Docker, `LocalTests/` boots the real app with the Development config.
+
+Frontend (`GeneralWebApi/Frontend/general-frontend`):
+
+```bash
+npm start          # http://localhost:4200, proxies /api and /app-config to :7297
+npm run build
+npm run lint
+npm run format
+```
+
+There are no frontend tests.
+
+## Backend layout (`GeneralWebApi/Backend/src`)
+
+- `1-Presentation`: `GeneralWebApi.WebApi` (controllers, middleware, `Program.cs`), `GeneralWebApi.Contracts` (auth requests/responses, validators, `ApiResponse<T>`)
+- `2-Application`: `Features/<Entity>` (MediatR commands, queries, handlers), `Services`, DTOs, AutoMapper mappings
+- `3-Domain`: entities, enums, constants
+- `4-Infrastructure`: `Integration` (EF Core DbContext, configurations, repositories, migrations, seeds), `Identity` (JWT, API key), `Caching` (Redis), `Email`, `GeneralWebApiMessaging` (MassTransit), `Scheduler`, `FileOperation`, `HttpClient`, `Logging` (Serilog)
+- `5-Shared`: common helpers
+
+Typical request flow: controller -> MediatR handler -> application service -> repository -> `ApplicationDbContext`.
+
+Things to know:
+
+- Application references Integration directly, so this is not strict Clean Architecture.
+- There are two `UserService` classes: `GeneralWebApi.Identity` (login, tokens, passwords) and `GeneralWebApi.Application` (user CRUD).
+- Deletes are soft (`IsDeleted`), with no global query filter. In repositories, query through `GetActiveEntities()` / `GetActiveAndEnabledEntities()`. The base `GetAllAsync` and `GetByIdAsync` include deleted rows unless overridden.
+- Every repository write calls `SaveChangesAsync` itself; there is no unit of work.
+- Role policies: `AdminOnly`, `ManagerOrAdmin`, `UserOrAdmin` (excludes Manager), `AllRoles`.
+- Responses are wrapped in `ApiResponse<T>`.
+
+## Frontend layout (`GeneralWebApi/Frontend/general-frontend/src/app`)
+
+- `core` (HTTP services, interceptors, guards, runtime config), `Shared/components/base` (in-house `app-base-*` UI kit), `features/<entity>`, `layout`, `contracts` (API models)
+- NgRx (`store/`) covers only employee, department and position, through facades. Other features call services directly.
+- Services extend `BaseHttpService`, which unwraps `ApiResponse<T>` to `T`.
+- The API base URL is loaded at startup from `/app-config`, falling back to `environments/*`.
+- Path aliases (`@core`, `@features`, ...) are in `tsconfig.json`. UI strings are in `src/assets/i18n`.
+
+## Conventions
+
+- Commit messages: `Feat: ...`, `Fix: ...`
+- Code comments are in English.
+- All documentation lives in the root `docs/` (index: `docs/README.md`). Keep it small: update an existing doc instead of adding one, and do not write per-change, migration or debugging docs.
+- `docs/ROADMAP.md` lists unfinished features. Overview docs may overstate what exists; check the code.
