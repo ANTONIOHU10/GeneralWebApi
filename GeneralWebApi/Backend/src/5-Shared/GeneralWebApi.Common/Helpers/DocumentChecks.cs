@@ -11,22 +11,20 @@ public class DocumentChecks : IDocumentChecks
     private static long _maxFileSize;
     private readonly ILogger _logger;
 
-    // TODO: add more file signature and understand if its necessary
+    // Every extension in DocumentCheck:PermittedExtensions needs an entry here, or its uploads are refused
     private static readonly Dictionary<string, List<byte[]>> _fileSignature =
         new Dictionary<string, List<byte[]>>
     {
         { ".jpeg", new List<byte[]>
             {
-                new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 },
-                new byte[] { 0xFF, 0xD8, 0xFF, 0xE2 },
-                new byte[] { 0xFF, 0xD8, 0xFF, 0xE3 },
+                // The fourth byte varies (E0 = JFIF, E1 = Exif phone photos, DB = raw, ...)
+                new byte[] { 0xFF, 0xD8, 0xFF },
             }
         },
         { ".jpg", new List<byte[]>
             {
-                new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 },
-                new byte[] { 0xFF, 0xD8, 0xFF, 0xE2 },
-                new byte[] { 0xFF, 0xD8, 0xFF, 0xE3 },
+                // The fourth byte varies (E0 = JFIF, E1 = Exif phone photos, DB = raw, ...)
+                new byte[] { 0xFF, 0xD8, 0xFF },
             }
         },
         { ".png", new List<byte[]>

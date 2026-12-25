@@ -1,5 +1,7 @@
 using System.Text;
 using GeneralWebApi.Controllers.Base;
+using GeneralWebApi.Middleware;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GeneralWebApi.Controllers.v1;
@@ -7,7 +9,8 @@ namespace GeneralWebApi.Controllers.v1;
 [ApiController]
 [Route("api/v1/[controller]")]
 [ApiVersion("1.0")]
-
+[DevelopmentOnly]
+[AllowAnonymous] // Checks its own Basic credentials
 public class TestExternalApiController : ControllerBase
 {
     [HttpGet("user-info")]

@@ -5,10 +5,16 @@ using GeneralWebApi.Controllers.Base;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.DTOs.Education;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GeneralWebApi.Controllers.Business;
 
+/// <summary>
+/// Controller for managing employee education records
+/// Requires appropriate authorization for different operations
+/// </summary>
+[Authorize] // Require authentication for all endpoints
 public class EducationsController : BaseController
 {
     private readonly IMediator _mediator;
@@ -19,6 +25,7 @@ public class EducationsController : BaseController
     }
 
     [HttpGet]
+    [Authorize(Policy = "AllRoles")] // All authenticated users can view education records
     public async Task<ActionResult<ApiResponse<PagedResult<EducationListDto>>>> GetEducations([FromQuery] EducationSearchDto searchDto)
     {
         return await ValidateAndExecuteAsync(searchDto, async (validatedDto) =>
@@ -30,6 +37,7 @@ public class EducationsController : BaseController
     }
 
     [HttpGet("{id}")]
+    [Authorize(Policy = "AllRoles")] // All authenticated users can view education records
     public async Task<ActionResult<ApiResponse<EducationDto>>> GetEducation(int id)
     {
         return await ValidateAndExecuteAsync(id, async (validatedId) =>
@@ -41,6 +49,7 @@ public class EducationsController : BaseController
     }
 
     [HttpPost]
+    [Authorize(Policy = "ManagerOrAdmin")] // Only managers and admins can create education records
     public async Task<ActionResult<ApiResponse<EducationDto>>> CreateEducation([FromBody] CreateEducationDto createDto)
     {
         return await ValidateAndExecuteAsync(createDto, async (validatedDto) =>
@@ -53,6 +62,7 @@ public class EducationsController : BaseController
     }
 
     [HttpPut("{id}")]
+    [Authorize(Policy = "ManagerOrAdmin")] // Only managers and admins can update education records
     public async Task<ActionResult<ApiResponse<EducationDto>>> UpdateEducation([FromBody] UpdateEducationDto updateDto)
     {
         return await ValidateAndExecuteAsync(updateDto, async (validatedDto) =>
@@ -64,6 +74,7 @@ public class EducationsController : BaseController
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Policy = "AdminOnly")] // Only admins can delete education records
     public async Task<ActionResult<ApiResponse<EducationDto>>> DeleteEducation(int id)
     {
         return await ValidateAndExecuteAsync(id, async (validatedId) =>
@@ -75,6 +86,7 @@ public class EducationsController : BaseController
     }
 
     [HttpGet("employee/{employeeId}")]
+    [Authorize(Policy = "AllRoles")] // All authenticated users can view education records
     public async Task<ActionResult<ApiResponse<IEnumerable<EducationListDto>>>> GetEducationsByEmployee(int employeeId)
     {
         return await ValidateAndExecuteAsync(employeeId, async (validatedId) =>

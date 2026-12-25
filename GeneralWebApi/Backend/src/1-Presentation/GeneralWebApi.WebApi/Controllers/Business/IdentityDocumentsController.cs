@@ -5,10 +5,16 @@ using GeneralWebApi.Controllers.Base;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.DTOs.IdentityDocument;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GeneralWebApi.Controllers.Business;
 
+/// <summary>
+/// Controller for managing employee identity documents (personal data)
+/// Requires appropriate authorization for different operations
+/// </summary>
+[Authorize] // Require authentication for all endpoints
 public class IdentityDocumentsController : BaseController
 {
     private readonly IMediator _mediator;
@@ -19,6 +25,7 @@ public class IdentityDocumentsController : BaseController
     }
 
     [HttpGet]
+    [Authorize(Policy = "ManagerOrAdmin")] // Only managers and admins can view identity documents
     public async Task<ActionResult<ApiResponse<PagedResult<IdentityDocumentListDto>>>> GetIdentityDocuments([FromQuery] IdentityDocumentSearchDto searchDto)
     {
         return await ValidateAndExecuteAsync(searchDto, async (validatedDto) =>
@@ -30,6 +37,7 @@ public class IdentityDocumentsController : BaseController
     }
 
     [HttpGet("{id}")]
+    [Authorize(Policy = "ManagerOrAdmin")] // Only managers and admins can view identity documents
     public async Task<ActionResult<ApiResponse<IdentityDocumentDto>>> GetIdentityDocument(int id)
     {
         return await ValidateAndExecuteAsync(id, async (validatedId) =>
@@ -41,6 +49,7 @@ public class IdentityDocumentsController : BaseController
     }
 
     [HttpPost]
+    [Authorize(Policy = "ManagerOrAdmin")] // Only managers and admins can create identity documents
     public async Task<ActionResult<ApiResponse<IdentityDocumentDto>>> CreateIdentityDocument([FromBody] CreateIdentityDocumentDto createDto)
     {
         return await ValidateAndExecuteAsync(createDto, async (validatedDto) =>
@@ -53,6 +62,7 @@ public class IdentityDocumentsController : BaseController
     }
 
     [HttpPut("{id}")]
+    [Authorize(Policy = "ManagerOrAdmin")] // Only managers and admins can update identity documents
     public async Task<ActionResult<ApiResponse<IdentityDocumentDto>>> UpdateIdentityDocument([FromBody] UpdateIdentityDocumentDto updateDto)
     {
         return await ValidateAndExecuteAsync(updateDto, async (validatedDto) =>
@@ -64,6 +74,7 @@ public class IdentityDocumentsController : BaseController
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Policy = "AdminOnly")] // Only admins can delete identity documents
     public async Task<ActionResult<ApiResponse<IdentityDocumentDto>>> DeleteIdentityDocument(int id)
     {
         return await ValidateAndExecuteAsync(id, async (validatedId) =>
@@ -75,6 +86,7 @@ public class IdentityDocumentsController : BaseController
     }
 
     [HttpGet("employee/{employeeId}")]
+    [Authorize(Policy = "ManagerOrAdmin")] // Only managers and admins can view identity documents
     public async Task<ActionResult<ApiResponse<IEnumerable<IdentityDocumentListDto>>>> GetIdentityDocumentsByEmployee(int employeeId)
     {
         return await ValidateAndExecuteAsync(employeeId, async (validatedId) =>
@@ -86,6 +98,7 @@ public class IdentityDocumentsController : BaseController
     }
 
     [HttpGet("expiring")]
+    [Authorize(Policy = "ManagerOrAdmin")] // Only managers and admins can view identity documents
     public async Task<ActionResult<ApiResponse<IEnumerable<IdentityDocumentListDto>>>> GetExpiringIdentityDocuments([FromQuery] int daysFromNow = 30)
     {
         return await ValidateAndExecuteAsync(daysFromNow, async (validatedDays) =>
@@ -97,6 +110,7 @@ public class IdentityDocumentsController : BaseController
     }
 
     [HttpGet("expired")]
+    [Authorize(Policy = "ManagerOrAdmin")] // Only managers and admins can view identity documents
     public async Task<ActionResult<ApiResponse<IEnumerable<IdentityDocumentListDto>>>> GetExpiredIdentityDocuments()
     {
         return await ValidateAndExecuteAsync(new object(), async (_) =>

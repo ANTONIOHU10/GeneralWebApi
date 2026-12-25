@@ -5,7 +5,10 @@ using System.Security.Claims;
 using FluentAssertions;
 using GeneralWebApi.Identity.Services;
 using GeneralWebApi.IntegrationTests.Infrastructure;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -85,6 +88,16 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("PUT", "/api/v1/externalapi/1")]
     [InlineData("DELETE", "/api/v1/externalapi/1")]
     [InlineData("PUT", "/api/v1/contracts/approvals/1/reject")]
+    [InlineData("GET", "/api/v1/identitydocuments")]
+    [InlineData("GET", "/api/v1/identitydocuments/employee/1")]
+    [InlineData("POST", "/api/v1/identitydocuments")]
+    [InlineData("DELETE", "/api/v1/identitydocuments/1")]
+    [InlineData("GET", "/api/v1/educations")]
+    [InlineData("PUT", "/api/v1/educations/1")]
+    [InlineData("DELETE", "/api/v1/educations/1")]
+    [InlineData("GET", "/api/v1/positions")]
+    [InlineData("POST", "/api/v1/positions")]
+    [InlineData("DELETE", "/api/v1/positions/1")]
     public async Task Anonymous_IsUnauthorized(string method, string path)
     {
         (await SendAsync(method, path, role: null)).Should().Be(HttpStatusCode.Unauthorized);
@@ -97,6 +110,12 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("DELETE", "/api/v1/document/files/1", "Manager")]
     [InlineData("GET", "/api/v1/externalapi", "Manager")]
     [InlineData("POST", "/api/v1/contracts/1/submit-approval", "User")]
+    [InlineData("GET", "/api/v1/identitydocuments", "User")]
+    [InlineData("DELETE", "/api/v1/identitydocuments/1", "Manager")]
+    [InlineData("POST", "/api/v1/educations", "User")]
+    [InlineData("DELETE", "/api/v1/educations/1", "Manager")]
+    [InlineData("POST", "/api/v1/positions", "User")]
+    [InlineData("DELETE", "/api/v1/positions/1", "Manager")]
     public async Task InsufficientRole_IsForbidden(string method, string path, string role)
     {
         (await SendAsync(method, path, role)).Should().Be(HttpStatusCode.Forbidden);
@@ -109,10 +128,59 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("GET", "/api/v1/auth/me", "Manager")]
     [InlineData("POST", "/api/v1/auth/logout", "Manager")]
     [InlineData("PUT", "/api/v1/auth/update-password", "Manager")]
+    [InlineData("GET", "/api/v1/identitydocuments/1", "Manager")]
+    [InlineData("GET", "/api/v1/educations/1", "User")]
+    [InlineData("GET", "/api/v1/positions/1", "User")]
     public async Task SufficientRole_PassesAuthorization(string method, string path, string role)
     {
         (await SendAsync(method, path, role)).Should()
             .NotBe(HttpStatusCode.Unauthorized).And.NotBe(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public void EveryController_RequiresLoginOrAllowsAnonymousExplicitly()
+    {
+        var unprotected = _factory.Services.GetRequiredService<EndpointDataSource>().Endpoints
+            .Where(e => e.Metadata.GetMetadata<ControllerActionDescriptor>() != null)
+            .Where(e => e.Metadata.GetMetadata<IAuthorizeData>() == null && e.Metadata.GetMetadata<IAllowAnonymous>() == null)
+            .Select(e => e.DisplayName);
+
+        unprotected.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("Development", HttpStatusCode.OK)]
+    [InlineData("Production", HttpStatusCode.NotFound)]
+    public async Task TestEndpoints_ExistOnlyInDevelopment(string environment, HttpStatusCode expected)
+    {
+        using var factory = _factory.WithWebHostBuilder(builder => builder.UseEnvironment(environment));
+        using var client = factory.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
+
+        (await client.GetAsync("/api/v1/test/test")).StatusCode.Should().Be(expected);
+
+        var userInfo = (await client.GetAsync("/api/v1/testexternalapi/user-info")).StatusCode;
+        (userInfo == HttpStatusCode.NotFound).Should().Be(environment == "Production");
+    }
+
+    [Theory]
+    [InlineData("upload")]
+    [InlineData("streamUpload")]
+    public async Task Upload_WithDisguisedFile_IsBadRequest(string action)
+    {
+        using var client = _factory.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
+        using var scope = _factory.Services.CreateScope();
+        var token = scope.ServiceProvider.GetRequiredService<IJwtService>().GenerateAccessToken(
+            [new Claim(ClaimTypes.NameIdentifier, "42"), new Claim(ClaimTypes.Role, "User")]);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        using var form = new MultipartFormDataContent
+        {
+            { new StringContent("<script>alert(1)</script>"), "file", "photo.png" }
+        };
+        var response = await client.PostAsync($"/api/v1/document/{action}", form);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.Content.ReadAsStringAsync()).Should().Contain("does not match its extension");
     }
 
     [Fact]

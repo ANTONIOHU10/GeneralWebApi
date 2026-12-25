@@ -21,7 +21,7 @@ public class UserRepository : BaseRepository<User>, IUserRepository
     {
         try
         {
-            var user = await _dbSet.FirstOrDefaultAsync(u => u.Name == username, cancellationToken);
+            var user = await GetActiveEntities().FirstOrDefaultAsync(u => u.Name == username, cancellationToken);
             if (user == null)
             {
                 _logger.LogWarning(LogTemplates.Repository.UserNotFound, username);
@@ -93,7 +93,7 @@ public class UserRepository : BaseRepository<User>, IUserRepository
     {
         try
         {
-            var user = await _dbSet.FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
+            var user = await GetActiveEntities().FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
             if (user == null)
             {
                 _logger.LogWarning(LogTemplates.Repository.UserNotFound, email);
@@ -112,7 +112,7 @@ public class UserRepository : BaseRepository<User>, IUserRepository
     {
         try
         {
-            var user = await _dbSet.FirstOrDefaultAsync(u => u.Name == name, cancellationToken);
+            var user = await GetActiveEntities().FirstOrDefaultAsync(u => u.Name == name, cancellationToken);
             if (user == null)
             {
                 _logger.LogWarning(LogTemplates.Repository.UserNotFound, name);
@@ -135,7 +135,7 @@ public class UserRepository : BaseRepository<User>, IUserRepository
     {
         try
         {
-            return await _dbSet
+            return await GetActiveEntities()
                 .Where(u => u.Id == userId)
                 .Include(u => u.Employee)
                 .ThenInclude(e => e.Department)
@@ -175,7 +175,7 @@ public class UserRepository : BaseRepository<User>, IUserRepository
     {
         try
         {
-            return await _dbSet
+            return await GetActiveEntities()
                 .Include(u => u.Employee)
                 .ThenInclude(e => e.Department)
                 .Include(u => u.Employee)

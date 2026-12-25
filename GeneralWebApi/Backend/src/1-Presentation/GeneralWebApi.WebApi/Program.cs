@@ -187,7 +187,8 @@ app.UseCustomAuthentication();
 // Add audit middleware to log CREATE, UPDATE, DELETE operations
 // Must be after authentication so we can get user information
 app.UseMiddleware<AuditMiddleware>();
-app.MapControllers();
+// Endpoints without an explicit [Authorize] or [AllowAnonymous] still require a login
+app.MapControllers().RequireAuthorization();
 
 // Runtime frontend config (served before SPA fallback).
 // Override via environment variable: Frontend__ApiUrl

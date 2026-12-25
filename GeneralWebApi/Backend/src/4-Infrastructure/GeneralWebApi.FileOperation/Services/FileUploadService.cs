@@ -149,17 +149,8 @@ public class FileUploadService : IFileUploadService
 
                 // Read file header to validate signature
                 var headerBuffer = new byte[1024];
-                var bytesRead = await section.Body.ReadAsync(headerBuffer, cancellationToken);
-
-                // TODO: disable it temporarily
-                // if (fileExtension != null)
-                // {
-                //     ValidateFileSignature(new MemoryStream(headerBuffer, 0, bytesRead), fileExtension);
-                // }
-                // else
-                // {
-                //     throw new InvalidOperationException("Invalid file extension");
-                // }
+                var bytesRead = await section.Body.ReadAtLeastAsync(headerBuffer, headerBuffer.Length, throwOnEndOfStream: false, cancellationToken);
+                ValidateFileSignature(new MemoryStream(headerBuffer, 0, bytesRead), fileExtension);
 
                 // Determine file category and generate unique name (same as UploadFileAsync)
                 var fileCategory = _fileStorageService.GetFileCategory(GetContentTypeFromExtension(fileExtension));
@@ -265,6 +256,9 @@ public class FileUploadService : IFileUploadService
             throw new FileNotFoundException($"File with ID {fileId} not found");
         }
 
+        // Validate before the old file is deleted
+        ValidateFile(newFile);
+
         // Delete old file from local storage
         if (!string.IsNullOrEmpty(existingFile.FilePath))
         {
@@ -319,8 +313,8 @@ public class FileUploadService : IFileUploadService
         ValidateFileExtension(fileExtension);
         ValidateFileSize(file.Length);
 
-        // TODO: disable it temporarily
-        //ValidateFileSignature(file.OpenReadStream(), fileExtension);
+        using var fileStream = file.OpenReadStream();
+        ValidateFileSignature(fileStream, fileExtension);
     }
 
     private void ValidateFileName(string? fileName)
@@ -337,6 +331,11 @@ public class FileUploadService : IFileUploadService
         {
             throw new InvalidOperationException("Invalid file extension");
         }
+
+        if (!_documentCheckService.IsValidExtension(fileExtension))
+        {
+            throw new InvalidOperationException($"File type {fileExtension} is not allowed");
+        }
     }
 
     private void ValidateFileSize(long fileSize)
@@ -351,7 +350,7 @@ public class FileUploadService : IFileUploadService
     {
         if (!_documentCheckService.IsValidTypeSignature(fileStream, fileExtension))
         {
-            throw new InvalidOperationException("Invalid file type signature");
+            throw new InvalidOperationException($"The file content does not match its extension {fileExtension}");
         }
     }
 

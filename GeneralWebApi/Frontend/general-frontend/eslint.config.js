@@ -43,7 +43,7 @@ module.exports = tseslint.config(
       "prefer-const": "error",
       "eol-last": "off", // Disable file ending newline requirement (handled by Prettier)
       // Prettier integration - disable conflicting rules
-      ...prettierConfig,
+      ...prettierConfig.rules,
     },
   },
   {

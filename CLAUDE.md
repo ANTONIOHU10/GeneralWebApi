@@ -48,6 +48,7 @@ Things to know:
 - Deletes are soft (`IsDeleted`), with no global query filter. In repositories, query through `GetActiveEntities()` / `GetActiveAndEnabledEntities()`. The base `GetAllAsync` and `GetByIdAsync` include deleted rows unless overridden.
 - Every repository write calls `SaveChangesAsync` itself; there is no unit of work.
 - Role policies: `AdminOnly`, `ManagerOrAdmin`, `UserOrAdmin` (excludes Manager), `AllRoles`.
+- Controllers require login by default (`MapControllers().RequireAuthorization()`); public endpoints need `[AllowAnonymous]`, test-only ones `[DevelopmentOnly]`.
 - Responses are wrapped in `ApiResponse<T>`.
 
 ## Frontend layout (`GeneralWebApi/Frontend/general-frontend/src/app`)
