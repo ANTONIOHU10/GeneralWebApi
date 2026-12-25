@@ -61,6 +61,8 @@ public class RolePermissionRepository : IRolePermissionRepository
 
     public async Task<RolePermission> CreateAsync(RolePermission rolePermission)
     {
+        rolePermission.CreatedAt = DateTime.UtcNow;
+        rolePermission.UpdatedAt = DateTime.UtcNow;
         _context.RolePermissions.Add(rolePermission);
         await _context.SaveChangesAsync();
         return rolePermission;
@@ -68,6 +70,7 @@ public class RolePermissionRepository : IRolePermissionRepository
 
     public async Task<RolePermission> UpdateAsync(RolePermission rolePermission)
     {
+        rolePermission.UpdatedAt = DateTime.UtcNow;
         _context.RolePermissions.Update(rolePermission);
         await _context.SaveChangesAsync();
         return rolePermission;

@@ -52,6 +52,8 @@ public class PermissionRepository : IPermissionRepository
 
     public async Task<Permission> CreateAsync(Permission permission)
     {
+        permission.CreatedAt = DateTime.UtcNow;
+        permission.UpdatedAt = DateTime.UtcNow;
         _context.Permissions.Add(permission);
         await _context.SaveChangesAsync();
         return permission;
@@ -59,6 +61,7 @@ public class PermissionRepository : IPermissionRepository
 
     public async Task<Permission> UpdateAsync(Permission permission)
     {
+        permission.UpdatedAt = DateTime.UtcNow;
         _context.Permissions.Update(permission);
         await _context.SaveChangesAsync();
         return permission;

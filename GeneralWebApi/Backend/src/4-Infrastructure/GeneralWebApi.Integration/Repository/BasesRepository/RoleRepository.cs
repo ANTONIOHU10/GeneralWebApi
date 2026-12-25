@@ -56,6 +56,8 @@ public class RoleRepository : IRoleRepository
 
     public async Task<Role> CreateAsync(Role role)
     {
+        role.CreatedAt = DateTime.UtcNow;
+        role.UpdatedAt = DateTime.UtcNow;
         _context.Roles.Add(role);
         await _context.SaveChangesAsync();
         return role;
@@ -63,6 +65,7 @@ public class RoleRepository : IRoleRepository
 
     public async Task<Role> UpdateAsync(Role role)
     {
+        role.UpdatedAt = DateTime.UtcNow;
         _context.Roles.Update(role);
         await _context.SaveChangesAsync();
         return role;

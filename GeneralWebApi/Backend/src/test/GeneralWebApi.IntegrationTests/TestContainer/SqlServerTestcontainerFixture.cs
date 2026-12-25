@@ -39,6 +39,7 @@ public sealed class SqlServerTestcontainerFixture : IAsyncLifetime
 
         // if you are using Migrations in Program, you can directly:
         await db.Database.MigrateAsync();
+        await PermissionSeedData.SeedAsync(db);
         await UserSeeder.SeedAsync(db);
 
         // if the seed is done in OnModelCreating or Migration, this step is enough.

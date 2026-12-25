@@ -70,10 +70,8 @@ export class RoleService extends BaseHttpService {
    * @returns Observable of roles list
    */
   getRoles(search?: RoleSearch): Observable<RoleList[]> {
-    return this.get<RoleList[]>(
-      this.endpoint,
-      search as Record<string, unknown> | undefined
-    );
+    // The response has no total count and the backend default is only 10 rows, so ask for all of them
+    return this.get<RoleList[]>(this.endpoint, { pageSize: 1000, ...search });
   }
 
   /**

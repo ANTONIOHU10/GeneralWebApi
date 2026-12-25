@@ -1,4 +1,6 @@
 using GeneralWebApi.Domain.Entities.Permissions;
+using GeneralWebApi.Integration.Context;
+using Microsoft.EntityFrameworkCore;
 
 namespace GeneralWebApi.Integration.Seeds;
 
@@ -7,6 +9,38 @@ namespace GeneralWebApi.Integration.Seeds;
 /// </summary>
 public static class PermissionSeedData
 {
+    /// <summary>
+    /// Adds the initial permissions that don't exist yet.
+    /// Both the name and the resource + action pair are unique in the database.
+    /// </summary>
+    /// <param name="dbContext">Database context</param>
+    /// <returns>Task representing the async operation</returns>
+    public static async Task SeedAsync(ApplicationDbContext dbContext)
+    {
+        var existing = await dbContext.Permissions
+            .Select(p => new { p.Name, p.Resource, p.Action })
+            .ToListAsync();
+        var names = existing.Select(p => p.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var actions = existing.Select(p => $"{p.Resource}.{p.Action}").ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var missing = GetInitialPermissions()
+            .Where(p => !names.Contains(p.Name) && !actions.Contains($"{p.Resource}.{p.Action}"))
+            .ToList();
+        if (missing.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var permission in missing)
+        {
+            permission.CreatedAt = DateTime.UtcNow;
+            permission.CreatedBy = "System";
+        }
+
+        await dbContext.Permissions.AddRangeAsync(missing);
+        await dbContext.SaveChangesAsync();
+    }
+
     /// <summary>
     /// Get initial permissions
     /// </summary>

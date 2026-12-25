@@ -61,6 +61,8 @@ public class EmployeeRoleRepository : IEmployeeRoleRepository
 
     public async Task<EmployeeRole> CreateAsync(EmployeeRole employeeRole)
     {
+        employeeRole.CreatedAt = DateTime.UtcNow;
+        employeeRole.UpdatedAt = DateTime.UtcNow;
         _context.EmployeeRoles.Add(employeeRole);
         await _context.SaveChangesAsync();
         return employeeRole;
@@ -68,6 +70,7 @@ public class EmployeeRoleRepository : IEmployeeRoleRepository
 
     public async Task<EmployeeRole> UpdateAsync(EmployeeRole employeeRole)
     {
+        employeeRole.UpdatedAt = DateTime.UtcNow;
         _context.EmployeeRoles.Update(employeeRole);
         await _context.SaveChangesAsync();
         return employeeRole;

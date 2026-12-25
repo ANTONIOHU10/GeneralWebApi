@@ -438,6 +438,11 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
       console.log(' 🔥 serverSidePagination', this.paginatedData);
     } else {
       // ❌ 前端分页（老模式）
+      this.totalPages = Math.max(
+        1,
+        Math.ceil(this.filteredData.length / this.pageSize)
+      );
+      this.currentPage = Math.min(this.currentPage, this.totalPages);
       const start = this.startIndex;
       const end = this.endIndex;
       this.paginatedData = this.filteredData.slice(start, end);

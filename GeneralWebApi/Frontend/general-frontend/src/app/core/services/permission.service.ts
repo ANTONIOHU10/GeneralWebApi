@@ -70,10 +70,11 @@ export class PermissionService extends BaseHttpService {
    * @returns Observable of permissions list
    */
   getPermissions(search?: PermissionSearch): Observable<PermissionList[]> {
-    return this.get<PermissionList[]>(
-      this.endpoint,
-      search as Record<string, unknown> | undefined
-    );
+    // The response has no total count and the backend default is only 10 rows, so ask for all of them
+    return this.get<PermissionList[]>(this.endpoint, {
+      pageSize: 1000,
+      ...search,
+    });
   }
 
   /**
