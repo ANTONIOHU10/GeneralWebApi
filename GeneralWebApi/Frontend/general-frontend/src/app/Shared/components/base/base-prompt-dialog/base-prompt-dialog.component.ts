@@ -5,7 +5,6 @@ import {
   Output,
   EventEmitter,
   OnInit,
-  OnDestroy,
   OnChanges,
   SimpleChanges,
 } from '@angular/core';
@@ -41,7 +40,7 @@ export interface PromptDialogConfig {
   templateUrl: './base-prompt-dialog.component.html',
   styleUrls: ['./base-prompt-dialog.component.scss'],
 })
-export class BasePromptDialogComponent implements OnInit, OnDestroy, OnChanges {
+export class BasePromptDialogComponent implements OnInit, OnChanges {
   @Input() isOpen = false;
   @Input() config: PromptDialogConfig = {
     message: '',
@@ -87,10 +86,6 @@ export class BasePromptDialogComponent implements OnInit, OnDestroy, OnChanges {
       // Reset input when dialog closes
       this.inputValue = '';
     }
-  }
-
-  ngOnDestroy(): void {
-    // Component cleanup - state managed by parent
   }
 
   onConfirm(): void {

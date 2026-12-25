@@ -5,7 +5,6 @@ import {
   Output,
   EventEmitter,
   OnInit,
-  OnDestroy,
   OnChanges,
   SimpleChanges,
 } from '@angular/core';
@@ -34,7 +33,7 @@ export interface ConfirmDialogConfig {
   templateUrl: './base-confirm-dialog.component.html',
   styleUrls: ['./base-confirm-dialog.component.scss'],
 })
-export class BaseConfirmDialogComponent implements OnInit, OnDestroy, OnChanges {
+export class BaseConfirmDialogComponent implements OnInit, OnChanges {
   @Input() isOpen = false;
   @Input() config: ConfirmDialogConfig = {
     message: '',
@@ -69,10 +68,6 @@ export class BaseConfirmDialogComponent implements OnInit, OnDestroy, OnChanges 
     if (changes['config']) {
       this.updateModalConfig();
     }
-  }
-
-  ngOnDestroy(): void {
-    // Component cleanup - state managed by parent
   }
 
   onConfirm(): void {

@@ -1,7 +1,7 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/core/services/notification-providers/approval-notification.provider.ts
 import { Injectable, inject } from '@angular/core';
-import { firstValueFrom, forkJoin, of } from 'rxjs';
-import { map, catchError } from 'rxjs/operators';
+import { firstValueFrom, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { 
   Notification, 
   NotificationProvider, 
@@ -55,7 +55,7 @@ export class ApprovalNotificationProvider implements NotificationProvider {
       // Transform to notifications and ensure they exist in backend
       const notifications = await Promise.all(
         response.data.map(async (approval) => {
-          const notification = this.transformToNotification(approval, userInfo.userId!);
+          const notification = this.transformToNotification(approval);
           
           // Check if notification already exists in backend
           // If not, create it
@@ -94,7 +94,7 @@ export class ApprovalNotificationProvider implements NotificationProvider {
   /**
    * Transform ContractApproval to Notification
    */
-  private transformToNotification(approval: ContractApproval, userId: string): Notification {
+  private transformToNotification(approval: ContractApproval): Notification {
     // Determine priority based on due date
     let priority: NotificationPriority = 'medium';
     const currentStep = approval.approvalSteps.find(
@@ -166,7 +166,7 @@ export class ApprovalNotificationProvider implements NotificationProvider {
         this.contractApprovalService.getPendingApprovals({ pageNumber: 1, pageSize: 1 })
       );
       return response?.data?.length || 0;
-    } catch (error) {
+    } catch {
       return 0;
     }
   }

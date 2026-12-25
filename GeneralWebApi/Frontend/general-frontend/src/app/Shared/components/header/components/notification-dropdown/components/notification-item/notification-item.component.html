@@ -3,6 +3,9 @@
   class="notification-item"
   [class.unread]="notification.status === 'unread'"
   (click)="onItemClick()"
+  (keydown.enter)="onItemClick()"
+  role="button"
+  tabindex="0"
 >
   <div class="notification-icon-wrapper" [attr.data-type]="notification.type">
     <span class="material-icons">{{ getNotificationIcon(notification.type) }}</span>

@@ -1,5 +1,5 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/Shared/components/user-profile-modal/user-profile-modal.component.ts
-import { Component, Input, Output, EventEmitter, signal, computed, OnInit, ViewChild, TemplateRef, AfterViewInit, OnChanges, SimpleChanges, OnDestroy, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, signal, computed, OnInit, ViewChild, TemplateRef, OnChanges, SimpleChanges, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import {
@@ -42,7 +42,7 @@ import { distinctUntilChanged, filter, takeUntil } from 'rxjs/operators';
   templateUrl: './user-profile-modal.component.html',
   styleUrls: ['./user-profile-modal.component.scss'],
 })
-export class UserProfileModalComponent implements OnInit, AfterViewInit, OnChanges, OnDestroy {
+export class UserProfileModalComponent implements OnInit, OnChanges, OnDestroy {
   // Services
   private authService = inject(AuthService);
   private tokenService = inject(TokenService);
@@ -101,10 +101,6 @@ export class UserProfileModalComponent implements OnInit, AfterViewInit, OnChang
     ).subscribe(() => {
       this.updateSections();
     });
-  }
-
-  ngAfterViewInit(): void {
-    // Sections are updated after translations load in ngOnInit
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -452,7 +448,7 @@ export class UserProfileModalComponent implements OnInit, AfterViewInit, OnChang
               return of(null);
             })
           ).subscribe({
-            next: (result) => {
+            next: () => {
               // Only call performLocalLogout if not already called
               if (this.isLoggingOut) {
                 console.log('Logout successful');

@@ -5,6 +5,7 @@
     class="dropdown-trigger-wrapper"
     [class]="triggerClass"
     (click)="onTriggerClick()"
+    (keydown.enter)="$event.target === $event.currentTarget && onTriggerClick()"
     (mouseenter)="onTriggerMouseEnter()"
     (mouseleave)="onTriggerMouseLeave()"
     [attr.aria-expanded]="isOpen"
@@ -42,6 +43,8 @@
       [class.divider]="item.divider"
       [class.disabled]="item.disabled"
       (click)="onItemClick(item, $event)"
+      (keydown.enter)="onItemClick(item, $event)"
+      [attr.tabindex]="item.disabled || item.divider ? -1 : 0"
       role="menuitem"
       [attr.aria-disabled]="item.disabled"
     >

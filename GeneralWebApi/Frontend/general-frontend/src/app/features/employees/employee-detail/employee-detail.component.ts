@@ -1278,7 +1278,7 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
   /**
    * Update manager field options
    */
-  private updateManagerOptions(managers: Array<Employee | ManagerLookup>): void {
+  private updateManagerOptions(managers: (Employee | ManagerLookup)[]): void {
     const managerOptions: SelectOption[] = managers.map(manager => {
       // manager.id is string for Employee, number for ManagerLookup
       const id =

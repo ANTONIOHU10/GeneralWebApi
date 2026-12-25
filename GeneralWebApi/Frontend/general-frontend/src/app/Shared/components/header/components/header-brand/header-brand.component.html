@@ -1,5 +1,11 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/Shared/components/header/components/header-brand/header-brand.component.html -->
-<div class="header-brand" (click)="onBrandClick()">
+<div
+  class="header-brand"
+  (click)="onBrandClick()"
+  (keydown.enter)="onBrandClick()"
+  role="link"
+  tabindex="0"
+>
   <div class="brand-logo" role="img" aria-label="Logo">
     <span class="logo-text">{{ logoText }}</span>
   </div>

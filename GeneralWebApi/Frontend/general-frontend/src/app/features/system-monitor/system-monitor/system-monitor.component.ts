@@ -97,13 +97,13 @@ export class SystemMonitorComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     this.healthCheckService.recoverCache().pipe(
       takeUntil(this.destroy$),
-      catchError((err) => {
+      catchError(() => {
         this.notificationService.error('Error', 'Failed to recover cache', { duration: 3000 });
         this.isLoading = false;
         return EMPTY;
       })
     ).subscribe({
-      next: (result) => {
+      next: () => {
         this.notificationService.success('Success', 'Cache recovery attempted', { duration: 3000 });
         // Reload health status after recovery attempt
         setTimeout(() => this.loadHealthStatus(), 1000);
@@ -118,7 +118,7 @@ export class SystemMonitorComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     this.healthCheckService.cleanup().pipe(
       takeUntil(this.destroy$),
-      catchError((err) => {
+      catchError(() => {
         this.notificationService.error('Error', 'Failed to run cleanup', { duration: 3000 });
         this.isLoading = false;
         return EMPTY;

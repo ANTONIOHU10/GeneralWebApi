@@ -1,7 +1,6 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/store/position/position.facade.ts
 import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
 
 import { Position } from 'app/contracts/positions/position.model';
 import * as PositionActions from './position.actions';

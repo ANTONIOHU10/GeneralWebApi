@@ -15,9 +15,7 @@ import { ApiResponse } from 'app/contracts/common/api-response';
   providedIn: 'root',
 })
 export class ContractService extends BaseHttpService {
-  private get endpoint(): string {
-    return '/contracts';
-  }
+  private readonly endpoint = '/contracts';
 
   // Transform backend data format to frontend format
   private transformBackendContract(backendContract: BackendContract): Contract {

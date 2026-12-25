@@ -2,7 +2,7 @@
 import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BehaviorSubject, of, Subject } from 'rxjs';
-import { first, catchError, filter, takeUntil, distinctUntilChanged } from 'rxjs/operators';
+import { catchError, filter, takeUntil, distinctUntilChanged } from 'rxjs/operators';
 import {
   BasePrivatePageContainerComponent,
   BaseAsyncStateComponent,
@@ -328,7 +328,7 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
 
   // Computed dialog configs
   approveDialogConfig = computed(() => {
-    const approval = this.showApproveDialog().approval;
+    this.showApproveDialog(); // Recompute on open, so the texts use the current language
     return {
       title: this.translationService.translate('approvals.dialog.approveTitle'),
       message: this.translationService.translate('approvals.dialog.approveMessage'),
@@ -345,7 +345,7 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
   });
 
   rejectDialogConfig = computed(() => {
-    const approval = this.showRejectDialog().approval;
+    this.showRejectDialog(); // Recompute on open, so the texts use the current language
     return {
       title: this.translationService.translate('approvals.dialog.rejectTitle'),
       message: this.translationService.translate('approvals.dialog.rejectMessage'),

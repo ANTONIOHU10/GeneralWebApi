@@ -10,6 +10,7 @@ import {
   ChangeDetectorRef,
   ContentChild,
   AfterContentInit,
+  inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -99,8 +100,8 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
   };
   @Input() pageSize = 100;
   @Input() customClass = '';
-  @Input() currentPage: number = 1;
-  @Input() totalPages: number = 1;
+  @Input() currentPage = 1;
+  @Input() totalPages = 1;
 
   // Use ContentChild to get template references from parent component
   // Template reference names should match the templateKey in TableColumn
@@ -112,10 +113,7 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
   // Generic template registry for dynamic template lookup
   private templateRegistry = new Map<string, TemplateRef<unknown>>();
 
-  constructor(private cdr: ChangeDetectorRef) {
-    // Initialize template registry in constructor
-    // Templates will be registered in ngAfterContentInit
-  }
+  private cdr = inject(ChangeDetectorRef);
 
   @Output() rowClick = new EventEmitter<unknown>();
   @Output() sortChange = new EventEmitter<{

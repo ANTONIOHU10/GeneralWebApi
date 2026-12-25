@@ -6,7 +6,6 @@ import {
   OnInit,
   OnDestroy,
   HostBinding,
-  AfterViewInit,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -60,7 +59,7 @@ import {
   ],
 })
 export class BaseNotificationComponent
-  implements OnInit, OnDestroy, AfterViewInit
+  implements OnInit, OnDestroy
 {
   @Input() notification!: NotificationData;
   // index = Z index
@@ -105,10 +104,6 @@ export class BaseNotificationComponent
 
   ngOnInit(): void {
     this.setupAutoClose();
-  }
-
-  ngAfterViewInit(): void {
-    // Removed IntersectionObserver as it conflicts with hover logic
   }
 
   ngOnDestroy(): void {

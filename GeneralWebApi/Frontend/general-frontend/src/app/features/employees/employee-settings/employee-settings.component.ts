@@ -66,7 +66,7 @@ export class EmployeeSettingsComponent {
           autoClose: true,
         }
       );
-    } catch (error) {
+    } catch {
       // 显示错误提示
       this.notificationService.error(
         this.translationService.translate('employees.settings.errors.saveFailed'),

@@ -2,7 +2,6 @@
 import {
   Component,
   Input,
-  OnInit,
   OnDestroy,
   HostListener,
   ElementRef,
@@ -29,7 +28,7 @@ export type TooltipTrigger = 'hover' | 'focus' | 'click' | 'manual';
   templateUrl: './base-tooltip.component.html',
   styleUrls: ['./base-tooltip.component.scss'],
 })
-export class BaseTooltipComponent implements OnInit, OnDestroy {
+export class BaseTooltipComponent implements OnDestroy {
   @Input() text = '';
   @Input() placement: TooltipPlacement = 'top';
   @Input() trigger: TooltipTrigger = 'hover';
@@ -45,10 +44,6 @@ export class BaseTooltipComponent implements OnInit, OnDestroy {
   tooltipId = `tooltip-${Math.random().toString(36).slice(2, 11)}`;
   private showTimeout?: number;
   private hideTimeout?: number;
-
-  ngOnInit(): void {
-    // Initial setup
-  }
 
   ngOnDestroy(): void {
     this.clearTimeouts();

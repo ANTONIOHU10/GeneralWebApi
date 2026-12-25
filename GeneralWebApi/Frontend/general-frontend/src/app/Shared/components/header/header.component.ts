@@ -5,7 +5,6 @@ import { AuthService } from '@core/services/auth.service';
 import { NotificationService } from '@core/services/notification.service';
 import { NotificationCenterService } from '@core/services/notification-center.service';
 import { TokenService } from '@core/services/token.service';
-import { Notification } from 'app/contracts/notifications/notification.model';
 import { catchError, of, interval, Subject } from 'rxjs';
 import { takeUntil, startWith, switchMap, filter } from 'rxjs/operators';
 import { HeaderBrandComponent } from './components/header-brand/header-brand.component';
@@ -83,7 +82,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   /**
    * Handle notification item click
    */
-  onNotificationItemClick(notification: Notification): void {
+  onNotificationItemClick(): void {
     // Handle notification item click if needed
   }
 

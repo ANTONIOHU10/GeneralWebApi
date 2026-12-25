@@ -29,9 +29,7 @@ export interface EmployeeActionOptions<TResult = void> {
   providedIn: 'root',
 })
 export class EmployeeService extends BaseHttpService {
-  private get endpoint(): string {
-    return '/employees';
-  }
+  private readonly endpoint = '/employees';
   private actionService = inject(ActionService);
 
   // 转换后端数据格式到前端格式

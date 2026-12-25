@@ -178,7 +178,7 @@ export class NotificationDetailComponent implements OnInit, OnDestroy {
     // Call API
     this.notificationCenterService.toggleReadStatus(notification).pipe(
       takeUntil(this.destroy$),
-      catchError((error) => {
+      catchError(() => {
         // Revert on error
         this.notification.set(currentNotification);
         return EMPTY;
@@ -195,7 +195,7 @@ export class NotificationDetailComponent implements OnInit, OnDestroy {
 
     this.notificationCenterService.deleteNotification(notification).pipe(
       takeUntil(this.destroy$),
-      catchError((error) => {
+      catchError(() => {
         return EMPTY;
       })
     ).subscribe({

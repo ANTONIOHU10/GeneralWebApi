@@ -15,9 +15,7 @@ import { ApiResponse } from 'app/contracts/common/api-response';
   providedIn: 'root',
 })
 export class PositionService extends BaseHttpService {
-  private get endpoint(): string {
-    return '/positions';
-  }
+  private readonly endpoint = '/positions';
 
   // Transform backend position data format to frontend format
   private transformBackendPosition(backendPosition: BackendPosition): Position {

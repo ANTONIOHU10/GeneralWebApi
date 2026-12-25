@@ -1,12 +1,9 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/core/services/notification.service.ts
 import { Injectable } from '@angular/core';
-import { Observable, of, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { Observable } from 'rxjs';
 import { BaseHttpService } from './base-http.service';
 import { 
   Notification, 
-  NotificationFilter, 
-  NotificationStats,
   NotificationStatus
 } from 'app/contracts/notifications/notification.model';
 

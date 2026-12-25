@@ -62,9 +62,7 @@ export interface RoleSearch {
   providedIn: 'root',
 })
 export class RoleService extends BaseHttpService {
-  private get endpoint(): string {
-    return '/roles';
-  }
+  private readonly endpoint = '/roles';
 
   /**
    * Get list of roles

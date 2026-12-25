@@ -194,6 +194,7 @@
                     class="notification-actions"
                     tabindex="-1"
                     (click)="$event.stopPropagation()"
+                    (keydown.enter)="$event.stopPropagation()"
                   >
                     <app-base-button
                       [text]="notification.status === 'read' ? ('notifications.unread' | translate) : ('notifications.read' | translate)"

@@ -1,7 +1,6 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/store/department/department.facade.ts
 import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
 
 import { Department } from 'app/contracts/departments/department.model';
 import * as DepartmentActions from './department.actions';

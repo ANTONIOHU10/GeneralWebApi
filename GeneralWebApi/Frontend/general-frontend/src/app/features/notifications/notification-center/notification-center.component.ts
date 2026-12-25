@@ -3,7 +3,7 @@ import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { BehaviorSubject, Subject, interval, EMPTY } from 'rxjs';
-import { takeUntil, catchError, startWith, switchMap, filter, distinctUntilChanged } from 'rxjs/operators';
+import { takeUntil, catchError, startWith, filter, distinctUntilChanged } from 'rxjs/operators';
 import {
   BadgeVariant,
   BaseCardComponent,
@@ -347,7 +347,7 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
     // Only reload stats to ensure consistency with backend
     this.notificationCenterService.toggleReadStatus(notification).pipe(
       takeUntil(this.destroy$),
-      catchError((error) => {
+      catchError(() => {
         // Revert optimistic update on error
         this.notifications.set(currentNotifications);
         if (currentStats) {
@@ -385,7 +385,7 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
   markAllAsRead(): void {
     this.notificationCenterService.markAllAsRead().pipe(
       takeUntil(this.destroy$),
-      catchError((error) => {
+      catchError(() => {
         this.notificationService.error('Error', 'Failed to mark all as read', { duration: 3000 });
         return EMPTY;
       })

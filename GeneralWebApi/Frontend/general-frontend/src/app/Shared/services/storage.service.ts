@@ -64,7 +64,7 @@ export class StorageService {
       const parsed = JSON.parse(item) as T;
       
       // Notify watchers
-      this.notifyWatchers(key, parsed, 'localStorage');
+      this.notifyWatchers(key, parsed);
       
       return parsed;
     } catch (error) {
@@ -88,7 +88,7 @@ export class StorageService {
       this.emitStorageChange(key, oldValue, value, 'localStorage');
       
       // Notify watchers
-      this.notifyWatchers(key, value, 'localStorage');
+      this.notifyWatchers(key, value);
       
       return true;
     } catch (error) {
@@ -110,7 +110,7 @@ export class StorageService {
       this.emitStorageChange(key, oldValue, null, 'localStorage');
       
       // Notify watchers
-      this.notifyWatchers(key, null, 'localStorage');
+      this.notifyWatchers(key, null);
     } catch (error) {
       console.error(`Error removing item from localStorage: ${key}`, error);
     }
@@ -160,7 +160,7 @@ export class StorageService {
       const parsed = JSON.parse(item) as T;
       
       // Notify watchers
-      this.notifyWatchers(key, parsed, 'sessionStorage');
+      this.notifyWatchers(key, parsed);
       
       return parsed;
     } catch (error) {
@@ -181,7 +181,7 @@ export class StorageService {
       this.emitStorageChange(key, oldValue, value, 'sessionStorage');
       
       // Notify watchers
-      this.notifyWatchers(key, value, 'sessionStorage');
+      this.notifyWatchers(key, value);
       
       return true;
     } catch (error) {
@@ -202,7 +202,7 @@ export class StorageService {
       this.emitStorageChange(key, oldValue, null, 'sessionStorage');
       
       // Notify watchers
-      this.notifyWatchers(key, null, 'sessionStorage');
+      this.notifyWatchers(key, null);
     } catch (error) {
       console.error(`Error removing item from sessionStorage: ${key}`, error);
     }
@@ -352,7 +352,7 @@ export class StorageService {
     const storageType = event.storageArea === localStorage ? 'localStorage' : 'sessionStorage';
 
     this.emitStorageChange(event.key, oldValue, newValue, storageType);
-    this.notifyWatchers(event.key, newValue, storageType);
+    this.notifyWatchers(event.key, newValue);
   }
 
   /**
@@ -375,7 +375,7 @@ export class StorageService {
   /**
    * Notify watchers of a key change
    */
-  private notifyWatchers<T = unknown>(key: string, value: T | null, storageType: StorageType): void {
+  private notifyWatchers<T = unknown>(key: string, value: T | null): void {
     const watcher = this.watchedKeys.get(key);
     if (watcher) {
       watcher.next(value);

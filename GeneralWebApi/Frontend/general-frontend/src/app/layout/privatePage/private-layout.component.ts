@@ -19,8 +19,8 @@ import { AuthService } from '@core/services/auth.service';
 import { UserService } from '@core/services/user.service';
 import { EmployeeService } from '@core/services/employee.service';
 import { LocaleService } from '@core/services/locale.service';
-import { catchError, of, Observable, fromEvent, Subject } from 'rxjs';
-import { debounceTime, map, takeUntil } from 'rxjs/operators';
+import { catchError, of, fromEvent, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 
 @Component({
   standalone: true,

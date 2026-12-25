@@ -19,9 +19,7 @@ import { ContractService } from './contract.service';
   providedIn: 'root',
 })
 export class ContractApprovalService extends BaseHttpService {
-  private get endpoint(): string {
-    return '/contracts';
-  }
+  private readonly endpoint = '/contracts';
   private contractService = inject(ContractService);
 
   // Transform backend data format to frontend format

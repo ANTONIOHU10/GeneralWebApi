@@ -62,9 +62,7 @@ export interface PermissionSearch {
   providedIn: 'root',
 })
 export class PermissionService extends BaseHttpService {
-  private get endpoint(): string {
-    return '/permissions';
-  }
+  private readonly endpoint = '/permissions';
 
   /**
    * Get list of permissions

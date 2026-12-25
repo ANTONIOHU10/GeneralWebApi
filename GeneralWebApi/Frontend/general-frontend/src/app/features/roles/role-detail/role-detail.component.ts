@@ -6,7 +6,7 @@ import {
 } from '@angular/core';
 import type { SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { of, Subject } from 'rxjs';
+import { forkJoin, of, Subject } from 'rxjs';
 import { filter, first, catchError, distinctUntilChanged, takeUntil } from 'rxjs/operators';
 import { Role } from '../../../roles/role.model';
 import {
@@ -22,6 +22,7 @@ import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { TranslationService } from '@core/services/translation.service';
 import { DialogService, NotificationService } from '../../../Shared/services';
 import { RoleService, Role as BackendRole } from '../../../core/services/role.service';
+import { PermissionService, PermissionList } from '../../../core/services/permission.service';
 
 @Component({
   selector: 'app-role-detail',
@@ -40,6 +41,7 @@ export class RoleDetailComponent implements OnInit, OnChanges, AfterViewInit, On
   private dialogService = inject(DialogService);
   private notificationService = inject(NotificationService);
   private roleService = inject(RoleService);
+  private permissionService = inject(PermissionService);
   private translationService = inject(TranslationService);
   private cdr = inject(ChangeDetectorRef);
   private destroy$ = new Subject<void>();
@@ -60,29 +62,8 @@ export class RoleDetailComponent implements OnInit, OnChanges, AfterViewInit, On
   loading = signal(false);
   formData: Record<string, unknown> = {};
 
-  permissionOptions: SelectOption[] = [
-    { value: 'Employees.View', label: 'Employees - View' },
-    { value: 'Employees.Create', label: 'Employees - Create' },
-    { value: 'Employees.Update', label: 'Employees - Update' },
-    { value: 'Employees.Delete', label: 'Employees - Delete' },
-    { value: 'Departments.View', label: 'Departments - View' },
-    { value: 'Departments.Create', label: 'Departments - Create' },
-    { value: 'Departments.Update', label: 'Departments - Update' },
-    { value: 'Departments.Delete', label: 'Departments - Delete' },
-    { value: 'Contracts.View', label: 'Contracts - View' },
-    { value: 'Contracts.Create', label: 'Contracts - Create' },
-    { value: 'Contracts.Update', label: 'Contracts - Update' },
-    { value: 'Contracts.Delete', label: 'Contracts - Delete' },
-    { value: 'Contracts.Approve', label: 'Contracts - Approve' },
-    { value: 'Users.View', label: 'Users - View' },
-    { value: 'Users.Create', label: 'Users - Create' },
-    { value: 'Users.Update', label: 'Users - Update' },
-    { value: 'Users.Delete', label: 'Users - Delete' },
-    { value: 'Roles.View', label: 'Roles - View' },
-    { value: 'Roles.Create', label: 'Roles - Create' },
-    { value: 'Roles.Update', label: 'Roles - Update' },
-    { value: 'Roles.Delete', label: 'Roles - Delete' },
-  ];
+  permissionOptions: SelectOption[] = []; // Loaded from backend in edit mode
+  private permissionMap = new Map<string, number>(); // Map permission names to IDs
 
   // Form configuration - will be initialized with translations
   formConfig: FormConfig = {
@@ -300,8 +281,16 @@ export class RoleDetailComponent implements OnInit, OnChanges, AfterViewInit, On
 
   loadFullRoleDetails(): void {
     if (!this.role) return;
-    const roleId = parseInt(this.role.id, 10);
-    this.roleService.getRole(roleId).pipe(
+    const role = this.role;
+    const isEdit = this.mode === 'edit';
+    this.fullRoleDetails.set(null);
+    this.loading.set(isEdit);
+
+    forkJoin({
+      backendRole: this.roleService.getRole(parseInt(role.id, 10)),
+      // Only the edit form needs the permissions that can be assigned
+      permissions: isEdit ? this.permissionService.getPermissions() : of<PermissionList[]>([]),
+    }).pipe(
       first(),
       catchError(err => {
         this.notificationService.error(
@@ -311,13 +300,23 @@ export class RoleDetailComponent implements OnInit, OnChanges, AfterViewInit, On
         );
         return of(null);
       })
-    ).subscribe(backendRole => {
-      if (backendRole) {
+    ).subscribe(result => {
+      // Closed, or another role was opened in the meantime
+      if (this.role !== role) return;
+
+      this.loading.set(false);
+      if (result) {
+        const { backendRole, permissions } = result;
         this.fullRoleDetails.set(backendRole);
         // Update the role with full details including permissions
-        if (this.role) {
-          this.role.permissions = backendRole.permissions.map(p => p.name);
-        }
+        role.permissions = backendRole.permissions.map(p => p.name);
+        this.permissionMap = new Map(
+          [...permissions, ...backendRole.permissions].map(p => [p.name, p.id])
+        );
+        this.permissionOptions = [...this.permissionMap.keys()].map(name => ({ value: name, label: name }));
+        // The select keeps only values that exist in its options, so set the options first
+        this.initializeFormConfig();
+        this.updateFormData();
         this.updateSections();
       }
     });
@@ -340,6 +339,16 @@ export class RoleDetailComponent implements OnInit, OnChanges, AfterViewInit, On
   onFormSubmit(data: Record<string, unknown>): void {
     if (!this.role) return;
 
+    // Saving replaces all permissions, so never save before the current ones are known
+    if (!this.fullRoleDetails()) {
+      this.notificationService.error(
+        this.translationService.translate('roles.detail.notifications.loadFailed'),
+        this.translationService.translate('roles.detail.notifications.loadFailedMessage'),
+        { duration: 5000 }
+      );
+      return;
+    }
+
     const roleName = (data['name'] as string) || 'Unknown';
     const confirm$ = this.dialogService.confirm({
       title: this.translationService.translate('roles.detail.confirm.title'),
@@ -357,11 +366,16 @@ export class RoleDetailComponent implements OnInit, OnChanges, AfterViewInit, On
       this.loading.set(true);
 
       const roleId = parseInt(this.role!.id, 10);
-      const permissions = data['permissions'] as string[] || [];
+      const permissionNames = data['permissions'] as string[] || [];
+      // Convert permission names to IDs
+      const permissionIds = permissionNames
+        .map(name => this.permissionMap.get(name))
+        .filter((id): id is number => id !== undefined);
+
       const updateRoleData = {
         name: data['name'] as string,
         description: data['description'] as string || undefined,
-        permissionIds: [] as number[], // Will need to map permission names to IDs if needed
+        permissionIds,
       };
 
       this.roleService.updateRole(roleId, updateRoleData).pipe(

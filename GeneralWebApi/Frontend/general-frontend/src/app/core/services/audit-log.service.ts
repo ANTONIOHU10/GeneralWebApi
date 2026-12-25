@@ -56,9 +56,7 @@ export interface AuditLogSearch {
   providedIn: 'root',
 })
 export class AuditLogService extends BaseHttpService {
-  private get endpoint(): string {
-    return '/AuditLogs';
-  }
+  private readonly endpoint = '/AuditLogs';
 
   /**
    * Get paged audit logs from backend

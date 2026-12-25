@@ -4,6 +4,7 @@
     #triggerElement
     class="popover-trigger"
     (click)="onTriggerClick()"
+    (keydown.enter)="$event.target === $event.currentTarget && onTriggerClick()"
     (mouseenter)="onTriggerMouseEnter()"
     (mouseleave)="onTriggerMouseLeave()"
     (focus)="onTriggerFocus()"

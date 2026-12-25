@@ -7,7 +7,7 @@ import {
 import type { SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { first, filter, catchError, takeUntil, distinctUntilChanged, switchMap } from 'rxjs/operators';
+import { filter, catchError, takeUntil, distinctUntilChanged, switchMap } from 'rxjs/operators';
 import { of, Subject, EMPTY } from 'rxjs';
 import {
   BaseDetailComponent,

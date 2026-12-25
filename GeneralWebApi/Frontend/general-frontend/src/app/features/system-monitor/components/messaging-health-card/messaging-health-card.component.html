@@ -69,7 +69,7 @@
       </div>
     </div>
 
-    @if (messagingHealth.enabled && messagingHealth.responseTimeMs != null) {
+    @if (messagingHealth.enabled && messagingHealth.responseTimeMs !== null && messagingHealth.responseTimeMs !== undefined) {
       <div class="metric-section">
         <div class="section-title">
           <span class="material-icons">speed</span>

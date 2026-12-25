@@ -1,6 +1,5 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/core/services/auth.service.ts
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { Observable, of, throwError } from 'rxjs';
 import { tap, map, catchError, finalize, shareReplay } from 'rxjs/operators';
 import { BaseHttpService } from './base-http.service';
@@ -30,9 +29,7 @@ import { decodeJwt } from '@core/utils/jwt.util';
 export class AuthService extends BaseHttpService {
   private token = inject(TokenService);
   private refreshInFlight$: Observable<RefreshTokenData> | null = null;
-  private get endpoint(): string {
-    return '/auth';
-  }
+  private readonly endpoint = '/auth';
 
   // Login - automatically extracts data and handles token storage
   login(payload: LoginRequest): Observable<LoginData> {

@@ -1,5 +1,5 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/employees/employee-reports/employee-reports.component.ts
-import { Component, OnInit, inject, computed } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BehaviorSubject, catchError, of, map } from 'rxjs';
 import { BaseCardComponent } from '../../../Shared/components/base/base-card/base-card.component';
@@ -10,7 +10,7 @@ import { NotificationService } from '../../../Shared/services/notification.servi
 import { TranslationService } from '@core/services/translation.service';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { Employee } from 'app/contracts/employees/employee.model';
-import { TableColumn, TableAction } from '../../../Shared/components/base';
+import { TableColumn } from '../../../Shared/components/base';
 
 // Statistics interfaces
 interface StatCard {

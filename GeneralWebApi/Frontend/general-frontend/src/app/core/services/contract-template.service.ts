@@ -16,9 +16,7 @@ import {
   providedIn: 'root',
 })
 export class ContractTemplateService extends BaseHttpService {
-  private get endpoint(): string {
-    return '/contract-templates';
-  }
+  private readonly endpoint = '/contract-templates';
 
   /** Map backend list item to frontend ContractTemplate (list view - missing full content) */
   private mapListItemToTemplate(dto: BackendContractTemplateListDto): ContractTemplate {

@@ -418,7 +418,7 @@ export class ChangePasswordModalComponent implements OnInit, OnDestroy {
    * Handle field change - don't auto-clear error message
    * Error will be cleared on next form submission
    */
-  onFieldChange(event: { key: string; value: unknown }): void {
+  onFieldChange(): void {
     // Don't clear error automatically - let it persist until next submission
     // This ensures error message is visible to user
     // Error will be cleared in onFormSubmit when validation starts

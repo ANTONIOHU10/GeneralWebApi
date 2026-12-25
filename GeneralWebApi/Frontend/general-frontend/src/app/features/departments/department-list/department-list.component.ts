@@ -18,8 +18,7 @@ import {
   TableColumn,
   TableAction,
   TableConfig,
-  BadgeVariant,
-} from '../../../Shared/components/base';
+  } from '../../../Shared/components/base';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { TranslationService } from '@core/services/translation.service';
 import { DepartmentFacade } from '@store/department/department.facade';
@@ -354,7 +353,7 @@ export class DepartmentListComponent implements OnInit, OnDestroy {
     this.detailMode = 'view';
   }
 
-  onDepartmentUpdated(department: Department) {
+  onDepartmentUpdated() {
     // Effect will handle reload automatically
   }
 

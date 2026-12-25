@@ -12,7 +12,6 @@ import {
 import { DialogService, NotificationService } from '../../../Shared/services';
 import { TranslationService } from '@core/services/translation.service';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
-import { CreateRoleRequest } from '../../../roles/role.model';
 import { RoleService } from '../../../core/services/role.service';
 import { PermissionService, PermissionList } from '../../../core/services/permission.service';
 

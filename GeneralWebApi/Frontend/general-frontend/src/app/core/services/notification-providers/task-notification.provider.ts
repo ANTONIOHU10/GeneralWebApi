@@ -192,7 +192,7 @@ export class TaskNotificationProvider implements NotificationProvider {
       });
 
       return count;
-    } catch (error) {
+    } catch {
       return 0;
     }
   }

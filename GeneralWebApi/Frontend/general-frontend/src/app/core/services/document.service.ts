@@ -1,11 +1,9 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/core/services/document.service.ts
-import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 import { BaseHttpService } from './base-http.service';
 import { ApiResponse } from 'app/contracts/common/api-response';
-import { environment } from '@environments/environment';
 import { throwError } from 'rxjs';
 
 export interface FileUploadResponse {
@@ -20,9 +18,7 @@ export interface FileUploadResponse {
   providedIn: 'root',
 })
 export class DocumentService extends BaseHttpService {
-  private get endpoint(): string {
-    return '/document';
-  }
+  private readonly endpoint = '/document';
 
   /**
    * Upload a file to the server

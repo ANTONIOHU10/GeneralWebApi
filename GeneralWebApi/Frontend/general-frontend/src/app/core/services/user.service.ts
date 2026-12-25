@@ -21,9 +21,7 @@ export interface UserWithEmployee {
   providedIn: 'root',
 })
 export class UserService extends BaseHttpService {
-  private get endpoint(): string {
-    return '/users';
-  }
+  private readonly endpoint = '/users';
 
   /**
    * Get list of users with employee information

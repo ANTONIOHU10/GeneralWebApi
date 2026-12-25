@@ -1,14 +1,12 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/core/services/notification-center.service.ts
 import { Injectable, inject } from '@angular/core';
-import { BehaviorSubject, Subject, Observable, combineLatest, from, of, EMPTY, forkJoin } from 'rxjs';
+import { BehaviorSubject, Subject, Observable, from, of, EMPTY } from 'rxjs';
 import { 
   map, 
   catchError, 
-  tap, 
   shareReplay,
   distinctUntilChanged,
-  switchMap
-} from 'rxjs/operators';
+  } from 'rxjs/operators';
 import { 
   Notification, 
   NotificationFilter, 

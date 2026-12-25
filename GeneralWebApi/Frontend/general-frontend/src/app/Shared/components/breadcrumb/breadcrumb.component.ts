@@ -7,7 +7,7 @@ import {
   ActivatedRoute,
   RouterModule,
 } from '@angular/router';
-import { filter, map, distinctUntilChanged, takeUntil, switchMap, catchError } from 'rxjs/operators';
+import { filter, map, distinctUntilChanged, takeUntil, catchError } from 'rxjs/operators';
 import { Subject, EMPTY } from 'rxjs';
 import { TranslationService } from '@core/services/translation.service';
 import { NotificationService } from '@core/services/notification.service';
@@ -208,7 +208,7 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
           return EMPTY;
         })
       ).subscribe({
-        next: (contractApproval) => {
+        next: () => {
           // Update breadcrumb: show "Approvals > Approval Detail #ID"
           const detailLabel = this.translationService.translate('breadcrumb.approvalDetail') || 'Approval Details';
           this.breadcrumbs = [
@@ -269,8 +269,7 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
           return EMPTY;
         })
       ).subscribe({
-        next: (backendNotification) => {
-          const notification = this.notificationService.transformToNotification(backendNotification);
+        next: () => {
           // Update breadcrumb: show "Notifications > Notification Detail #ID"
           const detailLabel = this.translationService.translate('breadcrumb.notificationDetail') || 'Notification Details';
           this.breadcrumbs = [

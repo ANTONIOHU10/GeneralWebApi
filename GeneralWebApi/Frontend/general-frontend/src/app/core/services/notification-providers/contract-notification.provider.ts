@@ -1,7 +1,6 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/core/services/notification-providers/contract-notification.provider.ts
 import { Injectable, inject } from '@angular/core';
-import { firstValueFrom, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { firstValueFrom } from 'rxjs';
 import { NotificationService } from '../notification.service';
 import { 
   Notification, 
@@ -146,7 +145,7 @@ export class ContractNotificationProvider implements NotificationProvider {
     };
   }
 
-  async markAsRead(notificationId: string): Promise<void> {
+  async markAsRead(): Promise<void> {
     // Contract notifications are ephemeral, no need to persist read status
     return Promise.resolve();
   }
@@ -182,7 +181,7 @@ export class ContractNotificationProvider implements NotificationProvider {
       }
 
       return count;
-    } catch (error) {
+    } catch {
       return 0;
     }
   }

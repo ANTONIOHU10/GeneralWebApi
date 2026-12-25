@@ -17,9 +17,7 @@ import { PagedResult } from 'app/contracts/contracts/contract.model';
   providedIn: 'root',
 })
 export class TaskService extends BaseHttpService {
-  private get endpoint(): string {
-    return '/tasks';
-  }
+  private readonly endpoint = '/tasks';
 
   // Transform backend data format to frontend format
   private transformBackendTask(backendTask: BackendTask): Task {

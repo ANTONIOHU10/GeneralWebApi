@@ -1,7 +1,7 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/positions/position-list/position-list.component.ts
 import { Component, signal, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Subject, Observable, combineLatest } from 'rxjs';
+import { Subject, Observable } from 'rxjs';
 import { takeUntil, filter, take, map, distinctUntilChanged } from 'rxjs/operators';
 import { PositionCardComponent } from '../position-card/position-card.component';
 import { AddPositionComponent } from '../add-position/add-position.component';
@@ -381,7 +381,7 @@ export class PositionListComponent implements OnInit, OnDestroy {
     this.detailMode = 'view';
   }
 
-  onPositionUpdated(position: Position) {
+  onPositionUpdated() {
     // Effect will handle reload automatically
   }
 

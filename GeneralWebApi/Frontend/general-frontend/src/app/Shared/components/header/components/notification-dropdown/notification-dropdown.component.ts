@@ -1,5 +1,5 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/Shared/components/header/components/notification-dropdown/notification-dropdown.component.ts
-import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, inject, HostListener, ElementRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnDestroy, inject, HostListener, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { NotificationService } from '@core/services/notification.service';
@@ -26,7 +26,7 @@ import { TranslatePipe } from '@core/pipes/translate.pipe';
     TranslatePipe,
   ],
 })
-export class NotificationDropdownComponent implements OnInit, OnDestroy {
+export class NotificationDropdownComponent implements OnDestroy {
   @Input() notificationCount = 0;
   @Output() viewAllClick = new EventEmitter<void>();
   @Output() notificationItemClick = new EventEmitter<Notification>();
@@ -194,10 +194,6 @@ export class NotificationDropdownComponent implements OnInit, OnDestroy {
     return null;
   }
 
-
-  ngOnInit(): void {
-    // Component initialization if needed
-  }
 
   ngOnDestroy(): void {
     this.destroy$.next();

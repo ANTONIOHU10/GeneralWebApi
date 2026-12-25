@@ -2,7 +2,7 @@
 import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BehaviorSubject, Subject, of } from 'rxjs';
-import { first, catchError, filter, take, distinctUntilChanged, takeUntil } from 'rxjs/operators';
+import { first, catchError, filter, distinctUntilChanged, takeUntil } from 'rxjs/operators';
 import {
   BasePrivatePageContainerComponent,
   BaseAsyncStateComponent,
@@ -110,7 +110,7 @@ export class ContractTemplateListComponent implements OnInit, OnDestroy {
     this.tableActions = [
       { label: this.translationService.translate('contractTemplates.actions.view'), icon: 'visibility', variant: 'ghost', showLabel: false, onClick: (item) => this.onView(item as ContractTemplate) },
       { label: this.translationService.translate('contractTemplates.actions.edit'), icon: 'edit', variant: 'primary', showLabel: false, onClick: (item) => this.onEdit(item as ContractTemplate) },
-      { label: this.translationService.translate('contractTemplates.actions.delete'), icon: 'delete', variant: 'danger', showLabel: false, onClick: (item) => this.onDelete(item as ContractTemplate) },
+      { label: this.translationService.translate('contractTemplates.actions.delete'), icon: 'delete', variant: 'danger', showLabel: false, onClick: () => this.onDelete() },
     ];
   }
 
@@ -325,7 +325,7 @@ export class ContractTemplateListComponent implements OnInit, OnDestroy {
     });
   }
 
-  onDelete(_template: ContractTemplate): void {
+  onDelete(): void {
     this.notificationService.warning(
       this.translationService.translate('contractTemplates.delete.notSupportedTitle'),
       this.translationService.translate('contractTemplates.delete.notSupportedMessage'),

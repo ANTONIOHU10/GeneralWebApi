@@ -2,7 +2,7 @@
 import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { first, catchError, filter, take, distinctUntilChanged, takeUntil } from 'rxjs/operators';
+import { first, catchError, filter, distinctUntilChanged, takeUntil } from 'rxjs/operators';
 import {
   BasePrivatePageContainerComponent,
   BaseAsyncStateComponent,
