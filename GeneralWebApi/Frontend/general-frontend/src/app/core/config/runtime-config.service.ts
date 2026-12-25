@@ -13,6 +13,7 @@ export class RuntimeConfigService {
   /**
    * Loads runtime configuration from the hosting server.
    * Expected endpoint: GET /app-config
+   * The app does not render before this ends, so a backend that never answers must not block it.
    */
   async load(): Promise<void> {
     try {
@@ -20,6 +21,7 @@ export class RuntimeConfigService {
         method: 'GET',
         cache: 'no-store',
         headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(5000),
       });
 
       if (!res.ok) {

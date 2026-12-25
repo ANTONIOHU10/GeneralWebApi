@@ -9,6 +9,9 @@ namespace GeneralWebApi.Integration.Repository.AnagraphyRepository;
 
 public class EmployeeRepository : BaseRepository<Employee>, IEmployeeRepository
 {
+    // Binary comparison: much cheaper than the default collation when a search has to scan the whole table
+    private const string SearchCollation = "Latin1_General_100_BIN2";
+
     public EmployeeRepository(ApplicationDbContext context, ILogger<BaseRepository<Employee>> logger) : base(context, logger)
     {
     }
@@ -49,6 +52,11 @@ public class EmployeeRepository : BaseRepository<Employee>, IEmployeeRepository
         var countQuery = GetActiveAndEnabledEntities();
         countQuery = ApplySearchFilters(countQuery, searchTerm, departmentId, positionId, employmentStatus, hireDateFrom, hireDateTo, firstName, lastName, email, employeeNumber, phone, isManager);
         var totalCount = await countQuery.CountAsync(cancellationToken);
+
+        if (totalCount == 0)
+        {
+            return new PagedResult<Employee>([], totalCount, pageNumber, pageSize);
+        }
 
         // Data query: keep list queries lightweight (avoid Include(Contracts) which can explode query cost)
         var query = GetActiveAndEnabledEntities()
@@ -105,10 +113,12 @@ public class EmployeeRepository : BaseRepository<Employee>, IEmployeeRepository
         // General search term (searches across multiple fields)
         if (!string.IsNullOrEmpty(searchTerm))
         {
-            query = query.Where(e => e.FirstName.Contains(searchTerm) ||
-                                   e.LastName.Contains(searchTerm) ||
-                                   e.EmployeeNumber.Contains(searchTerm) ||
-                                   e.Email.Contains(searchTerm));
+            // Both sides in upper case, so the binary comparison still ignores case
+            var upperSearchTerm = searchTerm.ToUpperInvariant();
+            query = query.Where(e => EF.Functions.Collate(e.FirstName.ToUpper(), SearchCollation).Contains(upperSearchTerm) ||
+                                   EF.Functions.Collate(e.LastName.ToUpper(), SearchCollation).Contains(upperSearchTerm) ||
+                                   EF.Functions.Collate(e.EmployeeNumber.ToUpper(), SearchCollation).Contains(upperSearchTerm) ||
+                                   EF.Functions.Collate(e.Email.ToUpper(), SearchCollation).Contains(upperSearchTerm));
         }
 
         // Individual field filters (more specific than searchTerm)
