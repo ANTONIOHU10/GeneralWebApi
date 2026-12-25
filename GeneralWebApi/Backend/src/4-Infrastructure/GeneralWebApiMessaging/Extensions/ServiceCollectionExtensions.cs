@@ -42,6 +42,10 @@ public static class ServiceCollectionExtensions
                         h.Password(opts.Password);
                     });
 
+                    // Retries must fit in the 30 minutes the reset token is valid
+                    cfg.UseMessageRetry(r => r.Intervals(
+                        TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(30), TimeSpan.FromMinutes(2)));
+
                     cfg.ConfigureEndpoints(context);
                 });
             });

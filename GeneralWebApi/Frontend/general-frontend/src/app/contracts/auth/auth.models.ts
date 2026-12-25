@@ -45,6 +45,8 @@ export interface UpdatePasswordRequest {
   username: string;
   oldPassword: string;
   newPassword: string;
+  /** Keeps this session signed in while the others are signed out */
+  refreshToken?: string;
 }
 export interface UpdatePasswordData {
   message: string;

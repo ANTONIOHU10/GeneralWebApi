@@ -88,8 +88,9 @@ public interface IRefreshTokenRepository
     /// Revoke all refresh tokens for a specific user
     /// </summary>
     /// <param name="userId">The user ID</param>
+    /// <param name="exceptToken">Token to keep active, if any</param>
     /// <returns>Number of tokens revoked</returns>
-    Task<int> RevokeUserTokensAsync(int userId);
+    Task<int> RevokeUserTokensAsync(int userId, string? exceptToken = null);
 
     /// <summary>
     /// Check if a refresh token exists and is valid

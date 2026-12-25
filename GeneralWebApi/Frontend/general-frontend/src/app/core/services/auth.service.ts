@@ -2,7 +2,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of, throwError } from 'rxjs';
-import { tap, map, catchError } from 'rxjs/operators';
+import { tap, map, catchError, finalize, shareReplay } from 'rxjs/operators';
 import { BaseHttpService } from './base-http.service';
 import { TokenService } from './token.service';
 import {
@@ -29,6 +29,7 @@ import { decodeJwt } from '@core/utils/jwt.util';
 @Injectable({ providedIn: 'root' })
 export class AuthService extends BaseHttpService {
   private token = inject(TokenService);
+  private refreshInFlight$: Observable<RefreshTokenData> | null = null;
   private get endpoint(): string {
     return '/auth';
   }
@@ -77,11 +78,16 @@ export class AuthService extends BaseHttpService {
   }
 
   // Refresh token - automatically extracts data and handles token storage
+  // The backend revokes a refresh token once it is used, so concurrent callers share one request
   refreshToken(payload: RefreshTokenRequest): Observable<RefreshTokenData> {
+    if (this.refreshInFlight$) {
+      return this.refreshInFlight$;
+    }
+
     // Get rememberMe preference to maintain storage strategy
     const rememberMe = this.token.getRememberMe();
 
-    return this.post<RefreshTokenData>(`${this.endpoint}/refresh`, payload).pipe(
+    this.refreshInFlight$ = this.post<RefreshTokenData>(`${this.endpoint}/refresh`, payload).pipe(
       tap(data => {
         // Extract token from response data
         const tokenData = data?.token;
@@ -99,8 +105,11 @@ export class AuthService extends BaseHttpService {
         if (tokenData?.refreshTokenExpiresAt) {
           this.token.setRefreshTokenExpiresAt(tokenData.refreshTokenExpiresAt);
         }
-      })
+      }),
+      finalize(() => (this.refreshInFlight$ = null)),
+      shareReplay(1)
     );
+    return this.refreshInFlight$;
   }
 
   // Get user info - automatically extracts data
@@ -114,7 +123,7 @@ export class AuthService extends BaseHttpService {
       // Call backend logout if refresh token provided
       // Note: logout API may return data: null, so we use http.post directly
       // to avoid extractData validation that requires data to be non-null
-      return this.http.post<ApiResponse<LogoutData>>(`${this.endpoint}/logout`, payload).pipe(
+      return this.http.post<ApiResponse<LogoutData>>(this.apiUrl(`${this.endpoint}/logout`), payload).pipe(
         map((response: ApiResponse<LogoutData>) => {
           // Extract message from ApiResponse
           // Logout API may return { success: true, message: "Logout successful", data: null }

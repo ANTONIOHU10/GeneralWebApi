@@ -145,10 +145,10 @@ public class RefreshTokenRepository : IRefreshTokenRepository
     /// <summary>
     /// Revoke all refresh tokens for a specific user
     /// </summary>
-    public async Task<int> RevokeUserTokensAsync(int userId)
+    public async Task<int> RevokeUserTokensAsync(int userId, string? exceptToken = null)
     {
         var tokens = await _context.RefreshTokens
-            .Where(rt => rt.UserId == userId && !rt.IsRevoked)
+            .Where(rt => rt.UserId == userId && !rt.IsRevoked && rt.Token != exceptToken)
             .ToListAsync();
 
         foreach (var token in tokens)

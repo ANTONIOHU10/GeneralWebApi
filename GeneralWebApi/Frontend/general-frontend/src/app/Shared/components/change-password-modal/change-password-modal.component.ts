@@ -7,6 +7,7 @@ import { takeUntil, finalize, distinctUntilChanged, filter } from 'rxjs/operator
 import { BaseModalComponent } from '../base/base-modal/base-modal.component';
 import { BaseFormComponent, FormConfig } from '../base/base-form/base-form.component';
 import { AuthService } from '@core/services/auth.service';
+import { TokenService } from '@core/services/token.service';
 import { NotificationService } from '../../services/notification.service';
 import { TranslationService } from '@core/services/translation.service';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
@@ -27,6 +28,7 @@ import { Validators } from '@angular/forms';
 })
 export class ChangePasswordModalComponent implements OnInit, OnDestroy {
   private authService = inject(AuthService);
+  private tokenService = inject(TokenService);
   private notificationService = inject(NotificationService);
   private translationService = inject(TranslationService);
   private destroy$ = new Subject<void>();
@@ -378,6 +380,7 @@ export class ChangePasswordModalComponent implements OnInit, OnDestroy {
       username: this.username,
       oldPassword,
       newPassword,
+      refreshToken: this.tokenService.getRefreshToken() ?? undefined,
     };
 
     this.loading.set(true);

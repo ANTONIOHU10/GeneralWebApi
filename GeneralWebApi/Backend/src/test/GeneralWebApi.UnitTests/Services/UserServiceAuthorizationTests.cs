@@ -1,6 +1,7 @@
 using System.Text;
 using FluentAssertions;
 using GeneralWebApi.Application.Services;
+using GeneralWebApi.Caching.Services;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.DTOs.Users;
 using GeneralWebApi.Integration.Repository;
@@ -15,6 +16,7 @@ public sealed class UserServiceAuthorizationTests
 {
     private const int ManagerId = 2;
     private readonly Mock<IUserRepository> _users = new();
+    private readonly Mock<IRedisCacheService> _cache = new();
     private readonly UserService _sut;
 
     public UserServiceAuthorizationTests()
@@ -23,7 +25,7 @@ public sealed class UserServiceAuthorizationTests
             .ReturnsAsync(new UserWithEmployeeDto());
         _users.Setup(r => r.RegisterUserAsync(It.IsAny<User>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((User u, CancellationToken _) => u);
-        _sut = new UserService(_users.Object, Mock.Of<IEmployeeRepository>(), Mock.Of<ILogger<UserService>>());
+        _sut = new UserService(_users.Object, Mock.Of<IEmployeeRepository>(), _cache.Object, Mock.Of<ILogger<UserService>>());
     }
 
     private User Existing(int id, string role)
@@ -98,5 +100,15 @@ public sealed class UserServiceAuthorizationTests
         var csv = Encoding.UTF8.GetString(await export.ExportUsersToCSVAsync());
 
         csv.Should().Contain("alice").And.NotContain("PasswordHash").And.NotContain("SECRET-HASH");
+    }
+
+    [Fact]
+    public async Task Update_ChangingRoleAndName_ClearsTheCachedClaimsOfTheOldName()
+    {
+        Existing(5, "Manager").Name = "Alice";
+
+        await _sut.UpdateAsync(5, new UpdateUserRequest { Username = "alicia", Role = "User" }, callerUserId: 1, callerIsAdmin: true);
+
+        _cache.Verify(c => c.RemoveAsync("user_info:alice"), Times.Once);
     }
 }

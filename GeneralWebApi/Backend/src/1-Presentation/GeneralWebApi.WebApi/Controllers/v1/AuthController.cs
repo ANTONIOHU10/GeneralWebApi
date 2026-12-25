@@ -108,7 +108,7 @@ public class AuthController(IUserService userService) : BaseController
 
     [HttpPost("logout")]
     [EnableRateLimiting("Default")]
-    [Authorize(Policy = "UserOrAdmin")]
+    [Authorize(Policy = "AllRoles")]
     public async Task<ActionResult> Logout([FromBody] LogoutRequest request)
     {
         return await ValidateAndExecuteAsync(request, async (req) =>
@@ -131,7 +131,7 @@ public class AuthController(IUserService userService) : BaseController
     // add Authrorization   Bearer Token into the header
     [HttpGet("me")]
     [EnableRateLimiting("Default")]
-    [Authorize(Policy = "UserOrAdmin")]
+    [Authorize(Policy = "AllRoles")]
     public ActionResult<ApiResponse<LoginResponseData>> GetCurrentUser()
     {
         // check if the user is authenticated
@@ -189,12 +189,12 @@ public class AuthController(IUserService userService) : BaseController
 
     [HttpPut("update-password")]
     [EnableRateLimiting("Default")]
-    [Authorize(Policy = "UserOrAdmin")]
+    [Authorize(Policy = "AllRoles")]
     public async Task<ActionResult> UpdatePassword([FromBody] UpdatePasswordRequest request)
     {
         return await ValidateAndExecuteAsync(request, async (req) =>
         {
-            var result = await _userService.UpdatePasswordAsync(req.Username, req.OldPassword, req.NewPassword);
+            var result = await _userService.UpdatePasswordAsync(req.Username, req.OldPassword, req.NewPassword, req.RefreshToken);
 
             if (!result.Success)
             {

@@ -29,6 +29,8 @@ public sealed class NoDatabaseWebApplicationFactory : CustomWebApplicationFactor
         builder.UseSetting("Redis:ConnectionString", "127.0.0.1:1");
         builder.UseSetting("Redis:ConnectTimeout", "200");
         builder.UseSetting("Email:Enabled", "false");
+        // Otherwise the test host would consume messages from the local development queue
+        builder.UseSetting("RabbitMq:Enabled", "false");
     }
 }
 
@@ -104,6 +106,9 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("GET", "/api/v1/document/files/download/1", "User")]
     [InlineData("GET", "/api/v1/document/export/csv/users", "Manager")]
     [InlineData("GET", "/api/v1/externalapi/1", "Admin")]
+    [InlineData("GET", "/api/v1/auth/me", "Manager")]
+    [InlineData("POST", "/api/v1/auth/logout", "Manager")]
+    [InlineData("PUT", "/api/v1/auth/update-password", "Manager")]
     public async Task SufficientRole_PassesAuthorization(string method, string path, string role)
     {
         (await SendAsync(method, path, role)).Should()

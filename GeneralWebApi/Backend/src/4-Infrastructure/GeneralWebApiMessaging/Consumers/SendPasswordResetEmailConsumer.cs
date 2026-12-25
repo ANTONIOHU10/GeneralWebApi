@@ -1,7 +1,9 @@
+using GeneralWebApi.Email.Configuration;
 using GeneralWebApi.Email.Services;
 using GeneralWebApi.Logging.Services;
 using GeneralWebApi.Messaging.Contracts;
 using MassTransit;
+using Microsoft.Extensions.Options;
 
 namespace GeneralWebApi.Messaging.Consumers;
 
@@ -11,21 +13,30 @@ namespace GeneralWebApi.Messaging.Consumers;
 public class SendPasswordResetEmailConsumer : IConsumer<SendPasswordResetEmailMessage>
 {
     private readonly IEmailService _emailService;
+    private readonly EmailSettings _emailSettings;
     private readonly ILoggingService? _logger;
 
-    public SendPasswordResetEmailConsumer(IEmailService emailService, ILoggingService? logger = null)
+    public SendPasswordResetEmailConsumer(IEmailService emailService, IOptions<EmailSettings> emailSettings, ILoggingService? logger = null)
     {
         _emailService = emailService;
+        _emailSettings = emailSettings.Value;
         _logger = logger;
     }
 
     public async Task Consume(ConsumeContext<SendPasswordResetEmailMessage> context)
     {
         var m = context.Message;
+        if (!_emailSettings.Enabled)
+        {
+            _logger?.LogInformation("Email service is disabled. Skipping password reset email to {Email}", m.ToEmail);
+            return;
+        }
+
         var ok = await _emailService.SendPasswordResetEmailAsync(m.ToEmail, m.ToName, m.ResetToken, context.CancellationToken);
         if (!ok)
         {
-            _logger?.LogWarning("Consumer could not send password reset email to {Email}", m.ToEmail);
+            // Returning normally would acknowledge the message and lose the email: fail so it is retried
+            throw new InvalidOperationException($"Could not send the password reset email to {m.ToEmail}");
         }
     }
 }

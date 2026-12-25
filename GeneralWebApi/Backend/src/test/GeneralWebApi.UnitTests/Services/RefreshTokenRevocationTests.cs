@@ -23,9 +23,12 @@ public sealed class RefreshTokenRevocationTests
         cache.Setup(c => c.IsCacheAvailable()).Returns(true);
         cache.Setup(c => c.GetAsync<string>("refreshToken:old")).ReturnsAsync("alice");
 
+        var user = new User { Id = 1, Name = "alice", Email = "a@example.com", Role = "User" };
         var users = new Mock<IUserRepository>();
         users.Setup(r => r.GetByNameAsync("alice", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new User { Id = 1, Name = "alice", Role = "User" });
+            .ReturnsAsync(user);
+        users.Setup(r => r.ValidateUserAsync("alice", It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(user);
 
         var jwt = new Mock<IJwtService>();
         jwt.Setup(j => j.GenerateAccessToken(It.IsAny<IEnumerable<Claim>>())).Returns("access");
@@ -33,6 +36,7 @@ public sealed class RefreshTokenRevocationTests
 
         _sut = new UserService(jwt.Object, Mock.Of<ILoggingService>(), users.Object, Mock.Of<IEmployeeRepository>(),
             cache.Object, _tokens.Object, Mock.Of<IPasswordResetTokenRepository>(), Mock.Of<IEmailMessagePublisher>());
+        user.PasswordHash = _sut.GeneratePasswordHash("Old@12345");
     }
 
     [Fact]
@@ -55,5 +59,23 @@ public sealed class RefreshTokenRevocationTests
         result.RefreshToken.Should().Be("new");
         _tokens.Verify(r => r.RevokeTokenAsync("old"), Times.Once);
         _tokens.Verify(r => r.AddAsync(It.Is<RefreshToken>(t => t.Token == "new")), Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdatePassword_SignsOutOtherSessionsOnly()
+    {
+        var result = await _sut.UpdatePasswordAsync("alice", "Old@12345", "New@67890", "current");
+
+        result.Success.Should().BeTrue();
+        _tokens.Verify(r => r.RevokeUserTokensAsync(1, "current"), Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdatePassword_WrongOldPassword_KeepsSessions()
+    {
+        var result = await _sut.UpdatePasswordAsync("alice", "wrong", "New@67890", "current");
+
+        result.Success.Should().BeFalse();
+        _tokens.Verify(r => r.RevokeUserTokensAsync(It.IsAny<int>(), It.IsAny<string?>()), Times.Never);
     }
 }

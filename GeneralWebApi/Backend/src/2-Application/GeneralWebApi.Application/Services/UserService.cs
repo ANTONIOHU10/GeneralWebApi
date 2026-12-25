@@ -1,8 +1,10 @@
 using System.Security.Cryptography;
+using GeneralWebApi.Caching.Services;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Anagraphy;
 using GeneralWebApi.Domain.Enums;
 using GeneralWebApi.DTOs.Users;
+using GeneralWebApi.Identity.Services;
 using GeneralWebApi.Integration.Repository.AnagraphyRepository;
 using GeneralWebApi.Integration.Repository.BasesRepository;
 using Microsoft.AspNetCore.Cryptography.KeyDerivation;
@@ -14,15 +16,18 @@ public class UserService : IUserService
 {
     private readonly IUserRepository _userRepository;
     private readonly IEmployeeRepository _employeeRepository;
+    private readonly IRedisCacheService _cacheService;
     private readonly ILogger<UserService> _logger;
 
     public UserService(
         IUserRepository userRepository,
         IEmployeeRepository employeeRepository,
+        IRedisCacheService cacheService,
         ILogger<UserService> logger)
     {
         _userRepository = userRepository;
         _employeeRepository = employeeRepository;
+        _cacheService = cacheService;
         _logger = logger;
     }
 
@@ -136,6 +141,8 @@ public class UserService : IUserService
             EnsureNonAdminCanUpdate(user, updateDto, callerUserId);
         }
 
+        var previousUsername = user.Name;
+
         // Check if username is being changed and if new username already exists
         if (!string.IsNullOrWhiteSpace(updateDto.Username) && updateDto.Username != user.Name)
         {
@@ -232,6 +239,9 @@ public class UserService : IUserService
         // Update user
         await _userRepository.UpdateAsync(user, cancellationToken);
 
+        // Tokens are issued from the cached role and email: drop them so the change applies at the next refresh
+        await _cacheService.RemoveAsync(CachedUserInfo.CacheKey(previousUsername));
+
         _logger.LogInformation("Successfully updated user with ID: {UserId}", userId);
 
         // Return updated user with employee information
@@ -272,6 +282,7 @@ public class UserService : IUserService
 
         // Delete user (soft delete via base repository)
         await _userRepository.DeleteAsync(userId, cancellationToken);
+        await _cacheService.RemoveAsync(CachedUserInfo.CacheKey(user.Name));
 
         _logger.LogInformation("Successfully deleted user with ID: {UserId}", userId);
 

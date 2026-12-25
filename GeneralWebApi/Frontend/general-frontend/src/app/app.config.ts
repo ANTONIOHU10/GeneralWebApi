@@ -35,7 +35,9 @@ export const appConfig: ApplicationConfig = {
 
     // provide http client for angular + interceptor
     provideHttpClient(
-      withInterceptors([authInterceptor, httpErrorInterceptor])
+      // Errors travel from last to first: authInterceptor must see the 401 status
+      // before httpErrorInterceptor turns the response into a plain Error
+      withInterceptors([httpErrorInterceptor, authInterceptor])
     ),
 
     //primeNG for Ng19 (no preset configuration in v19)

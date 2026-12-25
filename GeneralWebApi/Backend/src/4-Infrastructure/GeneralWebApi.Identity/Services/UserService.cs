@@ -161,7 +161,7 @@ public class UserService : IUserService
             // Try to get cached user info first (only if cache is available)
             if (_cacheService.IsCacheAvailable())
             {
-                var cachedUserInfo = await _cacheService.GetAsync<CachedUserInfo>($"user_info:{userName}");
+                var cachedUserInfo = await _cacheService.GetAsync<CachedUserInfo>(CachedUserInfo.CacheKey(userName));
                 if (cachedUserInfo != null)
                 {
                     _logger.LogInformation(LogTemplates.Identity.GetUserClaimsFromCache, userName);
@@ -221,7 +221,7 @@ public class UserService : IUserService
                     };
 
                     const int cacheExpiryMinutes = 60;
-                    await _cacheService.SetAsync($"user_info:{userName}", userInfoToCache, TimeSpan.FromMinutes(cacheExpiryMinutes));
+                    await _cacheService.SetAsync(CachedUserInfo.CacheKey(userName), userInfoToCache, TimeSpan.FromMinutes(cacheExpiryMinutes));
                     _logger.LogInformation(LogTemplates.Identity.UserClaimsCached, userName, cacheExpiryMinutes);
                 }
                 catch (Exception cacheEx)
@@ -445,7 +445,7 @@ public class UserService : IUserService
         return employeeNumber;
     }
 
-    public async Task<UpdatePasswordResult> UpdatePasswordAsync(string username, string oldPassword, string newPassword)
+    public async Task<UpdatePasswordResult> UpdatePasswordAsync(string username, string oldPassword, string newPassword, string? currentRefreshToken = null)
     {
         try
         {
@@ -476,6 +476,9 @@ public class UserService : IUserService
             user.Version = user.Version + 1;
 
             await _userRepository.UpdatePasswordAsync(user);
+
+            // Sign out every other session; the one changing the password stays logged in
+            await _refreshTokenRepository.RevokeUserTokensAsync(user.Id, currentRefreshToken);
 
             _logger.LogInformation(LogTemplates.Identity.PasswordUpdate, username);
             return UpdatePasswordResult.CreateSuccess();
@@ -762,6 +765,9 @@ public class UserService : IUserService
 // 新增简化的用户信息类
 public class CachedUserInfo
 {
+    // Usernames are case-insensitive in the database, so the key must be too
+    public static string CacheKey(string username) => $"user_info:{username.Trim().ToLowerInvariant()}";
+
     public string UserId { get; set; } = string.Empty;
     public string Username { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;

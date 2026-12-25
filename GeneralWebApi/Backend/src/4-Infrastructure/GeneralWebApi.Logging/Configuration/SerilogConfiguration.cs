@@ -25,7 +25,7 @@ public static class SerilogConfiguration
                 .ReadFrom.Configuration(context.Configuration)
                 .ReadFrom.Services(services)
                 .Enrich.FromLogContext()
-                .Filter.ByExcluding(IsBrokerConnectionFailure)
+                .Filter.ByExcluding(IsMassTransitStackTrace)
                 .WriteTo.Console(
                     outputTemplate: ConsoleOutputTemplate,
                     theme: AnsiConsoleTheme.Code);
@@ -33,12 +33,15 @@ public static class SerilogConfiguration
     }
 
     /// <summary>
-    /// MassTransit logs a full stack trace for every failed connection attempt.
-    /// RabbitMqConnectionObserver already reports the outage in one line.
+    /// MassTransit logs a full stack trace for every failed connection attempt and every message retry.
+    /// RabbitMqConnectionObserver and EmailService already report the reason in one line.
+    /// The final failure of a message (R-FAULT, an error) is still logged.
     /// </summary>
-    private static bool IsBrokerConnectionFailure(LogEvent logEvent) =>
+    private static bool IsMassTransitStackTrace(LogEvent logEvent) =>
         logEvent.Level == LogEventLevel.Warning
-        && logEvent.MessageTemplate.Text.StartsWith("Connection Failed", StringComparison.Ordinal)
         && logEvent.Properties.TryGetValue("SourceContext", out var source)
-        && source is ScalarValue { Value: "MassTransit" };
+        && source is ScalarValue { Value: string context }
+        && context.StartsWith("MassTransit", StringComparison.Ordinal)
+        && (logEvent.MessageTemplate.Text.StartsWith("Connection Failed", StringComparison.Ordinal)
+            || logEvent.MessageTemplate.Text.StartsWith("R-RETRY", StringComparison.Ordinal));
 }
