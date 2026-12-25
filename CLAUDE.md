@@ -31,6 +31,8 @@ npm run format
 
 There are no frontend tests.
 
+Git hooks (husky, enabled by `npm install` in this folder) run on every commit: ESLint and Prettier on the staged frontend files, commitlint on the message.
+
 ## Backend layout (`GeneralWebApi/Backend/src`)
 
 - `1-Presentation`: `GeneralWebApi.WebApi` (controllers, middleware, `Program.cs`), `GeneralWebApi.Contracts` (auth requests/responses, validators, `ApiResponse<T>`)

@@ -5,6 +5,8 @@ module.exports = {
         2,
         "always",
         [
+          "Feat", // feature (used in this project)
+          "Fix", // fix (used in this project)
           "feat", // feature
           "fix", // fix
           "docs", // documentation
@@ -18,5 +20,8 @@ module.exports = {
           "revert", // revert to previous state
         ],
       ],
+      // Allow "Feat: ..." and descriptions that start with a capital letter
+      "type-case": [0],
+      "subject-case": [0],
     },
   };
