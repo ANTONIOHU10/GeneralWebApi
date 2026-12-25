@@ -40,6 +40,15 @@ steps:
   env:
     HUSKY: 0
 
+# Check code quality; an error here stops the pipeline before anything is built or published
+- script: npm run lint
+  workingDirectory: '$(Build.SourcesDirectory)/$(angularProjectPath)'
+  displayName: 'Lint Angular code'
+
+- script: npm run format:check
+  workingDirectory: '$(Build.SourcesDirectory)/$(angularProjectPath)'
+  displayName: 'Check code formatting'
+
 # Build Angular
 - script: npm run build -- --configuration test
   workingDirectory: '$(Build.SourcesDirectory)/$(angularProjectPath)'
