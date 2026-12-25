@@ -1,0 +1,34 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/service-unavailable/service-unavailable.component.html -->
+<div class="service-unavailable-container">
+  <div class="service-unavailable-content">
+    <div class="header-icon">
+      <span class="material-icons">cloud_off</span>
+    </div>
+    <h2>{{ 'serviceUnavailable.title' | translate }}</h2>
+    <p>{{ 'serviceUnavailable.description' | translate }}</p>
+
+    <p class="still-unavailable" role="alert">
+      <ng-container *ngIf="stillUnavailable()">
+        {{ 'serviceUnavailable.stillUnavailable' | translate }}
+      </ng-container>
+    </p>
+
+    <div class="actions">
+      <app-base-button
+        [text]="'serviceUnavailable.retry' | translate"
+        variant="primary"
+        icon="refresh"
+        [loading]="checking()"
+        [disabled]="checking()"
+        (buttonClick)="retry()"
+      ></app-base-button>
+      <app-base-button
+        [text]="'serviceUnavailable.backToHome' | translate"
+        variant="outline"
+        icon="home"
+        [disabled]="checking()"
+        (buttonClick)="goToHome()"
+      ></app-base-button>
+    </div>
+  </div>
+</div>

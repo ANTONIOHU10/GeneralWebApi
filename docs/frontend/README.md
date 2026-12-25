@@ -125,7 +125,7 @@ src/app/
 - **Accessibility (a11y)** - WCAG compliance
 - **Internationalization (i18n)** - Multi-language support
 - **Loading States** - Smooth user feedback
-- **Error Handling** - Graceful error management
+- **Error Handling** - Graceful error management. When the backend cannot be reached, a failed page load leads to `/service-unavailable` (`ConnectionService`); failed saves stay on the page. Mark polling requests with `BACKGROUND_REQUEST`.
 
 ---
 

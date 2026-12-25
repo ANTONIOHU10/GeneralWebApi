@@ -5,6 +5,7 @@ import { NotificationContainerComponent } from './Shared/components/notification
 import { DialogContainerComponent } from './Shared/components/dialog-container/dialog-container.component';
 import { TokenService } from './core/services/token.service';
 import { AuthService } from './core/services/auth.service';
+import { ConnectionError } from './core/services/connection.service';
 
 @Component({
   selector: 'app-root',
@@ -76,6 +77,10 @@ export class AppComponent implements OnInit {
         console.log('✅ AppComponent: Auto-login successful');
       } catch (error) {
         console.error('❌ AppComponent: Auto-login failed', error);
+        // Without a connection the session may still be valid, so keep it
+        if (error instanceof ConnectionError) {
+          return;
+        }
         // Clear tokens if refresh fails
         this.tokenService.clearAllTokens();
         // Only redirect to login if we're trying to access a protected route
@@ -97,6 +102,9 @@ export class AppComponent implements OnInit {
         console.log('✅ AppComponent: Token refreshed successfully');
       } catch (error) {
         console.error('❌ AppComponent: Token refresh failed', error);
+        if (error instanceof ConnectionError) {
+          return;
+        }
         this.tokenService.clearAllTokens();
         if (window.location.pathname.startsWith('/private')) {
           this.router.navigate(['/login']);

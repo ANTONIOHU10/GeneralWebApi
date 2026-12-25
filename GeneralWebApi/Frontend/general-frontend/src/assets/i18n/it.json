@@ -45,6 +45,14 @@
       "message": "Sei sicuro di voler eliminare questo elemento? Questa azione non può essere annullata."
     }
   },
+  "serviceUnavailable": {
+    "title": "Servizio non disponibile",
+    "description": "Impossibile raggiungere il server. Controlla la connessione di rete o riprova tra qualche minuto.",
+    "stillUnavailable": "Il server non risponde ancora. Riprova più tardi.",
+    "retry": "Riprova",
+    "backToHome": "Torna alla home",
+    "requestFailed": "Impossibile raggiungere il server. Riprova più tardi."
+  },
   "auth": {
     "login": "Accedi",
     "logout": "Esci",

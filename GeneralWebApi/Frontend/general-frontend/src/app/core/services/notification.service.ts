@@ -1,7 +1,9 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/core/services/notification.service.ts
 import { Injectable } from '@angular/core';
+import { HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { BaseHttpService } from './base-http.service';
+import { BACKGROUND_REQUEST } from './connection.service';
 import {
   Notification,
   NotificationStatus,
@@ -103,13 +105,17 @@ export class NotificationService extends BaseHttpService {
   /**
    * Get paginated notifications
    * BaseHttpService automatically unwraps ApiResponse<T> to T
+   * @param background - Loaded next to the current page (header, layout): a lost
+   * connection must not take the user away from that page
    */
   getNotifications(
-    searchParams?: NotificationSearchRequest
+    searchParams?: NotificationSearchRequest,
+    background = false
   ): Observable<PagedNotificationResponse> {
     return this.get<PagedNotificationResponse>(
       this.endpoint,
-      searchParams as Record<string, unknown>
+      searchParams as Record<string, unknown>,
+      { context: new HttpContext().set(BACKGROUND_REQUEST, background) }
     );
   }
 
@@ -124,7 +130,10 @@ export class NotificationService extends BaseHttpService {
    * Get unread count
    */
   getUnreadCount(): Observable<number> {
-    return this.get<number>(`${this.endpoint}/unread-count`);
+    // Polled by the header on every page
+    return this.get<number>(`${this.endpoint}/unread-count`, undefined, {
+      context: new HttpContext().set(BACKGROUND_REQUEST, true),
+    });
   }
 
   /**

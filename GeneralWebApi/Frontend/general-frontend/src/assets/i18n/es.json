@@ -45,6 +45,14 @@
       "message": "¿Está seguro de que desea eliminar este elemento? Esta acción no se puede deshacer."
     }
   },
+  "serviceUnavailable": {
+    "title": "Servicio no disponible",
+    "description": "No se puede conectar con el servidor. Comprueba tu conexión de red o inténtalo de nuevo en unos minutos.",
+    "stillUnavailable": "El servidor sigue sin responder. Inténtalo de nuevo más tarde.",
+    "retry": "Reintentar",
+    "backToHome": "Volver al inicio",
+    "requestFailed": "No se puede conectar con el servidor. Inténtalo de nuevo más tarde."
+  },
   "auth": {
     "login": "Iniciar sesión",
     "logout": "Cerrar sesión",

@@ -3,6 +3,7 @@ import { authGuard } from '@core/guards/auth.guard';
 import { LoginComponent } from '@features/auth/login/login.component';
 import { PrivateLayoutComponent } from '@layout/privatePage';
 import { PublicLayoutComponent } from '@layout/publicPage';
+import { ServiceUnavailableComponent } from '@features/service-unavailable/service-unavailable.component';
 
 // Import placeholder components (to be created)
 import { DashboardComponent } from './features/dashboard/dashboard.component';
@@ -64,6 +65,8 @@ export const routes: Routes = [
             m => m.ContactAdminComponent
           ),
       },
+      // Not lazy loaded: without a connection it could not be downloaded
+      { path: 'service-unavailable', component: ServiceUnavailableComponent },
     ],
   },
   {

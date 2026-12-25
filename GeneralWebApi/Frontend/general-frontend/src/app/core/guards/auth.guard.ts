@@ -2,12 +2,17 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { TokenService } from '@core/services/token.service';
 import { AuthService } from '@core/services/auth.service';
+import {
+  ConnectionError,
+  ConnectionService,
+} from '@core/services/connection.service';
 import { firstValueFrom } from 'rxjs';
 
-export const authGuard: CanActivateFn = async () => {
+export const authGuard: CanActivateFn = async (_route, state) => {
   const token = inject(TokenService);
   const router = inject(Router);
   const auth = inject(AuthService);
+  const connection = inject(ConnectionService);
 
   console.log('🔒 AuthGuard: Checking authentication...');
   console.log('🔒 Token exists:', !!token.getAccessToken());
@@ -35,6 +40,11 @@ export const authGuard: CanActivateFn = async () => {
         return true;
       } catch (error) {
         console.error('🔒 AuthGuard: Token refresh failed', error);
+        // Without a connection the session may still be valid, so keep it
+        if (error instanceof ConnectionError) {
+          connection.showErrorPage(state.url);
+          return false;
+        }
         // Clear all tokens and redirect to login
         token.clearAllTokens();
         router.navigate(['/login']).then(success => {

@@ -11,6 +11,10 @@ import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '@core/services/auth.service';
 import { TokenService } from '@core/services/token.service';
+import {
+  ConnectionError,
+  ConnectionService,
+} from '@core/services/connection.service';
 import { NotificationService } from '../../../Shared/services/notification.service';
 import { TranslationService } from '@core/services/translation.service';
 import { firstValueFrom } from 'rxjs';
@@ -42,6 +46,7 @@ export class LoginComponent implements OnInit {
   private notificationService = inject(NotificationService);
   private translationService = inject(TranslationService);
   private tokenService = inject(TokenService);
+  private connectionService = inject(ConnectionService);
 
   // Form group
   loginForm!: FormGroup;
@@ -228,6 +233,12 @@ export class LoginComponent implements OnInit {
           });
       } catch (error) {
         console.error('❌ LoginComponent: Auto-login failed', error);
+        // Without a connection the session may still be valid, so keep it
+        if (error instanceof ConnectionError) {
+          this.loading.set(false);
+          this.connectionService.showErrorPage();
+          return;
+        }
         // Clear tokens if refresh fails
         this.tokenService.clearAllTokens();
         this.loading.set(false);

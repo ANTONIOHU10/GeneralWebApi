@@ -372,8 +372,9 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
     this.loading$.next(true);
     this.error$.next(null);
 
+    // The private layout also contains this component, so it runs behind every page
     this.notificationCenterService
-      .loadNotifications()
+      .loadNotifications(!this.router.url.startsWith('/private/notifications'))
       .pipe(
         takeUntil(this.destroy$),
         catchError(error => {

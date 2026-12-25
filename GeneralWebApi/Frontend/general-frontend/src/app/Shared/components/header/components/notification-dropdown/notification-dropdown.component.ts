@@ -87,11 +87,14 @@ export class NotificationDropdownComponent implements OnDestroy {
 
     this.isLoadingNotifications = true;
     this.notificationService
-      .getNotifications({
-        pageNumber: 1,
-        pageSize: 5,
-        includeExpired: false,
-      })
+      .getNotifications(
+        {
+          pageNumber: 1,
+          pageSize: 5,
+          includeExpired: false,
+        },
+        true
+      )
       .pipe(
         takeUntil(this.destroy$),
         catchError(error => {

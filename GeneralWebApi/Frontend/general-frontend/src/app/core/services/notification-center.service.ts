@@ -102,18 +102,22 @@ export class NotificationCenterService {
   /**
    * Load all notifications from backend API
    * Uses modern RxJS operators for clean, composable code
+   * @param background - See NotificationService.getNotifications
    */
-  loadNotifications(): Observable<Notification[]> {
+  loadNotifications(background = false): Observable<Notification[]> {
     this.loadingSubject.next(true);
     this.errorSubject.next(null);
 
     // Load from backend API
     return this.notificationService
-      .getNotifications({
-        pageNumber: 1,
-        pageSize: 100, // Load first 100 notifications
-        includeExpired: false,
-      })
+      .getNotifications(
+        {
+          pageNumber: 1,
+          pageSize: 100, // Load first 100 notifications
+          includeExpired: false,
+        },
+        background
+      )
       .pipe(
         map(
           (response: {

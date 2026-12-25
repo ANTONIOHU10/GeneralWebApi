@@ -1,11 +1,17 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/core/services/base-http.service.ts
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpContext,
+  HttpParams,
+  HttpHeaders,
+} from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 import { environment } from '@environments/environment';
 import { ApiResponse } from 'app/contracts/common/api-response';
 import { RuntimeConfigService } from '@core/config/runtime-config.service';
+import { ConnectionError } from '@core/services/connection.service';
 
 /**
  * Base HTTP Service - Provides common HTTP operations with unified response handling
@@ -106,6 +112,10 @@ export class BaseHttpService {
    */
   protected handleError(defaultMessage = 'An error occurred') {
     return catchError((error: unknown) => {
+      // Keep the type, callers need to recognize connection failures
+      if (error instanceof ConnectionError) {
+        return throwError(() => error) as Observable<never>;
+      }
       // HTTP interceptor already extracted the message
       // Just get the message from the Error object
       const message = (error as Error)?.message || defaultMessage;
@@ -157,12 +167,13 @@ export class BaseHttpService {
    * @param params - Query parameters object
    * @param options - Request options
    * @param options.extractData - Whether to extract data from ApiResponse (default: true)
+   * @param options.context - Context passed to the interceptors
    * @returns Observable with extracted data or full ApiResponse
    */
   protected get<T>(
     endpoint: string,
     params?: Record<string, unknown>,
-    options?: { extractData?: boolean }
+    options?: { extractData?: boolean; context?: HttpContext }
   ): Observable<T> {
     const httpParams = params ? this.buildQueryParams(params) : undefined;
     const extract = options?.extractData !== false; // Default to true
@@ -174,6 +185,7 @@ export class BaseHttpService {
         ApiResponse<T>
       >(url, {
         params: httpParams,
+        context: options?.context,
       });
       return request$.pipe(
         this.extractData<T>(),
@@ -184,6 +196,7 @@ export class BaseHttpService {
     // When not extracting, expect direct T format (not wrapped in ApiResponse)
     const request$: Observable<T> = this.http.get<T>(url, {
       params: httpParams,
+      context: options?.context,
     });
     return request$.pipe(
       this.handleError('Failed to fetch data')

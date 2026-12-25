@@ -45,6 +45,14 @@
       "message": "Are you sure you want to delete this item? This action cannot be undone."
     }
   },
+  "serviceUnavailable": {
+    "title": "Service unavailable",
+    "description": "We cannot reach the server. Check your network connection, or try again in a few minutes.",
+    "stillUnavailable": "The server is still not responding. Please try again later.",
+    "retry": "Try again",
+    "backToHome": "Back to home",
+    "requestFailed": "Cannot reach the server. Please try again later."
+  },
   "auth": {
     "login": "Login",
     "logout": "Logout",

@@ -1,9 +1,41 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { Injector, inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
+import {
+  BACKGROUND_REQUEST,
+  ConnectionError,
+  ConnectionService,
+} from '@core/services/connection.service';
+import { TranslationService } from '@core/services/translation.service';
 
 export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
+  const connectionService = inject(ConnectionService);
+  // TranslationService sends a request while it is being created, so get it only when needed
+  const injector = inject(Injector);
+
   return next(req).pipe(
-    catchError((error: HttpErrorResponse) => {
+    catchError((error: HttpErrorResponse | ConnectionError) => {
+      if (
+        error instanceof ConnectionError ||
+        connectionService.isUnreachable(
+          error.status,
+          error.headers?.get('content-type')
+        )
+      ) {
+        // A page without data is useless, but a failed save must not discard the user's input
+        if (req.method === 'GET' && !req.context.get(BACKGROUND_REQUEST)) {
+          connectionService.showErrorPage();
+        }
+        return throwError(
+          () =>
+            new ConnectionError(
+              injector
+                .get(TranslationService)
+                .translate('serviceUnavailable.requestFailed')
+            )
+        );
+      }
+
       console.log('🔴 HTTP Interceptor caught error:', {
         status: error.status,
         statusText: error.statusText,

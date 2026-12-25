@@ -45,6 +45,14 @@
       "message": "您确定要删除此项吗？此操作无法撤销。"
     }
   },
+  "serviceUnavailable": {
+    "title": "服务暂时不可用",
+    "description": "无法连接到服务器。请检查网络连接，或过几分钟再试。",
+    "stillUnavailable": "服务器仍然没有响应，请稍后再试。",
+    "retry": "重试",
+    "backToHome": "返回首页",
+    "requestFailed": "无法连接到服务器，请稍后再试。"
+  },
   "auth": {
     "login": "登录",
     "logout": "登出",

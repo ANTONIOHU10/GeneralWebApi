@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { TokenService } from '@core/services/token.service';
 import { AuthService } from '@core/services/auth.service';
+import { ConnectionError } from '@core/services/connection.service';
 import { catchError, switchMap, throwError } from 'rxjs';
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
@@ -49,7 +50,11 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
 
       // Renew the tokens, then send the original request again
       return authService.refreshToken({ refreshToken }).pipe(
-        catchError(() => {
+        catchError(refreshError => {
+          // The session may still be valid: only the backend can reject it
+          if (refreshError instanceof ConnectionError) {
+            return throwError(() => refreshError);
+          }
           endSession();
           return throwError(() => error);
         }),

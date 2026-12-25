@@ -1,0 +1,52 @@
+// Path: GeneralWebApi/Frontend/general-frontend/src/app/features/service-unavailable/service-unavailable.component.scss
+@use '../../../styles/core/variable' as *;
+
+.service-unavailable-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-6;
+  background: var(--bg-primary);
+}
+
+.service-unavailable-content {
+  width: 100%;
+  max-width: 600px;
+  padding: $spacing-8;
+  text-align: center;
+  background: var(--bg-surface);
+  border-radius: $border-radius-lg;
+  box-shadow: $shadow-lg;
+
+  .header-icon .material-icons {
+    font-size: 4rem;
+    color: var(--color-primary-600);
+  }
+
+  h2 {
+    margin: $spacing-4 0 $spacing-2 0;
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: $font-size-sm;
+  }
+
+  .still-unavailable {
+    min-height: $spacing-6;
+    margin: $spacing-4 0;
+    color: var(--color-error);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $spacing-4;
+}
