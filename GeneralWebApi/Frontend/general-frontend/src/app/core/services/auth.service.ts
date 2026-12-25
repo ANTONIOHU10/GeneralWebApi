@@ -84,7 +84,10 @@ export class AuthService extends BaseHttpService {
     // Get rememberMe preference to maintain storage strategy
     const rememberMe = this.token.getRememberMe();
 
-    this.refreshInFlight$ = this.post<RefreshTokenData>(`${this.endpoint}/refresh`, payload).pipe(
+    this.refreshInFlight$ = this.post<RefreshTokenData>(
+      `${this.endpoint}/refresh`,
+      payload
+    ).pipe(
       tap(data => {
         // Extract token from response data
         const tokenData = data?.token;
@@ -120,21 +123,25 @@ export class AuthService extends BaseHttpService {
       // Call backend logout if refresh token provided
       // Note: logout API may return data: null, so we use http.post directly
       // to avoid extractData validation that requires data to be non-null
-      return this.http.post<ApiResponse<LogoutData>>(this.apiUrl(`${this.endpoint}/logout`), payload).pipe(
-        map((response: ApiResponse<LogoutData>) => {
-          // Extract message from ApiResponse
-          // Logout API may return { success: true, message: "Logout successful", data: null }
-          const message = response.message || 'Logout successful';
-          return { message } as LogoutData;
-        }),
-        tap(() => this.token.clearAllTokens()),
-        catchError((error) => {
-          // Even if API call fails, clear tokens locally
-          this.token.clearAllTokens();
-          // Re-throw error for component to handle
-          return throwError(() => error);
-        })
-      );
+      return this.http
+        .post<
+          ApiResponse<LogoutData>
+        >(this.apiUrl(`${this.endpoint}/logout`), payload)
+        .pipe(
+          map((response: ApiResponse<LogoutData>) => {
+            // Extract message from ApiResponse
+            // Logout API may return { success: true, message: "Logout successful", data: null }
+            const message = response.message || 'Logout successful';
+            return { message } as LogoutData;
+          }),
+          tap(() => this.token.clearAllTokens()),
+          catchError(error => {
+            // Even if API call fails, clear tokens locally
+            this.token.clearAllTokens();
+            // Re-throw error for component to handle
+            return throwError(() => error);
+          })
+        );
     } else {
       // Local logout only
       this.token.clearAllTokens();
@@ -185,22 +192,40 @@ export class AuthService extends BaseHttpService {
   }
 
   // Update password - automatically extracts data
-  updatePassword(payload: UpdatePasswordRequest): Observable<UpdatePasswordData> {
-    return this.put<UpdatePasswordData>(`${this.endpoint}/update-password`, payload);
+  updatePassword(
+    payload: UpdatePasswordRequest
+  ): Observable<UpdatePasswordData> {
+    return this.put<UpdatePasswordData>(
+      `${this.endpoint}/update-password`,
+      payload
+    );
   }
 
   // Forgot password - automatically extracts data
-  forgotPassword(payload: ForgotPasswordRequest): Observable<ForgotPasswordData> {
-    return this.post<ForgotPasswordData>(`${this.endpoint}/forgot-password`, payload);
+  forgotPassword(
+    payload: ForgotPasswordRequest
+  ): Observable<ForgotPasswordData> {
+    return this.post<ForgotPasswordData>(
+      `${this.endpoint}/forgot-password`,
+      payload
+    );
   }
 
   // Reset password - automatically extracts data
   resetPassword(payload: ResetPasswordRequest): Observable<ResetPasswordData> {
-    return this.post<ResetPasswordData>(`${this.endpoint}/reset-password`, payload);
+    return this.post<ResetPasswordData>(
+      `${this.endpoint}/reset-password`,
+      payload
+    );
   }
 
   // Verify reset token - automatically extracts data
-  verifyResetToken(payload: VerifyResetTokenRequest): Observable<VerifyResetTokenData> {
-    return this.post<VerifyResetTokenData>(`${this.endpoint}/verify-reset-token`, payload);
+  verifyResetToken(
+    payload: VerifyResetTokenRequest
+  ): Observable<VerifyResetTokenData> {
+    return this.post<VerifyResetTokenData>(
+      `${this.endpoint}/verify-reset-token`,
+      payload
+    );
   }
 }

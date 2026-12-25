@@ -7,7 +7,9 @@
       </div>
       <div class="header-info">
         <h3>{{ 'systemMonitor.messaging.title' | translate }}</h3>
-        <span class="subtitle">{{ 'systemMonitor.messaging.subtitle' | translate }}</span>
+        <span class="subtitle">{{
+          'systemMonitor.messaging.subtitle' | translate
+        }}</span>
       </div>
     </div>
     <div class="header-right">
@@ -37,9 +39,20 @@
       </div>
 
       <div class="metrics-grid">
-        <div class="metric-item" [class]="messagingHealth.enabled ? (messagingHealth.brokerReachable ? 'excellent' : 'poor') : 'neutral'">
+        <div
+          class="metric-item"
+          [class]="
+            messagingHealth.enabled
+              ? messagingHealth.brokerReachable
+                ? 'excellent'
+                : 'poor'
+              : 'neutral'
+          "
+        >
           <div class="metric-icon">
-            <span class="material-icons">{{ messagingHealth.brokerReachable ? 'link' : 'link_off' }}</span>
+            <span class="material-icons">{{
+              messagingHealth.brokerReachable ? 'link' : 'link_off'
+            }}</span>
           </div>
           <div class="metric-content">
             <span class="metric-value">
@@ -51,7 +64,9 @@
                 {{ 'systemMonitor.messaging.notReachable' | translate }}
               }
             </span>
-            <span class="metric-label">{{ 'systemMonitor.messaging.brokerStatus' | translate }}</span>
+            <span class="metric-label">{{
+              'systemMonitor.messaging.brokerStatus' | translate
+            }}</span>
           </div>
         </div>
 
@@ -61,22 +76,35 @@
               <span class="material-icons">dns</span>
             </div>
             <div class="metric-content">
-              <span class="metric-value metric-value--host">{{ messagingHealth.host }}:{{ messagingHealth.port ?? '—' }}</span>
-              <span class="metric-label">{{ 'systemMonitor.messaging.hostPort' | translate }}</span>
+              <span class="metric-value metric-value--host"
+                >{{ messagingHealth.host }}:{{
+                  messagingHealth.port ?? '—'
+                }}</span
+              >
+              <span class="metric-label">{{
+                'systemMonitor.messaging.hostPort' | translate
+              }}</span>
             </div>
           </div>
         }
       </div>
     </div>
 
-    @if (messagingHealth.enabled && messagingHealth.responseTimeMs !== null && messagingHealth.responseTimeMs !== undefined) {
+    @if (
+      messagingHealth.enabled &&
+      messagingHealth.responseTimeMs !== null &&
+      messagingHealth.responseTimeMs !== undefined
+    ) {
       <div class="metric-section">
         <div class="section-title">
           <span class="material-icons">speed</span>
           {{ 'systemMonitor.messaging.latencySection' | translate }}
         </div>
         <div class="latency-row" [class]="getConnectLatencyClass()">
-          <span class="latency-value">{{ messagingHealth.responseTimeMs }}<span class="metric-unit">ms</span></span>
+          <span class="latency-value"
+            >{{ messagingHealth.responseTimeMs
+            }}<span class="metric-unit">ms</span></span
+          >
         </div>
       </div>
     }

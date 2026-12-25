@@ -73,4 +73,3 @@ export interface PositionSearchParams {
   sortDescending?: boolean;
   [key: string]: unknown;
 }
-

@@ -1,13 +1,29 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/users/user-detail/user-detail.component.ts
-import { 
-  Component, Input, Output, EventEmitter, 
-  OnInit, OnChanges, AfterViewInit, OnDestroy,
-  inject, signal, TemplateRef, ViewChild, ChangeDetectorRef
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnInit,
+  OnChanges,
+  AfterViewInit,
+  OnDestroy,
+  inject,
+  signal,
+  TemplateRef,
+  ViewChild,
+  ChangeDetectorRef,
 } from '@angular/core';
 import type { SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { of, Subject } from 'rxjs';
-import { filter, first, catchError, distinctUntilChanged, takeUntil } from 'rxjs/operators';
+import {
+  filter,
+  first,
+  catchError,
+  distinctUntilChanged,
+  takeUntil,
+} from 'rxjs/operators';
 import { User } from '../../../users/user.model';
 import {
   BaseDetailComponent,
@@ -34,7 +50,9 @@ import { UserService } from '../../../core/services/user.service';
   templateUrl: './user-detail.component.html',
   styleUrls: ['./user-detail.component.scss'],
 })
-export class UserDetailComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
+export class UserDetailComponent
+  implements OnInit, OnChanges, AfterViewInit, OnDestroy
+{
   private dialogService = inject(DialogService);
   private notificationService = inject(NotificationService);
   private userService = inject(UserService);
@@ -166,7 +184,7 @@ export class UserDetailComponent implements OnInit, OnChanges, AfterViewInit, On
    */
   private initializeFormConfig(): void {
     const t = (key: string) => this.translationService.translate(key);
-    
+
     // Get section titles
     const userInfoSection = t('users.detail.sections.userInformation');
     const accountSettingsSection = t('users.detail.sections.accountSettings');
@@ -295,23 +313,90 @@ export class UserDetailComponent implements OnInit, OnChanges, AfterViewInit, On
       return;
     }
     const t = (key: string) => this.translationService.translate(key);
-    
+
     this.sections.set([
       {
         title: t('users.detail.sections.userInformation'),
         fields: [
-          { label: t('users.detail.viewFields.username'), value: this.user.userName, type: 'text' },
-          { label: t('users.detail.viewFields.email'), value: this.user.email, type: 'text' },
-          { label: t('users.detail.viewFields.firstName'), value: this.user.firstName, type: 'text' },
-          { label: t('users.detail.viewFields.lastName'), value: this.user.lastName, type: 'text' },
-          { label: t('users.detail.viewFields.phoneNumber'), value: this.user.phoneNumber || 'N/A', type: 'text' },
-          { label: t('users.detail.viewFields.status'), value: this.user.isActive ? t('users.detail.options.active') : t('users.detail.options.inactive'), type: 'badge', badgeVariant: this.getStatusVariant(this.user.isActive) },
-          { label: t('users.detail.viewFields.emailConfirmed'), value: this.user.emailConfirmed ? t('users.detail.options.yes') : t('users.detail.options.no'), type: 'badge', badgeVariant: this.user.emailConfirmed ? 'success' : 'secondary' },
-          { label: t('users.detail.viewFields.roles'), value: null, type: 'custom' as const, customTemplate: this.rolesTemplate },
-          { label: t('users.detail.viewFields.createdAt'), value: this.user.createdAt, type: 'date' },
-          ...(this.user.updatedAt ? [{ label: t('users.detail.viewFields.updatedAt'), value: this.user.updatedAt, type: 'date' as const }] : []),
-          ...(this.user.lastLoginAt ? [{ label: t('users.detail.viewFields.lastLogin'), value: this.user.lastLoginAt, type: 'date' as const }] : []),
-          ...(this.user.lockoutEnd ? [{ label: t('users.detail.viewFields.lockoutEnd'), value: this.user.lockoutEnd, type: 'date' as const }] : []),
+          {
+            label: t('users.detail.viewFields.username'),
+            value: this.user.userName,
+            type: 'text',
+          },
+          {
+            label: t('users.detail.viewFields.email'),
+            value: this.user.email,
+            type: 'text',
+          },
+          {
+            label: t('users.detail.viewFields.firstName'),
+            value: this.user.firstName,
+            type: 'text',
+          },
+          {
+            label: t('users.detail.viewFields.lastName'),
+            value: this.user.lastName,
+            type: 'text',
+          },
+          {
+            label: t('users.detail.viewFields.phoneNumber'),
+            value: this.user.phoneNumber || 'N/A',
+            type: 'text',
+          },
+          {
+            label: t('users.detail.viewFields.status'),
+            value: this.user.isActive
+              ? t('users.detail.options.active')
+              : t('users.detail.options.inactive'),
+            type: 'badge',
+            badgeVariant: this.getStatusVariant(this.user.isActive),
+          },
+          {
+            label: t('users.detail.viewFields.emailConfirmed'),
+            value: this.user.emailConfirmed
+              ? t('users.detail.options.yes')
+              : t('users.detail.options.no'),
+            type: 'badge',
+            badgeVariant: this.user.emailConfirmed ? 'success' : 'secondary',
+          },
+          {
+            label: t('users.detail.viewFields.roles'),
+            value: null,
+            type: 'custom' as const,
+            customTemplate: this.rolesTemplate,
+          },
+          {
+            label: t('users.detail.viewFields.createdAt'),
+            value: this.user.createdAt,
+            type: 'date',
+          },
+          ...(this.user.updatedAt
+            ? [
+                {
+                  label: t('users.detail.viewFields.updatedAt'),
+                  value: this.user.updatedAt,
+                  type: 'date' as const,
+                },
+              ]
+            : []),
+          ...(this.user.lastLoginAt
+            ? [
+                {
+                  label: t('users.detail.viewFields.lastLogin'),
+                  value: this.user.lastLoginAt,
+                  type: 'date' as const,
+                },
+              ]
+            : []),
+          ...(this.user.lockoutEnd
+            ? [
+                {
+                  label: t('users.detail.viewFields.lockoutEnd'),
+                  value: this.user.lockoutEnd,
+                  type: 'date' as const,
+                },
+              ]
+            : []),
         ],
       },
     ]);
@@ -319,25 +404,31 @@ export class UserDetailComponent implements OnInit, OnChanges, AfterViewInit, On
 
   ngOnInit(): void {
     // Wait for translations to load before initializing form config
-    this.translationService.getTranslationsLoaded$().pipe(
-      distinctUntilChanged(),
-      filter(loaded => loaded),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
-      this.initializeFormConfig();
-      this.updateFormData();
-    });
+    this.translationService
+      .getTranslationsLoaded$()
+      .pipe(
+        distinctUntilChanged(),
+        filter(loaded => loaded),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.initializeFormConfig();
+        this.updateFormData();
+      });
   }
 
   ngAfterViewInit(): void {
     // Wait for translations to load before updating sections
-    this.translationService.getTranslationsLoaded$().pipe(
-      distinctUntilChanged(),
-      filter(loaded => loaded),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
-      this.updateSections();
-    });
+    this.translationService
+      .getTranslationsLoaded$()
+      .pipe(
+        distinctUntilChanged(),
+        filter(loaded => loaded),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.updateSections();
+      });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -346,13 +437,16 @@ export class UserDetailComponent implements OnInit, OnChanges, AfterViewInit, On
     }
     if (changes['user'] && this.rolesTemplate) {
       // Wait for translations to load before updating sections
-      this.translationService.getTranslationsLoaded$().pipe(
-        distinctUntilChanged(),
-        filter(loaded => loaded),
-        takeUntil(this.destroy$)
-      ).subscribe(() => {
-        this.updateSections();
-      });
+      this.translationService
+        .getTranslationsLoaded$()
+        .pipe(
+          distinctUntilChanged(),
+          filter(loaded => loaded),
+          takeUntil(this.destroy$)
+        )
+        .subscribe(() => {
+          this.updateSections();
+        });
     }
   }
 
@@ -380,59 +474,82 @@ export class UserDetailComponent implements OnInit, OnChanges, AfterViewInit, On
     const userName = (data['userName'] as string) || 'Unknown';
     const confirm$ = this.dialogService.confirm({
       title: this.translationService.translate('users.detail.confirm.title'),
-      message: this.translationService.translate('users.detail.confirm.message', { name: userName }),
-      confirmText: this.translationService.translate('users.detail.confirm.confirmText'),
-      cancelText: this.translationService.translate('users.detail.confirm.cancelText'),
+      message: this.translationService.translate(
+        'users.detail.confirm.message',
+        { name: userName }
+      ),
+      confirmText: this.translationService.translate(
+        'users.detail.confirm.confirmText'
+      ),
+      cancelText: this.translationService.translate(
+        'users.detail.confirm.cancelText'
+      ),
       confirmVariant: 'primary',
       icon: 'save',
     });
 
-    confirm$.pipe(
-      first(),
-      filter((confirmed: boolean) => confirmed)
-    ).subscribe(() => {
-      this.loading.set(true);
-
-      const userId = parseInt(this.user!.id, 10);
-      const roles = data['roles'] as string[] || [];
-      const role = roles.length > 0 ? roles[0] : this.user!.roles?.[0] || 'User';
-
-      const updateUserData = {
-        username: data['userName'] as string || undefined,
-        email: data['email'] as string || undefined,
-        phoneNumber: data['phoneNumber'] as string || undefined,
-        role: role,
-        firstName: data['firstName'] as string || undefined,
-        lastName: data['lastName'] as string || undefined,
-        departmentId: undefined, // Can be added later if needed
-        positionId: undefined, // Can be added later if needed
-      };
-
-      this.userService.updateUser(userId, updateUserData).pipe(
+    confirm$
+      .pipe(
         first(),
-        catchError(err => {
-          this.loading.set(false);
-          this.notificationService.error(
-            this.translationService.translate('users.detail.notifications.updateFailed'),
-            err.message || this.translationService.translate('users.detail.notifications.updateFailedMessage'),
-            { duration: 5000 }
-          );
-          return of(null);
-        })
-      ).subscribe(updatedUser => {
-        if (updatedUser) {
-          this.loading.set(false);
-          const userName = (data['userName'] as string) || 'Unknown';
-          this.notificationService.success(
-            this.translationService.translate('users.detail.notifications.updateSuccess'),
-            this.translationService.translate('users.detail.notifications.updateSuccessMessage', { name: userName }),
-            { duration: 3000 }
-          );
-          this.userUpdated.emit();
-          this.onClose();
-        }
+        filter((confirmed: boolean) => confirmed)
+      )
+      .subscribe(() => {
+        this.loading.set(true);
+
+        const userId = parseInt(this.user!.id, 10);
+        const roles = (data['roles'] as string[]) || [];
+        const role =
+          roles.length > 0 ? roles[0] : this.user!.roles?.[0] || 'User';
+
+        const updateUserData = {
+          username: (data['userName'] as string) || undefined,
+          email: (data['email'] as string) || undefined,
+          phoneNumber: (data['phoneNumber'] as string) || undefined,
+          role: role,
+          firstName: (data['firstName'] as string) || undefined,
+          lastName: (data['lastName'] as string) || undefined,
+          departmentId: undefined, // Can be added later if needed
+          positionId: undefined, // Can be added later if needed
+        };
+
+        this.userService
+          .updateUser(userId, updateUserData)
+          .pipe(
+            first(),
+            catchError(err => {
+              this.loading.set(false);
+              this.notificationService.error(
+                this.translationService.translate(
+                  'users.detail.notifications.updateFailed'
+                ),
+                err.message ||
+                  this.translationService.translate(
+                    'users.detail.notifications.updateFailedMessage'
+                  ),
+                { duration: 5000 }
+              );
+              return of(null);
+            })
+          )
+          .subscribe(updatedUser => {
+            if (updatedUser) {
+              this.loading.set(false);
+              const userName = (data['userName'] as string) || 'Unknown';
+              this.notificationService.success(
+                this.translationService.translate(
+                  'users.detail.notifications.updateSuccess'
+                ),
+                this.translationService.translate(
+                  'users.detail.notifications.updateSuccessMessage',
+                  { name: userName }
+                ),
+                { duration: 3000 }
+              );
+              this.userUpdated.emit();
+              this.onClose();
+            }
+          });
       });
-    });
   }
 
   onClose(): void {

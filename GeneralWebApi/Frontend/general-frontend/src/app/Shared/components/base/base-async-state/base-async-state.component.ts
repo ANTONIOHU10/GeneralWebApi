@@ -1,5 +1,11 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/Shared/components/base/base-async-state/base-async-state.component.ts
-import { Component, Input, TemplateRef, OnInit, OnDestroy } from '@angular/core';
+import {
+  Component,
+  Input,
+  TemplateRef,
+  OnInit,
+  OnDestroy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Observable, combineLatest, of, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
@@ -166,4 +172,3 @@ export class BaseAsyncStateComponent<T> implements OnInit, OnDestroy {
     }
   }
 }
-

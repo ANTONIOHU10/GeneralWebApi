@@ -2,7 +2,13 @@
 import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BehaviorSubject, of, Subject } from 'rxjs';
-import { first, catchError, takeUntil, filter, distinctUntilChanged } from 'rxjs/operators';
+import {
+  first,
+  catchError,
+  takeUntil,
+  filter,
+  distinctUntilChanged,
+} from 'rxjs/operators';
 import {
   BaseCardComponent,
   BaseAsyncStateComponent,
@@ -18,9 +24,19 @@ import {
 import { NotificationService } from '../../../Shared/services';
 import { TranslationService } from '@core/services/translation.service';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
-import { AuditLog, AUDIT_LOG_ACTIONS, AUDIT_LOG_SEVERITIES, AUDIT_LOG_MODULES, AUDIT_LOG_ENTITY_TYPES } from '../../../audit-logs/audit-log.model';
+import {
+  AuditLog,
+  AUDIT_LOG_ACTIONS,
+  AUDIT_LOG_SEVERITIES,
+  AUDIT_LOG_MODULES,
+  AUDIT_LOG_ENTITY_TYPES,
+} from '../../../audit-logs/audit-log.model';
 import { AuditLogDetailComponent } from '../audit-log-detail/audit-log-detail.component';
-import { AuditLogService, BackendAuditLog, AuditLogSearch } from '../../../core/services/audit-log.service';
+import {
+  AuditLogService,
+  BackendAuditLog,
+  AuditLogSearch,
+} from '../../../core/services/audit-log.service';
 
 @Component({
   selector: 'app-search-audit-log',
@@ -86,7 +102,10 @@ export class SearchAuditLogComponent implements OnInit, OnDestroy {
         section: 'Search Filters',
         order: 0,
         colSpan: 1,
-        options: [{ value: null, label: 'All Types' }, ...AUDIT_LOG_ENTITY_TYPES.map(t => ({ value: t, label: t }))] as SelectOption[],
+        options: [
+          { value: null, label: 'All Types' },
+          ...AUDIT_LOG_ENTITY_TYPES.map(t => ({ value: t, label: t })),
+        ] as SelectOption[],
       },
       {
         key: 'action',
@@ -97,7 +116,10 @@ export class SearchAuditLogComponent implements OnInit, OnDestroy {
         section: 'Search Filters',
         order: 1,
         colSpan: 1,
-        options: [{ value: null, label: 'All Actions' }, ...AUDIT_LOG_ACTIONS.map(a => ({ value: a, label: a }))] as SelectOption[],
+        options: [
+          { value: null, label: 'All Actions' },
+          ...AUDIT_LOG_ACTIONS.map(a => ({ value: a, label: a })),
+        ] as SelectOption[],
       },
       {
         key: 'module',
@@ -108,7 +130,10 @@ export class SearchAuditLogComponent implements OnInit, OnDestroy {
         section: 'Search Filters',
         order: 2,
         colSpan: 1,
-        options: [{ value: null, label: 'All Modules' }, ...AUDIT_LOG_MODULES.map(m => ({ value: m, label: m }))] as SelectOption[],
+        options: [
+          { value: null, label: 'All Modules' },
+          ...AUDIT_LOG_MODULES.map(m => ({ value: m, label: m })),
+        ] as SelectOption[],
       },
       {
         key: 'severity',
@@ -119,7 +144,10 @@ export class SearchAuditLogComponent implements OnInit, OnDestroy {
         section: 'Search Filters',
         order: 3,
         colSpan: 1,
-        options: [{ value: null, label: 'All Severities' }, ...AUDIT_LOG_SEVERITIES.map(s => ({ value: s, label: s }))] as SelectOption[],
+        options: [
+          { value: null, label: 'All Severities' },
+          ...AUDIT_LOG_SEVERITIES.map(s => ({ value: s, label: s })),
+        ] as SelectOption[],
       },
       {
         key: 'userId',
@@ -160,28 +188,48 @@ export class SearchAuditLogComponent implements OnInit, OnDestroy {
   };
 
   tableColumns: TableColumn[] = [
-    { key: 'timestamp', label: 'Time', sortable: true, type: 'date', width: '150px' },
+    {
+      key: 'timestamp',
+      label: 'Time',
+      sortable: true,
+      type: 'date',
+      width: '150px',
+    },
     { key: 'module', label: 'Module', sortable: true, width: '120px' },
     { key: 'action', label: 'Action', sortable: true, width: '100px' },
     { key: 'entityType', label: 'Entity', sortable: true, width: '100px' },
     { key: 'userName', label: 'User', sortable: true, width: '150px' },
-    { key: 'description', label: 'Description', sortable: true, width: '200px' },
+    {
+      key: 'description',
+      label: 'Description',
+      sortable: true,
+      width: '200px',
+    },
     { key: 'severity', label: 'Severity', sortable: true, width: '100px' },
   ];
 
   tableActions: TableAction[] = [
-    { label: 'View', icon: 'visibility', variant: 'ghost', showLabel: false, onClick: (item) => this.onView(item as AuditLog) },
+    {
+      label: 'View',
+      icon: 'visibility',
+      variant: 'ghost',
+      showLabel: false,
+      onClick: item => this.onView(item as AuditLog),
+    },
   ];
 
   ngOnInit(): void {
     // Wait for translations to load before initializing form config
-    this.translationService.getTranslationsLoaded$().pipe(
-      distinctUntilChanged(),
-      filter(loaded => loaded),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
-      this.initializeFormConfig();
-    });
+    this.translationService
+      .getTranslationsLoaded$()
+      .pipe(
+        distinctUntilChanged(),
+        filter(loaded => loaded),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.initializeFormConfig();
+      });
 
     this.searchLogs();
   }
@@ -195,13 +243,24 @@ export class SearchAuditLogComponent implements OnInit, OnDestroy {
    * Initialize form config with translations
    */
   private initializeFormConfig(): void {
-    const sectionTitle = this.translationService.translate('auditLogs.search.filtersSection');
+    const sectionTitle = this.translationService.translate(
+      'auditLogs.search.filtersSection'
+    );
     this.searchFormConfig.sections = [
-      { title: sectionTitle || 'Search Filters', description: this.translationService.translate('auditLogs.search.filtersDescription') || 'Filter audit logs by various criteria', order: 0 }
+      {
+        title: sectionTitle || 'Search Filters',
+        description:
+          this.translationService.translate(
+            'auditLogs.search.filtersDescription'
+          ) || 'Filter audit logs by various criteria',
+        order: 0,
+      },
     ];
-    this.searchFormConfig.submitButtonText = this.translationService.translate('common.search');
-    this.searchFormConfig.cancelButtonText = this.translationService.translate('common.reset');
-    
+    this.searchFormConfig.submitButtonText =
+      this.translationService.translate('common.search');
+    this.searchFormConfig.cancelButtonText =
+      this.translationService.translate('common.reset');
+
     // Update field sections
     this.searchFormConfig.fields.forEach(field => {
       field.section = sectionTitle || 'Search Filters';
@@ -228,28 +287,42 @@ export class SearchAuditLogComponent implements OnInit, OnDestroy {
       pageSize: 100,
     };
 
-    this.auditLogService.getAuditLogs(search).pipe(
-      first(),
-      catchError(err => {
-        const errorMessage = err.message || 'Failed to search audit logs';
+    this.auditLogService
+      .getAuditLogs(search)
+      .pipe(
+        first(),
+        catchError(err => {
+          const errorMessage = err.message || 'Failed to search audit logs';
+          this.loading$.next(false);
+          this.allLogs.set([]);
+          this.logsData$.next([]);
+          this.notificationService.error('Search Failed', errorMessage, {
+            duration: 5000,
+          });
+          return of({
+            items: [] as BackendAuditLog[],
+            totalCount: 0,
+            pageNumber: 1,
+            pageSize: 100,
+          });
+        })
+      )
+      .subscribe(result => {
+        const backendLogs = result.items || [];
+        const mappedLogs = backendLogs.map(log => this.mapBackendToUi(log));
+
+        this.allLogs.set(mappedLogs);
+        this.logsData$.next(mappedLogs);
         this.loading$.next(false);
-        this.allLogs.set([]);
-        this.logsData$.next([]);
-        this.notificationService.error('Search Failed', errorMessage, { duration: 5000 });
-        return of({ items: [] as BackendAuditLog[], totalCount: 0, pageNumber: 1, pageSize: 100 });
-      })
-    ).subscribe(result => {
-      const backendLogs = result.items || [];
-      const mappedLogs = backendLogs.map(log => this.mapBackendToUi(log));
 
-      this.allLogs.set(mappedLogs);
-      this.logsData$.next(mappedLogs);
-      this.loading$.next(false);
-
-      if (mappedLogs.length > 0) {
-        this.notificationService.info('Search Completed', `Found ${mappedLogs.length} audit log(s)`, { duration: 3000 });
-      }
-    });
+        if (mappedLogs.length > 0) {
+          this.notificationService.info(
+            'Search Completed',
+            `Found ${mappedLogs.length} audit log(s)`,
+            { duration: 3000 }
+          );
+        }
+      });
   }
 
   onFormSubmit(data: Record<string, unknown>): void {
@@ -271,7 +344,13 @@ export class SearchAuditLogComponent implements OnInit, OnDestroy {
   }
 
   getSeverityVariant(severity: string): BadgeVariant {
-    return severity === 'Critical' ? 'danger' : severity === 'Error' ? 'danger' : severity === 'Warning' ? 'warning' : 'info';
+    return severity === 'Critical'
+      ? 'danger'
+      : severity === 'Error'
+        ? 'danger'
+        : severity === 'Warning'
+          ? 'warning'
+          : 'info';
   }
 
   getActionVariant(action: string): BadgeVariant {
@@ -288,7 +367,10 @@ export class SearchAuditLogComponent implements OnInit, OnDestroy {
 
   onRowClick = (item: unknown) => this.onView(item as AuditLog);
   onRetryLoad = () => this.searchLogs();
-  onCloseDetailModal = () => { this.isDetailModalOpen = false; this.selectedLog = null; };
+  onCloseDetailModal = () => {
+    this.isDetailModalOpen = false;
+    this.selectedLog = null;
+  };
 
   /**
    * Map backend AuditLogDto to UI AuditLog model
@@ -302,7 +384,8 @@ export class SearchAuditLogComponent implements OnInit, OnDestroy {
     }
 
     // Description: Human-readable description of the operation
-    const description = log.details ?? log.errorMessage ?? log.entityName ?? null;
+    const description =
+      log.details ?? log.errorMessage ?? log.entityName ?? null;
 
     // Changes field is no longer used - we only show Old Values and New Values separately
     return {
@@ -324,4 +407,3 @@ export class SearchAuditLogComponent implements OnInit, OnDestroy {
     };
   }
 }
-

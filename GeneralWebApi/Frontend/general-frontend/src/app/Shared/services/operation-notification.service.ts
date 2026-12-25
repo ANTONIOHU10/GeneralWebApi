@@ -76,32 +76,32 @@ export interface OperationNotificationConfig {
 
 /**
  * OperationNotificationService - Unified operation monitoring and notification service
- * 
+ *
  * Purpose: Extract common operation monitoring logic from components
  * - Monitors error and operation progress streams (e.g., from NgRx facades)
  * - Optionally shows loading indicators (configurable)
  * - Displays success/error notifications
  * - Tracks current operation state
- * 
+ *
  * Use Cases:
  * 1. **NgRx-based operations**: When using facades with operationInProgress$ streams
  *    - Automatically monitors state changes
  *    - Shows notifications based on operation completion
- * 
+ *
  * 2. **ActionService-based operations**: When using ActionService for HTTP operations
  *    - Set autoShowLoading: false (ActionService handles loading)
  *    - Only use for monitoring and notifications
- * 
+ *
  * Usage:
  * - Call setup() to start monitoring
  * - Call trackOperation() before starting an operation
  * - Service automatically handles the rest
- * 
+ *
  * @example
  * ```typescript
  * // In component with NgRx facade
  * private operationNotification = inject(OperationNotificationService);
- * 
+ *
  * ngOnInit() {
  *   this.operationNotification.setup({
  *     error$: this.facade.error$,
@@ -110,7 +110,7 @@ export interface OperationNotificationConfig {
  *     autoShowLoading: true // Default: show loading automatically
  *   });
  * }
- * 
+ *
  * onDelete(item: Item) {
  *   this.operationNotification.trackOperation({
  *     type: 'delete',
@@ -118,7 +118,7 @@ export interface OperationNotificationConfig {
  *   });
  *   this.facade.deleteEmployee(item.id); // NgRx action
  * }
- * 
+ *
  * // When using ActionService (loading handled by ActionService)
  * ngOnInit() {
  *   this.operationNotification.setup({
@@ -154,25 +154,25 @@ export class OperationNotificationService {
     this.lastErrorShown = null;
 
     // Listen to errors - when error occurs, mark the flag immediately
-    config.error$
-      .pipe(takeUntil(config.destroy$))
-      .subscribe(error => {
-        if (error !== null) {
+    config.error$.pipe(takeUntil(config.destroy$)).subscribe(error => {
+      if (error !== null) {
         this.hasError = true;
-          // Only show notification if it's a different error (prevent duplicates)
-          if (this.lastErrorShown !== error) {
-            this.lastErrorShown = error;
-            this.notificationService.error(
-              this.translationService.translate('employees.operations.errorTitle'),
-              error
-            );
-          }
-        } else {
-          // Error cleared - reset flag and last error
-          this.hasError = false;
-          this.lastErrorShown = null;
+        // Only show notification if it's a different error (prevent duplicates)
+        if (this.lastErrorShown !== error) {
+          this.lastErrorShown = error;
+          this.notificationService.error(
+            this.translationService.translate(
+              'employees.operations.errorTitle'
+            ),
+            error
+          );
         }
-      });
+      } else {
+        // Error cleared - reset flag and last error
+        this.hasError = false;
+        this.lastErrorShown = null;
+      }
+    });
 
     // Track operation state changes
     config.operationInProgress$
@@ -206,7 +206,10 @@ export class OperationNotificationService {
 
     // Operation started - show loading if enabled
     if (!wasLoading && isLoading && autoShowLoading) {
-      const loadingMessage = this.getLoadingMessage(operation, config.loadingMessages);
+      const loadingMessage = this.getLoadingMessage(
+        operation,
+        config.loadingMessages
+      );
       this.loadingService.show(loadingMessage);
     }
 
@@ -220,7 +223,7 @@ export class OperationNotificationService {
       // Show success notification ONLY if operation completed AND no error
       if (this.currentOperation.type && !this.hasError) {
         this.showSuccessNotification(config.successMessages);
-    }
+      }
 
       // Reset current operation after handling
       this.currentOperation = { type: null };
@@ -240,18 +243,43 @@ export class OperationNotificationService {
     loadingMessages?: OperationNotificationConfig['loadingMessages']
   ): string {
     if (!operation) {
-      return loadingMessages?.default || this.translationService.translate('employees.operations.loading.processing');
+      return (
+        loadingMessages?.default ||
+        this.translationService.translate(
+          'employees.operations.loading.processing'
+        )
+      );
     }
 
     switch (operation.toLowerCase()) {
       case 'delete':
-        return loadingMessages?.delete || this.translationService.translate('employees.operations.loading.deleting');
+        return (
+          loadingMessages?.delete ||
+          this.translationService.translate(
+            'employees.operations.loading.deleting'
+          )
+        );
       case 'update':
-        return loadingMessages?.update || this.translationService.translate('employees.operations.loading.updating');
+        return (
+          loadingMessages?.update ||
+          this.translationService.translate(
+            'employees.operations.loading.updating'
+          )
+        );
       case 'create':
-        return loadingMessages?.create || this.translationService.translate('employees.operations.loading.creating');
+        return (
+          loadingMessages?.create ||
+          this.translationService.translate(
+            'employees.operations.loading.creating'
+          )
+        );
       default:
-        return loadingMessages?.default || this.translationService.translate('employees.operations.loading.processing');
+        return (
+          loadingMessages?.default ||
+          this.translationService.translate(
+            'employees.operations.loading.processing'
+          )
+        );
     }
   }
 
@@ -271,28 +299,49 @@ export class OperationNotificationService {
 
     switch (type) {
       case 'delete':
-        title = this.translationService.translate('employees.operations.success.deleteTitle');
+        title = this.translationService.translate(
+          'employees.operations.success.deleteTitle'
+        );
         message = successMessages?.delete
           ? successMessages.delete(employeeName)
-          : this.translationService.translate('employees.operations.success.deleteMessage', { 
-              name: employeeName || this.translationService.translate('employees.employee') 
-            });
+          : this.translationService.translate(
+              'employees.operations.success.deleteMessage',
+              {
+                name:
+                  employeeName ||
+                  this.translationService.translate('employees.employee'),
+              }
+            );
         break;
       case 'update':
-        title = this.translationService.translate('employees.operations.success.updateTitle');
+        title = this.translationService.translate(
+          'employees.operations.success.updateTitle'
+        );
         message = successMessages?.update
           ? successMessages.update(employeeName)
-          : this.translationService.translate('employees.operations.success.updateMessage', { 
-              name: employeeName || this.translationService.translate('employees.employee') 
-            });
+          : this.translationService.translate(
+              'employees.operations.success.updateMessage',
+              {
+                name:
+                  employeeName ||
+                  this.translationService.translate('employees.employee'),
+              }
+            );
         break;
       case 'create':
-        title = this.translationService.translate('employees.operations.success.createTitle');
+        title = this.translationService.translate(
+          'employees.operations.success.createTitle'
+        );
         message = successMessages?.create
           ? successMessages.create(employeeName)
-          : this.translationService.translate('employees.operations.success.createMessage', { 
-              name: employeeName || this.translationService.translate('employees.employee') 
-            });
+          : this.translationService.translate(
+              'employees.operations.success.createMessage',
+              {
+                name:
+                  employeeName ||
+                  this.translationService.translate('employees.employee'),
+              }
+            );
         break;
       default:
         return;
@@ -311,4 +360,3 @@ export class OperationNotificationService {
     this.lastErrorShown = null;
   }
 }
-

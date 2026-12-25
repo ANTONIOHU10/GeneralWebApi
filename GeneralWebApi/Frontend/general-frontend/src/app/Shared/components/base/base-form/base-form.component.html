@@ -1,5 +1,10 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/Shared/components/base/base-form/base-form.component.html -->
-<form class="base-form" [class.loading]="loading" [formGroup]="form" (ngSubmit)="onSubmit()">
+<form
+  class="base-form"
+  [class.loading]="loading"
+  [formGroup]="form"
+  (ngSubmit)="onSubmit()"
+>
   <!-- Loading Overlay - Only shows when loading is true -->
   <div *ngIf="loading" class="form-loading-overlay">
     <app-base-loading
@@ -31,10 +36,7 @@
         (keyup.space)="section.collapsible && toggleSection(section)"
       >
         <h3 class="section-title">{{ section.title }}</h3>
-        <span
-          *ngIf="section.collapsible"
-          class="section-toggle material-icons"
-        >
+        <span *ngIf="section.collapsible" class="section-toggle material-icons">
           {{ section.collapsed ? 'expand_more' : 'expand_less' }}
         </span>
       </div>
@@ -46,11 +48,15 @@
       <div
         class="section-fields"
         [class.hidden]="section.collapsed"
-        [style.grid-template-columns]="'repeat(' + (layout.columns || 2) + ', 1fr)'"
+        [style.grid-template-columns]="
+          'repeat(' + (layout.columns || 2) + ', 1fr)'
+        "
         [style.gap]="layout.gap"
       >
         <ng-container
-          *ngFor="let field of getFieldsForSection(section.key ?? section.title)"
+          *ngFor="
+            let field of getFieldsForSection(section.key ?? section.title)
+          "
         >
           <!-- Input Field -->
           <div
@@ -61,7 +67,9 @@
           >
             <app-base-input
               [label]="field.label"
-              [type]="field.inputType || (field.type === 'number' ? 'number' : 'text')"
+              [type]="
+                field.inputType || (field.type === 'number' ? 'number' : 'text')
+              "
               [placeholder]="field.placeholder || ''"
               [required]="field.required || false"
               [readonly]="field.readonly || false"
@@ -201,7 +209,9 @@
   <ng-container *ngIf="sections.length === 0">
     <div
       class="form-fields"
-      [style.grid-template-columns]="'repeat(' + (layout.columns || 2) + ', 1fr)'"
+      [style.grid-template-columns]="
+        'repeat(' + (layout.columns || 2) + ', 1fr)'
+      "
       [style.gap]="layout.gap"
     >
       <ng-container *ngFor="let field of getDefaultFields()">
@@ -215,7 +225,9 @@
         >
           <app-base-input
             [label]="field.label"
-            [type]="field.inputType || (field.type === 'number' ? 'number' : 'text')"
+            [type]="
+              field.inputType || (field.type === 'number' ? 'number' : 'text')
+            "
             [placeholder]="field.placeholder || ''"
             [required]="field.required || false"
             [readonly]="field.readonly || false"
@@ -360,9 +372,14 @@
       [icon]="button.icon || ''"
       [disabled]="button.disabled || loading"
       [customClass]="button.customClass || ''"
-      (buttonClick)="button.type === 'reset' ? onCancel() : (button.type !== 'submit' ? $event : null)"
+      (buttonClick)="
+        button.type === 'reset'
+          ? onCancel()
+          : button.type !== 'submit'
+            ? $event
+            : null
+      "
     >
     </app-base-button>
   </div>
 </form>
-

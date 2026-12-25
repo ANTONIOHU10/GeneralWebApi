@@ -65,4 +65,3 @@ export const initialPositionState: PositionState = {
     positionId: null,
   },
 };
-

@@ -3,13 +3,13 @@
 /**
  * Notification types - extensible enum for different notification sources
  */
-export type NotificationType = 
-  | 'approval'           // Contract/other approvals
-  | 'task'               // Task reminders and updates
-  | 'contract'           // Contract expiration reminders
-  | 'system'             // System notifications
-  | 'audit'              // Audit and security alerts
-  | 'employee';          // Employee-related notifications
+export type NotificationType =
+  | 'approval' // Contract/other approvals
+  | 'task' // Task reminders and updates
+  | 'contract' // Contract expiration reminders
+  | 'system' // System notifications
+  | 'audit' // Audit and security alerts
+  | 'employee'; // Employee-related notifications
 
 /**
  * Notification priority levels
@@ -29,26 +29,26 @@ export interface Notification {
   type: NotificationType;
   priority: NotificationPriority;
   status: NotificationStatus;
-  
+
   // Content
   title: string;
   message: string;
   icon?: string;
-  
+
   // Metadata
   createdAt: string;
   readAt?: string | null;
   archivedAt?: string | null;
-  
+
   // Action data - for navigation and actions
-  actionUrl?: string;        // URL to navigate when clicked
-  actionLabel?: string;      // Label for action button
+  actionUrl?: string; // URL to navigate when clicked
+  actionLabel?: string; // Label for action button
   actionData?: Record<string, unknown>; // Additional data for action
-  
+
   // Source reference - link to original entity
-  sourceType?: string;      // e.g., 'ContractApproval', 'Task', 'Contract'
-  sourceId?: string;        // ID of the source entity
-  
+  sourceType?: string; // e.g., 'ContractApproval', 'Task', 'Contract'
+  sourceId?: string; // ID of the source entity
+
   // Optional metadata
   metadata?: Record<string, unknown>;
 }
@@ -83,30 +83,19 @@ export interface NotificationProvider {
    * Get notifications for the current user
    */
   getNotifications(): Promise<Notification[]>;
-  
+
   /**
    * Get notification type
    */
   getType(): NotificationType;
-  
+
   /**
    * Mark notification as read
    */
   markAsRead?(notificationId: string): Promise<void>;
-  
+
   /**
    * Get notification count (for badge)
    */
   getUnreadCount?(): Promise<number>;
 }
-
-
-
-
-
-
-
-
-
-
-

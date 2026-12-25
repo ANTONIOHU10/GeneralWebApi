@@ -96,7 +96,9 @@ export class HealthCheckService extends BaseHttpService {
    * Note: Health endpoints return data directly, not wrapped in ApiResponse
    */
   getSystemHealth(): Observable<SystemHealth> {
-    return this.get<SystemHealth>(this.endpoint, undefined, { extractData: false });
+    return this.get<SystemHealth>(this.endpoint, undefined, {
+      extractData: false,
+    });
   }
 
   /**
@@ -104,7 +106,9 @@ export class HealthCheckService extends BaseHttpService {
    * Note: Health endpoints return data directly, not wrapped in ApiResponse
    */
   getCacheHealth(): Observable<CacheHealth> {
-    return this.get<CacheHealth>(`${this.endpoint}/cache`, undefined, { extractData: false });
+    return this.get<CacheHealth>(`${this.endpoint}/cache`, undefined, {
+      extractData: false,
+    });
   }
 
   /**
@@ -112,26 +116,34 @@ export class HealthCheckService extends BaseHttpService {
    * Note: Health endpoints return data directly, not wrapped in ApiResponse
    */
   getDatabaseHealth(): Observable<DatabaseHealth> {
-    return this.get<DatabaseHealth>(`${this.endpoint}/database`, undefined, { extractData: false });
+    return this.get<DatabaseHealth>(`${this.endpoint}/database`, undefined, {
+      extractData: false,
+    });
   }
 
   /**
    * Get messaging (RabbitMQ) health — requires ManagerOrAdmin
    */
   getMessagingHealth(): Observable<MessagingHealth> {
-    return this.get<MessagingHealth>(`${this.endpoint}/messaging`, undefined, { extractData: false });
+    return this.get<MessagingHealth>(`${this.endpoint}/messaging`, undefined, {
+      extractData: false,
+    });
   }
 
   /**
    * Recover cache connection
    * Note: Health endpoints return data directly, not wrapped in ApiResponse
    */
-  recoverCache(): Observable<{ status: string; timestamp: string; cacheAvailable: boolean }> {
-    return this.post<{ status: string; timestamp: string; cacheAvailable: boolean }>(
-      `${this.endpoint}/cache/recover`,
-      {},
-      { extractData: false }
-    );
+  recoverCache(): Observable<{
+    status: string;
+    timestamp: string;
+    cacheAvailable: boolean;
+  }> {
+    return this.post<{
+      status: string;
+      timestamp: string;
+      cacheAvailable: boolean;
+    }>(`${this.endpoint}/cache/recover`, {}, { extractData: false });
   }
 
   /**
@@ -156,4 +168,3 @@ export class HealthCheckService extends BaseHttpService {
     }>(`${this.endpoint}/cleanup`, {}, { extractData: false });
   }
 }
-

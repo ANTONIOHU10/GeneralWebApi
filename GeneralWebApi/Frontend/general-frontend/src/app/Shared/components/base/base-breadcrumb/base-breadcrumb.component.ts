@@ -31,19 +31,3 @@ export class BaseBreadcrumbComponent {
     return classes.join(' ');
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -1,9 +1,32 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/contracts/contract-detail/contract-detail.component.ts
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, inject, signal, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnInit,
+  OnChanges,
+  OnDestroy,
+  SimpleChanges,
+  inject,
+  signal,
+  ChangeDetectorRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Observable, Subject, of } from 'rxjs';
-import { filter, first, takeUntil, catchError, distinctUntilChanged } from 'rxjs/operators';
-import { Contract, CONTRACT_TYPES, CONTRACT_STATUSES, UpdateContractRequest } from 'app/contracts/contracts/contract.model';
+import {
+  filter,
+  first,
+  takeUntil,
+  catchError,
+  distinctUntilChanged,
+} from 'rxjs/operators';
+import {
+  Contract,
+  CONTRACT_TYPES,
+  CONTRACT_STATUSES,
+  UpdateContractRequest,
+} from 'app/contracts/contracts/contract.model';
 import {
   BaseModalComponent,
   BaseFormComponent,
@@ -52,7 +75,7 @@ export class ContractDetailComponent implements OnInit, OnChanges, OnDestroy {
 
   // Loading state for form (using signal for reactive updates)
   loading = signal(false);
-  
+
   // Approval information
   approvalSteps = signal<ContractApprovalStep[]>([]);
   loadingApproval = signal(false);
@@ -187,15 +210,18 @@ export class ContractDetailComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnInit(): void {
     // Wait for translations to load before initializing form config
-    this.translationService.getTranslationsLoaded$().pipe(
-      distinctUntilChanged(),
-      filter(loaded => loaded),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
-      this.initializeFormConfig();
-      // Initialize form config for current mode (edit/view)
-      this.updateFormConfigForMode();
-    });
+    this.translationService
+      .getTranslationsLoaded$()
+      .pipe(
+        distinctUntilChanged(),
+        filter(loaded => loaded),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.initializeFormConfig();
+        // Initialize form config for current mode (edit/view)
+        this.updateFormConfigForMode();
+      });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -239,15 +265,19 @@ export class ContractDetailComponent implements OnInit, OnChanges, OnDestroy {
    */
   private initializeFormConfig(): void {
     const t = (key: string) => this.translationService.translate(key);
-    
+
     // Get section title
-    const contractInfoSection = t('contracts.detail.sections.contractInformation');
+    const contractInfoSection = t(
+      'contracts.detail.sections.contractInformation'
+    );
 
     this.formConfig = {
       sections: [
         {
           title: contractInfoSection,
-          description: t('contracts.detail.sections.contractInformationDescription'),
+          description: t(
+            'contracts.detail.sections.contractInformationDescription'
+          ),
           order: 0,
         },
       ],
@@ -334,7 +364,9 @@ export class ContractDetailComponent implements OnInit, OnChanges, OnDestroy {
           key: 'renewalReminderDate',
           type: 'datepicker',
           label: t('contracts.detail.fields.renewalReminderDate'),
-          placeholder: t('contracts.detail.fields.renewalReminderDatePlaceholder'),
+          placeholder: t(
+            'contracts.detail.fields.renewalReminderDatePlaceholder'
+          ),
           required: false,
           section: contractInfoSection,
           order: 6,
@@ -364,19 +396,26 @@ export class ContractDetailComponent implements OnInit, OnChanges, OnDestroy {
     if (!this.contract) return;
 
     // In view mode, show employee name instead of ID
-    const employeeDisplayValue = this.mode === 'view' && this.contract.employeeName
-      ? this.contract.employeeName
-      : this.contract.employeeId || null;
+    const employeeDisplayValue =
+      this.mode === 'view' && this.contract.employeeName
+        ? this.contract.employeeName
+        : this.contract.employeeId || null;
 
     this.formData = {
       employeeId: employeeDisplayValue,
       contractType: this.contract.contractType || 'Indefinite',
       status: this.contract.status || 'Active',
-      startDate: this.contract.startDate ? this.contract.startDate.split('T')[0] : new Date().toISOString().split('T')[0],
-      endDate: this.contract.endDate ? this.contract.endDate.split('T')[0] : null,
+      startDate: this.contract.startDate
+        ? this.contract.startDate.split('T')[0]
+        : new Date().toISOString().split('T')[0],
+      endDate: this.contract.endDate
+        ? this.contract.endDate.split('T')[0]
+        : null,
       salary: this.contract.salary || null,
       notes: this.contract.notes || '',
-      renewalReminderDate: this.contract.renewalReminderDate ? this.contract.renewalReminderDate.split('T')[0] : null,
+      renewalReminderDate: this.contract.renewalReminderDate
+        ? this.contract.renewalReminderDate.split('T')[0]
+        : null,
     };
   }
 
@@ -395,7 +434,9 @@ export class ContractDetailComponent implements OnInit, OnChanges, OnDestroy {
           type: 'input' as const,
           readonly: true,
           disabled: true,
-          placeholder: this.translationService.translate('contracts.detail.fields.employeeName'),
+          placeholder: this.translationService.translate(
+            'contracts.detail.fields.employeeName'
+          ),
         };
       }
 
@@ -410,73 +451,109 @@ export class ContractDetailComponent implements OnInit, OnChanges, OnDestroy {
       ...this.formConfig,
       fields: updatedFields,
       showButtons: isReadOnly ? false : true,
-      buttons: isReadOnly ? [
-        {
-          label: this.translationService.translate('contracts.detail.buttons.close'),
-          type: 'reset',
-          variant: 'secondary',
-          icon: 'close',
-        },
-      ] : undefined,
+      buttons: isReadOnly
+        ? [
+            {
+              label: this.translationService.translate(
+                'contracts.detail.buttons.close'
+              ),
+              type: 'reset',
+              variant: 'secondary',
+              icon: 'close',
+            },
+          ]
+        : undefined,
     };
   }
 
   onFormSubmit(data: Record<string, unknown>): void {
     if (!this.contract) return;
 
-    const employeeName = this.employeeOptions.find(e => e.value === data['employeeId'])?.label?.split(' (')[0] || 'Unknown';
+    const employeeName =
+      this.employeeOptions
+        .find(e => e.value === data['employeeId'])
+        ?.label?.split(' (')[0] || 'Unknown';
 
     const confirm$: Observable<boolean> = this.dialogService.confirm({
-      title: this.translationService.translate('contracts.detail.confirm.title'),
-      message: this.translationService.translate('contracts.detail.confirm.message', { name: employeeName }),
-      confirmText: this.translationService.translate('contracts.detail.confirm.confirmText'),
-      cancelText: this.translationService.translate('contracts.detail.confirm.cancelText'),
+      title: this.translationService.translate(
+        'contracts.detail.confirm.title'
+      ),
+      message: this.translationService.translate(
+        'contracts.detail.confirm.message',
+        { name: employeeName }
+      ),
+      confirmText: this.translationService.translate(
+        'contracts.detail.confirm.confirmText'
+      ),
+      cancelText: this.translationService.translate(
+        'contracts.detail.confirm.cancelText'
+      ),
       confirmVariant: 'primary',
       icon: 'save',
     });
 
-    confirm$.pipe(
-      first(),
-      filter((confirmed: boolean) => confirmed)
-    ).subscribe(() => {
-      if (!this.contract) return;
+    confirm$
+      .pipe(
+        first(),
+        filter((confirmed: boolean) => confirmed)
+      )
+      .subscribe(() => {
+        if (!this.contract) return;
 
-      this.loading.set(true);
+        this.loading.set(true);
 
-      const updateRequest: UpdateContractRequest = {
-        Id: parseInt(this.contract.id, 10),
-        EmployeeId: data['employeeId'] as number,
-        ContractType: data['contractType'] as string,
-        StartDate: data['startDate'] as string,
-        EndDate: (data['endDate'] as string | null) || null,
-        Status: data['status'] as string,
-        Salary: (typeof data['salary'] === 'number' ? data['salary'] as number : null) || null,
-        Notes: (data['notes'] as string) || '',
-        RenewalReminderDate: (data['renewalReminderDate'] as string | null) || null,
-      };
+        const updateRequest: UpdateContractRequest = {
+          Id: parseInt(this.contract.id, 10),
+          EmployeeId: data['employeeId'] as number,
+          ContractType: data['contractType'] as string,
+          StartDate: data['startDate'] as string,
+          EndDate: (data['endDate'] as string | null) || null,
+          Status: data['status'] as string,
+          Salary:
+            (typeof data['salary'] === 'number'
+              ? (data['salary'] as number)
+              : null) || null,
+          Notes: (data['notes'] as string) || '',
+          RenewalReminderDate:
+            (data['renewalReminderDate'] as string | null) || null,
+        };
 
-      this.contractService.updateContract(updateRequest).pipe(first()).subscribe({
-        next: (contract: Contract) => {
-          this.loading.set(false);
-          const nameForNotify = contract.employeeName || employeeName || 'Unknown';
-          this.notificationService.success(
-            this.translationService.translate('contracts.detail.notifications.updateSuccess'),
-            this.translationService.translate('contracts.detail.notifications.updateSuccessMessage', { name: nameForNotify }),
-            { duration: 3000, autoClose: true }
-          );
-          this.contractUpdated.emit(contract);
-          this.onClose();
-        },
-        error: (error) => {
-          this.loading.set(false);
-          this.notificationService.error(
-            this.translationService.translate('contracts.detail.notifications.updateFailed'),
-            error?.message || this.translationService.translate('contracts.detail.notifications.updateFailedMessage'),
-            { duration: 5000, persistent: false, autoClose: true }
-          );
-        }
+        this.contractService
+          .updateContract(updateRequest)
+          .pipe(first())
+          .subscribe({
+            next: (contract: Contract) => {
+              this.loading.set(false);
+              const nameForNotify =
+                contract.employeeName || employeeName || 'Unknown';
+              this.notificationService.success(
+                this.translationService.translate(
+                  'contracts.detail.notifications.updateSuccess'
+                ),
+                this.translationService.translate(
+                  'contracts.detail.notifications.updateSuccessMessage',
+                  { name: nameForNotify }
+                ),
+                { duration: 3000, autoClose: true }
+              );
+              this.contractUpdated.emit(contract);
+              this.onClose();
+            },
+            error: error => {
+              this.loading.set(false);
+              this.notificationService.error(
+                this.translationService.translate(
+                  'contracts.detail.notifications.updateFailed'
+                ),
+                error?.message ||
+                  this.translationService.translate(
+                    'contracts.detail.notifications.updateFailedMessage'
+                  ),
+                { duration: 5000, persistent: false, autoClose: true }
+              );
+            },
+          });
       });
-    });
   }
 
   onFormCancel(): void {
@@ -495,34 +572,43 @@ export class ContractDetailComponent implements OnInit, OnChanges, OnDestroy {
     this.loadingApproval.set(true);
     const contractId = parseInt(this.contract.id, 10);
 
-    this.contractApprovalService.getApprovalHistory(contractId).pipe(
-      takeUntil(this.destroy$),
-      catchError(error => {
-        console.error('❌ Error loading approval history:', error);
-        this.loadingApproval.set(false);
-        // Don't show error notification for missing approval (contract might not have approval yet)
-        if (error.message && !error.message.includes('not found')) {
-          this.notificationService.error(
-            this.translationService.translate('contracts.detail.notifications.loadFailed'),
-            this.translationService.translate('contracts.detail.notifications.loadFailedMessage'),
-            { duration: 3000, persistent: false, autoClose: true }
-          );
-        }
-        return of([]);
-      })
-    ).subscribe({
-      next: (steps: ContractApprovalStep[]) => {
-        this.approvalSteps.set(steps);
-        this.loadingApproval.set(false);
-        console.log('✅ Approval history loaded:', steps.length, 'steps');
-      }
-    });
+    this.contractApprovalService
+      .getApprovalHistory(contractId)
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(error => {
+          console.error('❌ Error loading approval history:', error);
+          this.loadingApproval.set(false);
+          // Don't show error notification for missing approval (contract might not have approval yet)
+          if (error.message && !error.message.includes('not found')) {
+            this.notificationService.error(
+              this.translationService.translate(
+                'contracts.detail.notifications.loadFailed'
+              ),
+              this.translationService.translate(
+                'contracts.detail.notifications.loadFailedMessage'
+              ),
+              { duration: 3000, persistent: false, autoClose: true }
+            );
+          }
+          return of([]);
+        })
+      )
+      .subscribe({
+        next: (steps: ContractApprovalStep[]) => {
+          this.approvalSteps.set(steps);
+          this.loadingApproval.set(false);
+          console.log('✅ Approval history loaded:', steps.length, 'steps');
+        },
+      });
   }
 
   /**
    * Get status badge variant for approval step
    */
-  getApprovalStatusVariant(status: string): 'success' | 'warning' | 'danger' | 'secondary' {
+  getApprovalStatusVariant(
+    status: string
+  ): 'success' | 'warning' | 'danger' | 'secondary' {
     switch (status.toLowerCase()) {
       case 'approved':
         return 'success';
@@ -543,4 +629,3 @@ export class ContractDetailComponent implements OnInit, OnChanges, OnDestroy {
     return new Date(date).toLocaleString();
   }
 }
-

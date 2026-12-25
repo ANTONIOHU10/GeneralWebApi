@@ -8,11 +8,7 @@ import { TranslatePipe } from '@core/pipes/translate.pipe';
 @Component({
   selector: 'app-contact-admin',
   standalone: true,
-  imports: [
-    CommonModule,
-    BaseButtonComponent,
-    TranslatePipe,
-  ],
+  imports: [CommonModule, BaseButtonComponent, TranslatePipe],
   templateUrl: './contact-admin.component.html',
   styleUrl: './contact-admin.component.scss',
 })
@@ -30,12 +26,14 @@ export class ContactAdminComponent {
    * Copy contact information to clipboard
    */
   copyToClipboard(text: string): void {
-    navigator.clipboard.writeText(text).then(() => {
-      // You can add a toast notification here if needed
-      console.log('Copied to clipboard:', text);
-    }).catch(err => {
-      console.error('Failed to copy:', err);
-    });
+    navigator.clipboard
+      .writeText(text)
+      .then(() => {
+        // You can add a toast notification here if needed
+        console.log('Copied to clipboard:', text);
+      })
+      .catch(err => {
+        console.error('Failed to copy:', err);
+      });
   }
 }
-

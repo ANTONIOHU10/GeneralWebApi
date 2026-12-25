@@ -8,7 +8,11 @@ import { AuthService } from './core/services/auth.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, NotificationContainerComponent, DialogContainerComponent],
+  imports: [
+    RouterOutlet,
+    NotificationContainerComponent,
+    DialogContainerComponent,
+  ],
   template: `
     <!--<h1>Welcome to {{ title }}!</h1>-->
 
@@ -37,7 +41,10 @@ export class AppComponent implements OnInit {
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe(() => {
         // Check if token needs refresh on route navigation
-        if (this.tokenService.isAuthenticated() && this.tokenService.isExpired()) {
+        if (
+          this.tokenService.isAuthenticated() &&
+          this.tokenService.isExpired()
+        ) {
           this.attemptTokenRefresh();
         }
       });
@@ -49,7 +56,10 @@ export class AppComponent implements OnInit {
    */
   private async attemptAutoLogin(): Promise<void> {
     // Skip auto-login if we're on the login page (handled by LoginComponent)
-    if (window.location.pathname === '/login' || window.location.pathname.startsWith('/login')) {
+    if (
+      window.location.pathname === '/login' ||
+      window.location.pathname.startsWith('/login')
+    ) {
       return;
     }
 
@@ -58,11 +68,11 @@ export class AppComponent implements OnInit {
 
     // If we have a refresh token but no valid access token, try to refresh
     if (refreshToken && (!accessToken || this.tokenService.isExpired())) {
-      console.log('🔄 AppComponent: Attempting auto-login with refresh token...');
+      console.log(
+        '🔄 AppComponent: Attempting auto-login with refresh token...'
+      );
       try {
-        await firstValueFrom(
-          this.authService.refreshToken({ refreshToken })
-        );
+        await firstValueFrom(this.authService.refreshToken({ refreshToken }));
         console.log('✅ AppComponent: Auto-login successful');
       } catch (error) {
         console.error('❌ AppComponent: Auto-login failed', error);
@@ -83,9 +93,7 @@ export class AppComponent implements OnInit {
     const refreshToken = this.tokenService.getRefreshToken();
     if (refreshToken) {
       try {
-        await firstValueFrom(
-          this.authService.refreshToken({ refreshToken })
-        );
+        await firstValueFrom(this.authService.refreshToken({ refreshToken }));
         console.log('✅ AppComponent: Token refreshed successfully');
       } catch (error) {
         console.error('❌ AppComponent: Token refresh failed', error);

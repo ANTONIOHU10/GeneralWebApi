@@ -117,5 +117,5 @@ export const CONTRACT_TEMPLATE_CATEGORIES = [
   'Other',
 ] as const;
 
-export type ContractTemplateCategory = typeof CONTRACT_TEMPLATE_CATEGORIES[number];
-
+export type ContractTemplateCategory =
+  (typeof CONTRACT_TEMPLATE_CATEGORIES)[number];

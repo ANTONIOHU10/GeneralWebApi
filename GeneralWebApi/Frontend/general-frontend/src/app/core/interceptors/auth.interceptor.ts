@@ -17,7 +17,8 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
 
   // On these endpoints a 401 means wrong credentials, not an expired access token
   const isCredentialsCall =
-    request.url.includes('/auth/login') || request.url.includes('/auth/refresh');
+    request.url.includes('/auth/login') ||
+    request.url.includes('/auth/refresh');
 
   // The session cannot be renewed: go back to the login page
   const endSession = () => {

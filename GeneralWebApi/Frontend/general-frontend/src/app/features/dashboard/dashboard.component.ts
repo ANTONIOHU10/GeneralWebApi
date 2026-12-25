@@ -77,35 +77,45 @@ export class DashboardComponent implements OnInit {
       employees: this.employeeService
         .getEmployees({ pageNumber: 1, pageSize: 1 })
         .pipe(
-          map((response) => (response as ApiResponseWithPagination<unknown>).pagination?.totalItems || 0),
+          map(
+            response =>
+              (response as ApiResponseWithPagination<unknown>).pagination
+                ?.totalItems || 0
+          ),
           catchError(() => of(0))
         ),
-      activeContracts: this.contractService
-        .getContractsByStatus('Active')
-        .pipe(
-          map((contracts) => contracts.length),
-          catchError(() => of(0))
-        ),
+      activeContracts: this.contractService.getContractsByStatus('Active').pipe(
+        map(contracts => contracts.length),
+        catchError(() => of(0))
+      ),
       departments: this.departmentService
         .getDepartments({ pageNumber: 1, pageSize: 1 })
         .pipe(
-          map((response) => (response as ApiResponseWithPagination<unknown>).pagination?.totalItems || 0),
+          map(
+            response =>
+              (response as ApiResponseWithPagination<unknown>).pagination
+                ?.totalItems || 0
+          ),
           catchError(() => of(0))
         ),
       pendingApprovals: this.approvalService
         .getPendingApprovals({ pageNumber: 1, pageSize: 1 })
         .pipe(
-          map((response) => (response as ApiResponseWithPagination<unknown>).pagination?.totalItems || 0),
+          map(
+            response =>
+              (response as ApiResponseWithPagination<unknown>).pagination
+                ?.totalItems || 0
+          ),
           catchError(() => of(0))
         ),
       auditLogs: this.auditLogService
         .getAuditLogs({ pageNumber: 1, pageSize: 10 })
         .pipe(
-          map((result) => result.items || []),
+          map(result => result.items || []),
           catchError(() => of([]))
         ),
     }).subscribe({
-      next: (data) => {
+      next: data => {
         this.totalEmployees.set(data.employees);
         this.activeContracts.set(data.activeContracts);
         this.totalDepartments.set(data.departments);
@@ -115,7 +125,7 @@ export class DashboardComponent implements OnInit {
         );
         this.isLoading.set(false);
       },
-      error: (error) => {
+      error: error => {
         console.error('Failed to load dashboard data:', error);
         this.isLoading.set(false);
       },
@@ -125,10 +135,8 @@ export class DashboardComponent implements OnInit {
   /**
    * Transform audit logs to activity format
    */
-  private transformAuditLogsToActivities(
-    auditLogs: any[]
-  ): Activity[] {
-    return auditLogs.map((log) => {
+  private transformAuditLogsToActivities(auditLogs: any[]): Activity[] {
+    return auditLogs.map(log => {
       const icon = this.getActivityIcon(log.action, log.entityType);
       const text = this.getActivityText(log);
       const time = this.formatTimeAgo(log.createdAt);
@@ -153,7 +161,10 @@ export class DashboardComponent implements OnInit {
       return 'work';
     } else if (actionLower.includes('login') || actionLower.includes('auth')) {
       return 'security';
-    } else if (actionLower.includes('permission') || actionLower.includes('role')) {
+    } else if (
+      actionLower.includes('permission') ||
+      actionLower.includes('role')
+    ) {
       return 'key';
     }
     return 'history';
@@ -168,11 +179,20 @@ export class DashboardComponent implements OnInit {
     const userName = log.userName || 'User';
 
     // Format based on action type
-    if (action.toLowerCase().includes('create') || action.toLowerCase().includes('add')) {
+    if (
+      action.toLowerCase().includes('create') ||
+      action.toLowerCase().includes('add')
+    ) {
       return `${action} ${entityName} by ${userName}`;
-    } else if (action.toLowerCase().includes('update') || action.toLowerCase().includes('modify')) {
+    } else if (
+      action.toLowerCase().includes('update') ||
+      action.toLowerCase().includes('modify')
+    ) {
       return `${action} ${entityName} by ${userName}`;
-    } else if (action.toLowerCase().includes('delete') || action.toLowerCase().includes('remove')) {
+    } else if (
+      action.toLowerCase().includes('delete') ||
+      action.toLowerCase().includes('remove')
+    ) {
       return `${action} ${entityName} by ${userName}`;
     }
     return `${action} on ${entityName} by ${userName}`;
@@ -183,7 +203,7 @@ export class DashboardComponent implements OnInit {
    */
   private formatTimeAgo(timestamp: string): string {
     if (!timestamp) return 'Unknown time';
-    
+
     const now = new Date();
     const time = new Date(timestamp);
     const diffMs = now.getTime() - time.getTime();
@@ -192,10 +212,12 @@ export class DashboardComponent implements OnInit {
     const diffDays = Math.floor(diffMs / 86400000);
 
     if (diffMins < 1) return 'Just now';
-    if (diffMins < 60) return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
-    if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+    if (diffMins < 60)
+      return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
+    if (diffHours < 24)
+      return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
     if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
-    
+
     // Format as date if older than a week
     return time.toLocaleDateString('en-US', {
       month: 'short',

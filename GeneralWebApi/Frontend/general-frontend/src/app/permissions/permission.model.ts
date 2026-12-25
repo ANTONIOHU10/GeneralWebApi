@@ -39,4 +39,3 @@ export const PERMISSION_CATEGORIES = [
   'Export',
   'Manage',
 ] as const;
-

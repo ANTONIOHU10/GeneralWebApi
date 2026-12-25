@@ -6,5 +6,6 @@ export interface RuntimeConfig {
   timestampUtc?: string;
 }
 
-export const RUNTIME_CONFIG = new InjectionToken<RuntimeConfig>('RUNTIME_CONFIG');
-
+export const RUNTIME_CONFIG = new InjectionToken<RuntimeConfig>(
+  'RUNTIME_CONFIG'
+);

@@ -62,27 +62,12 @@ export class AuditLogService extends BaseHttpService {
    * Get paged audit logs from backend
    * @param search Optional search criteria
    */
-  getAuditLogs(search?: AuditLogSearch): Observable<PagedResult<BackendAuditLog>> {
+  getAuditLogs(
+    search?: AuditLogSearch
+  ): Observable<PagedResult<BackendAuditLog>> {
     return this.get<PagedResult<BackendAuditLog>>(
       this.endpoint,
       search as Record<string, unknown> | undefined
     );
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

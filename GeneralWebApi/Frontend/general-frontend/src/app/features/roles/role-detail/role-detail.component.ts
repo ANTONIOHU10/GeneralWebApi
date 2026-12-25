@@ -1,13 +1,29 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/roles/role-detail/role-detail.component.ts
-import { 
-  Component, Input, Output, EventEmitter, 
-  OnInit, OnChanges, AfterViewInit, OnDestroy,
-  inject, signal, TemplateRef, ViewChild, ChangeDetectorRef
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnInit,
+  OnChanges,
+  AfterViewInit,
+  OnDestroy,
+  inject,
+  signal,
+  TemplateRef,
+  ViewChild,
+  ChangeDetectorRef,
 } from '@angular/core';
 import type { SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { forkJoin, of, Subject } from 'rxjs';
-import { filter, first, catchError, distinctUntilChanged, takeUntil } from 'rxjs/operators';
+import {
+  filter,
+  first,
+  catchError,
+  distinctUntilChanged,
+  takeUntil,
+} from 'rxjs/operators';
 import { Role } from '../../../roles/role.model';
 import {
   BaseDetailComponent,
@@ -21,8 +37,14 @@ import {
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { TranslationService } from '@core/services/translation.service';
 import { DialogService, NotificationService } from '../../../Shared/services';
-import { RoleService, Role as BackendRole } from '../../../core/services/role.service';
-import { PermissionService, PermissionList } from '../../../core/services/permission.service';
+import {
+  RoleService,
+  Role as BackendRole,
+} from '../../../core/services/role.service';
+import {
+  PermissionService,
+  PermissionList,
+} from '../../../core/services/permission.service';
 
 @Component({
   selector: 'app-role-detail',
@@ -37,7 +59,9 @@ import { PermissionService, PermissionList } from '../../../core/services/permis
   templateUrl: './role-detail.component.html',
   styleUrls: ['./role-detail.component.scss'],
 })
-export class RoleDetailComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
+export class RoleDetailComponent
+  implements OnInit, OnChanges, AfterViewInit, OnDestroy
+{
   private dialogService = inject(DialogService);
   private notificationService = inject(NotificationService);
   private roleService = inject(RoleService);
@@ -49,7 +73,7 @@ export class RoleDetailComponent implements OnInit, OnChanges, AfterViewInit, On
   @Input() role: Role | null = null;
   @Input() isOpen = false;
   @Input() mode: 'edit' | 'view' = 'view';
-  
+
   fullRoleDetails = signal<BackendRole | null>(null);
 
   @Output() closeEvent = new EventEmitter<void>();
@@ -131,7 +155,7 @@ export class RoleDetailComponent implements OnInit, OnChanges, AfterViewInit, On
    */
   private initializeFormConfig(): void {
     const t = (key: string) => this.translationService.translate(key);
-    
+
     // Get section titles
     const roleInfoSection = t('roles.detail.sections.roleInformation');
     const permissionsSection = t('roles.detail.sections.permissions');
@@ -214,23 +238,57 @@ export class RoleDetailComponent implements OnInit, OnChanges, AfterViewInit, On
       return;
     }
     const t = (key: string) => this.translationService.translate(key);
-    
+
     this.sections.set([
       {
         title: t('roles.detail.sections.roleInformation'),
         fields: [
-          { label: t('roles.detail.viewFields.roleName'), value: this.role.name, type: 'text' },
-          { label: t('roles.detail.viewFields.type'), value: this.role.isSystemRole ? t('roles.type.system') : t('roles.type.custom'), type: 'badge', badgeVariant: this.getTypeVariant(this.role.isSystemRole) },
-          { label: t('roles.detail.viewFields.users'), value: this.role.userCount, type: 'text' },
-          { label: t('roles.detail.viewFields.createdAt'), value: this.role.createdAt, type: 'date' },
-          ...(this.role.updatedAt ? [{ label: t('roles.detail.viewFields.updatedAt'), value: this.role.updatedAt, type: 'date' as const }] : []),
+          {
+            label: t('roles.detail.viewFields.roleName'),
+            value: this.role.name,
+            type: 'text',
+          },
+          {
+            label: t('roles.detail.viewFields.type'),
+            value: this.role.isSystemRole
+              ? t('roles.type.system')
+              : t('roles.type.custom'),
+            type: 'badge',
+            badgeVariant: this.getTypeVariant(this.role.isSystemRole),
+          },
+          {
+            label: t('roles.detail.viewFields.users'),
+            value: this.role.userCount,
+            type: 'text',
+          },
+          {
+            label: t('roles.detail.viewFields.createdAt'),
+            value: this.role.createdAt,
+            type: 'date',
+          },
+          ...(this.role.updatedAt
+            ? [
+                {
+                  label: t('roles.detail.viewFields.updatedAt'),
+                  value: this.role.updatedAt,
+                  type: 'date' as const,
+                },
+              ]
+            : []),
         ],
-        customContent: this.role.description ? this.descriptionContent : undefined,
+        customContent: this.role.description
+          ? this.descriptionContent
+          : undefined,
       },
       {
         title: t('roles.detail.sections.permissions'),
         fields: [
-          { label: t('roles.detail.viewFields.permissions'), value: null, type: 'custom' as const, customTemplate: this.permissionsTemplate },
+          {
+            label: t('roles.detail.viewFields.permissions'),
+            value: null,
+            type: 'custom' as const,
+            customTemplate: this.permissionsTemplate,
+          },
         ],
       },
     ]);
@@ -238,25 +296,31 @@ export class RoleDetailComponent implements OnInit, OnChanges, AfterViewInit, On
 
   ngOnInit(): void {
     // Wait for translations to load before initializing form config
-    this.translationService.getTranslationsLoaded$().pipe(
-      distinctUntilChanged(),
-      filter(loaded => loaded),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
-      this.initializeFormConfig();
-      this.updateFormData();
-    });
+    this.translationService
+      .getTranslationsLoaded$()
+      .pipe(
+        distinctUntilChanged(),
+        filter(loaded => loaded),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.initializeFormConfig();
+        this.updateFormData();
+      });
   }
 
   ngAfterViewInit(): void {
     // Wait for translations to load before updating sections
-    this.translationService.getTranslationsLoaded$().pipe(
-      distinctUntilChanged(),
-      filter(loaded => loaded),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
-      this.updateSections();
-    });
+    this.translationService
+      .getTranslationsLoaded$()
+      .pipe(
+        distinctUntilChanged(),
+        filter(loaded => loaded),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.updateSections();
+      });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -269,13 +333,16 @@ export class RoleDetailComponent implements OnInit, OnChanges, AfterViewInit, On
     }
     if (changes['role'] && this.permissionsTemplate) {
       // Wait for translations to load before updating sections
-      this.translationService.getTranslationsLoaded$().pipe(
-        distinctUntilChanged(),
-        filter(loaded => loaded),
-        takeUntil(this.destroy$)
-      ).subscribe(() => {
-        this.updateSections();
-      });
+      this.translationService
+        .getTranslationsLoaded$()
+        .pipe(
+          distinctUntilChanged(),
+          filter(loaded => loaded),
+          takeUntil(this.destroy$)
+        )
+        .subscribe(() => {
+          this.updateSections();
+        });
     }
   }
 
@@ -289,37 +356,52 @@ export class RoleDetailComponent implements OnInit, OnChanges, AfterViewInit, On
     forkJoin({
       backendRole: this.roleService.getRole(parseInt(role.id, 10)),
       // Only the edit form needs the permissions that can be assigned
-      permissions: isEdit ? this.permissionService.getPermissions() : of<PermissionList[]>([]),
-    }).pipe(
-      first(),
-      catchError(err => {
-        this.notificationService.error(
-          this.translationService.translate('roles.detail.notifications.loadFailed'),
-          err.message || this.translationService.translate('roles.detail.notifications.loadFailedMessage'),
-          { duration: 5000 }
-        );
-        return of(null);
-      })
-    ).subscribe(result => {
-      // Closed, or another role was opened in the meantime
-      if (this.role !== role) return;
+      permissions: isEdit
+        ? this.permissionService.getPermissions()
+        : of<PermissionList[]>([]),
+    })
+      .pipe(
+        first(),
+        catchError(err => {
+          this.notificationService.error(
+            this.translationService.translate(
+              'roles.detail.notifications.loadFailed'
+            ),
+            err.message ||
+              this.translationService.translate(
+                'roles.detail.notifications.loadFailedMessage'
+              ),
+            { duration: 5000 }
+          );
+          return of(null);
+        })
+      )
+      .subscribe(result => {
+        // Closed, or another role was opened in the meantime
+        if (this.role !== role) return;
 
-      this.loading.set(false);
-      if (result) {
-        const { backendRole, permissions } = result;
-        this.fullRoleDetails.set(backendRole);
-        // Update the role with full details including permissions
-        role.permissions = backendRole.permissions.map(p => p.name);
-        this.permissionMap = new Map(
-          [...permissions, ...backendRole.permissions].map(p => [p.name, p.id])
-        );
-        this.permissionOptions = [...this.permissionMap.keys()].map(name => ({ value: name, label: name }));
-        // The select keeps only values that exist in its options, so set the options first
-        this.initializeFormConfig();
-        this.updateFormData();
-        this.updateSections();
-      }
-    });
+        this.loading.set(false);
+        if (result) {
+          const { backendRole, permissions } = result;
+          this.fullRoleDetails.set(backendRole);
+          // Update the role with full details including permissions
+          role.permissions = backendRole.permissions.map(p => p.name);
+          this.permissionMap = new Map(
+            [...permissions, ...backendRole.permissions].map(p => [
+              p.name,
+              p.id,
+            ])
+          );
+          this.permissionOptions = [...this.permissionMap.keys()].map(name => ({
+            value: name,
+            label: name,
+          }));
+          // The select keeps only values that exist in its options, so set the options first
+          this.initializeFormConfig();
+          this.updateFormData();
+          this.updateSections();
+        }
+      });
   }
 
   updateFormData(): void {
@@ -342,8 +424,12 @@ export class RoleDetailComponent implements OnInit, OnChanges, AfterViewInit, On
     // Saving replaces all permissions, so never save before the current ones are known
     if (!this.fullRoleDetails()) {
       this.notificationService.error(
-        this.translationService.translate('roles.detail.notifications.loadFailed'),
-        this.translationService.translate('roles.detail.notifications.loadFailedMessage'),
+        this.translationService.translate(
+          'roles.detail.notifications.loadFailed'
+        ),
+        this.translationService.translate(
+          'roles.detail.notifications.loadFailedMessage'
+        ),
         { duration: 5000 }
       );
       return;
@@ -352,57 +438,79 @@ export class RoleDetailComponent implements OnInit, OnChanges, AfterViewInit, On
     const roleName = (data['name'] as string) || 'Unknown';
     const confirm$ = this.dialogService.confirm({
       title: this.translationService.translate('roles.detail.confirm.title'),
-      message: this.translationService.translate('roles.detail.confirm.message', { name: roleName }),
-      confirmText: this.translationService.translate('roles.detail.confirm.confirmText'),
-      cancelText: this.translationService.translate('roles.detail.confirm.cancelText'),
+      message: this.translationService.translate(
+        'roles.detail.confirm.message',
+        { name: roleName }
+      ),
+      confirmText: this.translationService.translate(
+        'roles.detail.confirm.confirmText'
+      ),
+      cancelText: this.translationService.translate(
+        'roles.detail.confirm.cancelText'
+      ),
       confirmVariant: 'primary',
       icon: 'save',
     });
 
-    confirm$.pipe(
-      first(),
-      filter((confirmed: boolean) => confirmed)
-    ).subscribe(() => {
-      this.loading.set(true);
-
-      const roleId = parseInt(this.role!.id, 10);
-      const permissionNames = data['permissions'] as string[] || [];
-      // Convert permission names to IDs
-      const permissionIds = permissionNames
-        .map(name => this.permissionMap.get(name))
-        .filter((id): id is number => id !== undefined);
-
-      const updateRoleData = {
-        name: data['name'] as string,
-        description: data['description'] as string || undefined,
-        permissionIds,
-      };
-
-      this.roleService.updateRole(roleId, updateRoleData).pipe(
+    confirm$
+      .pipe(
         first(),
-      catchError(err => {
-        this.loading.set(false);
-        this.notificationService.error(
-          this.translationService.translate('roles.detail.notifications.updateFailed'),
-          err.message || this.translationService.translate('roles.detail.notifications.updateFailedMessage'),
-          { duration: 5000 }
-        );
-        return of(null);
-      })
-    ).subscribe(updatedRole => {
-      if (updatedRole) {
-        this.loading.set(false);
-        const roleName = (data['name'] as string) || 'Unknown';
-        this.notificationService.success(
-          this.translationService.translate('roles.detail.notifications.updateSuccess'),
-          this.translationService.translate('roles.detail.notifications.updateSuccessMessage', { name: roleName }),
-          { duration: 3000 }
-        );
-        this.roleUpdated.emit();
-        this.onClose();
-      }
-    });
-    });
+        filter((confirmed: boolean) => confirmed)
+      )
+      .subscribe(() => {
+        this.loading.set(true);
+
+        const roleId = parseInt(this.role!.id, 10);
+        const permissionNames = (data['permissions'] as string[]) || [];
+        // Convert permission names to IDs
+        const permissionIds = permissionNames
+          .map(name => this.permissionMap.get(name))
+          .filter((id): id is number => id !== undefined);
+
+        const updateRoleData = {
+          name: data['name'] as string,
+          description: (data['description'] as string) || undefined,
+          permissionIds,
+        };
+
+        this.roleService
+          .updateRole(roleId, updateRoleData)
+          .pipe(
+            first(),
+            catchError(err => {
+              this.loading.set(false);
+              this.notificationService.error(
+                this.translationService.translate(
+                  'roles.detail.notifications.updateFailed'
+                ),
+                err.message ||
+                  this.translationService.translate(
+                    'roles.detail.notifications.updateFailedMessage'
+                  ),
+                { duration: 5000 }
+              );
+              return of(null);
+            })
+          )
+          .subscribe(updatedRole => {
+            if (updatedRole) {
+              this.loading.set(false);
+              const roleName = (data['name'] as string) || 'Unknown';
+              this.notificationService.success(
+                this.translationService.translate(
+                  'roles.detail.notifications.updateSuccess'
+                ),
+                this.translationService.translate(
+                  'roles.detail.notifications.updateSuccessMessage',
+                  { name: roleName }
+                ),
+                { duration: 3000 }
+              );
+              this.roleUpdated.emit();
+              this.onClose();
+            }
+          });
+      });
   }
 
   onClose(): void {

@@ -2,11 +2,11 @@
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { NotificationService } from '../notification.service';
-import { 
-  Notification, 
-  NotificationProvider, 
+import {
+  Notification,
+  NotificationProvider,
   NotificationType,
-  NotificationPriority 
+  NotificationPriority,
 } from 'app/contracts/notifications/notification.model';
 import { ContractService } from '../contract.service';
 import { Contract } from 'app/contracts/contracts/contract.model';
@@ -43,13 +43,17 @@ export class ContractNotificationProvider implements NotificationProvider {
 
       // Process expiring contracts
       if (expiringResponse && expiringResponse.length > 0) {
-        expiringResponse.forEach((contract) => {
+        expiringResponse.forEach(contract => {
           if (contract.endDate) {
             const endDate = new Date(contract.endDate);
-            const daysUntilExpiry = Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-            
+            const daysUntilExpiry = Math.ceil(
+              (endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
+            );
+
             if (daysUntilExpiry > 0 && daysUntilExpiry <= 30) {
-              notifications.push(this.createExpiringNotification(contract, daysUntilExpiry));
+              notifications.push(
+                this.createExpiringNotification(contract, daysUntilExpiry)
+              );
             }
           }
         });
@@ -57,11 +61,15 @@ export class ContractNotificationProvider implements NotificationProvider {
 
       // Process expired contracts
       if (expiredResponse && expiredResponse.length > 0) {
-        expiredResponse.forEach((contract) => {
+        expiredResponse.forEach(contract => {
           if (contract.endDate) {
             const endDate = new Date(contract.endDate);
-            const daysOverdue = Math.ceil((now.getTime() - endDate.getTime()) / (1000 * 60 * 60 * 24));
-            notifications.push(this.createExpiredNotification(contract, daysOverdue));
+            const daysOverdue = Math.ceil(
+              (now.getTime() - endDate.getTime()) / (1000 * 60 * 60 * 24)
+            );
+            notifications.push(
+              this.createExpiredNotification(contract, daysOverdue)
+            );
           }
         });
       }
@@ -76,7 +84,10 @@ export class ContractNotificationProvider implements NotificationProvider {
   /**
    * Create notification for expiring contract
    */
-  private createExpiringNotification(contract: Contract, daysUntilExpiry: number): Notification {
+  private createExpiringNotification(
+    contract: Contract,
+    daysUntilExpiry: number
+  ): Notification {
     let priority: NotificationPriority = 'medium';
     let message = '';
 
@@ -119,7 +130,10 @@ export class ContractNotificationProvider implements NotificationProvider {
   /**
    * Create notification for expired contract
    */
-  private createExpiredNotification(contract: Contract, daysOverdue: number): Notification {
+  private createExpiredNotification(
+    contract: Contract,
+    daysOverdue: number
+  ): Notification {
     return {
       id: `contract-expired-${contract.id}`,
       type: 'contract',
@@ -164,10 +178,12 @@ export class ContractNotificationProvider implements NotificationProvider {
 
       // Count expiring contracts (within 30 days)
       if (expiringResponse) {
-        expiringResponse.forEach((contract) => {
+        expiringResponse.forEach(contract => {
           if (contract.endDate) {
             const endDate = new Date(contract.endDate);
-            const daysUntilExpiry = Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+            const daysUntilExpiry = Math.ceil(
+              (endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
+            );
             if (daysUntilExpiry > 0 && daysUntilExpiry <= 30) {
               count++;
             }
@@ -186,4 +202,3 @@ export class ContractNotificationProvider implements NotificationProvider {
     }
   }
 }
-

@@ -23,14 +23,21 @@ export class ContractApprovalService extends BaseHttpService {
   private contractService = inject(ContractService);
 
   // Transform backend data format to frontend format
-  private transformBackendApproval(backendApproval: BackendContractApproval, contract?: { employeeName?: string | null; contractType?: string }): ContractApproval {
+  private transformBackendApproval(
+    backendApproval: BackendContractApproval,
+    contract?: { employeeName?: string | null; contractType?: string }
+  ): ContractApproval {
     return {
       id: backendApproval.id,
       contractId: backendApproval.contractId,
       employeeId: backendApproval.employeeId,
       contractEmployeeName: contract?.employeeName || undefined,
       contractType: contract?.contractType || undefined,
-      status: backendApproval.status as 'Pending' | 'Approved' | 'Rejected' | 'Cancelled',
+      status: backendApproval.status as
+        | 'Pending'
+        | 'Approved'
+        | 'Rejected'
+        | 'Cancelled',
       comments: backendApproval.comments || null,
       requestedBy: backendApproval.requestedBy,
       requestedAt: backendApproval.requestedAt,
@@ -60,62 +67,69 @@ export class ContractApprovalService extends BaseHttpService {
       requestParams,
       { extractData: false }
     ).pipe(
-      switchMap((response: ApiResponse<PagedResult<BackendContractApproval>>) => {
-        if (!response.data) {
-          throw new Error(response.message || 'Response data is missing');
-        }
+      switchMap(
+        (response: ApiResponse<PagedResult<BackendContractApproval>>) => {
+          if (!response.data) {
+            throw new Error(response.message || 'Response data is missing');
+          }
 
-        // Store pagination data in local variable to avoid TypeScript errors
-        const paginationData = response.data;
+          // Store pagination data in local variable to avoid TypeScript errors
+          const paginationData = response.data;
 
-        // Transform approvals
-        const approvals = paginationData.items.map(approval => 
-          this.transformBackendApproval(approval)
-        );
+          // Transform approvals
+          const approvals = paginationData.items.map(approval =>
+            this.transformBackendApproval(approval)
+          );
 
-        // Enrich with contract information
-        if (approvals.length === 0) {
-          return of({
-            ...response,
-            data: [],
-            pagination: {
-              totalItems: paginationData.totalCount,
-              currentPage: paginationData.pageNumber,
-              pageSize: paginationData.pageSize,
-              totalPages: paginationData.totalPages,
-            },
-          });
-        }
+          // Enrich with contract information
+          if (approvals.length === 0) {
+            return of({
+              ...response,
+              data: [],
+              pagination: {
+                totalItems: paginationData.totalCount,
+                currentPage: paginationData.pageNumber,
+                pageSize: paginationData.pageSize,
+                totalPages: paginationData.totalPages,
+              },
+            });
+          }
 
-        return forkJoin(
-          approvals.map(approval => 
-            this.contractService.getContractById(approval.contractId.toString()).pipe(
-              map(contract => ({
-                ...approval,
-                contractEmployeeName: contract.employeeName || undefined,
-                contractType: contract.contractType || undefined,
-              })),
-              catchError(() => of(approval)) // If contract fetch fails, use approval without enrichment
+          return forkJoin(
+            approvals.map(approval =>
+              this.contractService
+                .getContractById(approval.contractId.toString())
+                .pipe(
+                  map(contract => ({
+                    ...approval,
+                    contractEmployeeName: contract.employeeName || undefined,
+                    contractType: contract.contractType || undefined,
+                  })),
+                  catchError(() => of(approval)) // If contract fetch fails, use approval without enrichment
+                )
             )
-          )
-        ).pipe(
-          map(enrichedApprovals => ({
-            ...response,
-            data: enrichedApprovals,
-            pagination: {
-              totalItems: paginationData.totalCount,
-              currentPage: paginationData.pageNumber,
-              pageSize: paginationData.pageSize,
-              totalPages: paginationData.totalPages,
-            },
-          }))
-        );
-      })
+          ).pipe(
+            map(enrichedApprovals => ({
+              ...response,
+              data: enrichedApprovals,
+              pagination: {
+                totalItems: paginationData.totalCount,
+                currentPage: paginationData.pageNumber,
+                pageSize: paginationData.pageSize,
+                totalPages: paginationData.totalPages,
+              },
+            }))
+          );
+        }
+      )
     );
   }
 
   // Submit contract for approval
-  submitForApproval(contractId: number, request: SubmitApprovalRequest): Observable<ContractApproval> {
+  submitForApproval(
+    contractId: number,
+    request: SubmitApprovalRequest
+  ): Observable<ContractApproval> {
     return this.post<BackendContractApproval>(
       `${this.endpoint}/${contractId}/submit-approval`,
       request
@@ -125,7 +139,10 @@ export class ContractApprovalService extends BaseHttpService {
   }
 
   // Approve contract
-  approve(approvalId: number, request: ApprovalActionRequest): Observable<boolean> {
+  approve(
+    approvalId: number,
+    request: ApprovalActionRequest
+  ): Observable<boolean> {
     return this.put<boolean>(
       `${this.endpoint}/approvals/${approvalId}/approve`,
       request
@@ -133,7 +150,10 @@ export class ContractApprovalService extends BaseHttpService {
   }
 
   // Reject contract
-  reject(approvalId: number, request: RejectionActionRequest): Observable<boolean> {
+  reject(
+    approvalId: number,
+    request: RejectionActionRequest
+  ): Observable<boolean> {
     return this.put<boolean>(
       `${this.endpoint}/approvals/${approvalId}/reject`,
       request
@@ -160,15 +180,18 @@ export class ContractApprovalService extends BaseHttpService {
         }
         const backendApproval = response.data;
         // Enrich with contract information
-        return this.contractService.getContractById(backendApproval.contractId.toString()).pipe(
-          map(contract => this.transformBackendApproval(backendApproval, {
-            employeeName: contract.employeeName,
-            contractType: contract.contractType
-          })),
-          catchError(() => of(this.transformBackendApproval(backendApproval))) // If contract fetch fails, use approval without enrichment
-        );
+        return this.contractService
+          .getContractById(backendApproval.contractId.toString())
+          .pipe(
+            map(contract =>
+              this.transformBackendApproval(backendApproval, {
+                employeeName: contract.employeeName,
+                contractType: contract.contractType,
+              })
+            ),
+            catchError(() => of(this.transformBackendApproval(backendApproval))) // If contract fetch fails, use approval without enrichment
+          );
       })
     );
   }
 }
-

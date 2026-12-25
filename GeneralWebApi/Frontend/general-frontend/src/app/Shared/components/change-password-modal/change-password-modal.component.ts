@@ -1,11 +1,29 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/Shared/components/change-password-modal/change-password-modal.component.ts
-import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnInit,
+  OnDestroy,
+  inject,
+  signal,
+  computed,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Subject } from 'rxjs';
-import { takeUntil, finalize, distinctUntilChanged, filter } from 'rxjs/operators';
+import {
+  takeUntil,
+  finalize,
+  distinctUntilChanged,
+  filter,
+} from 'rxjs/operators';
 import { BaseModalComponent } from '../base/base-modal/base-modal.component';
-import { BaseFormComponent, FormConfig } from '../base/base-form/base-form.component';
+import {
+  BaseFormComponent,
+  FormConfig,
+} from '../base/base-form/base-form.component';
 import { AuthService } from '@core/services/auth.service';
 import { TokenService } from '@core/services/token.service';
 import { NotificationService } from '../../services/notification.service';
@@ -17,12 +35,7 @@ import { Validators } from '@angular/forms';
 @Component({
   selector: 'app-change-password-modal',
   standalone: true,
-  imports: [
-    CommonModule,
-    BaseModalComponent,
-    BaseFormComponent,
-    TranslatePipe,
-  ],
+  imports: [CommonModule, BaseModalComponent, BaseFormComponent, TranslatePipe],
   templateUrl: './change-password-modal.component.html',
   styleUrls: ['./change-password-modal.component.scss'],
 })
@@ -45,10 +58,10 @@ export class ChangePasswordModalComponent implements OnInit, OnDestroy {
     submitButtonText: '',
     cancelButtonText: '',
   };
-  
+
   // Error message signal - simplified approach
   errorMessage = signal<string>('');
-  
+
   // Computed signal for error display
   showError = computed(() => {
     const msg = this.errorMessage();
@@ -57,13 +70,16 @@ export class ChangePasswordModalComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     // Wait for translations to load before initializing form config
-    this.translationService.getTranslationsLoaded$().pipe(
-      distinctUntilChanged(),
-      filter(loaded => loaded),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
-      this.initializeFormConfig();
-    });
+    this.translationService
+      .getTranslationsLoaded$()
+      .pipe(
+        distinctUntilChanged(),
+        filter(loaded => loaded),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.initializeFormConfig();
+      });
 
     this.resetForm();
   }
@@ -73,13 +89,17 @@ export class ChangePasswordModalComponent implements OnInit, OnDestroy {
    */
   private initializeFormConfig(): void {
     const t = (key: string) => this.translationService.translate(key);
-    const passwordSection = t('auth.changePassword.sections.passwordInformation');
-    
+    const passwordSection = t(
+      'auth.changePassword.sections.passwordInformation'
+    );
+
     this.formConfig = {
       sections: [
         {
           title: passwordSection,
-          description: t('auth.changePassword.sections.passwordInformationDescription'),
+          description: t(
+            'auth.changePassword.sections.passwordInformationDescription'
+          ),
           order: 0,
         },
       ],
@@ -128,7 +148,9 @@ export class ChangePasswordModalComponent implements OnInit, OnDestroy {
           key: 'confirmPassword',
           type: 'input',
           label: t('auth.changePassword.fields.confirmPassword'),
-          placeholder: t('auth.changePassword.fields.confirmPasswordPlaceholder'),
+          placeholder: t(
+            'auth.changePassword.fields.confirmPasswordPlaceholder'
+          ),
           required: true,
           section: passwordSection,
           order: 2,
@@ -182,7 +204,10 @@ export class ChangePasswordModalComponent implements OnInit, OnDestroy {
   /**
    * Validate password strength
    */
-  private validatePasswordStrength(password: string): { valid: boolean; errors: string[] } {
+  private validatePasswordStrength(password: string): {
+    valid: boolean;
+    errors: string[];
+  } {
     const errors: string[] = [];
     const t = (key: string) => this.translationService.translate(key);
 
@@ -217,7 +242,10 @@ export class ChangePasswordModalComponent implements OnInit, OnDestroy {
   /**
    * Check if new password has at least 4 characters different from old password
    */
-  private checkPasswordDifference(oldPassword: string, newPassword: string): boolean {
+  private checkPasswordDifference(
+    oldPassword: string,
+    newPassword: string
+  ): boolean {
     if (!oldPassword || !newPassword) {
       return false;
     }
@@ -249,12 +277,14 @@ export class ChangePasswordModalComponent implements OnInit, OnDestroy {
       if (apiError?.message) {
         errorMessage = apiError.message;
       } else if (apiError?.errors && typeof apiError.errors === 'object') {
-        const validationErrors = Object.values(apiError.errors).flat() as string[];
+        const validationErrors = Object.values(
+          apiError.errors
+        ).flat() as string[];
         errorMessage = validationErrors.join(', ');
       } else if (apiError?.error) {
         errorMessage = apiError.error;
       }
-    } 
+    }
     // Handle Error object (after interceptor processing)
     else if (error instanceof Error) {
       errorMessage = error.message;
@@ -274,7 +304,9 @@ export class ChangePasswordModalComponent implements OnInit, OnDestroy {
 
     // Fallback to default message
     if (!errorMessage || errorMessage.trim() === '') {
-      errorMessage = this.translationService.translate('auth.changePassword.errors.updateFailedMessage');
+      errorMessage = this.translationService.translate(
+        'auth.changePassword.errors.updateFailedMessage'
+      );
     }
 
     return errorMessage;
@@ -287,41 +319,68 @@ export class ChangePasswordModalComponent implements OnInit, OnDestroy {
     const errorMessageLower = errorMessage.toLowerCase();
 
     // Old password incorrect
-    if ((errorMessageLower.includes('current password') && errorMessageLower.includes('incorrect')) ||
-        (errorMessageLower.includes('old password') && errorMessageLower.includes('incorrect'))) {
-      return this.translationService.translate('auth.changePassword.errors.oldPasswordIncorrect');
-    } 
+    if (
+      (errorMessageLower.includes('current password') &&
+        errorMessageLower.includes('incorrect')) ||
+      (errorMessageLower.includes('old password') &&
+        errorMessageLower.includes('incorrect'))
+    ) {
+      return this.translationService.translate(
+        'auth.changePassword.errors.oldPasswordIncorrect'
+      );
+    }
     // User not found
-    if (errorMessageLower.includes('user') && errorMessageLower.includes('not found')) {
-      return this.translationService.translate('auth.changePassword.errors.userNotFound');
-    } 
+    if (
+      errorMessageLower.includes('user') &&
+      errorMessageLower.includes('not found')
+    ) {
+      return this.translationService.translate(
+        'auth.changePassword.errors.userNotFound'
+      );
+    }
     // Password too similar - must have at least 4 characters different
-    if (errorMessageLower.includes('4 different') ||
-        errorMessageLower.includes('4 character') ||
-        (errorMessageLower.includes('must have at least') && errorMessageLower.includes('different'))) {
-      return this.translationService.translate('auth.changePassword.errors.insufficientDifferenceMessage');
+    if (
+      errorMessageLower.includes('4 different') ||
+      errorMessageLower.includes('4 character') ||
+      (errorMessageLower.includes('must have at least') &&
+        errorMessageLower.includes('different'))
+    ) {
+      return this.translationService.translate(
+        'auth.changePassword.errors.insufficientDifferenceMessage'
+      );
     }
     // Password validation failed (from FluentValidation)
-    if (errorMessageLower.includes('validation') ||
-        errorMessageLower.includes('does not meet') ||
-        errorMessageLower.includes('security requirements') ||
-        errorMessageLower.includes('must contain')) {
+    if (
+      errorMessageLower.includes('validation') ||
+      errorMessageLower.includes('does not meet') ||
+      errorMessageLower.includes('security requirements') ||
+      errorMessageLower.includes('must contain')
+    ) {
       // Extract specific validation message if it's a general validation error
-      if (errorMessageLower.includes('one or more validation errors occurred')) {
+      if (
+        errorMessageLower.includes('one or more validation errors occurred')
+      ) {
         const colonIndex = errorMessage.indexOf(':');
         if (colonIndex > -1 && colonIndex < errorMessage.length - 1) {
           const specificError = errorMessage.substring(colonIndex + 1).trim();
           const specificErrorLower = specificError.toLowerCase();
-          
+
           // Check if it's the 4 different characters error
-          if (specificErrorLower.includes('4 different') || 
-              specificErrorLower.includes('4 character') ||
-              (specificErrorLower.includes('must have at least') && specificErrorLower.includes('different'))) {
-            return this.translationService.translate('auth.changePassword.errors.insufficientDifferenceMessage');
+          if (
+            specificErrorLower.includes('4 different') ||
+            specificErrorLower.includes('4 character') ||
+            (specificErrorLower.includes('must have at least') &&
+              specificErrorLower.includes('different'))
+          ) {
+            return this.translationService.translate(
+              'auth.changePassword.errors.insufficientDifferenceMessage'
+            );
           }
           return specificError;
         }
-        return this.translationService.translate('auth.changePassword.errors.passwordValidationFailed');
+        return this.translationService.translate(
+          'auth.changePassword.errors.passwordValidationFailed'
+        );
       }
     }
 
@@ -341,7 +400,11 @@ export class ChangePasswordModalComponent implements OnInit, OnDestroy {
 
     // Validate old password is provided
     if (!oldPassword) {
-      this.setError(this.translationService.translate('auth.changePassword.errors.oldPasswordRequiredMessage'));
+      this.setError(
+        this.translationService.translate(
+          'auth.changePassword.errors.oldPasswordRequiredMessage'
+        )
+      );
       return;
     }
 
@@ -354,24 +417,40 @@ export class ChangePasswordModalComponent implements OnInit, OnDestroy {
 
     // Validate passwords match
     if (newPassword !== confirmPassword) {
-      this.setError(this.translationService.translate('auth.changePassword.errors.passwordMismatchMessage'));
+      this.setError(
+        this.translationService.translate(
+          'auth.changePassword.errors.passwordMismatchMessage'
+        )
+      );
       return;
     }
 
     // Validate new password is different from old password
     if (oldPassword === newPassword) {
-      this.setError(this.translationService.translate('auth.changePassword.errors.samePasswordMessage'));
+      this.setError(
+        this.translationService.translate(
+          'auth.changePassword.errors.samePasswordMessage'
+        )
+      );
       return;
     }
 
     // Validate new password has at least 4 characters different from old password
     if (!this.checkPasswordDifference(oldPassword, newPassword)) {
-      this.setError(this.translationService.translate('auth.changePassword.errors.insufficientDifferenceMessage'));
+      this.setError(
+        this.translationService.translate(
+          'auth.changePassword.errors.insufficientDifferenceMessage'
+        )
+      );
       return;
     }
 
     if (!this.username) {
-      this.setError(this.translationService.translate('auth.changePassword.errors.usernameRequiredMessage'));
+      this.setError(
+        this.translationService.translate(
+          'auth.changePassword.errors.usernameRequiredMessage'
+        )
+      );
       return;
     }
 
@@ -386,32 +465,40 @@ export class ChangePasswordModalComponent implements OnInit, OnDestroy {
     this.loading.set(true);
     this.clearError();
 
-    this.authService.updatePassword(request).pipe(
-      takeUntil(this.destroy$),
-      finalize(() => {
-        this.loading.set(false);
-      })
-    ).subscribe({
-      next: () => {
-        // Show success notification
-        this.notificationService.success(
-          this.translationService.translate('auth.changePassword.success.title'),
-          this.translationService.translate('auth.changePassword.success.message'),
-          { duration: 3000, autoClose: true }
-        );
-        this.resetForm();
-        this.passwordChanged.emit();
-        this.onClose();
-      },
-      error: (error: unknown) => {
-        // Extract and translate error message
-        const rawErrorMessage = this.extractErrorMessage(error);
-        const translatedErrorMessage = this.translateErrorMessage(rawErrorMessage);
-        
-        // Set error message - signal will automatically trigger change detection
-        this.setError(translatedErrorMessage);
-      },
-    });
+    this.authService
+      .updatePassword(request)
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => {
+          this.loading.set(false);
+        })
+      )
+      .subscribe({
+        next: () => {
+          // Show success notification
+          this.notificationService.success(
+            this.translationService.translate(
+              'auth.changePassword.success.title'
+            ),
+            this.translationService.translate(
+              'auth.changePassword.success.message'
+            ),
+            { duration: 3000, autoClose: true }
+          );
+          this.resetForm();
+          this.passwordChanged.emit();
+          this.onClose();
+        },
+        error: (error: unknown) => {
+          // Extract and translate error message
+          const rawErrorMessage = this.extractErrorMessage(error);
+          const translatedErrorMessage =
+            this.translateErrorMessage(rawErrorMessage);
+
+          // Set error message - signal will automatically trigger change detection
+          this.setError(translatedErrorMessage);
+        },
+      });
   }
 
   /**
@@ -444,7 +531,10 @@ export class ChangePasswordModalComponent implements OnInit, OnDestroy {
    * Handle backdrop click
    */
   onBackdropClick(): void {
-    if (this.formConfig && Object.keys(this.formData).some(key => this.formData[key])) {
+    if (
+      this.formConfig &&
+      Object.keys(this.formData).some(key => this.formData[key])
+    ) {
       // If form has data, show confirmation before closing
       // For now, just close
       this.onClose();

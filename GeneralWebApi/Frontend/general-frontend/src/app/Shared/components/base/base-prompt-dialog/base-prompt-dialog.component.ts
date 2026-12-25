@@ -10,7 +10,10 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { BaseModalComponent, ModalConfig } from '../base-modal/base-modal.component';
+import {
+  BaseModalComponent,
+  ModalConfig,
+} from '../base-modal/base-modal.component';
 import { BaseButtonComponent } from '../base-button/base-button.component';
 import { BaseTextareaComponent } from '../base-textarea/base-textarea.component';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
@@ -36,7 +39,14 @@ export interface PromptDialogConfig {
 @Component({
   selector: 'app-base-prompt-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, BaseModalComponent, BaseButtonComponent, BaseTextareaComponent, TranslatePipe],
+  imports: [
+    CommonModule,
+    FormsModule,
+    BaseModalComponent,
+    BaseButtonComponent,
+    BaseTextareaComponent,
+    TranslatePipe,
+  ],
   templateUrl: './base-prompt-dialog.component.html',
   styleUrls: ['./base-prompt-dialog.component.scss'],
 })
@@ -129,11 +139,25 @@ export class BasePromptDialogComponent implements OnInit, OnChanges {
     };
   }
 
-  get confirmButtonVariant(): 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'outline' | 'ghost' {
+  get confirmButtonVariant():
+    | 'primary'
+    | 'secondary'
+    | 'success'
+    | 'warning'
+    | 'danger'
+    | 'outline'
+    | 'ghost' {
     return this.config.confirmVariant || 'primary';
   }
 
-  get cancelButtonVariant(): 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'outline' | 'ghost' {
+  get cancelButtonVariant():
+    | 'primary'
+    | 'secondary'
+    | 'success'
+    | 'warning'
+    | 'danger'
+    | 'outline'
+    | 'ghost' {
     return this.config.cancelVariant || 'outline';
   }
 
@@ -158,17 +182,3 @@ export class BasePromptDialogComponent implements OnInit, OnChanges {
     return !this.config.required || !!this.inputValue.trim();
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-

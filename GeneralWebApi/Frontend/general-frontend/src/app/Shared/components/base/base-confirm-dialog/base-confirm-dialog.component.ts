@@ -9,7 +9,10 @@ import {
   SimpleChanges,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { BaseModalComponent, ModalConfig } from '../base-modal/base-modal.component';
+import {
+  BaseModalComponent,
+  ModalConfig,
+} from '../base-modal/base-modal.component';
 import { BaseButtonComponent } from '../base-button/base-button.component';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 
@@ -29,7 +32,12 @@ export interface ConfirmDialogConfig {
 @Component({
   selector: 'app-base-confirm-dialog',
   standalone: true,
-  imports: [CommonModule, BaseModalComponent, BaseButtonComponent, TranslatePipe],
+  imports: [
+    CommonModule,
+    BaseModalComponent,
+    BaseButtonComponent,
+    TranslatePipe,
+  ],
   templateUrl: './base-confirm-dialog.component.html',
   styleUrls: ['./base-confirm-dialog.component.scss'],
 })
@@ -106,11 +114,25 @@ export class BaseConfirmDialogComponent implements OnInit, OnChanges {
     };
   }
 
-  get confirmButtonVariant(): 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'outline' | 'ghost' {
+  get confirmButtonVariant():
+    | 'primary'
+    | 'secondary'
+    | 'success'
+    | 'warning'
+    | 'danger'
+    | 'outline'
+    | 'ghost' {
     return this.config.confirmVariant || 'primary';
   }
 
-  get cancelButtonVariant(): 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'outline' | 'ghost' {
+  get cancelButtonVariant():
+    | 'primary'
+    | 'secondary'
+    | 'success'
+    | 'warning'
+    | 'danger'
+    | 'outline'
+    | 'ghost' {
     return this.config.cancelVariant || 'outline';
   }
 

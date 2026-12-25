@@ -9,7 +9,10 @@
     >
       <div class="search-stats" *ngIf="allDepartments().length > 0">
         <span class="stat-text">
-          {{ 'departments.search.showing' | translate: {count: allDepartments().length} }}
+          {{
+            'departments.search.showing'
+              | translate: { count: allDepartments().length }
+          }}
         </span>
       </div>
 
@@ -52,7 +55,7 @@
           bordered: false,
           size: 'medium',
           loading: false,
-          emptyMessage: ''
+          emptyMessage: '',
         }"
         [pageSize]="10"
         (rowClick)="onRowClick($event)"
@@ -69,4 +72,3 @@
   (closeEvent)="onCloseDetailModal()"
   (departmentUpdated)="onDepartmentUpdated($event)"
 ></app-department-detail>
-

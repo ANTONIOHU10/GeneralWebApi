@@ -9,13 +9,13 @@ import { RuntimeConfigService } from '@core/config/runtime-config.service';
 
 /**
  * Base HTTP Service - Provides common HTTP operations with unified response handling
- * 
+ *
  * Features:
  * - Automatic ApiResponse unwrapping
  * - Unified error handling
  * - Query parameter building
  * - Type-safe requests
- * 
+ *
  * Usage:
  * ```typescript
  * @Injectable({ providedIn: 'root' })
@@ -23,15 +23,15 @@ import { RuntimeConfigService } from '@core/config/runtime-config.service';
  *   private get endpoint(): string {
  *     return this.apiUrl('/my-resource');
  *   }
- * 
+ *
  *   getItems(): Observable<Item[]> {
  *     return this.get<Item[]>(this.endpoint);
  *   }
- * 
+ *
  *   getItemById(id: string): Observable<Item> {
  *     return this.get<Item>(`${this.endpoint}/${id}`);
  *   }
- * 
+ *
  *   createItem(item: Item): Observable<Item> {
  *     return this.post<Item>(this.endpoint, item);
  *   }
@@ -56,7 +56,7 @@ export class BaseHttpService {
    */
   protected buildQueryParams(params: Record<string, unknown>): HttpParams {
     let httpParams = new HttpParams();
-    
+
     Object.keys(params).forEach(key => {
       const value = params[key];
       if (value !== null && value !== undefined && value !== '') {
@@ -69,7 +69,7 @@ export class BaseHttpService {
         }
       }
     });
-    
+
     return httpParams;
   }
 
@@ -78,7 +78,9 @@ export class BaseHttpService {
    * Validates response.success and throws error if not successful
    * Throws error if data is undefined
    */
-  protected extractData<T>(): (source: Observable<ApiResponse<T>>) => Observable<T> {
+  protected extractData<T>(): (
+    source: Observable<ApiResponse<T>>
+  ) => Observable<T> {
     return map((response: ApiResponse<T>) => {
       if (!response.success) {
         throw new Error(response.message || response.error || 'Request failed');
@@ -86,7 +88,10 @@ export class BaseHttpService {
       // For void type, data can be undefined - that's expected
       if (response.data === undefined || response.data === null) {
         // If the message indicates success, return undefined for void type
-        if (response.message && response.message.toLowerCase().includes('successfully')) {
+        if (
+          response.message &&
+          response.message.toLowerCase().includes('successfully')
+        ) {
           return undefined as T;
         }
         throw new Error(response.message || 'Response data is missing');
@@ -126,7 +131,10 @@ export class BaseHttpService {
     // Avoid double-prefix when endpoint is already rooted at the (relative) API base URL.
     // Example: baseUrl "/api/v1" + endpoint "/api/v1/auth/login" should not become "/api/v1/api/v1/auth/login".
     if (cleanBaseUrl.startsWith('/')) {
-      if (cleanEndpoint === cleanBaseUrl || cleanEndpoint.startsWith(`${cleanBaseUrl}/`)) {
+      if (
+        cleanEndpoint === cleanBaseUrl ||
+        cleanEndpoint.startsWith(`${cleanBaseUrl}/`)
+      ) {
         return cleanEndpoint;
       }
     }
@@ -144,7 +152,7 @@ export class BaseHttpService {
 
   /**
    * GET request with automatic ApiResponse unwrapping
-   * 
+   *
    * @param endpoint - API endpoint (relative to baseUrl or full URL)
    * @param params - Query parameters object
    * @param options - Request options
@@ -162,7 +170,9 @@ export class BaseHttpService {
 
     if (extract) {
       // When extracting, expect ApiResponse<T> format
-      const request$: Observable<ApiResponse<T>> = this.http.get<ApiResponse<T>>(url, {
+      const request$: Observable<ApiResponse<T>> = this.http.get<
+        ApiResponse<T>
+      >(url, {
         params: httpParams,
       });
       return request$.pipe(
@@ -175,12 +185,14 @@ export class BaseHttpService {
     const request$: Observable<T> = this.http.get<T>(url, {
       params: httpParams,
     });
-    return request$.pipe(this.handleError('Failed to fetch data')) as Observable<T>;
+    return request$.pipe(
+      this.handleError('Failed to fetch data')
+    ) as Observable<T>;
   }
 
   /**
    * POST request with automatic ApiResponse unwrapping
-   * 
+   *
    * @param endpoint - API endpoint
    * @param body - Request body
    * @param options - Request options
@@ -198,7 +210,9 @@ export class BaseHttpService {
 
     if (extract) {
       // When extracting, expect ApiResponse<T> format
-      const request$: Observable<ApiResponse<T>> = this.http.post<ApiResponse<T>>(url, body, {
+      const request$: Observable<ApiResponse<T>> = this.http.post<
+        ApiResponse<T>
+      >(url, body, {
         headers: options?.headers,
       });
       return request$.pipe(
@@ -211,12 +225,14 @@ export class BaseHttpService {
     const request$: Observable<T> = this.http.post<T>(url, body, {
       headers: options?.headers,
     });
-    return request$.pipe(this.handleError('Failed to create resource')) as Observable<T>;
+    return request$.pipe(
+      this.handleError('Failed to create resource')
+    ) as Observable<T>;
   }
 
   /**
    * PUT request with automatic ApiResponse unwrapping
-   * 
+   *
    * @param endpoint - API endpoint
    * @param body - Request body
    * @param options - Request options
@@ -232,9 +248,13 @@ export class BaseHttpService {
     const extract = options?.extractData !== false; // Default to true
     const url = this.buildUrl(endpoint);
 
-    const request$: Observable<ApiResponse<T>> = this.http.put<ApiResponse<T>>(url, body, {
-      headers: options?.headers,
-    });
+    const request$: Observable<ApiResponse<T>> = this.http.put<ApiResponse<T>>(
+      url,
+      body,
+      {
+        headers: options?.headers,
+      }
+    );
 
     if (extract) {
       return request$.pipe(
@@ -243,12 +263,14 @@ export class BaseHttpService {
       ) as Observable<T>;
     }
 
-    return request$.pipe(this.handleError('Failed to update resource')) as Observable<T>;
+    return request$.pipe(
+      this.handleError('Failed to update resource')
+    ) as Observable<T>;
   }
 
   /**
    * DELETE request with automatic ApiResponse unwrapping
-   * 
+   *
    * @param endpoint - API endpoint
    * @param options - Request options
    * @param options.extractData - Whether to extract data from ApiResponse (default: true)
@@ -261,7 +283,8 @@ export class BaseHttpService {
     const extract = options?.extractData !== false; // Default to true
     const url = this.buildUrl(endpoint);
 
-    const request$: Observable<ApiResponse<T>> = this.http.delete<ApiResponse<T>>(url);
+    const request$: Observable<ApiResponse<T>> =
+      this.http.delete<ApiResponse<T>>(url);
 
     if (extract) {
       return request$.pipe(
@@ -270,12 +293,14 @@ export class BaseHttpService {
       ) as Observable<T>;
     }
 
-    return request$.pipe(this.handleError('Failed to delete resource')) as Observable<T>;
+    return request$.pipe(
+      this.handleError('Failed to delete resource')
+    ) as Observable<T>;
   }
 
   /**
    * PATCH request with automatic ApiResponse unwrapping
-   * 
+   *
    * @param endpoint - API endpoint
    * @param body - Request body
    * @param options - Request options
@@ -291,7 +316,9 @@ export class BaseHttpService {
     const extract = options?.extractData !== false; // Default to true
     const url = this.buildUrl(endpoint);
 
-    const request$: Observable<ApiResponse<T>> = this.http.patch<ApiResponse<T>>(url, body, {
+    const request$: Observable<ApiResponse<T>> = this.http.patch<
+      ApiResponse<T>
+    >(url, body, {
       headers: options?.headers,
     });
 
@@ -302,8 +329,8 @@ export class BaseHttpService {
       ) as Observable<T>;
     }
 
-    return request$.pipe(this.handleError('Failed to update resource')) as Observable<T>;
+    return request$.pipe(
+      this.handleError('Failed to update resource')
+    ) as Observable<T>;
   }
 }
-
- 

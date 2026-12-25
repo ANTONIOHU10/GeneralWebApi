@@ -14,11 +14,7 @@
   />
 
   <div class="file-upload-container" [class]="containerClass">
-    <label
-      [for]="uploadId"
-      class="upload-label"
-      [class.disabled]="disabled"
-    >
+    <label [for]="uploadId" class="upload-label" [class.disabled]="disabled">
       <span class="upload-icon material-icons">cloud_upload</span>
       <span class="upload-text">
         {{ placeholder || 'Click to upload or drag and drop' }}
@@ -68,17 +64,3 @@
     {{ error }}
   </div>
 </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-

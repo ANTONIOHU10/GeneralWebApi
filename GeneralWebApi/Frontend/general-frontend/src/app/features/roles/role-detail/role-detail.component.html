@@ -25,7 +25,10 @@
     <div class="info-grid">
       <div class="info-item" *ngFor="let field of sections()[0]?.fields">
         <div class="info-label">{{ field.label }}</div>
-        <div class="info-value" *ngIf="field.type !== 'badge' && field.type !== 'custom'">
+        <div
+          class="info-value"
+          *ngIf="field.type !== 'badge' && field.type !== 'custom'"
+        >
           {{ field.value }}
         </div>
         <app-base-badge
@@ -37,7 +40,9 @@
       </div>
     </div>
     <div *ngIf="role && role.description" class="section-divider">
-      <div class="info-label">{{ 'roles.detail.fields.description' | translate }}</div>
+      <div class="info-label">
+        {{ 'roles.detail.fields.description' | translate }}
+      </div>
       <div>{{ role.description }}</div>
     </div>
   </ng-template>

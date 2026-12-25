@@ -1,4 +1,9 @@
-import { APP_INITIALIZER, ApplicationConfig, provideZoneChangeDetection, inject } from '@angular/core';
+import {
+  APP_INITIALIZER,
+  ApplicationConfig,
+  provideZoneChangeDetection,
+  inject,
+} from '@angular/core';
 import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';

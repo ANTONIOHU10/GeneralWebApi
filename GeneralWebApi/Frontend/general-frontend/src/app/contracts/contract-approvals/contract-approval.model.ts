@@ -73,4 +73,3 @@ export interface BackendContractApproval {
   maxApprovalLevel: number;
   approvalSteps: ContractApprovalStep[];
 }
-

@@ -46,10 +46,7 @@
               variant="outline"
               (click)="onButtonClick('outline')"
             />
-            <app-base-button
-              label="Disabled"
-              [disabled]="true"
-            />
+            <app-base-button label="Disabled" [disabled]="true" />
           </div>
         </app-base-card>
 
@@ -84,7 +81,10 @@
         </app-base-card>
 
         <!-- Card 4: Checkbox & Search -->
-        <app-base-card title="Checkbox & Search" subtitle="Selection and search">
+        <app-base-card
+          title="Checkbox & Search"
+          subtitle="Selection and search"
+        >
           <app-base-checkbox
             label="Enable Feature"
             [(ngModel)]="checkboxValue"
@@ -129,9 +129,9 @@
             <app-base-tag label="Danger" variant="danger" />
             <app-base-tag label="Secondary" variant="secondary" />
             <app-base-tag label="Outline" variant="outline" />
-            <app-base-tag 
-              label="Closable" 
-              variant="primary" 
+            <app-base-tag
+              label="Closable"
+              variant="primary"
               [closable]="true"
               (closed)="onTagClose()"
             />
@@ -189,8 +189,8 @@
 
       <app-base-grid columns="2" gap="1.5rem">
         <!-- Card Component -->
-        <app-base-card 
-          title="Card Component" 
+        <app-base-card
+          title="Card Component"
           subtitle="A flexible container component"
         >
           <p>Card content goes here. You can put any content inside a card.</p>
@@ -242,13 +242,16 @@
 
       <app-base-grid columns="2" gap="1.5rem">
         <!-- Table -->
-        <app-base-card title="Data Table" subtitle="Interactive table component">
+        <app-base-card
+          title="Data Table"
+          subtitle="Interactive table component"
+        >
           <app-base-table
             [data]="tableData"
             [columns]="tableColumns"
             [actions]="tableActions"
           />
-          
+
           <app-base-pagination
             [currentPage]="currentPage"
             [totalPages]="totalPages"
@@ -296,17 +299,13 @@
         <!-- Error -->
         <app-base-card title="Error" subtitle="Error state component">
           <button (click)="showErrorState()">Show Error</button>
-          <app-base-error 
-            *ngIf="showError"
-          />
+          <app-base-error *ngIf="showError" />
         </app-base-card>
 
         <!-- Empty -->
         <app-base-card title="Empty" subtitle="Empty state component">
           <button (click)="showEmptyState()">Show Empty</button>
-          <app-base-empty 
-            *ngIf="showEmpty"
-          />
+          <app-base-empty *ngIf="showEmpty" />
         </app-base-card>
 
         <!-- Modal -->
@@ -321,7 +320,10 @@
 
         <!-- Dropdown -->
         <app-base-card title="Dropdown" subtitle="Dropdown menu component">
-          <div class="dropdown-demo" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+          <div
+            class="dropdown-demo"
+            style="display: flex; gap: 1rem; flex-wrap: wrap"
+          >
             <app-base-dropdown
               [items]="dropdownItems"
               trigger="click"
@@ -347,7 +349,15 @@
 
         <!-- Popover -->
         <app-base-card title="Popover" subtitle="Popover component">
-          <div class="popover-demo" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+          <div
+            class="popover-demo"
+            style="
+              display: flex;
+              gap: 1rem;
+              flex-wrap: wrap;
+              align-items: center;
+            "
+          >
             <app-base-popover
               title="Popover Title"
               content="This is a popover with title and content. You can place it anywhere."
@@ -373,7 +383,10 @@
             >
               <app-base-button label="Rich Popover" variant="outline" />
               <div slot="content">
-                <p>This popover contains rich content with <strong>HTML</strong> elements.</p>
+                <p>
+                  This popover contains rich content with
+                  <strong>HTML</strong> elements.
+                </p>
                 <app-base-button label="Action Button" variant="primary" />
               </div>
             </app-base-popover>
@@ -382,7 +395,15 @@
 
         <!-- Tooltip -->
         <app-base-card title="Tooltip" subtitle="Tooltip component">
-          <div class="tooltip-demo" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+          <div
+            class="tooltip-demo"
+            style="
+              display: flex;
+              gap: 1rem;
+              flex-wrap: wrap;
+              align-items: center;
+            "
+          >
             <app-base-tooltip
               text="This is a tooltip on top"
               placement="top"
@@ -418,8 +439,14 @@
         </app-base-card>
 
         <!-- Confirm Dialog -->
-        <app-base-card title="Confirm Dialog" subtitle="Confirmation dialog component">
-          <div class="confirm-dialog-demo" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        <app-base-card
+          title="Confirm Dialog"
+          subtitle="Confirmation dialog component"
+        >
+          <div
+            class="confirm-dialog-demo"
+            style="display: flex; gap: 1rem; flex-wrap: wrap"
+          >
             <app-base-button
               label="Open Confirm Dialog"
               variant="danger"

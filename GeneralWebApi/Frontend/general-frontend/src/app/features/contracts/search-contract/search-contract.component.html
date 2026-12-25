@@ -9,7 +9,10 @@
     >
       <div class="search-stats" *ngIf="allContracts().length > 0">
         <span class="stat-text">
-          {{ 'contracts.search.showing' | translate: {count: allContracts().length} }}
+          {{
+            'contracts.search.showing'
+              | translate: { count: allContracts().length }
+          }}
         </span>
       </div>
 
@@ -50,7 +53,7 @@
           bordered: false,
           size: 'medium',
           loading: false,
-          emptyMessage: ''
+          emptyMessage: '',
         }"
         [pageSize]="10"
         (rowClick)="onRowClick($event)"
@@ -67,4 +70,3 @@
   (closeEvent)="onCloseDetailModal()"
   (contractUpdated)="onContractUpdated($event)"
 ></app-contract-detail>
-

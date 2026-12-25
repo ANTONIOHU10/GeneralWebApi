@@ -1,7 +1,12 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/Shared/services/loading.service.ts
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, throwError, from } from 'rxjs';
-import { finalize, catchError, map, distinctUntilChanged } from 'rxjs/operators';
+import {
+  finalize,
+  catchError,
+  map,
+  distinctUntilChanged,
+} from 'rxjs/operators';
 
 export interface LoadingState {
   isLoading: boolean;
@@ -11,31 +16,31 @@ export interface LoadingState {
 
 /**
  * LoadingService - Global loading state management service
- * 
+ *
  * Purpose: Centralized loading indicator management across the application
  * - Manages global loading state with stack-based approach (supports multiple concurrent operations)
  * - Provides reactive Observable streams for components to subscribe
  * - Integrates seamlessly with RxJS operators for Angular reactive patterns
  * - Handles loading state for both Promise and Observable operations
- * 
+ *
  * Use Cases:
  * 1. **Direct control**: Manual show/hide for custom loading scenarios
  *    - Used by ActionService and OperationNotificationService
  *    - Best for: Complex flows with conditional loading
- * 
+ *
  * 2. **Observable wrapping**: Automatic loading for Observable operations
  *    - Use executeWithLoadingObservable() for simple cases
  *    - Best for: Direct HTTP calls without confirmation dialogs
- * 
+ *
  * 3. **Promise wrapping**: Automatic loading for Promise operations
  *    - Use executeWithLoadingFromPromise() for Promise-based code
  *    - Best for: Legacy code or third-party libraries using Promises
- * 
+ *
  * Relationship with other services:
  * - Used by ActionService for HTTP operation loading
  * - Used by OperationNotificationService for state-based loading
  * - Provides reactive streams for UI components
- * 
+ *
  * Usage:
  * - For Observable operations: Use executeWithLoadingObservable() with RxJS pipe
  * - For Promise operations: Use executeWithLoadingFromPromise() with async/await
@@ -51,7 +56,8 @@ export class LoadingService {
   });
 
   // Public readonly Observable - Angular best practice
-  public readonly loading$: Observable<LoadingState> = this.loadingSubject.asObservable();
+  public readonly loading$: Observable<LoadingState> =
+    this.loadingSubject.asObservable();
 
   // Computed observables for convenience
   public readonly isLoading$: Observable<boolean> = this.loading$.pipe(
@@ -59,15 +65,17 @@ export class LoadingService {
     distinctUntilChanged()
   );
 
-  public readonly loadingMessage$: Observable<string | undefined> = this.loading$.pipe(
-    map(state => state.message),
-    distinctUntilChanged()
-  );
+  public readonly loadingMessage$: Observable<string | undefined> =
+    this.loading$.pipe(
+      map(state => state.message),
+      distinctUntilChanged()
+    );
 
-  public readonly loadingProgress$: Observable<number | undefined> = this.loading$.pipe(
-    map(state => state.progress),
-    distinctUntilChanged()
-  );
+  public readonly loadingProgress$: Observable<number | undefined> =
+    this.loading$.pipe(
+      map(state => state.progress),
+      distinctUntilChanged()
+    );
 
   private loadingStack: string[] = []; // Stack to handle multiple loading operations
 
@@ -163,11 +171,11 @@ export class LoadingService {
   /**
    * Execute Observable operation with loading indicator (RxJS-based)
    * Recommended for Angular reactive patterns - integrates seamlessly with RxJS operators
-   * 
+   *
    * @param operation Observable operation to execute
    * @param message Optional loading message
    * @returns Observable that emits the operation result
-   * 
+   *
    * @example
    * ```typescript
    * this.loadingService
@@ -197,7 +205,7 @@ export class LoadingService {
         // finalize ensures cleanup happens even if subscription is unsubscribed
         this.hide(id);
       }),
-      catchError((error) => {
+      catchError(error => {
         // Re-throw error after cleanup (finalize already executed)
         return throwError(() => error);
       })
@@ -208,11 +216,11 @@ export class LoadingService {
    * Execute Promise-based operation with loading indicator (converts to Observable)
    * Recommended for Promise-based operations that need to be integrated with RxJS
    * Uses RxJS from() to convert Promise to Observable
-   * 
+   *
    * @param operation Promise-based operation to execute
    * @param message Optional loading message
    * @returns Observable that emits the operation result
-   * 
+   *
    * @example
    * ```typescript
    * this.loadingService
@@ -238,13 +246,13 @@ export class LoadingService {
     message?: string
   ): Observable<T> {
     const id = this.show(message);
-    
+
     return from(operation()).pipe(
       finalize(() => {
         // Always hide loading indicator, regardless of success or error
         this.hide(id);
       }),
-      catchError((error) => {
+      catchError(error => {
         // Re-throw error after cleanup
         return throwError(() => error);
       })
@@ -259,4 +267,3 @@ export class LoadingService {
     return `loading-${Date.now()}-${Math.random().toString(36).substring(2, 11)}`;
   }
 }
-

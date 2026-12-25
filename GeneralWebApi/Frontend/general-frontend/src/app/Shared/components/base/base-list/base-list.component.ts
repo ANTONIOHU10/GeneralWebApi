@@ -63,6 +63,3 @@ export class BaseListComponent {
     this.itemClick.emit(item);
   }
 }
-
-
-

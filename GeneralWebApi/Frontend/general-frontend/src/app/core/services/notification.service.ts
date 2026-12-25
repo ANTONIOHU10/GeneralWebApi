@@ -2,9 +2,9 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { BaseHttpService } from './base-http.service';
-import { 
-  Notification, 
-  NotificationStatus
+import {
+  Notification,
+  NotificationStatus,
 } from 'app/contracts/notifications/notification.model';
 
 /**
@@ -104,8 +104,13 @@ export class NotificationService extends BaseHttpService {
    * Get paginated notifications
    * BaseHttpService automatically unwraps ApiResponse<T> to T
    */
-  getNotifications(searchParams?: NotificationSearchRequest): Observable<PagedNotificationResponse> {
-    return this.get<PagedNotificationResponse>(this.endpoint, searchParams as Record<string, unknown>);
+  getNotifications(
+    searchParams?: NotificationSearchRequest
+  ): Observable<PagedNotificationResponse> {
+    return this.get<PagedNotificationResponse>(
+      this.endpoint,
+      searchParams as Record<string, unknown>
+    );
   }
 
   /**
@@ -125,7 +130,9 @@ export class NotificationService extends BaseHttpService {
   /**
    * Create a notification
    */
-  createNotification(notification: CreateNotificationRequest): Observable<BackendNotificationDto> {
+  createNotification(
+    notification: CreateNotificationRequest
+  ): Observable<BackendNotificationDto> {
     return this.post<BackendNotificationDto>(this.endpoint, notification);
   }
 
@@ -161,10 +168,12 @@ export class NotificationService extends BaseHttpService {
    * Transform backend NotificationListDto to frontend Notification model
    * Handles the list DTO which has fewer fields than the detail DTO
    */
-  transformToNotification(dto: BackendNotificationListDto | BackendNotificationDto): Notification {
+  transformToNotification(
+    dto: BackendNotificationListDto | BackendNotificationDto
+  ): Notification {
     // Check if it's a list DTO (missing userId) or detail DTO
     const isListDto = !('userId' in dto);
-    
+
     if (isListDto) {
       const listDto = dto as BackendNotificationListDto;
       return {
@@ -213,34 +222,39 @@ export class NotificationService extends BaseHttpService {
    */
   private normalizeActionUrl(actionUrl?: string | null): string | undefined {
     if (!actionUrl) return undefined;
-    
+
     // If already has /private prefix, return as is
     if (actionUrl.startsWith('/private/')) {
       return actionUrl;
     }
-    
+
     // Add /private prefix if missing
     let normalized = actionUrl.startsWith('/') ? actionUrl : `/${actionUrl}`;
     if (!normalized.startsWith('/private/')) {
       normalized = `/private${normalized}`;
     }
-    
+
     // Handle contract-approvals detail routes
     // Backend sends /contract-approvals/{id}, but frontend doesn't have detail route
     // Convert to list route with query parameter
-    const contractApprovalMatch = normalized.match(/^\/private\/contract-approvals\/(\d+)$/);
+    const contractApprovalMatch = normalized.match(
+      /^\/private\/contract-approvals\/(\d+)$/
+    );
     if (contractApprovalMatch) {
       const approvalId = contractApprovalMatch[1];
       return `/private/contract-approvals?approvalId=${approvalId}`;
     }
-    
+
     return normalized;
   }
 
   /**
    * Transform frontend Notification to backend request
    */
-  transformToRequest(notification: Partial<Notification>, userId: string): CreateNotificationRequest {
+  transformToRequest(
+    notification: Partial<Notification>,
+    userId: string
+  ): CreateNotificationRequest {
     return {
       userId,
       type: notification.type || '',
@@ -256,4 +270,3 @@ export class NotificationService extends BaseHttpService {
     };
   }
 }
-

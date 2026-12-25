@@ -4,10 +4,20 @@
   <button
     class="theme-toggle-button"
     (click)="toggleTheme()"
-    [attr.aria-label]="isDarkMode ? ('login.switchToLightMode' | translate) : ('login.switchToDarkMode' | translate)"
-    [title]="isDarkMode ? ('login.switchToLightMode' | translate) : ('login.switchToDarkMode' | translate)"
+    [attr.aria-label]="
+      isDarkMode
+        ? ('login.switchToLightMode' | translate)
+        : ('login.switchToDarkMode' | translate)
+    "
+    [title]="
+      isDarkMode
+        ? ('login.switchToLightMode' | translate)
+        : ('login.switchToDarkMode' | translate)
+    "
   >
-    <span class="material-icons">{{ isDarkMode ? 'light_mode' : 'dark_mode' }}</span>
+    <span class="material-icons">{{
+      isDarkMode ? 'light_mode' : 'dark_mode'
+    }}</span>
   </button>
 
   <!-- Main Content Area -->
@@ -17,7 +27,9 @@
       <div class="brand-logo">
         <div class="logo-icon">GW</div>
         <h1 class="brand-title">{{ 'common.appName' | translate }}</h1>
-        <p class="brand-subtitle">{{ 'login.enterpriseManagementSystem' | translate }}</p>
+        <p class="brand-subtitle">
+          {{ 'login.enterpriseManagementSystem' | translate }}
+        </p>
       </div>
 
       <div class="features-list">
@@ -44,7 +56,11 @@
           <p>{{ 'login.signInToContinue' | translate }}</p>
         </div>
 
-        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+        <form
+          [formGroup]="loginForm"
+          (ngSubmit)="onSubmit()"
+          class="login-form"
+        >
           <!-- Username Input -->
           <div class="form-group">
             <app-base-input

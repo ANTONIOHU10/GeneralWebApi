@@ -35,7 +35,9 @@
           </div>
           <div class="stat-content">
             <div class="stat-value">{{ totalCount() }}</div>
-            <div class="stat-label">{{ 'roles.stats.totalRoles' | translate }}</div>
+            <div class="stat-label">
+              {{ 'roles.stats.totalRoles' | translate }}
+            </div>
           </div>
         </div>
       </app-base-card>
@@ -46,7 +48,9 @@
           </div>
           <div class="stat-content">
             <div class="stat-value">{{ systemRoleCount() }}</div>
-            <div class="stat-label">{{ 'roles.stats.systemRoles' | translate }}</div>
+            <div class="stat-label">
+              {{ 'roles.stats.systemRoles' | translate }}
+            </div>
           </div>
         </div>
       </app-base-card>
@@ -57,7 +61,9 @@
           </div>
           <div class="stat-content">
             <div class="stat-value">{{ customRoleCount() }}</div>
-            <div class="stat-label">{{ 'roles.stats.customRoles' | translate }}</div>
+            <div class="stat-label">
+              {{ 'roles.stats.customRoles' | translate }}
+            </div>
           </div>
         </div>
       </app-base-card>
@@ -76,7 +82,15 @@
         [data]="roles()"
         [columns]="tableColumns"
         [actions]="tableActions"
-        [config]="{ showHeader: true, showFooter: true, showPagination: true, showSearch: false, showActions: true, striped: true, hoverable: true }"
+        [config]="{
+          showHeader: true,
+          showFooter: true,
+          showPagination: true,
+          showSearch: false,
+          showActions: true,
+          striped: true,
+          hoverable: true,
+        }"
         [pageSize]="10"
         (rowClick)="onRowClick($event)"
       >
@@ -88,13 +102,28 @@
                 [text]="perm"
                 [variant]="'info'"
                 size="small"
-                style="margin-right: 0.25rem;"
+                style="margin-right: 0.25rem"
               ></app-base-badge>
-              <span *ngIf="row.permissions.length > 3" class="more-permissions">{{ 'roles.morePermissions' | translate: {count: row.permissions.length - 3} }}</span>
+              <span
+                *ngIf="row.permissions.length > 3"
+                class="more-permissions"
+                >{{
+                  'roles.morePermissions'
+                    | translate: { count: row.permissions.length - 3 }
+                }}</span
+              >
             </div>
           </ng-container>
           <ng-container *ngIf="column.key === 'isSystemRole'">
-            <app-base-badge [text]="row.isSystemRole ? ('roles.type.system' | translate) : ('roles.type.custom' | translate)" [variant]="getTypeVariant(row.isSystemRole)" size="small"></app-base-badge>
+            <app-base-badge
+              [text]="
+                row.isSystemRole
+                  ? ('roles.type.system' | translate)
+                  : ('roles.type.custom' | translate)
+              "
+              [variant]="getTypeVariant(row.isSystemRole)"
+              size="small"
+            ></app-base-badge>
           </ng-container>
         </ng-template>
       </app-base-table>
@@ -115,4 +144,3 @@
   (closeEvent)="onCloseDetailModal()"
   (roleUpdated)="onRoleUpdated()"
 ></app-role-detail>
-

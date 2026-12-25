@@ -37,4 +37,3 @@ export interface UpdateUserRequest {
   roles?: string[];
   isActive?: boolean;
 }
-

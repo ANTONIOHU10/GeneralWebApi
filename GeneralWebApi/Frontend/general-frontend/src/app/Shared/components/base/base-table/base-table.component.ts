@@ -60,7 +60,7 @@ export interface TableConfig {
   size?: 'small' | 'medium' | 'large';
   loading?: boolean;
   emptyMessage?: string;
-  serverSidePagination?: boolean; 
+  serverSidePagination?: boolean;
 }
 
 @Component({
@@ -108,8 +108,9 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
   @ContentChild('avatarTemplate') avatarTemplate?: TemplateRef<unknown>;
   @ContentChild('statusTemplate') statusTemplate?: TemplateRef<unknown>;
   @ContentChild('levelTemplate') levelTemplate?: TemplateRef<unknown>;
-  @ContentChild('isManagementTemplate') isManagementTemplate?: TemplateRef<unknown>;
-  
+  @ContentChild('isManagementTemplate')
+  isManagementTemplate?: TemplateRef<unknown>;
+
   // Generic template registry for dynamic template lookup
   private templateRegistry = new Map<string, TemplateRef<unknown>>();
 
@@ -378,12 +379,12 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
         return template;
       }
     }
-    
+
     // Fallback to legacy template property for backward compatibility
     if (column.template) {
       return column.template;
     }
-    
+
     return null;
   }
 
@@ -403,7 +404,7 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
     // 1️⃣ Filter
     // this.filteredData = this.data.filter(item => {
     //   if (!this.searchQuery) return true;
-  
+
     //   return this.columns.some(column => {
     //     const value = this.getValue(item, column.key);
     //     return String(value)
@@ -411,16 +412,16 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
     //       .includes(this.searchQuery.toLowerCase());
     //   });
     // });
-  
+
     // 2️⃣ Sort
     if (this.sortColumn) {
       this.filteredData.sort((a, b) => {
         const aValue = this.getValue(a, this.sortColumn);
         const bValue = this.getValue(b, this.sortColumn);
-  
+
         const aComparable = aValue == null ? '' : String(aValue);
         const bComparable = bValue == null ? '' : String(bValue);
-  
+
         if (aComparable < bComparable)
           return this.sortDirection === 'asc' ? -1 : 1;
         if (aComparable > bComparable)
@@ -428,7 +429,7 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
         return 0;
       });
     }
-  
+
     // 3️⃣ Pagination（🔥 关键判断）
     console.log(' 🔥 serverSidePagination', this.config.serverSidePagination);
     if (this.config.serverSidePagination) {
@@ -442,5 +443,4 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
       this.paginatedData = this.filteredData.slice(start, end);
     }
   }
-  
 }

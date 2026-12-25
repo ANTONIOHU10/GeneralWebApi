@@ -23,4 +23,3 @@ export interface UpdateRoleRequest {
   description?: string;
   permissions?: string[];
 }
-

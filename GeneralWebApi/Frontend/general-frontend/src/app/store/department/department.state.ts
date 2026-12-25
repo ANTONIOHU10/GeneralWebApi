@@ -63,4 +63,3 @@ export const initialDepartmentState: DepartmentState = {
     departmentId: null,
   },
 };
-

@@ -4,7 +4,16 @@ export interface AuditLog {
   id: number;
   entityType: string; // Employee, Contract, Department, etc.
   entityId: number;
-  action: 'Create' | 'Update' | 'Delete' | 'View' | 'Approve' | 'Reject' | 'Export' | 'Login' | 'Logout';
+  action:
+    | 'Create'
+    | 'Update'
+    | 'Delete'
+    | 'View'
+    | 'Approve'
+    | 'Reject'
+    | 'Export'
+    | 'Login'
+    | 'Logout';
   userId: string;
   userName: string;
   timestamp: string;
@@ -67,4 +76,3 @@ export const AUDIT_LOG_ENTITY_TYPES = [
   'User',
   'Role',
 ] as const;
-

@@ -25,7 +25,9 @@
         </div>
         <div class="stat-content">
           <div class="stat-value">{{ expiredCount() }}</div>
-          <div class="stat-label">{{ 'contractReminders.stats.expired' | translate }}</div>
+          <div class="stat-label">
+            {{ 'contractReminders.stats.expired' | translate }}
+          </div>
         </div>
       </div>
     </app-base-card>
@@ -36,7 +38,9 @@
         </div>
         <div class="stat-content">
           <div class="stat-value">{{ urgentCount() }}</div>
-          <div class="stat-label">{{ 'contractReminders.stats.urgent' | translate }}</div>
+          <div class="stat-label">
+            {{ 'contractReminders.stats.urgent' | translate }}
+          </div>
         </div>
       </div>
     </app-base-card>
@@ -47,7 +51,9 @@
         </div>
         <div class="stat-content">
           <div class="stat-value">{{ warningCount() }}</div>
-          <div class="stat-label">{{ 'contractReminders.stats.warning' | translate }}</div>
+          <div class="stat-label">
+            {{ 'contractReminders.stats.warning' | translate }}
+          </div>
         </div>
       </div>
     </app-base-card>
@@ -58,7 +64,9 @@
         </div>
         <div class="stat-content">
           <div class="stat-value">{{ infoCount() }}</div>
-          <div class="stat-label">{{ 'contractReminders.stats.info' | translate }}</div>
+          <div class="stat-label">
+            {{ 'contractReminders.stats.info' | translate }}
+          </div>
         </div>
       </div>
     </app-base-card>
@@ -87,7 +95,11 @@
     >
       <ng-template #cellTemplate let-row="row" let-column="column">
         <ng-container *ngIf="column.key === 'daysUntilExpiry'">
-          <app-base-badge [text]="getStatusText(row)" [variant]="getBadgeVariant(row)" size="small"></app-base-badge>
+          <app-base-badge
+            [text]="getStatusText(row)"
+            [variant]="getBadgeVariant(row)"
+            size="small"
+          ></app-base-badge>
         </ng-container>
       </ng-template>
     </app-base-table>

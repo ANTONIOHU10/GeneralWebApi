@@ -38,17 +38,23 @@
       color: $primary-500;
     }
 
-    &[data-type="approval"] { 
-      background: var(--color-success-50); 
-      .material-icons { color: $success-500; } 
+    &[data-type='approval'] {
+      background: var(--color-success-50);
+      .material-icons {
+        color: $success-500;
+      }
     }
-    &[data-type="task"] { 
-      background: var(--color-info-50); 
-      .material-icons { color: $info-500; } 
+    &[data-type='task'] {
+      background: var(--color-info-50);
+      .material-icons {
+        color: $info-500;
+      }
     }
-    &[data-type="system"] { 
-      background: var(--color-warning-50); 
-      .material-icons { color: $warning-500; } 
+    &[data-type='system'] {
+      background: var(--color-warning-50);
+      .material-icons {
+        color: $warning-500;
+      }
     }
   }
 
@@ -106,4 +112,3 @@
     }
   }
 }
-

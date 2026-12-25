@@ -23,4 +23,3 @@ export class HeaderBrandComponent {
     this.router.navigate(['/private', 'dashboard']);
   }
 }
-

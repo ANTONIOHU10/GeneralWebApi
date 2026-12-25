@@ -9,7 +9,14 @@
     >
       <div class="search-stats" *ngIf="allEmployees().length > 0">
         <span class="stat-text">
-          {{ 'employees.search.showing' | translate: {count: filteredEmployees().length, total: allEmployees().length} }}
+          {{
+            'employees.search.showing'
+              | translate
+                : {
+                    count: filteredEmployees().length,
+                    total: allEmployees().length,
+                  }
+          }}
         </span>
       </div>
 
@@ -52,7 +59,7 @@
           bordered: false,
           size: 'medium',
           loading: false,
-          emptyMessage: ''
+          emptyMessage: '',
         }"
         [pageSize]="(pageSize$ | async) || 10"
         (rowClick)="onRowClick($event)"
@@ -78,4 +85,3 @@
   (closeEvent)="onCloseDetailModal()"
   (employeeUpdated)="onEmployeeUpdated($event)"
 ></app-employee-detail>
-

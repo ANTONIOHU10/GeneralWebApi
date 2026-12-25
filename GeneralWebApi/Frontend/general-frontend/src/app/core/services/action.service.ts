@@ -36,29 +36,29 @@ export interface ActionConfig<TRequest = unknown, TResponse = unknown> {
 
 /**
  * ActionService - Unified action execution service
- * 
+ *
  * Purpose: Provides a unified interface for executing HTTP actions with:
  * - Automatic confirmation dialogs (via DialogService)
  * - Loading indicators (via LoadingService)
  * - Success/error notifications (via NotificationService)
  * - Error handling
  * - Type-safe API calls
- * 
+ *
  * Use Cases:
  * 1. **Direct HTTP operations**: When you need confirmation + execution + notifications
  *    - Best for: CRUD operations that need user confirmation
  *    - Handles: Dialog → Loading → API → Success/Error notification
- * 
+ *
  * 2. **Service layer convenience methods**: Used by domain services (e.g., EmployeeService)
  *    - Provides consistent UX across the application
  *    - Reduces boilerplate in feature components
- * 
+ *
  * Relationship with other services:
  * - Uses DialogService for confirmations
  * - Uses LoadingService for loading state (manual show/hide)
  * - Uses NotificationService for notifications
  * - Can work alongside OperationNotificationService (set autoShowLoading: false)
- * 
+ *
  * Usage:
  * ```typescript
  * // Basic usage
@@ -71,7 +71,7 @@ export interface ActionConfig<TRequest = unknown, TResponse = unknown> {
  *   showSuccessNotification: 'Employee deleted successfully',
  *   onSuccess: () => this.refreshList()
  * }).subscribe();
- * 
+ *
  * // Without confirmation
  * this.actionService.execute({
  *   method: 'GET',
@@ -91,10 +91,10 @@ export class ActionService extends BaseHttpService {
 
   /**
    * Execute action with confirmation and automatic response handling
-   * 
+   *
    * @param config Action configuration
    * @returns Observable that emits the response
-   * 
+   *
    * @example
    * ```typescript
    * // Delete with confirmation
@@ -108,7 +108,7 @@ export class ActionService extends BaseHttpService {
    *   showSuccessNotification: 'Employee deleted successfully',
    *   onSuccess: () => this.refreshList()
    * }).subscribe();
-   * 
+   *
    * // Update with confirmation
    * this.actionService.execute({
    *   method: 'PUT',
@@ -146,7 +146,9 @@ export class ActionService extends BaseHttpService {
         action$ = this.delete<TResponse>(config.endpoint);
         break;
       default:
-        return throwError(() => new Error(`Unsupported HTTP method: ${config.method}`));
+        return throwError(
+          () => new Error(`Unsupported HTTP method: ${config.method}`)
+        );
     }
 
     // Wrap with confirmation dialog if needed
@@ -159,7 +161,7 @@ export class ActionService extends BaseHttpService {
         confirmVariant: config.confirm.variant || 'primary',
         icon: config.confirm.icon,
       });
-      
+
       action$ = confirm$.pipe(
         filter((confirmed: boolean) => confirmed), // Only proceed if confirmed
         switchMap(() => action$)
@@ -181,11 +183,12 @@ export class ActionService extends BaseHttpService {
     // Add success/error handling
     return action$.pipe(
       tap({
-        next: (response) => {
+        next: response => {
           if (config.showSuccessNotification) {
-            const message = typeof config.showSuccessNotification === 'string' 
-              ? config.showSuccessNotification 
-              : 'Operation completed successfully';
+            const message =
+              typeof config.showSuccessNotification === 'string'
+                ? config.showSuccessNotification
+                : 'Operation completed successfully';
             this.notificationService.success('Success', message);
           }
           config.onSuccess?.(response);
@@ -194,12 +197,14 @@ export class ActionService extends BaseHttpService {
       catchError((error: unknown) => {
         // Extract error message from various error formats
         const errorMessage = this.extractErrorMessage(error);
-        const errorObj = error instanceof Error ? error : new Error(errorMessage);
+        const errorObj =
+          error instanceof Error ? error : new Error(errorMessage);
 
         if (config.showErrorNotification !== false) {
-          const message = typeof config.showErrorNotification === 'string'
-            ? config.showErrorNotification
-            : errorMessage;
+          const message =
+            typeof config.showErrorNotification === 'string'
+              ? config.showErrorNotification
+              : errorMessage;
           this.notificationService.error('Error', message);
         }
         config.onError?.(errorObj);
@@ -257,4 +262,3 @@ export class ActionService extends BaseHttpService {
     return 'Operation failed';
   }
 }
-

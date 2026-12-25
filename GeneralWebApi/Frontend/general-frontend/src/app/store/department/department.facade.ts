@@ -22,7 +22,9 @@ export class DepartmentFacade {
   );
   loading$ = this.store.select(DepartmentSelectors.selectDepartmentLoading);
   error$ = this.store.select(DepartmentSelectors.selectDepartmentError);
-  pagination$ = this.store.select(DepartmentSelectors.selectDepartmentPagination);
+  pagination$ = this.store.select(
+    DepartmentSelectors.selectDepartmentPagination
+  );
   filters$ = this.store.select(DepartmentSelectors.selectDepartmentFilters);
   operationInProgress$ = this.store.select(
     DepartmentSelectors.selectOperationInProgress
@@ -91,4 +93,3 @@ export class DepartmentFacade {
     this.store.dispatch(DepartmentActions.resetDepartmentState());
   }
 }
-

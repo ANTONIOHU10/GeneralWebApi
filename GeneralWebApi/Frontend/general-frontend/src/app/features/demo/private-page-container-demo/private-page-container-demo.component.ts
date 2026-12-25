@@ -56,9 +56,19 @@ export class PrivatePageContainerDemoComponent {
   // Table data for demo
   tableData: DemoTableData[] = [
     { id: 1, name: 'John Doe', status: 'Active', email: 'john@example.com' },
-    { id: 2, name: 'Jane Smith', status: 'Inactive', email: 'jane@example.com' },
+    {
+      id: 2,
+      name: 'Jane Smith',
+      status: 'Inactive',
+      email: 'jane@example.com',
+    },
     { id: 3, name: 'Bob Johnson', status: 'Active', email: 'bob@example.com' },
-    { id: 4, name: 'Alice Brown', status: 'Pending', email: 'alice@example.com' },
+    {
+      id: 4,
+      name: 'Alice Brown',
+      status: 'Pending',
+      email: 'alice@example.com',
+    },
   ];
 
   tableColumns: TableColumn[] = [
@@ -96,17 +106,9 @@ export class PrivatePageContainerDemoComponent {
   }
 
   onSaveSettings(): void {
-    this.notificationService.success('Settings Saved', 'Your settings have been saved');
+    this.notificationService.success(
+      'Settings Saved',
+      'Your settings have been saved'
+    );
   }
 }
-
-
-
-
-
-
-
-
-
-
-

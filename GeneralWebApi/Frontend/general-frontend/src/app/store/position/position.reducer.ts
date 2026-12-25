@@ -220,4 +220,3 @@ export const positionReducer = createReducer(
   // Reset state
   on(PositionActions.resetPositionState, () => initialPositionState)
 );
-

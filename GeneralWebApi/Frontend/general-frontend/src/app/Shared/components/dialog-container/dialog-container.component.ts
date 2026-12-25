@@ -43,4 +43,3 @@ export class DialogContainerComponent implements OnInit, OnDestroy {
     return dialog.id;
   }
 }
-

@@ -1,18 +1,18 @@
 /**
  * Effect Helper Utilities
- * 
+ *
  * Provides reusable RxJS operators and patterns for NgRx Effects
  * to prevent duplicate requests and handle common scenarios.
  */
 
 /**
  * Create a parameter comparison function for Effects
- * 
+ *
  * Useful when you want to compare specific parameters from action and store state
- * 
+ *
  * @param extractParams - Function to extract parameters to compare
  * @returns Comparison function for distinctUntilChanged
- * 
+ *
  * @example
  * ```typescript
  * distinctUntilChanged(
@@ -32,4 +32,3 @@ export function createParamComparator<T extends unknown[]>(
     return JSON.stringify(prevParams) === JSON.stringify(currParams);
   };
 }
-

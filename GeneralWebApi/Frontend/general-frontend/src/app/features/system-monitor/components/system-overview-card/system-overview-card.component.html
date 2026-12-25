@@ -21,14 +21,22 @@
       </div>
       <div class="pulse-ring" [class]="getOverallStatus()"></div>
     </div>
-    
+
     <div class="status-info">
       <h2 class="status-title">
         @switch (getOverallStatus()) {
-          @case ('healthy') { All Systems Operational }
-          @case ('warning') { Degraded Performance }
-          @case ('error') { System Issues Detected }
-          @default { Checking Status... }
+          @case ('healthy') {
+            All Systems Operational
+          }
+          @case ('warning') {
+            Degraded Performance
+          }
+          @case ('error') {
+            System Issues Detected
+          }
+          @default {
+            Checking Status...
+          }
         }
       </h2>
       <p class="status-subtitle">
@@ -46,7 +54,9 @@
         </div>
         <div class="service-info">
           <span class="service-name">{{ service.name }}</span>
-          <span class="service-status">{{ service.message || service.status }}</span>
+          <span class="service-status">{{
+            service.message || service.status
+          }}</span>
         </div>
         <div class="service-indicator">
           @switch (service.status) {
@@ -75,15 +85,24 @@
       <span>Last updated: {{ getTimeSinceLastCheck() }}</span>
     </div>
     <div class="footer-actions">
-      <button class="action-btn" (click)="onCleanup()" [disabled]="isLoading" title="Run Cleanup">
+      <button
+        class="action-btn"
+        (click)="onCleanup()"
+        [disabled]="isLoading"
+        title="Run Cleanup"
+      >
         <span class="material-icons">cleaning_services</span>
         Cleanup
       </button>
-      <button class="action-btn primary" (click)="onRefresh()" [disabled]="isLoading" title="Refresh Status">
+      <button
+        class="action-btn primary"
+        (click)="onRefresh()"
+        [disabled]="isLoading"
+        title="Refresh Status"
+      >
         <span class="material-icons" [class.spinning]="isLoading">refresh</span>
         Refresh
       </button>
     </div>
   </div>
 </div>
-

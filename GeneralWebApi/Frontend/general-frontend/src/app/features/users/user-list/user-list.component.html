@@ -46,7 +46,9 @@
           </div>
           <div class="stat-content">
             <div class="stat-value">{{ inactiveCount() }}</div>
-            <div class="stat-label">{{ 'users.stats.inactive' | translate }}</div>
+            <div class="stat-label">
+              {{ 'users.stats.inactive' | translate }}
+            </div>
           </div>
         </div>
       </app-base-card>
@@ -76,7 +78,15 @@
         [data]="users()"
         [columns]="tableColumns"
         [actions]="tableActions"
-        [config]="{ showHeader: true, showFooter: true, showPagination: true, showSearch: false, showActions: true, striped: true, hoverable: true }"
+        [config]="{
+          showHeader: true,
+          showFooter: true,
+          showPagination: true,
+          showSearch: false,
+          showActions: true,
+          striped: true,
+          hoverable: true,
+        }"
         [pageSize]="10"
         (rowClick)="onRowClick($event)"
       >
@@ -88,12 +98,20 @@
                 [text]="role"
                 [variant]="'primary'"
                 size="small"
-                style="margin-right: 0.25rem;"
+                style="margin-right: 0.25rem"
               ></app-base-badge>
             </div>
           </ng-container>
           <ng-container *ngIf="column.key === 'isActive'">
-            <app-base-badge [text]="row.isActive ? ('users.status.active' | translate) : ('users.status.inactive' | translate)" [variant]="getStatusVariant(row.isActive)" size="small"></app-base-badge>
+            <app-base-badge
+              [text]="
+                row.isActive
+                  ? ('users.status.active' | translate)
+                  : ('users.status.inactive' | translate)
+              "
+              [variant]="getStatusVariant(row.isActive)"
+              size="small"
+            ></app-base-badge>
           </ng-container>
         </ng-template>
       </app-base-table>
@@ -114,4 +132,3 @@
   (closeEvent)="onCloseDetailModal()"
   (userUpdated)="onUserUpdated()"
 ></app-user-detail>
-

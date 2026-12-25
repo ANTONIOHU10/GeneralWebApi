@@ -2,7 +2,13 @@
 import { Component, signal, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subject, Observable } from 'rxjs';
-import { takeUntil, filter, take, map, distinctUntilChanged } from 'rxjs/operators';
+import {
+  takeUntil,
+  filter,
+  take,
+  map,
+  distinctUntilChanged,
+} from 'rxjs/operators';
 import { DepartmentCardComponent } from '../department-card/department-card.component';
 import { AddDepartmentComponent } from '../add-department/add-department.component';
 import { DepartmentDetailComponent } from '../department-detail/department-detail.component';
@@ -18,7 +24,7 @@ import {
   TableColumn,
   TableAction,
   TableConfig,
-  } from '../../../Shared/components/base';
+} from '../../../Shared/components/base';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { TranslationService } from '@core/services/translation.service';
 import { DepartmentFacade } from '@store/department/department.facade';
@@ -70,7 +76,7 @@ export class DepartmentListComponent implements OnInit, OnDestroy {
   selectedDepartmentForDetail: Department | null = null;
   isDetailModalOpen = false;
   detailMode: 'edit' | 'view' = 'view';
-  
+
   // View mode: 'table' or 'card'
   viewMode = signal<'table' | 'card'>('table');
 
@@ -91,30 +97,39 @@ export class DepartmentListComponent implements OnInit, OnDestroy {
     emptyMessage: 'No departments found',
     serverSidePagination: true,
   };
-  
+
   // Convert departments$ to array for table
   departmentsArray$ = this.departments$.pipe(
     map(departments => departments || [])
   );
-  
+
   // pagination state
-  totalPages$: Observable<number> = this.departmentFacade.pagination$.pipe(map(p => p.totalPages));
-  currentPage$: Observable<number> = this.departmentFacade.pagination$.pipe(map(p => p.currentPage));
-  pageSize$: Observable<number> = this.departmentFacade.pagination$.pipe(map(p => p.pageSize));
+  totalPages$: Observable<number> = this.departmentFacade.pagination$.pipe(
+    map(p => p.totalPages)
+  );
+  currentPage$: Observable<number> = this.departmentFacade.pagination$.pipe(
+    map(p => p.currentPage)
+  );
+  pageSize$: Observable<number> = this.departmentFacade.pagination$.pipe(
+    map(p => p.pageSize)
+  );
 
   // Tab configuration - will be initialized in ngOnInit
   tabs: TabItem[] = [];
 
   ngOnInit() {
     // Wait for translations to load before initializing tabs and table
-    this.translationService.getTranslationsLoaded$().pipe(
-      distinctUntilChanged(),
-      filter(loaded => loaded),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
-      this.initializeTabs();
-      this.initializeTable();
-    });
+    this.translationService
+      .getTranslationsLoaded$()
+      .pipe(
+        distinctUntilChanged(),
+        filter(loaded => loaded),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.initializeTabs();
+        this.initializeTable();
+      });
 
     this.loadDepartments();
     this.setupOperationListeners();
@@ -125,9 +140,21 @@ export class DepartmentListComponent implements OnInit, OnDestroy {
    */
   private initializeTabs(): void {
     this.tabs = [
-      { id: 'list', label: this.translationService.translate('departments.tabs.list'), icon: 'list' },
-      { id: 'add', label: this.translationService.translate('departments.tabs.add'), icon: 'add' },
-      { id: 'search', label: this.translationService.translate('departments.tabs.search'), icon: 'search' },
+      {
+        id: 'list',
+        label: this.translationService.translate('departments.tabs.list'),
+        icon: 'list',
+      },
+      {
+        id: 'add',
+        label: this.translationService.translate('departments.tabs.add'),
+        icon: 'add',
+      },
+      {
+        id: 'search',
+        label: this.translationService.translate('departments.tabs.search'),
+        icon: 'search',
+      },
     ];
   }
 
@@ -156,7 +183,9 @@ export class DepartmentListComponent implements OnInit, OnDestroy {
       },
       {
         key: 'description',
-        label: this.translationService.translate('departments.columns.description'),
+        label: this.translationService.translate(
+          'departments.columns.description'
+        ),
         width: '250px',
         align: 'left',
         type: 'text',
@@ -164,7 +193,9 @@ export class DepartmentListComponent implements OnInit, OnDestroy {
       },
       {
         key: 'parentDepartmentName',
-        label: this.translationService.translate('departments.columns.parentDepartment'),
+        label: this.translationService.translate(
+          'departments.columns.parentDepartment'
+        ),
         width: '180px',
         align: 'left',
         type: 'text',
@@ -260,20 +291,24 @@ export class DepartmentListComponent implements OnInit, OnDestroy {
    * Handle table sort change
    * Maps frontend column keys to backend sort field names
    */
-  onTableSortChange(event: { column: string; direction: 'asc' | 'desc' }): void {
+  onTableSortChange(event: {
+    column: string;
+    direction: 'asc' | 'desc';
+  }): void {
     // Map frontend column keys to backend sort field names
     // Backend allows: "Name", "Code", "Level", "CreatedAt"
     const sortFieldMap: Record<string, string> = {
-      'name': 'Name',
-      'code': 'Code',
-      'level': 'Level',
-      'createdAt': 'CreatedAt',
+      name: 'Name',
+      code: 'Code',
+      level: 'Level',
+      createdAt: 'CreatedAt',
     };
 
-    const backendSortField = sortFieldMap[event.column.toLowerCase()] || event.column;
-    this.departmentFacade.setFilters({ 
-      sortBy: backendSortField, 
-      sortDescending: event.direction === 'desc' 
+    const backendSortField =
+      sortFieldMap[event.column.toLowerCase()] || event.column;
+    this.departmentFacade.setFilters({
+      sortBy: backendSortField,
+      sortDescending: event.direction === 'desc',
     });
   }
 
@@ -283,7 +318,7 @@ export class DepartmentListComponent implements OnInit, OnDestroy {
   onTablePageChange(page: number): void {
     this.departmentFacade.setPagination({ currentPage: page });
   }
-  
+
   onPageSizeChange(pageSize: number): void {
     this.departmentFacade.setPagination({ pageSize });
   }
@@ -319,25 +354,30 @@ export class DepartmentListComponent implements OnInit, OnDestroy {
 
     const confirm$: Observable<boolean> = this.dialogService.confirm({
       title: this.translationService.translate('common.deleteConfirm.title'),
-      message: this.translationService.translate('departments.delete.confirmMessage', { name: departmentName }),
+      message: this.translationService.translate(
+        'departments.delete.confirmMessage',
+        { name: departmentName }
+      ),
       confirmText: this.translationService.translate('common.delete'),
       cancelText: this.translationService.translate('common.cancel'),
       confirmVariant: 'danger',
       icon: 'warning',
     });
 
-    confirm$.pipe(
-      take(1),
-      takeUntil(this.destroy$),
-      filter((confirmed: boolean) => confirmed)
-    ).subscribe(() => {
-      this.operationNotification.trackOperation({
-        type: 'delete',
-        employeeName: departmentName,
-      });
+    confirm$
+      .pipe(
+        take(1),
+        takeUntil(this.destroy$),
+        filter((confirmed: boolean) => confirmed)
+      )
+      .subscribe(() => {
+        this.operationNotification.trackOperation({
+          type: 'delete',
+          employeeName: departmentName,
+        });
 
-      this.departmentFacade.deleteDepartment(department.id);
-    });
+        this.departmentFacade.deleteDepartment(department.id);
+      });
   }
 
   onViewDepartment(department: Department) {

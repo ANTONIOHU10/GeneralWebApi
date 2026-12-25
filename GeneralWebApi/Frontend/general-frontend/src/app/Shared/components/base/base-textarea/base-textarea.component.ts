@@ -122,4 +122,3 @@ export class BaseTextareaComponent implements ControlValueAccessor {
     this.disabled = isDisabled;
   }
 }
-

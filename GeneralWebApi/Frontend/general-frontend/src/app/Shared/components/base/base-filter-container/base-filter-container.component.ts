@@ -1,4 +1,3 @@
-
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/Shared/components/base/base-filter-container/base-filter-container.component.ts
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';

@@ -18,7 +18,9 @@ export class DepartmentService extends BaseHttpService {
   private readonly endpoint = '/departments';
 
   // Transform backend department data format to frontend format
-  private transformBackendDepartment(backendDepartment: BackendDepartment): Department {
+  private transformBackendDepartment(
+    backendDepartment: BackendDepartment
+  ): Department {
     return {
       id: backendDepartment.id.toString(),
       name: backendDepartment.name || '',
@@ -34,43 +36,67 @@ export class DepartmentService extends BaseHttpService {
   }
 
   // Get paginated list of departments
-  getDepartments(params?: DepartmentSearchParams): Observable<ApiResponse<Department[]>> {
-    return this.get<ApiResponse<{ items: BackendDepartment[]; totalCount: number; pageNumber: number; pageSize: number; totalPages: number }>>(
-      this.endpoint,
-      params as Record<string, unknown>,
-      { extractData: false }
-    ).pipe(
-      map((response: ApiResponse<{ items: BackendDepartment[]; totalCount: number; pageNumber: number; pageSize: number; totalPages: number }>) => {
-        if (!response.data) {
-          throw new Error(response.message || 'Response data is missing');
+  getDepartments(
+    params?: DepartmentSearchParams
+  ): Observable<ApiResponse<Department[]>> {
+    return this.get<
+      ApiResponse<{
+        items: BackendDepartment[];
+        totalCount: number;
+        pageNumber: number;
+        pageSize: number;
+        totalPages: number;
+      }>
+    >(this.endpoint, params as Record<string, unknown>, {
+      extractData: false,
+    }).pipe(
+      map(
+        (
+          response: ApiResponse<{
+            items: BackendDepartment[];
+            totalCount: number;
+            pageNumber: number;
+            pageSize: number;
+            totalPages: number;
+          }>
+        ) => {
+          if (!response.data) {
+            throw new Error(response.message || 'Response data is missing');
+          }
+          return {
+            ...response,
+            data: response.data.items.map((item: BackendDepartment) =>
+              this.transformBackendDepartment(item)
+            ),
+            pagination: {
+              totalItems: response.data.totalCount,
+              currentPage: response.data.pageNumber,
+              pageSize: response.data.pageSize,
+              totalPages: response.data.totalPages,
+            },
+          };
         }
-        return {
-          ...response,
-          data: response.data.items.map((item: BackendDepartment) =>
-            this.transformBackendDepartment(item)
-          ),
-          pagination: {
-            totalItems: response.data.totalCount,
-            currentPage: response.data.pageNumber,
-            pageSize: response.data.pageSize,
-            totalPages: response.data.totalPages,
-          },
-        };
-      })
+      )
     );
   }
 
   // Get department by ID
   getDepartmentById(id: string): Observable<Department> {
     return this.get<BackendDepartment>(`${this.endpoint}/${id}`).pipe(
-      map(backendDepartment => this.transformBackendDepartment(backendDepartment))
+      map(backendDepartment =>
+        this.transformBackendDepartment(backendDepartment)
+      )
     );
   }
 
   // Create department
-  createDepartment(department: CreateDepartmentRequest): Observable<Department> {
+  createDepartment(
+    department: CreateDepartmentRequest
+  ): Observable<Department> {
     return this.post<BackendDepartment>(this.endpoint, department).pipe(
-      map(backendDepartment => this.transformBackendDepartment(backendDepartment))
+      map(backendDepartment =>
+        this.transformBackendDepartment(backendDepartment)
+      )
     );
   }
 
@@ -96,8 +122,13 @@ export class DepartmentService extends BaseHttpService {
     department: Partial<Department>
   ): Observable<Department> {
     const updateDto = this.transformDepartmentToUpdateDto(id, department);
-    return this.put<BackendDepartment>(`${this.endpoint}/${id}`, updateDto).pipe(
-      map(backendDepartment => this.transformBackendDepartment(backendDepartment))
+    return this.put<BackendDepartment>(
+      `${this.endpoint}/${id}`,
+      updateDto
+    ).pipe(
+      map(backendDepartment =>
+        this.transformBackendDepartment(backendDepartment)
+      )
     );
   }
 
@@ -117,7 +148,9 @@ export class DepartmentService extends BaseHttpService {
 
   // Get departments by parent
   getDepartmentsByParent(parentId: number): Observable<Department[]> {
-    return this.get<BackendDepartment[]>(`${this.endpoint}/parent/${parentId}`).pipe(
+    return this.get<BackendDepartment[]>(
+      `${this.endpoint}/parent/${parentId}`
+    ).pipe(
       map(backendDepartments =>
         backendDepartments.map(item => this.transformBackendDepartment(item))
       )
@@ -144,18 +177,23 @@ export class DepartmentService extends BaseHttpService {
     if (searchParams.description && searchParams.description.trim()) {
       params['description'] = searchParams.description.trim();
     }
-    if (searchParams.parentDepartmentId !== null && searchParams.parentDepartmentId !== undefined) {
+    if (
+      searchParams.parentDepartmentId !== null &&
+      searchParams.parentDepartmentId !== undefined
+    ) {
       params['parentDepartmentId'] = searchParams.parentDepartmentId.toString();
     }
     if (searchParams.level !== null && searchParams.level !== undefined) {
       params['level'] = searchParams.level.toString();
     }
 
-    return this.get<BackendDepartment[]>(`${this.endpoint}/search`, params).pipe(
+    return this.get<BackendDepartment[]>(
+      `${this.endpoint}/search`,
+      params
+    ).pipe(
       map(backendDepartments =>
         backendDepartments.map(item => this.transformBackendDepartment(item))
       )
     );
   }
 }
-

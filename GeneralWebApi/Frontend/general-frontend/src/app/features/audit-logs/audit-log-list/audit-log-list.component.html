@@ -35,7 +35,9 @@
           </div>
           <div class="stat-content">
             <div class="stat-value">{{ totalCount() }}</div>
-            <div class="stat-label">{{ 'auditLogs.stats.totalLogs' | translate }}</div>
+            <div class="stat-label">
+              {{ 'auditLogs.stats.totalLogs' | translate }}
+            </div>
           </div>
         </div>
       </app-base-card>
@@ -46,7 +48,9 @@
           </div>
           <div class="stat-content">
             <div class="stat-value">{{ infoCount() }}</div>
-            <div class="stat-label">{{ 'auditLogs.stats.info' | translate }}</div>
+            <div class="stat-label">
+              {{ 'auditLogs.stats.info' | translate }}
+            </div>
           </div>
         </div>
       </app-base-card>
@@ -57,7 +61,9 @@
           </div>
           <div class="stat-content">
             <div class="stat-value">{{ warningCount() }}</div>
-            <div class="stat-label">{{ 'auditLogs.stats.warning' | translate }}</div>
+            <div class="stat-label">
+              {{ 'auditLogs.stats.warning' | translate }}
+            </div>
           </div>
         </div>
       </app-base-card>
@@ -68,7 +74,9 @@
           </div>
           <div class="stat-content">
             <div class="stat-value">{{ errorCount() }}</div>
-            <div class="stat-label">{{ 'auditLogs.stats.error' | translate }}</div>
+            <div class="stat-label">
+              {{ 'auditLogs.stats.error' | translate }}
+            </div>
           </div>
         </div>
       </app-base-card>
@@ -79,7 +87,9 @@
           </div>
           <div class="stat-content">
             <div class="stat-value">{{ criticalCount() }}</div>
-            <div class="stat-label">{{ 'auditLogs.stats.critical' | translate }}</div>
+            <div class="stat-label">
+              {{ 'auditLogs.stats.critical' | translate }}
+            </div>
           </div>
         </div>
       </app-base-card>
@@ -98,16 +108,32 @@
         [data]="logs()"
         [columns]="tableColumns"
         [actions]="tableActions"
-        [config]="{ showHeader: true, showFooter: true, showPagination: true, showSearch: false, showActions: true, striped: true, hoverable: true }"
+        [config]="{
+          showHeader: true,
+          showFooter: true,
+          showPagination: true,
+          showSearch: false,
+          showActions: true,
+          striped: true,
+          hoverable: true,
+        }"
         [pageSize]="20"
         (rowClick)="onRowClick($event)"
       >
         <ng-template #cellTemplate let-row="row" let-column="column">
           <ng-container *ngIf="column.key === 'action'">
-            <app-base-badge [text]="row.action" [variant]="getActionVariant(row.action)" size="small"></app-base-badge>
+            <app-base-badge
+              [text]="row.action"
+              [variant]="getActionVariant(row.action)"
+              size="small"
+            ></app-base-badge>
           </ng-container>
           <ng-container *ngIf="column.key === 'severity'">
-            <app-base-badge [text]="row.severity" [variant]="getSeverityVariant(row.severity)" size="small"></app-base-badge>
+            <app-base-badge
+              [text]="row.severity"
+              [variant]="getSeverityVariant(row.severity)"
+              size="small"
+            ></app-base-badge>
           </ng-container>
         </ng-template>
       </app-base-table>
@@ -126,4 +152,3 @@
   [isOpen]="isDetailModalOpen"
   (closeEvent)="onCloseDetailModal()"
 ></app-audit-log-detail>
-

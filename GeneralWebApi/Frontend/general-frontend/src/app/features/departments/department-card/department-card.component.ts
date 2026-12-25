@@ -11,7 +11,7 @@ import {
 
 /**
  * DepartmentCardComponent - Display component for department information
- * 
+ *
  * This is a presentational component that:
  * - Displays department information in a card format
  * - Emits events for user actions (edit, delete, view)
@@ -58,4 +58,3 @@ export class DepartmentCardComponent {
     return 'primary';
   }
 }
-

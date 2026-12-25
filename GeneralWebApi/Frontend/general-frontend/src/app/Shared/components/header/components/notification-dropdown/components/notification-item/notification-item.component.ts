@@ -58,4 +58,3 @@ export class NotificationItemComponent {
     this.itemClick.emit(this.notification);
   }
 }
-

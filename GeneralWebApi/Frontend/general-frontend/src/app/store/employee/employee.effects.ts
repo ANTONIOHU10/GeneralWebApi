@@ -100,22 +100,42 @@ export class EmployeeEffects {
           employmentType: employee.employmentType || 'FullTime',
           taxCode: employee.taxCode || '',
           // Optional fields
-          ...(employee.employeeNumber ? { employeeNumber: employee.employeeNumber } : {}),
+          ...(employee.employeeNumber
+            ? { employeeNumber: employee.employeeNumber }
+            : {}),
           ...(employee.phone ? { phoneNumber: employee.phone } : {}),
-          ...(employee.departmentId ? { departmentId: employee.departmentId } : {}),
+          ...(employee.departmentId
+            ? { departmentId: employee.departmentId }
+            : {}),
           ...(employee.positionId ? { positionId: employee.positionId } : {}),
-          ...(employee.managerId ? { managerId: parseInt(employee.managerId, 10) } : {}),
+          ...(employee.managerId
+            ? { managerId: parseInt(employee.managerId, 10) }
+            : {}),
           ...(employee.salary ? { currentSalary: employee.salary } : {}),
-          ...(employee.salaryCurrency ? { salaryCurrency: employee.salaryCurrency } : {}),
-          ...(employee.address?.street ? { address: employee.address.street } : {}),
+          ...(employee.salaryCurrency
+            ? { salaryCurrency: employee.salaryCurrency }
+            : {}),
+          ...(employee.address?.street
+            ? { address: employee.address.street }
+            : {}),
           ...(employee.address?.city ? { city: employee.address.city } : {}),
-          ...(employee.address?.zipCode ? { postalCode: employee.address.zipCode } : {}),
-          ...(employee.address?.country ? { country: employee.address.country } : {}),
-          ...(employee.emergencyContact?.name ? { emergencyContactName: employee.emergencyContact.name } : {}),
-          ...(employee.emergencyContact?.phone ? { emergencyContactPhone: employee.emergencyContact.phone } : {}),
-          ...(employee.emergencyContact?.relation ? { emergencyContactRelation: employee.emergencyContact.relation } : {}),
+          ...(employee.address?.zipCode
+            ? { postalCode: employee.address.zipCode }
+            : {}),
+          ...(employee.address?.country
+            ? { country: employee.address.country }
+            : {}),
+          ...(employee.emergencyContact?.name
+            ? { emergencyContactName: employee.emergencyContact.name }
+            : {}),
+          ...(employee.emergencyContact?.phone
+            ? { emergencyContactPhone: employee.emergencyContact.phone }
+            : {}),
+          ...(employee.emergencyContact?.relation
+            ? { emergencyContactRelation: employee.emergencyContact.relation }
+            : {}),
         };
-        
+
         return this.employeeService.createEmployee(createRequest).pipe(
           map(employee => {
             console.log('✅ Effect: Employee created successfully');
@@ -124,7 +144,10 @@ export class EmployeeEffects {
           catchError(error => {
             console.log('❌ Effect: Employee creation failed:', error);
             const errorMessage = error.message || 'Failed to create employee';
-            console.log('📤 Effect: Dispatching failure with message:', errorMessage);
+            console.log(
+              '📤 Effect: Dispatching failure with message:',
+              errorMessage
+            );
             return of(
               EmployeeActions.createEmployeeFailure({
                 error: errorMessage,

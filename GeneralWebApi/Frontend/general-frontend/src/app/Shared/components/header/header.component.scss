@@ -36,7 +36,7 @@ $header-action-size-xs: 36px;
   &.scrolled {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     border-bottom-color: transparent;
-    }
+  }
 
   // Brand Section - moved to HeaderBrandComponent
 
@@ -101,20 +101,20 @@ $header-action-size-xs: 36px;
       text-decoration: none;
       transition: all $duration-200 $ease-out;
       background: linear-gradient(135deg, $primary-500 0%, $primary-600 100%);
-        color: white;
+      color: white;
       box-shadow: 0 4px 12px rgba($primary-500, 0.3);
 
       .material-icons {
         font-size: 1.125rem;
       }
 
-        &:hover {
+      &:hover {
         transform: translateY(-2px);
         box-shadow: 0 6px 16px rgba($primary-500, 0.4);
-        }
       }
     }
   }
+}
 
 // Animations moved to child components
 
@@ -129,7 +129,7 @@ $header-action-size-xs: 36px;
 
       .header-divider {
         display: none;
-}
+      }
 
       .action-button.mobile-menu-toggle {
         display: flex;
@@ -162,7 +162,9 @@ $header-action-size-xs: 36px;
     background: rgba(var(--background-primary-rgb), 0.9);
 
     .notification-wrapper .notification-dropdown {
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.3);
+      box-shadow:
+        0 12px 40px rgba(0, 0, 0, 0.4),
+        0 4px 16px rgba(0, 0, 0, 0.3);
     }
   }
 }

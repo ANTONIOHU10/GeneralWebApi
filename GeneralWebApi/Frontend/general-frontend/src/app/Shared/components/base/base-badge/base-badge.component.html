@@ -3,19 +3,7 @@
   <ng-content></ng-content>
   <span *ngIf="text">{{ text }}</span>
   <span *ngIf="icon" class="material-icons">{{ icon }}</span>
-  <span *ngIf="count && count > 0" class="badge-count">{{ formatCount(count) }}</span>
+  <span *ngIf="count && count > 0" class="badge-count">{{
+    formatCount(count)
+  }}</span>
 </span>
-
-
-
-
-
-
-
-
-
-
-
-
-
-

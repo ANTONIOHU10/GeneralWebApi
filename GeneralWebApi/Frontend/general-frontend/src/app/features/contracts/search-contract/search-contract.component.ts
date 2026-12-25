@@ -3,7 +3,13 @@ import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { BehaviorSubject, of, delay, Subject } from 'rxjs';
-import { first, catchError, filter, takeUntil, distinctUntilChanged } from 'rxjs/operators';
+import {
+  first,
+  catchError,
+  filter,
+  takeUntil,
+  distinctUntilChanged,
+} from 'rxjs/operators';
 import { ContractDetailComponent } from '../contract-detail/contract-detail.component';
 import {
   BaseCardComponent,
@@ -19,7 +25,11 @@ import { NotificationService } from '../../../Shared/services/notification.servi
 import { DialogService } from '../../../Shared/services/dialog.service';
 import { TranslationService } from '@core/services/translation.service';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
-import { Contract, CONTRACT_TYPES, CONTRACT_STATUSES } from 'app/contracts/contracts/contract.model';
+import {
+  Contract,
+  CONTRACT_TYPES,
+  CONTRACT_STATUSES,
+} from 'app/contracts/contracts/contract.model';
 
 @Component({
   selector: 'app-search-contract',
@@ -157,10 +167,34 @@ export class SearchContractComponent implements OnInit, OnDestroy {
     { key: 'employeeName', label: 'Employee', sortable: true, width: '150px' },
     { key: 'contractType', label: 'Type', sortable: true, width: '120px' },
     { key: 'status', label: 'Status', sortable: true, width: '100px' },
-    { key: 'startDate', label: 'Start Date', sortable: true, type: 'date', width: '120px' },
-    { key: 'endDate', label: 'End Date', sortable: true, type: 'date', width: '120px' },
-    { key: 'salary', label: 'Salary', sortable: true, type: 'number', width: '120px' },
-    { key: 'createdAt', label: 'Created At', sortable: true, type: 'date', width: '150px' },
+    {
+      key: 'startDate',
+      label: 'Start Date',
+      sortable: true,
+      type: 'date',
+      width: '120px',
+    },
+    {
+      key: 'endDate',
+      label: 'End Date',
+      sortable: true,
+      type: 'date',
+      width: '120px',
+    },
+    {
+      key: 'salary',
+      label: 'Salary',
+      sortable: true,
+      type: 'number',
+      width: '120px',
+    },
+    {
+      key: 'createdAt',
+      label: 'Created At',
+      sortable: true,
+      type: 'date',
+      width: '150px',
+    },
   ];
 
   tableActions: TableAction[] = [
@@ -190,7 +224,13 @@ export class SearchContractComponent implements OnInit, OnDestroy {
   // Search form configuration
   searchFormConfig: FormConfig = {
     sections: [],
-    layout: { columns: 3, gap: '1rem', sectionGap: '1.5rem', labelPosition: 'top', showSectionDividers: false },
+    layout: {
+      columns: 3,
+      gap: '1rem',
+      sectionGap: '1.5rem',
+      labelPosition: 'top',
+      showSectionDividers: false,
+    },
     fields: [],
     submitButtonText: '',
     cancelButtonText: '',
@@ -205,21 +245,102 @@ export class SearchContractComponent implements OnInit, OnDestroy {
   private initializeSearchFormConfig(): void {
     this.searchFormConfig = {
       sections: [], // No sections - card already has title
-      layout: { columns: 3, gap: '1rem', sectionGap: '1.5rem', labelPosition: 'top', showSectionDividers: false },
+      layout: {
+        columns: 3,
+        gap: '1rem',
+        sectionGap: '1.5rem',
+        labelPosition: 'top',
+        showSectionDividers: false,
+      },
       fields: [
-        { key: 'employeeName', type: 'input', label: this.translationService.translate('contracts.search.fields.employeeName'), placeholder: this.translationService.translate('contracts.search.fields.employeeNamePlaceholder'), order: 0, colSpan: 1 },
-        { key: 'contractType', type: 'select', label: this.translationService.translate('contracts.search.fields.contractType'), placeholder: this.translationService.translate('contracts.search.fields.contractTypePlaceholder'), order: 1, colSpan: 1, options: [
-          { value: null, label: this.translationService.translate('contracts.search.fields.allTypes') },
-          ...CONTRACT_TYPES.map(type => ({ value: type.value, label: type.label })) as SelectOption[]
-        ] },
-        { key: 'status', type: 'select', label: this.translationService.translate('contracts.search.fields.status'), placeholder: this.translationService.translate('contracts.search.fields.statusPlaceholder'), order: 2, colSpan: 1, options: [
-          { value: null, label: this.translationService.translate('contracts.search.fields.allStatuses') },
-          ...CONTRACT_STATUSES.map(status => ({ value: status.value, label: status.label })) as SelectOption[]
-        ] },
-        { key: 'startDateFrom', type: 'datepicker', label: this.translationService.translate('contracts.search.fields.startDateFrom'), placeholder: this.translationService.translate('contracts.search.fields.startDateFromPlaceholder'), order: 3, colSpan: 1 },
-        { key: 'startDateTo', type: 'datepicker', label: this.translationService.translate('contracts.search.fields.startDateTo'), placeholder: this.translationService.translate('contracts.search.fields.startDateToPlaceholder'), order: 4, colSpan: 1 },
+        {
+          key: 'employeeName',
+          type: 'input',
+          label: this.translationService.translate(
+            'contracts.search.fields.employeeName'
+          ),
+          placeholder: this.translationService.translate(
+            'contracts.search.fields.employeeNamePlaceholder'
+          ),
+          order: 0,
+          colSpan: 1,
+        },
+        {
+          key: 'contractType',
+          type: 'select',
+          label: this.translationService.translate(
+            'contracts.search.fields.contractType'
+          ),
+          placeholder: this.translationService.translate(
+            'contracts.search.fields.contractTypePlaceholder'
+          ),
+          order: 1,
+          colSpan: 1,
+          options: [
+            {
+              value: null,
+              label: this.translationService.translate(
+                'contracts.search.fields.allTypes'
+              ),
+            },
+            ...(CONTRACT_TYPES.map(type => ({
+              value: type.value,
+              label: type.label,
+            })) as SelectOption[]),
+          ],
+        },
+        {
+          key: 'status',
+          type: 'select',
+          label: this.translationService.translate(
+            'contracts.search.fields.status'
+          ),
+          placeholder: this.translationService.translate(
+            'contracts.search.fields.statusPlaceholder'
+          ),
+          order: 2,
+          colSpan: 1,
+          options: [
+            {
+              value: null,
+              label: this.translationService.translate(
+                'contracts.search.fields.allStatuses'
+              ),
+            },
+            ...(CONTRACT_STATUSES.map(status => ({
+              value: status.value,
+              label: status.label,
+            })) as SelectOption[]),
+          ],
+        },
+        {
+          key: 'startDateFrom',
+          type: 'datepicker',
+          label: this.translationService.translate(
+            'contracts.search.fields.startDateFrom'
+          ),
+          placeholder: this.translationService.translate(
+            'contracts.search.fields.startDateFromPlaceholder'
+          ),
+          order: 3,
+          colSpan: 1,
+        },
+        {
+          key: 'startDateTo',
+          type: 'datepicker',
+          label: this.translationService.translate(
+            'contracts.search.fields.startDateTo'
+          ),
+          placeholder: this.translationService.translate(
+            'contracts.search.fields.startDateToPlaceholder'
+          ),
+          order: 4,
+          colSpan: 1,
+        },
       ],
-      submitButtonText: this.translationService.translate('contracts.search.submitButton'),
+      submitButtonText: this.translationService.translate(
+        'contracts.search.submitButton'
+      ),
       cancelButtonText: this.translationService.translate('common.clear'),
       submitButtonVariant: 'primary',
       cancelButtonVariant: 'secondary',
@@ -228,13 +349,16 @@ export class SearchContractComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     // Wait for translations to load before initializing form config
-    this.translationService.getTranslationsLoaded$().pipe(
-      distinctUntilChanged(),
-      filter(loaded => loaded),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
-      this.initializeSearchFormConfig();
-    });
+    this.translationService
+      .getTranslationsLoaded$()
+      .pipe(
+        distinctUntilChanged(),
+        filter(loaded => loaded),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.initializeSearchFormConfig();
+      });
   }
 
   ngOnDestroy(): void {
@@ -249,84 +373,91 @@ export class SearchContractComponent implements OnInit, OnDestroy {
     this.loading$.next(true);
 
     // Simulate API call with delay
-    of(this.mockContracts).pipe(
-      delay(500), // Simulate network delay
-      first(),
-      catchError(err => {
-        const errorMessage = err.message || 'Failed to search contracts';
-        this.loading$.next(false);
-        this.allContracts.set([]);
-        this.contractsData$.next([]);
-        this.notificationService.error(
-          'Search Failed',
-          errorMessage,
-          { duration: 5000, persistent: false, autoClose: true }
-        );
-        return of([]);
-      })
-    ).subscribe({
-      next: (contracts: Contract[]) => {
-        // Apply filters to mock data
-        let filteredContracts = [...contracts];
-
-        // Filter by employee name
-        if (filters['employeeName'] && (filters['employeeName'] as string).trim()) {
-          const searchTerm = (filters['employeeName'] as string).toLowerCase().trim();
-          filteredContracts = filteredContracts.filter(c =>
-            c.employeeName?.toLowerCase().includes(searchTerm)
-          );
-        }
-
-        // Filter by contract type
-        if (filters['contractType']) {
-          filteredContracts = filteredContracts.filter(c =>
-            c.contractType === filters['contractType']
-          );
-        }
-
-        // Filter by status
-        if (filters['status']) {
-          filteredContracts = filteredContracts.filter(c =>
-            c.status === filters['status']
-          );
-        }
-
-        // Filter by start date range
-        if (filters['startDateFrom']) {
-          const fromDate = new Date(filters['startDateFrom'] as string);
-          filteredContracts = filteredContracts.filter(c => {
-            const contractDate = new Date(c.startDate);
-            return contractDate >= fromDate;
+    of(this.mockContracts)
+      .pipe(
+        delay(500), // Simulate network delay
+        first(),
+        catchError(err => {
+          const errorMessage = err.message || 'Failed to search contracts';
+          this.loading$.next(false);
+          this.allContracts.set([]);
+          this.contractsData$.next([]);
+          this.notificationService.error('Search Failed', errorMessage, {
+            duration: 5000,
+            persistent: false,
+            autoClose: true,
           });
-        }
+          return of([]);
+        })
+      )
+      .subscribe({
+        next: (contracts: Contract[]) => {
+          // Apply filters to mock data
+          let filteredContracts = [...contracts];
 
-        if (filters['startDateTo']) {
-          const toDate = new Date(filters['startDateTo'] as string);
-          filteredContracts = filteredContracts.filter(c => {
-            const contractDate = new Date(c.startDate);
-            return contractDate <= toDate;
-          });
-        }
+          // Filter by employee name
+          if (
+            filters['employeeName'] &&
+            (filters['employeeName'] as string).trim()
+          ) {
+            const searchTerm = (filters['employeeName'] as string)
+              .toLowerCase()
+              .trim();
+            filteredContracts = filteredContracts.filter(c =>
+              c.employeeName?.toLowerCase().includes(searchTerm)
+            );
+          }
 
-        this.allContracts.set(filteredContracts);
-        this.contractsData$.next(filteredContracts);
-        this.loading$.next(false);
+          // Filter by contract type
+          if (filters['contractType']) {
+            filteredContracts = filteredContracts.filter(
+              c => c.contractType === filters['contractType']
+            );
+          }
 
-        if (filteredContracts.length > 0) {
-          this.notificationService.info(
-            'Search Completed',
-            `Found ${filteredContracts.length} contract(s) matching your criteria`,
-            { duration: 3000, autoClose: true }
-          );
-        } else {
-          this.notificationService.info(
-            'No Results',
-            'No contracts found matching your criteria',
-            { duration: 3000, autoClose: true }
-          );
-        }
-      }
-    });
+          // Filter by status
+          if (filters['status']) {
+            filteredContracts = filteredContracts.filter(
+              c => c.status === filters['status']
+            );
+          }
+
+          // Filter by start date range
+          if (filters['startDateFrom']) {
+            const fromDate = new Date(filters['startDateFrom'] as string);
+            filteredContracts = filteredContracts.filter(c => {
+              const contractDate = new Date(c.startDate);
+              return contractDate >= fromDate;
+            });
+          }
+
+          if (filters['startDateTo']) {
+            const toDate = new Date(filters['startDateTo'] as string);
+            filteredContracts = filteredContracts.filter(c => {
+              const contractDate = new Date(c.startDate);
+              return contractDate <= toDate;
+            });
+          }
+
+          this.allContracts.set(filteredContracts);
+          this.contractsData$.next(filteredContracts);
+          this.loading$.next(false);
+
+          if (filteredContracts.length > 0) {
+            this.notificationService.info(
+              'Search Completed',
+              `Found ${filteredContracts.length} contract(s) matching your criteria`,
+              { duration: 3000, autoClose: true }
+            );
+          } else {
+            this.notificationService.info(
+              'No Results',
+              'No contracts found matching your criteria',
+              { duration: 3000, autoClose: true }
+            );
+          }
+        },
+      });
   }
 
   /**
@@ -375,29 +506,37 @@ export class SearchContractComponent implements OnInit, OnDestroy {
   onDeleteContract(contract: Contract): void {
     const employeeName = contract.employeeName || 'Unknown';
 
-    this.dialogService.confirm({
-      title: this.translationService.translate('common.deleteConfirm.title'),
-      message: this.translationService.translate('contracts.delete.confirmMessage', { name: employeeName }),
-      confirmText: this.translationService.translate('common.delete'),
-      cancelText: this.translationService.translate('common.cancel'),
-      confirmVariant: 'danger',
-      icon: 'warning',
-    }).pipe(
-      first(),
-      filter((confirmed: boolean) => confirmed)
-    ).subscribe(() => {
-      // Remove from local state
-      const currentContracts = this.allContracts();
-      const updatedContracts = currentContracts.filter(c => c.id !== contract.id);
-      this.allContracts.set(updatedContracts);
-      this.contractsData$.next(updatedContracts);
+    this.dialogService
+      .confirm({
+        title: this.translationService.translate('common.deleteConfirm.title'),
+        message: this.translationService.translate(
+          'contracts.delete.confirmMessage',
+          { name: employeeName }
+        ),
+        confirmText: this.translationService.translate('common.delete'),
+        cancelText: this.translationService.translate('common.cancel'),
+        confirmVariant: 'danger',
+        icon: 'warning',
+      })
+      .pipe(
+        first(),
+        filter((confirmed: boolean) => confirmed)
+      )
+      .subscribe(() => {
+        // Remove from local state
+        const currentContracts = this.allContracts();
+        const updatedContracts = currentContracts.filter(
+          c => c.id !== contract.id
+        );
+        this.allContracts.set(updatedContracts);
+        this.contractsData$.next(updatedContracts);
 
-      this.notificationService.success(
-        'Contract Deleted',
-        `Contract for ${employeeName} has been deleted successfully`,
-        { duration: 3000, autoClose: true }
-      );
-    });
+        this.notificationService.success(
+          'Contract Deleted',
+          `Contract for ${employeeName} has been deleted successfully`,
+          { duration: 3000, autoClose: true }
+        );
+      });
   }
 
   onViewContract(contract: Contract): void {
@@ -451,4 +590,3 @@ export class SearchContractComponent implements OnInit, OnDestroy {
     }).format(amount);
   }
 }
-

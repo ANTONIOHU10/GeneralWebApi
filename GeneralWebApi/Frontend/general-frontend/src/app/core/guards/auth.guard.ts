@@ -30,9 +30,7 @@ export const authGuard: CanActivateFn = async () => {
 
     if (refreshToken) {
       try {
-        await firstValueFrom(
-          auth.refreshToken({ refreshToken })
-        );
+        await firstValueFrom(auth.refreshToken({ refreshToken }));
         console.log('🔒 AuthGuard: Token refreshed successfully');
         return true;
       } catch (error) {

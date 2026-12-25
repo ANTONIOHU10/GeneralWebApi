@@ -11,7 +11,10 @@ import {
   selectPositionFilters,
   selectPositionPagination,
 } from './position.selectors';
-import { CreatePositionRequest, PositionSearchParams } from 'app/contracts/positions/position.model';
+import {
+  CreatePositionRequest,
+  PositionSearchParams,
+} from 'app/contracts/positions/position.model';
 
 @Injectable()
 export class PositionEffects {
@@ -179,4 +182,3 @@ export class PositionEffects {
     )
   );
 }
-

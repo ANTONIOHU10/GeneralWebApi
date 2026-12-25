@@ -70,7 +70,10 @@ export class PermissionService extends BaseHttpService {
    * @returns Observable of permissions list
    */
   getPermissions(search?: PermissionSearch): Observable<PermissionList[]> {
-    return this.get<PermissionList[]>(this.endpoint, search as Record<string, unknown> | undefined);
+    return this.get<PermissionList[]>(
+      this.endpoint,
+      search as Record<string, unknown> | undefined
+    );
   }
 
   /**
@@ -87,7 +90,9 @@ export class PermissionService extends BaseHttpService {
    * @param permissionData Permission creation data
    * @returns Observable of created permission
    */
-  createPermission(permissionData: CreatePermissionRequest): Observable<Permission> {
+  createPermission(
+    permissionData: CreatePermissionRequest
+  ): Observable<Permission> {
     return this.post<Permission>(this.endpoint, permissionData);
   }
 
@@ -97,7 +102,10 @@ export class PermissionService extends BaseHttpService {
    * @param permissionData Permission update data
    * @returns Observable of updated permission
    */
-  updatePermission(id: number, permissionData: UpdatePermissionRequest): Observable<Permission> {
+  updatePermission(
+    id: number,
+    permissionData: UpdatePermissionRequest
+  ): Observable<Permission> {
     return this.put<Permission>(`${this.endpoint}/${id}`, permissionData);
   }
 
@@ -119,4 +127,3 @@ export class PermissionService extends BaseHttpService {
     return this.get<PermissionList[]>(`${this.endpoint}/role/${roleId}`);
   }
 }
-

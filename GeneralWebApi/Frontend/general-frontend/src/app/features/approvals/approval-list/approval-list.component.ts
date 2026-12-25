@@ -1,8 +1,20 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/approvals/approval-list/approval-list.component.ts
-import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  inject,
+  signal,
+  computed,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BehaviorSubject, of, Subject } from 'rxjs';
-import { catchError, filter, takeUntil, distinctUntilChanged } from 'rxjs/operators';
+import {
+  catchError,
+  filter,
+  takeUntil,
+  distinctUntilChanged,
+} from 'rxjs/operators';
 import {
   BasePrivatePageContainerComponent,
   BaseAsyncStateComponent,
@@ -20,7 +32,11 @@ import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { TranslationService } from '@core/services/translation.service';
 import { NotificationService, DialogService } from '../../../Shared/services';
 import { ContractApprovalService } from '../../../core/services/contract-approval.service';
-import { ContractApproval, ApprovalActionRequest, RejectionActionRequest } from 'app/contracts/contract-approvals/contract-approval.model';
+import {
+  ContractApproval,
+  ApprovalActionRequest,
+  RejectionActionRequest,
+} from 'app/contracts/contract-approvals/contract-approval.model';
 import { Router } from '@angular/router';
 
 interface Approval {
@@ -67,15 +83,26 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
   loading$ = new BehaviorSubject<boolean>(false);
   approvalsData$ = new BehaviorSubject<Approval[] | null>(null);
   activeFilter = signal<'all' | 'pending' | 'approved' | 'rejected'>('pending');
-  filterOptions: ('all' | 'pending' | 'approved' | 'rejected')[] = ['all', 'pending', 'approved', 'rejected'];
+  filterOptions: ('all' | 'pending' | 'approved' | 'rejected')[] = [
+    'all',
+    'pending',
+    'approved',
+    'rejected',
+  ];
 
   // All approvals loaded from backend (for statistics and filtering)
   private allApprovals = signal<Approval[]>([]);
 
   // Computed statistics
-  pendingCount = computed(() => this.allApprovals().filter(a => a.status === 'Pending').length);
-  approvedCount = computed(() => this.allApprovals().filter(a => a.status === 'Approved').length);
-  rejectedCount = computed(() => this.allApprovals().filter(a => a.status === 'Rejected').length);
+  pendingCount = computed(
+    () => this.allApprovals().filter(a => a.status === 'Pending').length
+  );
+  approvedCount = computed(
+    () => this.allApprovals().filter(a => a.status === 'Approved').length
+  );
+  rejectedCount = computed(
+    () => this.allApprovals().filter(a => a.status === 'Rejected').length
+  );
 
   // Filter configuration
   approvalFilterFields: BaseFilterField[] = [];
@@ -88,19 +115,24 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
    * Get translated filter label
    */
   getFilterLabel(filter: string): string {
-    return this.translationService.translate(`approvals.filterOptions.${filter}`);
+    return this.translationService.translate(
+      `approvals.filterOptions.${filter}`
+    );
   }
 
   ngOnInit(): void {
     // Wait for translations to load before initializing table
-    this.translationService.getTranslationsLoaded$().pipe(
-      distinctUntilChanged(),
-      filter(loaded => loaded),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
-      this.initializeTable();
-      this.updateApprovalFilterFields();
-    });
+    this.translationService
+      .getTranslationsLoaded$()
+      .pipe(
+        distinctUntilChanged(),
+        filter(loaded => loaded),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.initializeTable();
+        this.updateApprovalFilterFields();
+      });
 
     this.initializeFilter();
     this.loadApprovals();
@@ -111,20 +143,81 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
    */
   private initializeTable(): void {
     this.tableColumns = [
-      { key: 'type', label: this.translationService.translate('approvals.columns.type'), sortable: true, width: '100px' },
-      { key: 'title', label: this.translationService.translate('approvals.columns.title'), sortable: true, width: '200px' },
-      { key: 'requester', label: this.translationService.translate('approvals.columns.requester'), sortable: true, width: '150px' },
-      { key: 'status', label: this.translationService.translate('approvals.columns.status'), sortable: true, width: '100px' },
-      { key: 'priority', label: this.translationService.translate('approvals.columns.priority'), sortable: true, width: '100px' },
-      { key: 'currentStep', label: this.translationService.translate('approvals.columns.progress'), sortable: true, width: '120px' },
-      { key: 'approver', label: this.translationService.translate('approvals.columns.approver'), sortable: true, width: '150px' },
-      { key: 'dueDate', label: this.translationService.translate('approvals.columns.dueDate'), sortable: true, type: 'date', width: '150px' },
+      {
+        key: 'type',
+        label: this.translationService.translate('approvals.columns.type'),
+        sortable: true,
+        width: '100px',
+      },
+      {
+        key: 'title',
+        label: this.translationService.translate('approvals.columns.title'),
+        sortable: true,
+        width: '200px',
+      },
+      {
+        key: 'requester',
+        label: this.translationService.translate('approvals.columns.requester'),
+        sortable: true,
+        width: '150px',
+      },
+      {
+        key: 'status',
+        label: this.translationService.translate('approvals.columns.status'),
+        sortable: true,
+        width: '100px',
+      },
+      {
+        key: 'priority',
+        label: this.translationService.translate('approvals.columns.priority'),
+        sortable: true,
+        width: '100px',
+      },
+      {
+        key: 'currentStep',
+        label: this.translationService.translate('approvals.columns.progress'),
+        sortable: true,
+        width: '120px',
+      },
+      {
+        key: 'approver',
+        label: this.translationService.translate('approvals.columns.approver'),
+        sortable: true,
+        width: '150px',
+      },
+      {
+        key: 'dueDate',
+        label: this.translationService.translate('approvals.columns.dueDate'),
+        sortable: true,
+        type: 'date',
+        width: '150px',
+      },
     ];
 
     this.tableActions = [
-      { label: this.translationService.translate('approvals.actions.view'), icon: 'visibility', variant: 'ghost', showLabel: false, onClick: (item) => this.onView(item as Approval) },
-      { label: this.translationService.translate('approvals.actions.approve'), icon: 'check', variant: 'primary', showLabel: false, onClick: (item) => this.onApprove(item as Approval), visible: (item) => (item as Approval).status === 'Pending' },
-      { label: this.translationService.translate('approvals.actions.reject'), icon: 'close', variant: 'danger', showLabel: false, onClick: (item) => this.onReject(item as Approval), visible: (item) => (item as Approval).status === 'Pending' },
+      {
+        label: this.translationService.translate('approvals.actions.view'),
+        icon: 'visibility',
+        variant: 'ghost',
+        showLabel: false,
+        onClick: item => this.onView(item as Approval),
+      },
+      {
+        label: this.translationService.translate('approvals.actions.approve'),
+        icon: 'check',
+        variant: 'primary',
+        showLabel: false,
+        onClick: item => this.onApprove(item as Approval),
+        visible: item => (item as Approval).status === 'Pending',
+      },
+      {
+        label: this.translationService.translate('approvals.actions.reject'),
+        icon: 'close',
+        variant: 'danger',
+        showLabel: false,
+        onClick: item => this.onReject(item as Approval),
+        visible: item => (item as Approval).status === 'Pending',
+      },
     ];
   }
 
@@ -172,12 +265,17 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
   /**
    * Transform ContractApproval to Approval format
    */
-  private transformContractApproval(contractApproval: ContractApproval): Approval {
+  private transformContractApproval(
+    contractApproval: ContractApproval
+  ): Approval {
     // Get the current step's approver from approvalSteps
     const currentStep = contractApproval.approvalSteps.find(
-      step => step.status === 'Pending' && step.stepOrder === contractApproval.currentApprovalLevel
+      step =>
+        step.status === 'Pending' &&
+        step.stepOrder === contractApproval.currentApprovalLevel
     );
-    const approver = currentStep?.approverUserName || currentStep?.approverRole || null;
+    const approver =
+      currentStep?.approverUserName || currentStep?.approverRole || null;
 
     // Get due date from current step
     const dueDate = currentStep?.dueDate || null;
@@ -185,7 +283,10 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
     // Determine priority based on due date (if available)
     let priority: 'Low' | 'Medium' | 'High' | 'Urgent' = 'Medium';
     if (dueDate) {
-      const daysUntilDue = Math.ceil((new Date(dueDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
+      const daysUntilDue = Math.ceil(
+        (new Date(dueDate).getTime() - new Date().getTime()) /
+          (1000 * 60 * 60 * 24)
+      );
       if (daysUntilDue < 1) priority = 'Urgent';
       else if (daysUntilDue < 3) priority = 'High';
       else if (daysUntilDue < 7) priority = 'Medium';
@@ -195,11 +296,14 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
     return {
       id: contractApproval.id.toString(),
       type: 'Contract',
-      title: contractApproval.contractEmployeeName 
+      title: contractApproval.contractEmployeeName
         ? `Contract Approval: ${contractApproval.contractEmployeeName}`
         : `Contract Approval #${contractApproval.contractId}`,
       requester: contractApproval.requestedBy,
-      status: contractApproval.status === 'Cancelled' ? 'Rejected' : contractApproval.status,
+      status:
+        contractApproval.status === 'Cancelled'
+          ? 'Rejected'
+          : contractApproval.status,
       priority,
       createdAt: contractApproval.requestedAt,
       dueDate,
@@ -219,51 +323,57 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
     // Load pending approvals from backend
     // Note: Backend currently only supports pending approvals endpoint
     // For other filters, we'll need to load all and filter on frontend
-    this.contractApprovalService.getPendingApprovals({
-      pageNumber: 1,
-      pageSize: 100, // Load first 100 approvals
-    }).pipe(
-      takeUntil(this.destroy$),
-      catchError(error => {
-        const errorMessage = error.message || 'Failed to load approvals';
-        this.loading$.next(false);
-        this.notificationService.error(
-          'Load Failed',
-          errorMessage,
-          { duration: 5000, persistent: false, autoClose: true }
-        );
-        return of(null);
+    this.contractApprovalService
+      .getPendingApprovals({
+        pageNumber: 1,
+        pageSize: 100, // Load first 100 approvals
       })
-    ).subscribe({
-      next: (response) => {
-        if (response?.data) {
-          // Transform ContractApproval to Approval format
-          const transformedApprovals = response.data.map(approval => 
-            this.transformContractApproval(approval)
-          );
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(error => {
+          const errorMessage = error.message || 'Failed to load approvals';
+          this.loading$.next(false);
+          this.notificationService.error('Load Failed', errorMessage, {
+            duration: 5000,
+            persistent: false,
+            autoClose: true,
+          });
+          return of(null);
+        })
+      )
+      .subscribe({
+        next: response => {
+          if (response?.data) {
+            // Transform ContractApproval to Approval format
+            const transformedApprovals = response.data.map(approval =>
+              this.transformContractApproval(approval)
+            );
 
-          // Store all approvals for statistics and filtering
-          this.allApprovals.set(transformedApprovals);
-          // Update filter counts based on latest data
-          this.updateApprovalFilterFields();
-          
-          // Apply filter
-          const filter = this.activeFilter();
-          const filtered = filter === 'all' || filter === 'pending'
-            ? transformedApprovals
-            : transformedApprovals.filter(a => a.status.toLowerCase() === filter);
-          
-          this.approvals.set(filtered);
-          this.approvalsData$.next(filtered);
-          this.loading$.next(false);
-        } else {
-          this.allApprovals.set([]);
-          this.approvals.set([]);
-          this.approvalsData$.next([]);
-          this.loading$.next(false);
-        }
-      }
-    });
+            // Store all approvals for statistics and filtering
+            this.allApprovals.set(transformedApprovals);
+            // Update filter counts based on latest data
+            this.updateApprovalFilterFields();
+
+            // Apply filter
+            const filter = this.activeFilter();
+            const filtered =
+              filter === 'all' || filter === 'pending'
+                ? transformedApprovals
+                : transformedApprovals.filter(
+                    a => a.status.toLowerCase() === filter
+                  );
+
+            this.approvals.set(filtered);
+            this.approvalsData$.next(filtered);
+            this.loading$.next(false);
+          } else {
+            this.allApprovals.set([]);
+            this.approvals.set([]);
+            this.approvalsData$.next([]);
+            this.loading$.next(false);
+          }
+        },
+      });
   }
 
   onFilterChange(filter: 'all' | 'pending' | 'approved' | 'rejected'): void {
@@ -273,11 +383,21 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
   }
 
   getStatusVariant(status: string): BadgeVariant {
-    return status === 'Pending' ? 'warning' : status === 'Approved' ? 'success' : 'danger';
+    return status === 'Pending'
+      ? 'warning'
+      : status === 'Approved'
+        ? 'success'
+        : 'danger';
   }
 
   getPriorityVariant(priority: string): BadgeVariant {
-    return priority === 'Urgent' ? 'danger' : priority === 'High' ? 'warning' : priority === 'Medium' ? 'info' : 'secondary';
+    return priority === 'Urgent'
+      ? 'danger'
+      : priority === 'High'
+        ? 'warning'
+        : priority === 'Medium'
+          ? 'info'
+          : 'secondary';
   }
 
   getProgress(approval: Approval): number {
@@ -289,10 +409,16 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
    */
   getFilterText(filter: string): string {
     const filterMap: Record<string, string> = {
-      'all': this.translationService.translate('approvals.filterOptions.all'),
-      'pending': this.translationService.translate('approvals.filterOptions.pending'),
-      'approved': this.translationService.translate('approvals.filterOptions.approved'),
-      'rejected': this.translationService.translate('approvals.filterOptions.rejected'),
+      all: this.translationService.translate('approvals.filterOptions.all'),
+      pending: this.translationService.translate(
+        'approvals.filterOptions.pending'
+      ),
+      approved: this.translationService.translate(
+        'approvals.filterOptions.approved'
+      ),
+      rejected: this.translationService.translate(
+        'approvals.filterOptions.rejected'
+      ),
     };
     return filterMap[filter] || filter;
   }
@@ -301,7 +427,9 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
    * Handle filter change from base filter container
    */
   onApprovalFilterChange(value: Record<string, unknown>): void {
-    const status = (value['status'] as 'all' | 'pending' | 'approved' | 'rejected') || 'pending';
+    const status =
+      (value['status'] as 'all' | 'pending' | 'approved' | 'rejected') ||
+      'pending';
     this.approvalFilterValue = { status };
     this.onFilterChange(status);
   }
@@ -311,9 +439,9 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
    */
   getStatusText(status: string): string {
     const statusMap: Record<string, string> = {
-      'Pending': this.translationService.translate('approvals.stats.pending'),
-      'Approved': this.translationService.translate('approvals.stats.approved'),
-      'Rejected': this.translationService.translate('approvals.stats.rejected'),
+      Pending: this.translationService.translate('approvals.stats.pending'),
+      Approved: this.translationService.translate('approvals.stats.approved'),
+      Rejected: this.translationService.translate('approvals.stats.rejected'),
     };
     return statusMap[status] || status;
   }
@@ -331,10 +459,16 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
     this.showApproveDialog(); // Recompute on open, so the texts use the current language
     return {
       title: this.translationService.translate('approvals.dialog.approveTitle'),
-      message: this.translationService.translate('approvals.dialog.approveMessage'),
+      message: this.translationService.translate(
+        'approvals.dialog.approveMessage'
+      ),
       label: this.translationService.translate('common.description'),
-      placeholder: this.translationService.translate('approvals.dialog.approvePlaceholder'),
-      confirmText: this.translationService.translate('approvals.actions.approve'),
+      placeholder: this.translationService.translate(
+        'approvals.dialog.approvePlaceholder'
+      ),
+      confirmText: this.translationService.translate(
+        'approvals.actions.approve'
+      ),
       cancelText: this.translationService.translate('common.cancel'),
       confirmVariant: 'primary' as const,
       icon: 'check',
@@ -348,10 +482,16 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
     this.showRejectDialog(); // Recompute on open, so the texts use the current language
     return {
       title: this.translationService.translate('approvals.dialog.rejectTitle'),
-      message: this.translationService.translate('approvals.dialog.rejectMessage'),
+      message: this.translationService.translate(
+        'approvals.dialog.rejectMessage'
+      ),
       label: this.translationService.translate('common.description'),
-      placeholder: this.translationService.translate('approvals.dialog.rejectPlaceholder'),
-      confirmText: this.translationService.translate('approvals.actions.reject'),
+      placeholder: this.translationService.translate(
+        'approvals.dialog.rejectPlaceholder'
+      ),
+      confirmText: this.translationService.translate(
+        'approvals.actions.reject'
+      ),
       cancelText: this.translationService.translate('common.cancel'),
       confirmVariant: 'danger' as const,
       icon: 'close',
@@ -370,7 +510,9 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
     if (!approval) return;
 
     if (!approval.contractId) {
-      this.notificationService.error('Error', 'Contract ID is missing', { duration: 3000 });
+      this.notificationService.error('Error', 'Contract ID is missing', {
+        duration: 3000,
+      });
       this.showApproveDialog.set({ approval: null });
       return;
     }
@@ -382,27 +524,34 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
     this.loading$.next(true);
     this.showApproveDialog.set({ approval: null });
 
-    this.contractApprovalService.approve(parseInt(approval.id, 10), request).pipe(
-      takeUntil(this.destroy$),
-      catchError(error => {
-        this.loading$.next(false);
-        this.notificationService.error(
-          'Approval Failed',
-          error.message || 'Failed to approve the request',
-          { duration: 5000 }
-        );
-        return of(false);
-      })
-    ).subscribe({
-      next: (success) => {
-        this.loading$.next(false);
-        if (success) {
-          this.notificationService.success('Approved', `"${approval.title}" has been approved`, { duration: 3000 });
-          // Reload approvals to get updated status
-          this.loadApprovals();
-        }
-      }
-    });
+    this.contractApprovalService
+      .approve(parseInt(approval.id, 10), request)
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(error => {
+          this.loading$.next(false);
+          this.notificationService.error(
+            'Approval Failed',
+            error.message || 'Failed to approve the request',
+            { duration: 5000 }
+          );
+          return of(false);
+        })
+      )
+      .subscribe({
+        next: success => {
+          this.loading$.next(false);
+          if (success) {
+            this.notificationService.success(
+              'Approved',
+              `"${approval.title}" has been approved`,
+              { duration: 3000 }
+            );
+            // Reload approvals to get updated status
+            this.loadApprovals();
+          }
+        },
+      });
   }
 
   onApproveDialogClose(): void {
@@ -427,7 +576,9 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
     }
 
     if (!approval.contractId) {
-      this.notificationService.error('Error', 'Contract ID is missing', { duration: 3000 });
+      this.notificationService.error('Error', 'Contract ID is missing', {
+        duration: 3000,
+      });
       this.showRejectDialog.set({ approval: null });
       return;
     }
@@ -439,27 +590,34 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
     this.loading$.next(true);
     this.showRejectDialog.set({ approval: null });
 
-    this.contractApprovalService.reject(parseInt(approval.id, 10), request).pipe(
-      takeUntil(this.destroy$),
-      catchError(error => {
-        this.loading$.next(false);
-        this.notificationService.error(
-          'Rejection Failed',
-          error.message || 'Failed to reject the request',
-          { duration: 5000 }
-        );
-        return of(false);
-      })
-    ).subscribe({
-      next: (success) => {
-        this.loading$.next(false);
-        if (success) {
-          this.notificationService.warning('Rejected', `"${approval.title}" has been rejected`, { duration: 3000 });
-          // Reload approvals to get updated status
-          this.loadApprovals();
-        }
-      }
-    });
+    this.contractApprovalService
+      .reject(parseInt(approval.id, 10), request)
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(error => {
+          this.loading$.next(false);
+          this.notificationService.error(
+            'Rejection Failed',
+            error.message || 'Failed to reject the request',
+            { duration: 5000 }
+          );
+          return of(false);
+        })
+      )
+      .subscribe({
+        next: success => {
+          this.loading$.next(false);
+          if (success) {
+            this.notificationService.warning(
+              'Rejected',
+              `"${approval.title}" has been rejected`,
+              { duration: 3000 }
+            );
+            // Reload approvals to get updated status
+            this.loadApprovals();
+          }
+        },
+      });
   }
 
   onRejectDialogClose(): void {

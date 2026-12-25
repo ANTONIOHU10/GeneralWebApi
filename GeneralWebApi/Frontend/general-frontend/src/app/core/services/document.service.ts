@@ -32,11 +32,13 @@ export class DocumentService extends BaseHttpService {
     // Use multipart/form-data for file upload
     // Don't use extractData here as we need to handle the response manually
     const url = this.buildUrl(`${this.endpoint}/upload`);
-    
+
     return this.http.post<ApiResponse<FileUploadResponse>>(url, formData).pipe(
       map((response: ApiResponse<FileUploadResponse>) => {
         if (!response.success) {
-          throw new Error(response.message || response.error || 'File upload failed');
+          throw new Error(
+            response.message || response.error || 'File upload failed'
+          );
         }
         if (!response.data) {
           throw new Error('File upload response data is missing');
@@ -64,7 +66,9 @@ export class DocumentService extends BaseHttpService {
    * cannot be used directly in an <img> tag.
    */
   downloadFile(fileId: number): Observable<Blob> {
-    return this.http.get(this.getFileDownloadUrl(fileId), { responseType: 'blob' });
+    return this.http.get(this.getFileDownloadUrl(fileId), {
+      responseType: 'blob',
+    });
   }
 
   /**
@@ -76,4 +80,3 @@ export class DocumentService extends BaseHttpService {
     return this.getFileDownloadUrl(fileId);
   }
 }
-

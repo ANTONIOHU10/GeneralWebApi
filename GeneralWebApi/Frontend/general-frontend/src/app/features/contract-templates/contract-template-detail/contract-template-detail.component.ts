@@ -1,14 +1,25 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/contract-templates/contract-template-detail/contract-template-detail.component.ts
-import { 
-  Component, Input, Output, EventEmitter, 
-  OnInit, OnChanges, AfterViewInit, 
-  inject, signal, TemplateRef, ViewChild 
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnInit,
+  OnChanges,
+  AfterViewInit,
+  inject,
+  signal,
+  TemplateRef,
+  ViewChild,
 } from '@angular/core';
 import type { SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { delay, of } from 'rxjs';
 import { filter, first } from 'rxjs/operators';
-import { ContractTemplate, CONTRACT_TEMPLATE_CATEGORIES } from 'app/contracts/contract-templates/contract-template.model';
+import {
+  ContractTemplate,
+  CONTRACT_TEMPLATE_CATEGORIES,
+} from 'app/contracts/contract-templates/contract-template.model';
 import { CONTRACT_TYPES as CONTRACT_TYPE_OPTIONS } from 'app/contracts/contracts/contract.model';
 import {
   BaseDetailComponent,
@@ -34,7 +45,9 @@ import { TranslatePipe } from '@core/pipes/translate.pipe';
   templateUrl: './contract-template-detail.component.html',
   styleUrls: ['./contract-template-detail.component.scss'],
 })
-export class ContractTemplateDetailComponent implements OnInit, OnChanges, AfterViewInit {
+export class ContractTemplateDetailComponent
+  implements OnInit, OnChanges, AfterViewInit
+{
   private dialogService = inject(DialogService);
   private notificationService = inject(NotificationService);
   private translationService = inject(TranslationService);
@@ -56,35 +69,45 @@ export class ContractTemplateDetailComponent implements OnInit, OnChanges, After
 
   get formConfig(): FormConfig {
     const t = (key: string) => this.translationService.translate(key);
-    const templateInfoSection = t('contractTemplates.detail.sections.templateInformation');
-    const templateContentSection = t('contractTemplates.detail.sections.templateContent');
+    const templateInfoSection = t(
+      'contractTemplates.detail.sections.templateInformation'
+    );
+    const templateContentSection = t(
+      'contractTemplates.detail.sections.templateContent'
+    );
     const settingsSection = t('contractTemplates.detail.sections.settings');
-    
+
     return {
       sections: [
         {
           title: templateInfoSection,
-          description: t('contractTemplates.detail.sections.templateInformationDescription'),
+          description: t(
+            'contractTemplates.detail.sections.templateInformationDescription'
+          ),
           order: 0,
         },
         {
           title: templateContentSection,
-          description: t('contractTemplates.detail.sections.templateContentDescription'),
+          description: t(
+            'contractTemplates.detail.sections.templateContentDescription'
+          ),
           order: 1,
         },
         {
           title: settingsSection,
-          description: t('contractTemplates.detail.sections.settingsDescription'),
+          description: t(
+            'contractTemplates.detail.sections.settingsDescription'
+          ),
           order: 2,
         },
       ],
-    layout: {
-      columns: 2,
-      gap: '1.5rem',
-      sectionGap: '2rem',
-      labelPosition: 'top',
-      showSectionDividers: true,
-    },
+      layout: {
+        columns: 2,
+        gap: '1.5rem',
+        sectionGap: '2rem',
+        labelPosition: 'top',
+        showSectionDividers: true,
+      },
       fields: [
         {
           key: 'name',
@@ -100,7 +123,9 @@ export class ContractTemplateDetailComponent implements OnInit, OnChanges, After
           key: 'description',
           type: 'textarea',
           label: t('contractTemplates.detail.fields.description'),
-          placeholder: t('contractTemplates.detail.fields.descriptionPlaceholder'),
+          placeholder: t(
+            'contractTemplates.detail.fields.descriptionPlaceholder'
+          ),
           required: false,
           section: templateInfoSection,
           order: 1,
@@ -111,7 +136,9 @@ export class ContractTemplateDetailComponent implements OnInit, OnChanges, After
           key: 'contractType',
           type: 'select',
           label: t('contractTemplates.detail.fields.contractType'),
-          placeholder: t('contractTemplates.detail.fields.contractTypePlaceholder'),
+          placeholder: t(
+            'contractTemplates.detail.fields.contractTypePlaceholder'
+          ),
           required: true,
           section: templateInfoSection,
           order: 2,
@@ -139,7 +166,9 @@ export class ContractTemplateDetailComponent implements OnInit, OnChanges, After
           key: 'templateContent',
           type: 'textarea',
           label: t('contractTemplates.detail.fields.templateContent'),
-          placeholder: t('contractTemplates.detail.fields.templateContentPlaceholder'),
+          placeholder: t(
+            'contractTemplates.detail.fields.templateContentPlaceholder'
+          ),
           required: true,
           section: templateContentSection,
           order: 0,
@@ -161,7 +190,9 @@ export class ContractTemplateDetailComponent implements OnInit, OnChanges, After
           key: 'legalRequirements',
           type: 'textarea',
           label: t('contractTemplates.detail.fields.legalRequirements'),
-          placeholder: t('contractTemplates.detail.fields.legalRequirementsPlaceholder'),
+          placeholder: t(
+            'contractTemplates.detail.fields.legalRequirementsPlaceholder'
+          ),
           required: false,
           section: templateContentSection,
           order: 2,
@@ -214,36 +245,109 @@ export class ContractTemplateDetailComponent implements OnInit, OnChanges, After
       {
         title: t('contractTemplates.detail.sections.templateInformation'),
         fields: [
-          { label: t('contractTemplates.detail.fields.name'), value: this.template.name, type: 'text' },
-          { label: t('contractTemplates.detail.fields.contractType'), value: this.template.contractType, type: 'text' },
-          { label: t('contractTemplates.detail.fields.category'), value: this.template.category || t('common.notAvailable'), type: 'text' },
-          { label: t('common.status'), value: this.template.isActive ? t('contractTemplates.status.active') : t('contractTemplates.status.inactive'), type: 'badge', badgeVariant: this.getStatusVariant(this.template.isActive) },
-          { label: t('contractTemplates.columns.default'), value: this.template.isDefault ? t('contractTemplates.status.default') : '-', type: 'badge', badgeVariant: this.getDefaultVariant(this.template.isDefault) },
-          { label: t('contractTemplates.columns.usageCount'), value: this.template.usageCount, type: 'text' },
-          { label: t('contractTemplates.columns.version'), value: this.template.version, type: 'text' },
-          { label: t('common.createdAt'), value: this.template.createdAt, type: 'date' },
-          ...(this.template.updatedAt ? [{ label: t('common.updatedAt'), value: this.template.updatedAt, type: 'date' as const }] : []),
+          {
+            label: t('contractTemplates.detail.fields.name'),
+            value: this.template.name,
+            type: 'text',
+          },
+          {
+            label: t('contractTemplates.detail.fields.contractType'),
+            value: this.template.contractType,
+            type: 'text',
+          },
+          {
+            label: t('contractTemplates.detail.fields.category'),
+            value: this.template.category || t('common.notAvailable'),
+            type: 'text',
+          },
+          {
+            label: t('common.status'),
+            value: this.template.isActive
+              ? t('contractTemplates.status.active')
+              : t('contractTemplates.status.inactive'),
+            type: 'badge',
+            badgeVariant: this.getStatusVariant(this.template.isActive),
+          },
+          {
+            label: t('contractTemplates.columns.default'),
+            value: this.template.isDefault
+              ? t('contractTemplates.status.default')
+              : '-',
+            type: 'badge',
+            badgeVariant: this.getDefaultVariant(this.template.isDefault),
+          },
+          {
+            label: t('contractTemplates.columns.usageCount'),
+            value: this.template.usageCount,
+            type: 'text',
+          },
+          {
+            label: t('contractTemplates.columns.version'),
+            value: this.template.version,
+            type: 'text',
+          },
+          {
+            label: t('common.createdAt'),
+            value: this.template.createdAt,
+            type: 'date',
+          },
+          ...(this.template.updatedAt
+            ? [
+                {
+                  label: t('common.updatedAt'),
+                  value: this.template.updatedAt,
+                  type: 'date' as const,
+                },
+              ]
+            : []),
         ],
         showDivider: !!this.template.description,
       },
-      ...(this.contentTemplate ? [{
-        title: t('contractTemplates.detail.sections.templateContent'),
-        fields: [
-          { label: t('contractTemplates.detail.fields.templateContent'), value: null, type: 'custom' as const, customTemplate: this.contentTemplate },
-        ],
-      }] : []),
-      ...(this.variablesTemplate ? [{
-        title: t('contractTemplates.detail.fields.variables'),
-        fields: [
-          { label: t('contractTemplates.detail.fields.variables'), value: null, type: 'custom' as const, customTemplate: this.variablesTemplate },
-        ],
-      }] : []),
-      ...(this.template.legalRequirements && this.legalTemplate ? [{
-        title: t('contractTemplates.detail.fields.legalRequirements'),
-        fields: [
-          { label: t('contractTemplates.detail.fields.legalRequirements'), value: null, type: 'custom' as const, customTemplate: this.legalTemplate },
-        ],
-      }] : []),
+      ...(this.contentTemplate
+        ? [
+            {
+              title: t('contractTemplates.detail.sections.templateContent'),
+              fields: [
+                {
+                  label: t('contractTemplates.detail.fields.templateContent'),
+                  value: null,
+                  type: 'custom' as const,
+                  customTemplate: this.contentTemplate,
+                },
+              ],
+            },
+          ]
+        : []),
+      ...(this.variablesTemplate
+        ? [
+            {
+              title: t('contractTemplates.detail.fields.variables'),
+              fields: [
+                {
+                  label: t('contractTemplates.detail.fields.variables'),
+                  value: null,
+                  type: 'custom' as const,
+                  customTemplate: this.variablesTemplate,
+                },
+              ],
+            },
+          ]
+        : []),
+      ...(this.template.legalRequirements && this.legalTemplate
+        ? [
+            {
+              title: t('contractTemplates.detail.fields.legalRequirements'),
+              fields: [
+                {
+                  label: t('contractTemplates.detail.fields.legalRequirements'),
+                  value: null,
+                  type: 'custom' as const,
+                  customTemplate: this.legalTemplate,
+                },
+              ],
+            },
+          ]
+        : []),
     ]);
   }
 
@@ -307,36 +411,37 @@ export class ContractTemplateDetailComponent implements OnInit, OnChanges, After
       icon: 'save',
     });
 
-    confirm$.pipe(
-      first(),
-      filter((confirmed: boolean) => confirmed)
-    ).subscribe(() => {
-      this.loading.set(true);
+    confirm$
+      .pipe(
+        first(),
+        filter((confirmed: boolean) => confirmed)
+      )
+      .subscribe(() => {
+        this.loading.set(true);
 
-      of(true).pipe(
-        delay(1000),
-        first()
-      ).subscribe({
-        next: () => {
-          this.loading.set(false);
-          this.notificationService.success(
-            'Template Updated',
-            `Template "${data['name']}" updated successfully!`,
-            { duration: 3000, autoClose: true }
-          );
-          this.templateUpdated.emit();
-          this.onClose();
-        },
-        error: (err) => {
-          this.loading.set(false);
-          this.notificationService.error(
-            'Update Template Failed',
-            err.message || 'Failed to update template.',
-            { duration: 5000, persistent: false, autoClose: true }
-          );
-        }
+        of(true)
+          .pipe(delay(1000), first())
+          .subscribe({
+            next: () => {
+              this.loading.set(false);
+              this.notificationService.success(
+                'Template Updated',
+                `Template "${data['name']}" updated successfully!`,
+                { duration: 3000, autoClose: true }
+              );
+              this.templateUpdated.emit();
+              this.onClose();
+            },
+            error: err => {
+              this.loading.set(false);
+              this.notificationService.error(
+                'Update Template Failed',
+                err.message || 'Failed to update template.',
+                { duration: 5000, persistent: false, autoClose: true }
+              );
+            },
+          });
       });
-    });
   }
 
   onClose(): void {

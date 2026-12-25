@@ -41,7 +41,7 @@ import {
   ListItem,
   TimelineItem,
   DropdownItem,
-  ConfirmDialogConfig
+  ConfirmDialogConfig,
 } from '../../../Shared/components/base';
 import { NotificationService } from '../../../Shared/services/notification.service';
 import { HttpClient } from '@angular/common/http';
@@ -90,10 +90,10 @@ interface DemoTableData {
     BaseDropdownComponent,
     BasePopoverComponent,
     BaseTooltipComponent,
-    BaseConfirmDialogComponent
+    BaseConfirmDialogComponent,
   ],
   templateUrl: './base-components-demo.component.html',
-  styleUrls: ['./base-components-demo.component.scss']
+  styleUrls: ['./base-components-demo.component.scss'],
 })
 export class BaseComponentsDemoComponent {
   // Form inputs
@@ -110,43 +110,87 @@ export class BaseComponentsDemoComponent {
   selectOptions: SelectOption[] = [
     { label: 'Option 1', value: 'option1' },
     { label: 'Option 2', value: 'option2' },
-    { label: 'Option 3', value: 'option3' }
+    { label: 'Option 3', value: 'option3' },
   ];
 
   // Radio options
   radioOptions: RadioOption[] = [
     { value: 'option1', label: 'Option 1' },
     { value: 'option2', label: 'Option 2' },
-    { value: 'option3', label: 'Option 3' }
+    { value: 'option3', label: 'Option 3' },
   ];
 
   // List items
   listItems: ListItem[] = [
-    { id: 1, title: 'Item 1', description: 'Description for item 1', icon: 'folder' },
-    { id: 2, title: 'Item 2', description: 'Description for item 2', icon: 'file' },
-    { id: 3, title: 'Item 3', description: 'Description for item 3', icon: 'image' }
+    {
+      id: 1,
+      title: 'Item 1',
+      description: 'Description for item 1',
+      icon: 'folder',
+    },
+    {
+      id: 2,
+      title: 'Item 2',
+      description: 'Description for item 2',
+      icon: 'file',
+    },
+    {
+      id: 3,
+      title: 'Item 3',
+      description: 'Description for item 3',
+      icon: 'image',
+    },
   ];
 
   // Timeline items
   timelineItems: TimelineItem[] = [
-    { id: 1, title: 'Project Created', description: 'Initial repository setup', time: '09:00', icon: 'folder' },
-    { id: 2, title: 'First Commit', description: 'Add base components', time: '10:30', icon: 'commit' },
-    { id: 3, title: 'Build Passed', description: 'CI pipeline success', time: '11:15', icon: 'check_circle' },
-    { id: 4, title: 'Demo Ready', description: 'Development demo prepared', time: '14:00', icon: 'rocket_launch' }
+    {
+      id: 1,
+      title: 'Project Created',
+      description: 'Initial repository setup',
+      time: '09:00',
+      icon: 'folder',
+    },
+    {
+      id: 2,
+      title: 'First Commit',
+      description: 'Add base components',
+      time: '10:30',
+      icon: 'commit',
+    },
+    {
+      id: 3,
+      title: 'Build Passed',
+      description: 'CI pipeline success',
+      time: '11:15',
+      icon: 'check_circle',
+    },
+    {
+      id: 4,
+      title: 'Demo Ready',
+      description: 'Development demo prepared',
+      time: '14:00',
+      icon: 'rocket_launch',
+    },
   ];
 
   // Table data
   tableData: DemoTableData[] = [
     { id: 1, name: 'John Doe', status: 'Active', email: 'john@example.com' },
-    { id: 2, name: 'Jane Smith', status: 'Inactive', email: 'jane@example.com' },
-    { id: 3, name: 'Bob Johnson', status: 'Active', email: 'bob@example.com' }
+    {
+      id: 2,
+      name: 'Jane Smith',
+      status: 'Inactive',
+      email: 'jane@example.com',
+    },
+    { id: 3, name: 'Bob Johnson', status: 'Active', email: 'bob@example.com' },
   ];
 
   tableColumns: TableColumn[] = [
     { key: 'id', label: 'ID', sortable: true },
     { key: 'name', label: 'Name', sortable: true },
     { key: 'status', label: 'Status' },
-    { key: 'email', label: 'Email' }
+    { key: 'email', label: 'Email' },
   ];
 
   tableActions: TableAction[] = [
@@ -156,7 +200,7 @@ export class BaseComponentsDemoComponent {
       onClick: (row: unknown) => {
         const data = row as DemoTableData;
         this.notificationService.info('Edit', `Editing ${data.name}`);
-      }
+      },
     },
     {
       label: 'Delete',
@@ -165,8 +209,8 @@ export class BaseComponentsDemoComponent {
         const data = row as DemoTableData;
         this.notificationService.warning('Delete', `Deleting ${data.name}`);
       },
-      variant: 'danger'
-    }
+      variant: 'danger',
+    },
   ];
 
   // Pagination
@@ -186,22 +230,49 @@ export class BaseComponentsDemoComponent {
 
   // Dropdown items
   dropdownItems: DropdownItem[] = [
-    { label: 'Edit', value: 'edit', icon: 'edit', onClick: () => this.onDropdownItemClick('edit') },
-    { label: 'Duplicate', value: 'duplicate', icon: 'content_copy', onClick: () => this.onDropdownItemClick('duplicate') },
-    { label: 'Share', value: 'share', icon: 'share', onClick: () => this.onDropdownItemClick('share') },
+    {
+      label: 'Edit',
+      value: 'edit',
+      icon: 'edit',
+      onClick: () => this.onDropdownItemClick('edit'),
+    },
+    {
+      label: 'Duplicate',
+      value: 'duplicate',
+      icon: 'content_copy',
+      onClick: () => this.onDropdownItemClick('duplicate'),
+    },
+    {
+      label: 'Share',
+      value: 'share',
+      icon: 'share',
+      onClick: () => this.onDropdownItemClick('share'),
+    },
     { divider: true },
-    { label: 'Delete', value: 'delete', icon: 'delete', onClick: () => this.onDropdownItemClick('delete') },
-    { label: 'Archive', value: 'archive', icon: 'archive', onClick: () => this.onDropdownItemClick('archive'), disabled: true }
+    {
+      label: 'Delete',
+      value: 'delete',
+      icon: 'delete',
+      onClick: () => this.onDropdownItemClick('delete'),
+    },
+    {
+      label: 'Archive',
+      value: 'archive',
+      icon: 'archive',
+      onClick: () => this.onDropdownItemClick('archive'),
+      disabled: true,
+    },
   ];
 
   // Confirm dialog config
   confirmDialogConfig: ConfirmDialogConfig = {
     title: 'Confirm Action',
-    message: 'Are you sure you want to perform this action? This cannot be undone.',
+    message:
+      'Are you sure you want to perform this action? This cannot be undone.',
     confirmText: 'Confirm',
     cancelText: 'Cancel',
     confirmVariant: 'danger',
-    showCancel: true
+    showCancel: true,
   };
 
   // Tabs
@@ -210,7 +281,7 @@ export class BaseComponentsDemoComponent {
     { id: 'form', label: 'Form Components', icon: 'edit_square' },
     { id: 'layout', label: 'Layout Components', icon: 'dashboard' },
     { id: 'data', label: 'Data Display', icon: 'table_chart' },
-    { id: 'feedback', label: 'Feedback', icon: 'feedback' }
+    { id: 'feedback', label: 'Feedback', icon: 'feedback' },
   ];
 
   private notificationService = inject(NotificationService);
@@ -218,7 +289,10 @@ export class BaseComponentsDemoComponent {
 
   // Button actions
   onButtonClick(variant: string): void {
-    this.notificationService.success('Button Clicked', `Clicked ${variant} button`);
+    this.notificationService.success(
+      'Button Clicked',
+      `Clicked ${variant} button`
+    );
   }
 
   // Form actions
@@ -229,7 +303,10 @@ export class BaseComponentsDemoComponent {
   onSelectChange(option: SelectOption | SelectOption[]): void {
     const selectedOption = Array.isArray(option) ? option[0] : option;
     this.selectValue = selectedOption.value as string;
-    this.notificationService.info('Selection Changed', `Selected: ${selectedOption.label}`);
+    this.notificationService.info(
+      'Selection Changed',
+      `Selected: ${selectedOption.label}`
+    );
   }
 
   onSearchChange(value: string): void {
@@ -293,7 +370,10 @@ export class BaseComponentsDemoComponent {
     this.isLoading = true;
     setTimeout(() => {
       this.isLoading = false;
-      this.notificationService.success('Loading Complete', 'Data loaded successfully');
+      this.notificationService.success(
+        'Loading Complete',
+        'Data loaded successfully'
+      );
     }, 2000);
   }
 
@@ -335,9 +415,15 @@ export class BaseComponentsDemoComponent {
     try {
       // 模拟 API 调用
       await new Promise(resolve => setTimeout(resolve, 2000));
-      this.notificationService.success('API Call', 'Successfully completed API call');
+      this.notificationService.success(
+        'API Call',
+        'Successfully completed API call'
+      );
     } catch {
-      this.notificationService.error('API Error', 'Failed to complete API call');
+      this.notificationService.error(
+        'API Error',
+        'Failed to complete API call'
+      );
     } finally {
       this.isLoading = false;
     }
@@ -349,7 +435,8 @@ export class BaseComponentsDemoComponent {
   }
 
   onDropdownItemClickHandler(item: DropdownItem): void {
-    const action = typeof item.value === 'string' ? item.value : String(item.value);
+    const action =
+      typeof item.value === 'string' ? item.value : String(item.value);
     this.onDropdownItemClick(action);
   }
 
@@ -361,16 +448,17 @@ export class BaseComponentsDemoComponent {
   openConfirmDialog(): void {
     // Ensure dialog is closed first
     this.isConfirmDialogOpen = false;
-    
+
     // Use setTimeout to ensure state reset before opening
     setTimeout(() => {
       this.confirmDialogConfig = {
         title: 'Confirm Action',
-        message: 'Are you sure you want to perform this action? This cannot be undone.',
+        message:
+          'Are you sure you want to perform this action? This cannot be undone.',
         confirmText: 'Confirm',
         cancelText: 'Cancel',
         confirmVariant: 'danger',
-        showCancel: true
+        showCancel: true,
       };
       this.isConfirmDialogOpen = true;
     }, 0);
@@ -379,7 +467,7 @@ export class BaseComponentsDemoComponent {
   openSuccessDialog(): void {
     // Ensure dialog is closed first
     this.isConfirmDialogOpen = false;
-    
+
     // Use setTimeout to ensure state reset before opening
     setTimeout(() => {
       this.confirmDialogConfig = {
@@ -389,7 +477,7 @@ export class BaseComponentsDemoComponent {
         confirmText: 'OK',
         showCancel: false,
         size: 'medium',
-        closable: true
+        closable: true,
       };
       this.isConfirmDialogOpen = true;
     }, 0);
@@ -398,7 +486,7 @@ export class BaseComponentsDemoComponent {
   openWarningDialog(): void {
     // Ensure dialog is closed first
     this.isConfirmDialogOpen = false;
-    
+
     // Use setTimeout to ensure state reset before opening
     setTimeout(() => {
       this.confirmDialogConfig = {
@@ -409,7 +497,7 @@ export class BaseComponentsDemoComponent {
         cancelText: 'Cancel',
         showCancel: true,
         size: 'medium',
-        closable: true
+        closable: true,
       };
       this.isConfirmDialogOpen = true;
     }, 0);

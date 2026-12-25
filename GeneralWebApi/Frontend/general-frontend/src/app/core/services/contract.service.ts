@@ -80,8 +80,14 @@ export class ContractService extends BaseHttpService {
 
   // Get contracts by employee ID
   getContractsByEmployee(employeeId: number): Observable<Contract[]> {
-    return this.get<BackendContract[]>(`${this.endpoint}/employee/${employeeId}`).pipe(
-      map(backendContracts => backendContracts.map(contract => this.transformBackendContract(contract)))
+    return this.get<BackendContract[]>(
+      `${this.endpoint}/employee/${employeeId}`
+    ).pipe(
+      map(backendContracts =>
+        backendContracts.map(contract =>
+          this.transformBackendContract(contract)
+        )
+      )
     );
   }
 
@@ -94,7 +100,10 @@ export class ContractService extends BaseHttpService {
 
   // Update contract
   updateContract(contract: UpdateContractRequest): Observable<Contract> {
-    return this.put<BackendContract>(`${this.endpoint}/${contract.Id}`, contract).pipe(
+    return this.put<BackendContract>(
+      `${this.endpoint}/${contract.Id}`,
+      contract
+    ).pipe(
       map(backendContract => this.transformBackendContract(backendContract))
     );
   }
@@ -107,22 +116,39 @@ export class ContractService extends BaseHttpService {
   // Get expiring contracts
   getExpiringContracts(daysFromNow = 30): Observable<Contract[]> {
     const params = { daysFromNow };
-    return this.get<BackendContract[]>(`${this.endpoint}/expiring`, params).pipe(
-      map(backendContracts => backendContracts.map(contract => this.transformBackendContract(contract)))
+    return this.get<BackendContract[]>(
+      `${this.endpoint}/expiring`,
+      params
+    ).pipe(
+      map(backendContracts =>
+        backendContracts.map(contract =>
+          this.transformBackendContract(contract)
+        )
+      )
     );
   }
 
   // Get expired contracts
   getExpiredContracts(): Observable<Contract[]> {
     return this.get<BackendContract[]>(`${this.endpoint}/expired`).pipe(
-      map(backendContracts => backendContracts.map(contract => this.transformBackendContract(contract)))
+      map(backendContracts =>
+        backendContracts.map(contract =>
+          this.transformBackendContract(contract)
+        )
+      )
     );
   }
 
   // Get contracts by status
   getContractsByStatus(status: string): Observable<Contract[]> {
-    return this.get<BackendContract[]>(`${this.endpoint}/status/${status}`).pipe(
-      map(backendContracts => backendContracts.map(contract => this.transformBackendContract(contract)))
+    return this.get<BackendContract[]>(
+      `${this.endpoint}/status/${status}`
+    ).pipe(
+      map(backendContracts =>
+        backendContracts.map(contract =>
+          this.transformBackendContract(contract)
+        )
+      )
     );
   }
 
@@ -133,4 +159,3 @@ export class ContractService extends BaseHttpService {
     );
   }
 }
-

@@ -18,7 +18,7 @@ export class TokenService {
    */
   setAccessToken(token: string, rememberMe = false): void {
     if (rememberMe) {
-    localStorage.setItem(ACCESS_TOKEN_KEY, token);
+      localStorage.setItem(ACCESS_TOKEN_KEY, token);
       // Also clear from sessionStorage if exists
       sessionStorage.removeItem(ACCESS_TOKEN_KEY);
     } else {
@@ -33,7 +33,10 @@ export class TokenService {
    */
   getAccessToken(): string | null {
     // Check localStorage first (for rememberMe), then sessionStorage
-    return localStorage.getItem(ACCESS_TOKEN_KEY) || sessionStorage.getItem(ACCESS_TOKEN_KEY);
+    return (
+      localStorage.getItem(ACCESS_TOKEN_KEY) ||
+      sessionStorage.getItem(ACCESS_TOKEN_KEY)
+    );
   }
 
   clearAccessToken(): void {
@@ -48,7 +51,7 @@ export class TokenService {
    */
   setRefreshToken(token: string, rememberMe = false): void {
     if (rememberMe) {
-    localStorage.setItem(REFRESH_TOKEN_KEY, token);
+      localStorage.setItem(REFRESH_TOKEN_KEY, token);
       // Also clear from sessionStorage if exists
       sessionStorage.removeItem(REFRESH_TOKEN_KEY);
     } else {
@@ -63,7 +66,10 @@ export class TokenService {
    */
   getRefreshToken(): string | null {
     // Check localStorage first (for rememberMe), then sessionStorage
-    return localStorage.getItem(REFRESH_TOKEN_KEY) || sessionStorage.getItem(REFRESH_TOKEN_KEY);
+    return (
+      localStorage.getItem(REFRESH_TOKEN_KEY) ||
+      sessionStorage.getItem(REFRESH_TOKEN_KEY)
+    );
   }
 
   clearRefreshToken(): void {

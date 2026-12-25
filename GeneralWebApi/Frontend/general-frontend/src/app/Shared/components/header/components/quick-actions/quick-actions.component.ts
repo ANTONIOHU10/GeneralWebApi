@@ -23,4 +23,3 @@ export class QuickActionsComponent {
     this.themeToggle.emit();
   }
 }
-

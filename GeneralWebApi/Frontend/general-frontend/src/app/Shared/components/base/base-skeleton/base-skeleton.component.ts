@@ -2,7 +2,13 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-export type SkeletonVariant = 'default' | 'text' | 'avatar' | 'button' | 'image' | 'card';
+export type SkeletonVariant =
+  | 'default'
+  | 'text'
+  | 'avatar'
+  | 'button'
+  | 'image'
+  | 'card';
 
 @Component({
   selector: 'app-base-skeleton',
@@ -19,16 +25,21 @@ export class BaseSkeletonComponent {
   @Input() customClass = '';
 
   get skeletonClass(): string {
-    const classes = ['skeleton', this.variant, this.customClass].filter(Boolean);
+    const classes = ['skeleton', this.variant, this.customClass].filter(
+      Boolean
+    );
     return classes.join(' ');
   }
 
   get linesArray(): number[] {
-    return Array(this.lines).fill(0).map((_, i) => i);
+    return Array(this.lines)
+      .fill(0)
+      .map((_, i) => i);
   }
 
   get textLinesArray(): number[] {
-    return Array(this.textLines).fill(0).map((_, i) => i);
+    return Array(this.textLines)
+      .fill(0)
+      .map((_, i) => i);
   }
 }
-

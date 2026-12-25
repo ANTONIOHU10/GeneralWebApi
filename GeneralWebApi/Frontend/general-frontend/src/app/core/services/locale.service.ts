@@ -34,20 +34,52 @@ export class LocaleService {
 
   // Available timezones
   readonly timezones: TimeZone[] = [
-    { value: 'UTC', label: 'UTC (Coordinated Universal Time)', offset: '+00:00' },
+    {
+      value: 'UTC',
+      label: 'UTC (Coordinated Universal Time)',
+      offset: '+00:00',
+    },
     { value: 'Asia/Shanghai', label: 'Asia/Shanghai (CST)', offset: '+08:00' },
     { value: 'Asia/Tokyo', label: 'Asia/Tokyo (JST)', offset: '+09:00' },
-    { value: 'America/New_York', label: 'America/New_York (EST/EDT)', offset: '-05:00/-04:00' },
-    { value: 'America/Los_Angeles', label: 'America/Los_Angeles (PST/PDT)', offset: '-08:00/-07:00' },
-    { value: 'Europe/London', label: 'Europe/London (GMT/BST)', offset: '+00:00/+01:00' },
-    { value: 'Europe/Paris', label: 'Europe/Paris (CET/CEST)', offset: '+01:00/+02:00' },
-    { value: 'Europe/Berlin', label: 'Europe/Berlin (CET/CEST)', offset: '+01:00/+02:00' },
-    { value: 'Australia/Sydney', label: 'Australia/Sydney (AEST/AEDT)', offset: '+10:00/+11:00' },
+    {
+      value: 'America/New_York',
+      label: 'America/New_York (EST/EDT)',
+      offset: '-05:00/-04:00',
+    },
+    {
+      value: 'America/Los_Angeles',
+      label: 'America/Los_Angeles (PST/PDT)',
+      offset: '-08:00/-07:00',
+    },
+    {
+      value: 'Europe/London',
+      label: 'Europe/London (GMT/BST)',
+      offset: '+00:00/+01:00',
+    },
+    {
+      value: 'Europe/Paris',
+      label: 'Europe/Paris (CET/CEST)',
+      offset: '+01:00/+02:00',
+    },
+    {
+      value: 'Europe/Berlin',
+      label: 'Europe/Berlin (CET/CEST)',
+      offset: '+01:00/+02:00',
+    },
+    {
+      value: 'Australia/Sydney',
+      label: 'Australia/Sydney (AEST/AEDT)',
+      offset: '+10:00/+11:00',
+    },
   ];
 
   // Current language and timezone
-  private currentLanguage$ = new BehaviorSubject<string>(this.getStoredLanguage());
-  private currentTimezone$ = new BehaviorSubject<string>(this.getStoredTimezone());
+  private currentLanguage$ = new BehaviorSubject<string>(
+    this.getStoredLanguage()
+  );
+  private currentTimezone$ = new BehaviorSubject<string>(
+    this.getStoredTimezone()
+  );
 
   constructor() {
     // Initialize locale settings
@@ -117,7 +149,9 @@ export class LocaleService {
     }
     // Default to browser language or English
     const browserLang = navigator.language.split('-')[0];
-    return this.languages.some(lang => lang.code === browserLang) ? browserLang : 'en';
+    return this.languages.some(lang => lang.code === browserLang)
+      ? browserLang
+      : 'en';
   }
 
   /**
@@ -131,7 +165,9 @@ export class LocaleService {
     // Default to browser timezone or UTC
     try {
       const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      return this.timezones.some(tz => tz.value === browserTz) ? browserTz : 'UTC';
+      return this.timezones.some(tz => tz.value === browserTz)
+        ? browserTz
+        : 'UTC';
     } catch {
       return 'UTC';
     }
@@ -143,10 +179,10 @@ export class LocaleService {
   private initializeLocale(): void {
     const language = this.getStoredLanguage();
     const timezone = this.getStoredTimezone();
-    
+
     this.currentLanguage$.next(language);
     this.currentTimezone$.next(timezone);
-    
+
     this.applyLanguage(language);
   }
 
@@ -163,9 +199,10 @@ export class LocaleService {
    * Format date with current locale and timezone
    */
   formatDate(date: Date | string | number, format?: string): string {
-    const dateObj = typeof date === 'string' || typeof date === 'number'
-      ? new Date(date)
-      : date;
+    const dateObj =
+      typeof date === 'string' || typeof date === 'number'
+        ? new Date(date)
+        : date;
 
     if (isNaN(dateObj.getTime())) {
       return '';
@@ -199,13 +236,13 @@ export class LocaleService {
     const language = this.getCurrentLanguage();
     // Map language codes to full locale codes
     const localeMap: Record<string, string> = {
-      'en': 'en-US',
-      'zh': 'zh-CN',
-      'es': 'es-ES',
-      'it': 'it-IT',
-      'fr': 'fr-FR',
-      'de': 'de-DE',
-      'ja': 'ja-JP',
+      en: 'en-US',
+      zh: 'zh-CN',
+      es: 'es-ES',
+      it: 'it-IT',
+      fr: 'fr-FR',
+      de: 'de-DE',
+      ja: 'ja-JP',
     };
     return localeMap[language] || 'en-US';
   }
@@ -243,4 +280,3 @@ export class LocaleService {
     }));
   }
 }
-

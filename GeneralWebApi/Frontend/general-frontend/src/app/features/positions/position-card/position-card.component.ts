@@ -55,4 +55,3 @@ export class PositionCardComponent {
     return this.position.isManagement ? 'warning' : 'success';
   }
 }
-

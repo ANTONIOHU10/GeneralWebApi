@@ -1,5 +1,12 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/shared/components/base/base-avatar/base-avatar.component.ts
-import { Component, Input, OnChanges, OnDestroy, SimpleChanges, inject } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnChanges,
+  OnDestroy,
+  SimpleChanges,
+  inject,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { DocumentService } from '@core/services/document.service';
@@ -53,19 +60,23 @@ export class BaseAvatarComponent implements OnChanges, OnDestroy {
     this.releaseImage();
     this.error = false;
 
-    const fileId = /\/document\/files\/download\/(\d+)$/.exec(this.src ?? '')?.[1];
+    const fileId = /\/document\/files\/download\/(\d+)$/.exec(
+      this.src ?? ''
+    )?.[1];
     if (!fileId) {
       this.imageSrc = this.src;
       return;
     }
 
-    this.download = this.documentService.downloadFile(Number(fileId)).subscribe({
-      next: blob => {
-        this.objectUrl = URL.createObjectURL(blob);
-        this.imageSrc = this.objectUrl;
-      },
-      error: () => this.onImageError(),
-    });
+    this.download = this.documentService
+      .downloadFile(Number(fileId))
+      .subscribe({
+        next: blob => {
+          this.objectUrl = URL.createObjectURL(blob);
+          this.imageSrc = this.objectUrl;
+        },
+        error: () => this.onImageError(),
+      });
   }
 
   private releaseImage(): void {
@@ -96,9 +107,7 @@ export class BaseAvatarComponent implements OnChanges, OnDestroy {
     return classes.join(' ');
   }
 
-
   onImageError(): void {
     this.error = true;
   }
 }
-

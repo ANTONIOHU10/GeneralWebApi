@@ -28,7 +28,8 @@
         *ngIf="displayShowLabel && option.label"
         class="radio-label"
         [id]="(option.id || option.value) + '-label'"
-      >{{ option.label }}</span>
+        >{{ option.label }}</span
+      >
     </label>
   </div>
 
@@ -39,4 +40,3 @@
     {{ error }}
   </div>
 </div>
-

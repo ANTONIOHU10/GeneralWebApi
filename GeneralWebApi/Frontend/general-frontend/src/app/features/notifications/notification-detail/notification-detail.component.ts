@@ -17,7 +17,11 @@ import { NotificationService } from '../../../core/services/notification.service
 import { NotificationCenterService } from '../../../core/services/notification-center.service';
 import { TranslationService } from '@core/services/translation.service';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
-import { Notification, NotificationType, NotificationPriority } from 'app/contracts/notifications/notification.model';
+import {
+  Notification,
+  NotificationType,
+  NotificationPriority,
+} from 'app/contracts/notifications/notification.model';
 
 @Component({
   selector: 'app-notification-detail',
@@ -50,44 +54,51 @@ export class NotificationDetailComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     // Get notification ID from route params
-    this.route.params.pipe(
-      switchMap(params => {
-        const id = params['id'];
-        if (!id) {
-          this.error.set('Notification ID is required');
-          this.loading.set(false);
-          return EMPTY;
-        }
-
-        // Convert string ID to number for API call
-        const notificationId = parseInt(id, 10);
-        if (isNaN(notificationId)) {
-          this.error.set('Invalid notification ID');
-          this.loading.set(false);
-          return EMPTY;
-        }
-
-        // Load notification by ID
-        this.loading.set(true);
-        this.error.set(null);
-        
-        return this.notificationService.getNotificationById(notificationId).pipe(
-          catchError((error) => {
-            this.error.set(error.message || 'Failed to load notification');
+    this.route.params
+      .pipe(
+        switchMap(params => {
+          const id = params['id'];
+          if (!id) {
+            this.error.set('Notification ID is required');
             this.loading.set(false);
             return EMPTY;
-          })
-        );
-      }),
-      takeUntil(this.destroy$)
-    ).subscribe({
-      next: (backendNotification) => {
-        // Transform backend DTO to frontend Notification model
-        const notification = this.notificationService.transformToNotification(backendNotification);
-        this.notification.set(notification);
-        this.loading.set(false);
-      }
-    });
+          }
+
+          // Convert string ID to number for API call
+          const notificationId = parseInt(id, 10);
+          if (isNaN(notificationId)) {
+            this.error.set('Invalid notification ID');
+            this.loading.set(false);
+            return EMPTY;
+          }
+
+          // Load notification by ID
+          this.loading.set(true);
+          this.error.set(null);
+
+          return this.notificationService
+            .getNotificationById(notificationId)
+            .pipe(
+              catchError(error => {
+                this.error.set(error.message || 'Failed to load notification');
+                this.loading.set(false);
+                return EMPTY;
+              })
+            );
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe({
+        next: backendNotification => {
+          // Transform backend DTO to frontend Notification model
+          const notification =
+            this.notificationService.transformToNotification(
+              backendNotification
+            );
+          this.notification.set(notification);
+          this.loading.set(false);
+        },
+      });
   }
 
   ngOnDestroy(): void {
@@ -168,22 +179,25 @@ export class NotificationDetailComponent implements OnInit, OnDestroy {
     // Optimistically update UI
     const currentNotification = notification;
     const newStatus = notification.status === 'read' ? 'unread' : 'read';
-    
+
     this.notification.set({
       ...currentNotification,
       status: newStatus,
-      readAt: newStatus === 'read' ? new Date().toISOString() : undefined
+      readAt: newStatus === 'read' ? new Date().toISOString() : undefined,
     });
 
     // Call API
-    this.notificationCenterService.toggleReadStatus(notification).pipe(
-      takeUntil(this.destroy$),
-      catchError(() => {
-        // Revert on error
-        this.notification.set(currentNotification);
-        return EMPTY;
-      })
-    ).subscribe();
+    this.notificationCenterService
+      .toggleReadStatus(notification)
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(() => {
+          // Revert on error
+          this.notification.set(currentNotification);
+          return EMPTY;
+        })
+      )
+      .subscribe();
   }
 
   /**
@@ -193,17 +207,20 @@ export class NotificationDetailComponent implements OnInit, OnDestroy {
     const notification = this.notification();
     if (!notification) return;
 
-    this.notificationCenterService.deleteNotification(notification).pipe(
-      takeUntil(this.destroy$),
-      catchError(() => {
-        return EMPTY;
-      })
-    ).subscribe({
-      next: () => {
-        // Navigate back to notification center after deletion
-        this.router.navigate(['/private/notifications']);
-      }
-    });
+    this.notificationCenterService
+      .deleteNotification(notification)
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(() => {
+          return EMPTY;
+        })
+      )
+      .subscribe({
+        next: () => {
+          // Navigate back to notification center after deletion
+          this.router.navigate(['/private/notifications']);
+        },
+      });
   }
 
   /**
@@ -223,28 +240,28 @@ export class NotificationDetailComponent implements OnInit, OnDestroy {
       if (!isNaN(notificationId)) {
         this.loading.set(true);
         this.error.set(null);
-        
-        this.notificationService.getNotificationById(notificationId).pipe(
-          takeUntil(this.destroy$),
-          catchError((error) => {
-            this.error.set(error.message || 'Failed to load notification');
-            this.loading.set(false);
-            return EMPTY;
-          })
-        ).subscribe({
-          next: (backendNotification) => {
-            const notification = this.notificationService.transformToNotification(backendNotification);
-            this.notification.set(notification);
-            this.loading.set(false);
-          }
-        });
+
+        this.notificationService
+          .getNotificationById(notificationId)
+          .pipe(
+            takeUntil(this.destroy$),
+            catchError(error => {
+              this.error.set(error.message || 'Failed to load notification');
+              this.loading.set(false);
+              return EMPTY;
+            })
+          )
+          .subscribe({
+            next: backendNotification => {
+              const notification =
+                this.notificationService.transformToNotification(
+                  backendNotification
+                );
+              this.notification.set(notification);
+              this.loading.set(false);
+            },
+          });
       }
     }
   }
 }
-
-
-
-
-
-

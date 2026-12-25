@@ -18,7 +18,12 @@
         size="small"
         shape="pill"
       ></app-base-badge>
-      <button class="refresh-btn" (click)="onRefresh()" [disabled]="isLoading" title="Refresh">
+      <button
+        class="refresh-btn"
+        (click)="onRefresh()"
+        [disabled]="isLoading"
+        title="Refresh"
+      >
         <span class="material-icons" [class.spinning]="isLoading">refresh</span>
       </button>
     </div>
@@ -31,7 +36,7 @@
         <span class="material-icons">cable</span>
         Connection Status
       </div>
-      
+
       <div class="metrics-grid">
         <!-- Response Time Metric -->
         <div class="metric-item" [class]="getConnectionClass()">
@@ -39,7 +44,10 @@
             <span class="material-icons">speed</span>
           </div>
           <div class="metric-content">
-            <span class="metric-value">{{ databaseHealth.connection?.responseTime || 0 }}<span class="metric-unit">ms</span></span>
+            <span class="metric-value"
+              >{{ databaseHealth.connection?.responseTime || 0
+              }}<span class="metric-unit">ms</span></span
+            >
             <span class="metric-label">Response Time</span>
             <span class="metric-status">{{ getResponseTimeLevel() }}</span>
           </div>
@@ -51,9 +59,13 @@
             <span class="material-icons">people</span>
           </div>
           <div class="metric-content">
-            <span class="metric-value">{{ databaseHealth.connection?.userCount || 0 }}</span>
+            <span class="metric-value">{{
+              databaseHealth.connection?.userCount || 0
+            }}</span>
             <span class="metric-label">Active Connections</span>
-            <span class="metric-status">{{ databaseHealth.connection?.status || 'Unknown' }}</span>
+            <span class="metric-status">{{
+              databaseHealth.connection?.status || 'Unknown'
+            }}</span>
           </div>
         </div>
       </div>
@@ -70,10 +82,19 @@
         <!-- Storage Progress Bar -->
         <div class="storage-bar-container">
           <div class="storage-bar">
-            <div class="storage-bar-fill" [style.width.%]="getStorageUsagePercent()"></div>
+            <div
+              class="storage-bar-fill"
+              [style.width.%]="getStorageUsagePercent()"
+            ></div>
             <div class="storage-bar-label">
-              <span>Data: {{ formatSize(databaseHealth.statistics.dataSizeMB) }}</span>
-              <span>Total: {{ formatSize(databaseHealth.statistics.totalSizeMB) }}</span>
+              <span
+                >Data:
+                {{ formatSize(databaseHealth.statistics.dataSizeMB) }}</span
+              >
+              <span
+                >Total:
+                {{ formatSize(databaseHealth.statistics.totalSizeMB) }}</span
+              >
             </div>
           </div>
           <div class="storage-legend">
@@ -83,7 +104,10 @@
             </div>
             <div class="legend-item">
               <span class="legend-dot log"></span>
-              <span>Log: {{ formatSize(databaseHealth.statistics.logSizeMB) }}</span>
+              <span
+                >Log:
+                {{ formatSize(databaseHealth.statistics.logSizeMB) }}</span
+              >
             </div>
           </div>
         </div>
@@ -91,40 +115,59 @@
         <!-- Stats Grid -->
         <div class="stats-grid">
           <div class="stat-item">
-            <span class="stat-value">{{ databaseHealth.statistics.tableCount }}</span>
+            <span class="stat-value">{{
+              databaseHealth.statistics.tableCount
+            }}</span>
             <span class="stat-label">Tables</span>
           </div>
           <div class="stat-item">
-            <span class="stat-value">{{ formatNumber(databaseHealth.statistics.totalRowCount) }}</span>
+            <span class="stat-value">{{
+              formatNumber(databaseHealth.statistics.totalRowCount)
+            }}</span>
             <span class="stat-label">Total Rows</span>
           </div>
           <div class="stat-item">
-            <span class="stat-value">{{ formatSize(databaseHealth.statistics.totalSizeMB) }}</span>
+            <span class="stat-value">{{
+              formatSize(databaseHealth.statistics.totalSizeMB)
+            }}</span>
             <span class="stat-label">Total Size</span>
           </div>
         </div>
       </div>
 
       <!-- Largest Tables Section -->
-      @if (databaseHealth.statistics.largestTables && databaseHealth.statistics.largestTables.length > 0) {
+      @if (
+        databaseHealth.statistics.largestTables &&
+        databaseHealth.statistics.largestTables.length > 0
+      ) {
         <div class="metric-section tables-section">
           <button class="section-title clickable" (click)="toggleTableList()">
             <span class="material-icons">table_chart</span>
             Top Tables by Size
-            <span class="material-icons expand-icon" [class.expanded]="isTableListExpanded">
+            <span
+              class="material-icons expand-icon"
+              [class.expanded]="isTableListExpanded"
+            >
               expand_more
             </span>
           </button>
 
           <div class="tables-container" [class.expanded]="isTableListExpanded">
             <div class="tables-list">
-              @for (table of databaseHealth.statistics.largestTables; track table.tableName; let i = $index) {
+              @for (
+                table of databaseHealth.statistics.largestTables;
+                track table.tableName;
+                let i = $index
+              ) {
                 <div class="table-row" [style.animation-delay.ms]="i * 50">
                   <div class="table-rank">{{ i + 1 }}</div>
                   <div class="table-info">
                     <div class="table-name">{{ table.tableName }}</div>
                     <div class="table-bar-container">
-                      <div class="table-bar" [style.width.%]="getTableRowPercent(table)"></div>
+                      <div
+                        class="table-bar"
+                        [style.width.%]="getTableRowPercent(table)"
+                      ></div>
                     </div>
                   </div>
                   <div class="table-stats">
@@ -161,4 +204,3 @@
     </div>
   }
 </div>
-

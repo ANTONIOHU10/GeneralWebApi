@@ -122,4 +122,3 @@ function getNestedValue(obj: Record<string, unknown>, path: string): unknown {
       ) ?? ''
   );
 }
-

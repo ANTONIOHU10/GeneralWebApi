@@ -33,7 +33,7 @@ export class BaseFormDemoComponent {
     sections: [
       {
         title: 'Personal Information',
-        description: 'Enter the employee\'s personal details',
+        description: "Enter the employee's personal details",
         order: 0,
       },
       {
@@ -95,10 +95,12 @@ export class BaseFormDemoComponent {
         section: 'Personal Information',
         order: 2,
         colSpan: 1,
-        validator: (value) => {
+        validator: value => {
           if (!value) return null;
           const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-          return emailRegex.test(value as string) ? null : 'Invalid email format';
+          return emailRegex.test(value as string)
+            ? null
+            : 'Invalid email format';
         },
       },
       {
@@ -377,10 +379,12 @@ export class BaseFormDemoComponent {
         inputType: 'password',
         section: 'Basic Information',
         order: 1,
-        validator: (value) => {
+        validator: value => {
           if (!value) return null;
           const str = value as string;
-          return str.length >= 8 ? null : 'Password must be at least 8 characters';
+          return str.length >= 8
+            ? null
+            : 'Password must be at least 8 characters';
         },
       },
       {
@@ -458,4 +462,3 @@ export class BaseFormDemoComponent {
     this.formData = {};
   }
 }
-

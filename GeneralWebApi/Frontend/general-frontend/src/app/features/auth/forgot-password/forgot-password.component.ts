@@ -68,8 +68,12 @@ export class ForgotPasswordComponent implements OnInit {
         this.forgotPasswordForm.get(key)?.markAsTouched();
       });
       this.notificationService.error(
-        this.translationService.translate('auth.forgotPassword.validationError'),
-        this.translationService.translate('auth.forgotPassword.pleaseEnterEmail')
+        this.translationService.translate(
+          'auth.forgotPassword.validationError'
+        ),
+        this.translationService.translate(
+          'auth.forgotPassword.pleaseEnterEmail'
+        )
       );
       return;
     }
@@ -79,7 +83,9 @@ export class ForgotPasswordComponent implements OnInit {
     if (!email) {
       this.notificationService.error(
         this.translationService.translate('auth.forgotPassword.error'),
-        this.translationService.translate('auth.forgotPassword.pleaseEnterEmail')
+        this.translationService.translate(
+          'auth.forgotPassword.pleaseEnterEmail'
+        )
       );
       return;
     }
@@ -87,12 +93,13 @@ export class ForgotPasswordComponent implements OnInit {
     this.loading.set(true);
 
     this.auth.forgotPassword({ email }).subscribe({
-      next: (data) => {
+      next: data => {
         console.log('✅ Forgot password request successful!', data);
         this.emailSent.set(true);
         this.notificationService.success(
           this.translationService.translate('auth.forgotPassword.success'),
-          data.message || this.translationService.translate('auth.forgotPassword.checkEmail')
+          data.message ||
+            this.translationService.translate('auth.forgotPassword.checkEmail')
         );
         this.loading.set(false);
       },
@@ -116,4 +123,3 @@ export class ForgotPasswordComponent implements OnInit {
     this.router.navigate(['/login']);
   }
 }
-

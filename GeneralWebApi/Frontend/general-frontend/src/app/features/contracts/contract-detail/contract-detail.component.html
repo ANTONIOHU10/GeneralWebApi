@@ -10,7 +10,7 @@
     keyboard: true,
     animation: true,
     centered: true,
-    scrollable: true
+    scrollable: true,
   }"
   (closeEvent)="onClose()"
   (backdropClick)="onBackdropClick()"
@@ -38,14 +38,20 @@
       </div>
 
       <!-- No approval -->
-      <div *ngIf="!loadingApproval() && approvalSteps().length === 0" class="approval-empty">
+      <div
+        *ngIf="!loadingApproval() && approvalSteps().length === 0"
+        class="approval-empty"
+      >
         <p>{{ 'contracts.detail.approval.empty' | translate }}</p>
       </div>
 
       <!-- Approval steps -->
-      <div *ngIf="!loadingApproval() && approvalSteps().length > 0" class="approval-steps">
-        <div 
-          *ngFor="let step of approvalSteps(); let i = index" 
+      <div
+        *ngIf="!loadingApproval() && approvalSteps().length > 0"
+        class="approval-steps"
+      >
+        <div
+          *ngFor="let step of approvalSteps(); let i = index"
           class="approval-step-item"
           [class.pending]="step.status === 'Pending'"
           [class.approved]="step.status === 'Approved'"
@@ -54,7 +60,10 @@
           <div class="step-header">
             <div class="step-number">
               <span class="step-number-circle">{{ step.stepOrder }}</span>
-              <div class="step-connector" *ngIf="i < approvalSteps().length - 1"></div>
+              <div
+                class="step-connector"
+                *ngIf="i < approvalSteps().length - 1"
+              ></div>
             </div>
             <div class="step-content">
               <div class="step-title-row">
@@ -65,41 +74,92 @@
                   size="small"
                 ></app-base-badge>
               </div>
-              
+
               <!-- Approver Information -->
               <div class="step-info">
                 <div class="step-info-item" *ngIf="step.approverUserName">
-                  <strong>{{ 'contracts.detail.approval.approver' | translate }}:</strong> {{ step.approverUserName }}
-                  <span *ngIf="step.approverRole && !step.approverUserId" class="role-badge">({{ step.approverRole }})</span>
+                  <strong
+                    >{{
+                      'contracts.detail.approval.approver' | translate
+                    }}:</strong
+                  >
+                  {{ step.approverUserName }}
+                  <span
+                    *ngIf="step.approverRole && !step.approverUserId"
+                    class="role-badge"
+                    >({{ step.approverRole }})</span
+                  >
                 </div>
-                <div class="step-info-item" *ngIf="!step.approverUserName && step.approverRole">
-                  <strong>{{ 'contracts.detail.approval.approverRole' | translate }}:</strong> {{ step.approverRole }}
+                <div
+                  class="step-info-item"
+                  *ngIf="!step.approverUserName && step.approverRole"
+                >
+                  <strong
+                    >{{
+                      'contracts.detail.approval.approverRole' | translate
+                    }}:</strong
+                  >
+                  {{ step.approverRole }}
                 </div>
-                <div class="step-info-item" *ngIf="step.status === 'Pending' && !step.approverUserName && !step.approverRole">
-                  <em>{{ 'contracts.detail.approval.approverNotAssigned' | translate }}</em>
+                <div
+                  class="step-info-item"
+                  *ngIf="
+                    step.status === 'Pending' &&
+                    !step.approverUserName &&
+                    !step.approverRole
+                  "
+                >
+                  <em>{{
+                    'contracts.detail.approval.approverNotAssigned' | translate
+                  }}</em>
                 </div>
               </div>
 
               <!-- Processed Information -->
               <div class="step-processed" *ngIf="step.status !== 'Pending'">
                 <div class="step-info-item" *ngIf="step.processedBy">
-                  <strong>{{ 'contracts.detail.approval.processedBy' | translate }}:</strong> {{ step.processedBy }}
+                  <strong
+                    >{{
+                      'contracts.detail.approval.processedBy' | translate
+                    }}:</strong
+                  >
+                  {{ step.processedBy }}
                 </div>
                 <div class="step-info-item" *ngIf="step.processedAt">
-                  <strong>{{ 'contracts.detail.approval.processedAt' | translate }}:</strong> {{ formatDate(step.processedAt) }}
+                  <strong
+                    >{{
+                      'contracts.detail.approval.processedAt' | translate
+                    }}:</strong
+                  >
+                  {{ formatDate(step.processedAt) }}
                 </div>
                 <div class="step-info-item" *ngIf="step.comments">
-                  <strong>{{ 'contracts.detail.approval.comments' | translate }}:</strong> {{ step.comments }}
+                  <strong
+                    >{{
+                      'contracts.detail.approval.comments' | translate
+                    }}:</strong
+                  >
+                  {{ step.comments }}
                 </div>
               </div>
 
               <!-- Pending Information -->
               <div class="step-pending" *ngIf="step.status === 'Pending'">
                 <div class="step-info-item" *ngIf="step.dueDate">
-                  <strong>{{ 'contracts.detail.approval.dueDate' | translate }}:</strong> {{ formatDate(step.dueDate) }}
+                  <strong
+                    >{{
+                      'contracts.detail.approval.dueDate' | translate
+                    }}:</strong
+                  >
+                  {{ formatDate(step.dueDate) }}
                 </div>
                 <div class="step-info-item" *ngIf="step.comments">
-                  <strong>{{ 'contracts.detail.approval.notes' | translate }}:</strong> {{ step.comments }}
+                  <strong
+                    >{{
+                      'contracts.detail.approval.notes' | translate
+                    }}:</strong
+                  >
+                  {{ step.comments }}
                 </div>
               </div>
             </div>
@@ -109,4 +169,3 @@
     </div>
   </div>
 </app-base-modal>
-

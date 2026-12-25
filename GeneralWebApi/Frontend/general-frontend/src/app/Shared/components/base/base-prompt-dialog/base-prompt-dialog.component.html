@@ -9,12 +9,16 @@
       <div class="prompt-dialog-icon" *ngIf="iconType">
         <span class="material-icons">{{ iconType }}</span>
       </div>
-      <h3 class="prompt-dialog-title">{{ config.title || ('common.confirm' | translate) }}</h3>
+      <h3 class="prompt-dialog-title">
+        {{ config.title || ('common.confirm' | translate) }}
+      </h3>
     </div>
 
     <div class="prompt-dialog-body">
-      <p class="prompt-dialog-message" *ngIf="config.message">{{ config.message }}</p>
-      
+      <p class="prompt-dialog-message" *ngIf="config.message">
+        {{ config.message }}
+      </p>
+
       <app-base-textarea
         [label]="config.label || ('common.name' | translate)"
         [placeholder]="config.placeholder || ('common.description' | translate)"
@@ -42,17 +46,3 @@
     </div>
   </div>
 </app-base-modal>
-
-
-
-
-
-
-
-
-
-
-
-
-
-

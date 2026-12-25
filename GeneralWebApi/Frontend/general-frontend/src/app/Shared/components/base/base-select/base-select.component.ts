@@ -48,7 +48,9 @@ export interface SelectOption {
     },
   ],
 })
-export class BaseSelectComponent implements ControlValueAccessor, OnInit, OnChanges {
+export class BaseSelectComponent
+  implements ControlValueAccessor, OnInit, OnChanges
+{
   private readonly elementRef = inject(ElementRef);
   private readonly scrollStrategyOptions = inject(ScrollStrategyOptions);
 
@@ -65,7 +67,8 @@ export class BaseSelectComponent implements ControlValueAccessor, OnInit, OnChan
   @Input() hint = '';
   @Input() error = '';
   @Input() customClass = '';
-  @Input() selectId = `select-liquid-${Math.random().toString(36).slice(2, 11)}`;
+  @Input() selectId =
+    `select-liquid-${Math.random().toString(36).slice(2, 11)}`;
   @Input() loading = false;
 
   @Output() selectionChange = new EventEmitter<SelectOption | SelectOption[]>();
@@ -176,7 +179,9 @@ export class BaseSelectComponent implements ControlValueAccessor, OnInit, OnChan
 
     if (this.multiple) {
       // Toggle selection for multiple select
-      const index = this.selectedOptions.findIndex(opt => opt.value === option.value);
+      const index = this.selectedOptions.findIndex(
+        opt => opt.value === option.value
+      );
       if (index >= 0) {
         // Deselect
         this.selectedOptions.splice(index, 1);
@@ -184,7 +189,7 @@ export class BaseSelectComponent implements ControlValueAccessor, OnInit, OnChan
         // Select
         this.selectedOptions.push(option);
       }
-      
+
       // Emit array of values
       const values = this.selectedOptions.map(opt => opt.value);
       this.onChange(values);
@@ -197,7 +202,7 @@ export class BaseSelectComponent implements ControlValueAccessor, OnInit, OnChan
       this.selectionChange.emit(option);
       this.closeDropdown();
     }
-    
+
     this.onTouched();
   }
 
@@ -254,7 +259,7 @@ export class BaseSelectComponent implements ControlValueAccessor, OnInit, OnChan
     if (this.multiple) {
       // Handle array of values for multiple select
       if (Array.isArray(value)) {
-        this.selectedOptions = this.options.filter(opt => 
+        this.selectedOptions = this.options.filter(opt =>
           value.some(v => this.valuesEqual(v, opt.value))
         );
       } else {
@@ -262,7 +267,9 @@ export class BaseSelectComponent implements ControlValueAccessor, OnInit, OnChan
       }
     } else {
       // Handle single value for single select
-      const option = this.options.find(opt => this.valuesEqual(opt.value, value));
+      const option = this.options.find(opt =>
+        this.valuesEqual(opt.value, value)
+      );
       this.selectedOption = option || null;
     }
   }

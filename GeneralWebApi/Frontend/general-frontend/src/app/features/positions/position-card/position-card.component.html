@@ -45,9 +45,13 @@
     <div class="salary-info" *ngIf="position.minSalary || position.maxSalary">
       <span class="material-icons">attach_money</span>
       <span class="salary-text">
-        <span *ngIf="position.minSalary">{{ position.minSalary | number }}</span>
+        <span *ngIf="position.minSalary">{{
+          position.minSalary | number
+        }}</span>
         <span *ngIf="position.minSalary && position.maxSalary"> - </span>
-        <span *ngIf="position.maxSalary">{{ position.maxSalary | number }}</span>
+        <span *ngIf="position.maxSalary">{{
+          position.maxSalary | number
+        }}</span>
       </span>
     </div>
   </div>
@@ -74,4 +78,3 @@
     ></app-base-button>
   </div>
 </app-base-card>
-

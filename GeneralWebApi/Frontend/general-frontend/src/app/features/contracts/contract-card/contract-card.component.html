@@ -20,7 +20,9 @@
     <!-- Contract Type and Employee Section -->
     <div class="contract-info-header">
       <div class="contract-type-section">
-        <h3 class="contract-type">{{ getContractTypeLabel(contract.contractType) }}</h3>
+        <h3 class="contract-type">
+          {{ getContractTypeLabel(contract.contractType) }}
+        </h3>
         <p class="employee-name" *ngIf="contract.employeeName">
           Employee: {{ contract.employeeName }}
         </p>
@@ -88,4 +90,3 @@
     ></app-base-button>
   </div>
 </app-base-card>
-

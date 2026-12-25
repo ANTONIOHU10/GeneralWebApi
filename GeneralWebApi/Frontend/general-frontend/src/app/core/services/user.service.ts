@@ -65,16 +65,19 @@ export class UserService extends BaseHttpService {
    * @param userData User update data
    * @returns Observable of updated user with employee information
    */
-  updateUser(id: number, userData: {
-    username?: string;
-    email?: string;
-    phoneNumber?: string;
-    role?: string;
-    firstName?: string;
-    lastName?: string;
-    departmentId?: number;
-    positionId?: number;
-  }): Observable<UserWithEmployee> {
+  updateUser(
+    id: number,
+    userData: {
+      username?: string;
+      email?: string;
+      phoneNumber?: string;
+      role?: string;
+      firstName?: string;
+      lastName?: string;
+      departmentId?: number;
+      positionId?: number;
+    }
+  ): Observable<UserWithEmployee> {
     return this.put<UserWithEmployee>(`${this.endpoint}/${id}`, userData);
   }
 
@@ -87,8 +90,3 @@ export class UserService extends BaseHttpService {
     return this.delete<boolean>(`${this.endpoint}/${id}`);
   }
 }
-
-
-
-
-

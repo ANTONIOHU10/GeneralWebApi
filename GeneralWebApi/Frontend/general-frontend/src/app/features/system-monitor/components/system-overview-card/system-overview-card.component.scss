@@ -15,17 +15,29 @@
 
   // Dynamic theme based on status
   &.healthy {
-    background: linear-gradient(135deg, rgba($success-500, 0.03) 0%, var(--background-primary) 50%);
+    background: linear-gradient(
+      135deg,
+      rgba($success-500, 0.03) 0%,
+      var(--background-primary) 50%
+    );
     border-color: rgba($success-500, 0.2);
   }
 
   &.warning {
-    background: linear-gradient(135deg, rgba($warning-500, 0.03) 0%, var(--background-primary) 50%);
+    background: linear-gradient(
+      135deg,
+      rgba($warning-500, 0.03) 0%,
+      var(--background-primary) 50%
+    );
     border-color: rgba($warning-500, 0.2);
   }
 
   &.error {
-    background: linear-gradient(135deg, rgba($error-500, 0.03) 0%, var(--background-primary) 50%);
+    background: linear-gradient(
+      135deg,
+      rgba($error-500, 0.03) 0%,
+      var(--background-primary) 50%
+    );
     border-color: rgba($error-500, 0.2);
   }
 
@@ -56,12 +68,20 @@
         }
 
         &.healthy {
-          background: linear-gradient(135deg, $success-400 0%, $success-600 100%);
+          background: linear-gradient(
+            135deg,
+            $success-400 0%,
+            $success-600 100%
+          );
           box-shadow: 0 4px 16px rgba($success-500, 0.4);
         }
 
         &.warning {
-          background: linear-gradient(135deg, $warning-400 0%, $warning-600 100%);
+          background: linear-gradient(
+            135deg,
+            $warning-400 0%,
+            $warning-600 100%
+          );
           box-shadow: 0 4px 16px rgba($warning-500, 0.4);
         }
 
@@ -145,26 +165,46 @@
 
       &.healthy {
         border-left: 3px solid $success-500;
-        .service-indicator { color: $success-500; background: rgba($success-500, 0.1); }
-        .service-status { color: $success-600; }
+        .service-indicator {
+          color: $success-500;
+          background: rgba($success-500, 0.1);
+        }
+        .service-status {
+          color: $success-600;
+        }
       }
 
       &.warning {
         border-left: 3px solid $warning-500;
-        .service-indicator { color: $warning-500; background: rgba($warning-500, 0.1); }
-        .service-status { color: $warning-600; }
+        .service-indicator {
+          color: $warning-500;
+          background: rgba($warning-500, 0.1);
+        }
+        .service-status {
+          color: $warning-600;
+        }
       }
 
       &.error {
         border-left: 3px solid $error-500;
-        .service-indicator { color: $error-500; background: rgba($error-500, 0.1); }
-        .service-status { color: $error-600; }
+        .service-indicator {
+          color: $error-500;
+          background: rgba($error-500, 0.1);
+        }
+        .service-status {
+          color: $error-600;
+        }
       }
 
       &.unknown {
         border-left: 3px solid $gray-400;
-        .service-indicator { color: $gray-500; background: rgba($gray-500, 0.1); }
-        .service-status { color: $gray-500; }
+        .service-indicator {
+          color: $gray-500;
+          background: rgba($gray-500, 0.1);
+        }
+        .service-status {
+          color: $gray-500;
+        }
       }
 
       .service-icon {
@@ -294,8 +334,12 @@
 
 // Animations
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes pulse-green {
@@ -373,4 +417,3 @@
     }
   }
 }
-

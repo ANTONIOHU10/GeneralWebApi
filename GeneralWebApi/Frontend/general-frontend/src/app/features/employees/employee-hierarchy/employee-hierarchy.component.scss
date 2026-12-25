@@ -59,7 +59,7 @@ $hierarchy-expand-button-size: $spacing-6; // 24px
   .manager-node {
     padding-left: $spacing-4;
     border-left: 2px solid var(--color-primary-300);
-    
+
     // Ensure manager cards have same size as other cards
     .node-card {
       width: $hierarchy-card-width;
@@ -85,7 +85,7 @@ $hierarchy-expand-button-size: $spacing-6; // 24px
     flex-direction: column;
     align-items: center;
     gap: $spacing-3;
-    
+
     // Avatar styling - fixed size to prevent card from stretching
     app-base-avatar {
       flex-shrink: 0;
@@ -95,7 +95,7 @@ $hierarchy-expand-button-size: $spacing-6; // 24px
       min-height: $hierarchy-avatar-large;
       max-width: $hierarchy-avatar-large;
       max-height: $hierarchy-avatar-large;
-      
+
       ::ng-deep .base-avatar {
         width: $hierarchy-avatar-large;
         height: $hierarchy-avatar-large;
@@ -104,30 +104,30 @@ $hierarchy-expand-button-size: $spacing-6; // 24px
         max-width: $hierarchy-avatar-large;
         max-height: $hierarchy-avatar-large;
       }
-      
+
       ::ng-deep img {
         width: 100%;
         height: 100%;
         object-fit: cover;
       }
     }
-    
+
     .node-info {
       width: 100%;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      
+
       .node-name {
         text-align: center;
       }
-      
+
       .node-details {
         align-items: center;
         text-align: center;
       }
-      
+
       .node-badges {
         justify-content: center;
       }
@@ -172,7 +172,6 @@ $hierarchy-expand-button-size: $spacing-6; // 24px
       border-color: var(--color-primary-300);
       box-shadow: $shadow-sm;
     }
-
   }
 
   .node-content {
@@ -180,7 +179,7 @@ $hierarchy-expand-button-size: $spacing-6; // 24px
     align-items: center;
     gap: $spacing-3;
     width: 100%;
-    
+
     // Avatar styling - fixed size to prevent card from stretching
     app-base-avatar {
       flex-shrink: 0;
@@ -190,7 +189,7 @@ $hierarchy-expand-button-size: $spacing-6; // 24px
       min-height: $hierarchy-avatar-medium;
       max-width: $hierarchy-avatar-medium;
       max-height: $hierarchy-avatar-medium;
-      
+
       ::ng-deep .base-avatar {
         width: $hierarchy-avatar-medium;
         height: $hierarchy-avatar-medium;
@@ -199,14 +198,14 @@ $hierarchy-expand-button-size: $spacing-6; // 24px
         max-width: $hierarchy-avatar-medium;
         max-height: $hierarchy-avatar-medium;
       }
-      
+
       ::ng-deep img {
         width: 100%;
         height: 100%;
         object-fit: cover;
       }
     }
-    
+
     &.clickable {
       cursor: pointer;
     }
@@ -326,4 +325,3 @@ $hierarchy-expand-button-size: $spacing-6; // 24px
     margin-left: $spacing-3;
   }
 }
-

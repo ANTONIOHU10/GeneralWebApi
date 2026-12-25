@@ -20,7 +20,7 @@ export class PublicLayoutComponent {
   constructor() {
     // Initialize theme from localStorage or system preference
     this.initializeTheme();
-    
+
     // Check current route and listen for route changes
     this.checkRoute();
     this.router.events
@@ -35,13 +35,14 @@ export class PublicLayoutComponent {
    */
   private checkRoute(): void {
     const url = this.router.url;
-    const isAuthPage = url === '/login' || 
-                       url === '/' || 
-                       url === '' ||
-                       url.startsWith('/forgot-password') ||
-                       url.startsWith('/reset-password') ||
-                       url.startsWith('/contact-admin');
-    
+    const isAuthPage =
+      url === '/login' ||
+      url === '/' ||
+      url === '' ||
+      url.startsWith('/forgot-password') ||
+      url.startsWith('/reset-password') ||
+      url.startsWith('/contact-admin');
+
     this.showHeader = !isAuthPage;
     this.showFooter = !isAuthPage;
   }

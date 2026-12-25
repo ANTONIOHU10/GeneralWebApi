@@ -1,9 +1,19 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/Shared/components/base/base-detail/base-detail.component.ts
-import { Component, Input, Output, EventEmitter, TemplateRef, ViewEncapsulation } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  TemplateRef,
+  ViewEncapsulation,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BaseModalComponent } from '../base-modal/base-modal.component';
 import { BaseCardComponent } from '../base-card/base-card.component';
-import { BaseBadgeComponent, BadgeVariant } from '../base-badge/base-badge.component';
+import {
+  BaseBadgeComponent,
+  BadgeVariant,
+} from '../base-badge/base-badge.component';
 
 export interface DetailField {
   label: string;
@@ -77,4 +87,3 @@ export class BaseDetailComponent {
     return field.badgeVariant || 'secondary';
   }
 }
-

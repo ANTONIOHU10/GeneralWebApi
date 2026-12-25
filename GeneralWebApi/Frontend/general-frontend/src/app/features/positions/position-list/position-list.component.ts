@@ -2,7 +2,13 @@
 import { Component, signal, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subject, Observable } from 'rxjs';
-import { takeUntil, filter, take, map, distinctUntilChanged } from 'rxjs/operators';
+import {
+  takeUntil,
+  filter,
+  take,
+  map,
+  distinctUntilChanged,
+} from 'rxjs/operators';
 import { PositionCardComponent } from '../position-card/position-card.component';
 import { AddPositionComponent } from '../add-position/add-position.component';
 import { PositionDetailComponent } from '../position-detail/position-detail.component';
@@ -70,12 +76,16 @@ export class PositionListComponent implements OnInit, OnDestroy {
   selectedPositionForDetail: Position | null = null;
   isDetailModalOpen = false;
   detailMode: 'edit' | 'view' = 'view';
-  
+
   // pagination state
-  totalPages$: Observable<number> = this.pagination$.pipe(map(p => p.totalPages));
-  currentPage$: Observable<number> = this.pagination$.pipe(map(p => p.currentPage));
+  totalPages$: Observable<number> = this.pagination$.pipe(
+    map(p => p.totalPages)
+  );
+  currentPage$: Observable<number> = this.pagination$.pipe(
+    map(p => p.currentPage)
+  );
   pageSize$: Observable<number> = this.pagination$.pipe(map(p => p.pageSize));
-  
+
   // View mode: 'table' or 'card'
   viewMode = signal<'table' | 'card'>('table');
 
@@ -96,35 +106,39 @@ export class PositionListComponent implements OnInit, OnDestroy {
     emptyMessage: '', // Will be set after translations load
     serverSidePagination: true,
   };
-  
+
   // Convert positions$ to array for table
-  positionsArray$ = this.positions$.pipe(
-    map(positions => positions || [])
-  );
+  positionsArray$ = this.positions$.pipe(map(positions => positions || []));
 
   // Tab configuration - will be initialized in ngOnInit
   tabs: TabItem[] = [];
 
   ngOnInit() {
     // Wait for translations to load before initializing tabs and table
-    this.translationService.getTranslationsLoaded$().pipe(
-      filter(loaded => loaded),
-      take(1),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
-      this.initializeTabs();
-      this.initializeTable();
-    });
+    this.translationService
+      .getTranslationsLoaded$()
+      .pipe(
+        filter(loaded => loaded),
+        take(1),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.initializeTabs();
+        this.initializeTable();
+      });
 
     // Also listen for language changes to reinitialize translations
-    this.translationService.getTranslationsLoaded$().pipe(
-      distinctUntilChanged(),
-      filter(loaded => loaded),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
-      this.initializeTabs();
-      this.initializeTable();
-    });
+    this.translationService
+      .getTranslationsLoaded$()
+      .pipe(
+        distinctUntilChanged(),
+        filter(loaded => loaded),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.initializeTabs();
+        this.initializeTable();
+      });
 
     this.loadPositions();
     this.setupOperationListeners();
@@ -135,9 +149,21 @@ export class PositionListComponent implements OnInit, OnDestroy {
    */
   private initializeTabs(): void {
     this.tabs = [
-      { id: 'list', label: this.translationService.translate('positions.tabs.list'), icon: 'list' },
-      { id: 'add', label: this.translationService.translate('positions.tabs.add'), icon: 'add' },
-      { id: 'search', label: this.translationService.translate('positions.tabs.search'), icon: 'search' },
+      {
+        id: 'list',
+        label: this.translationService.translate('positions.tabs.list'),
+        icon: 'list',
+      },
+      {
+        id: 'add',
+        label: this.translationService.translate('positions.tabs.add'),
+        icon: 'add',
+      },
+      {
+        id: 'search',
+        label: this.translationService.translate('positions.tabs.search'),
+        icon: 'search',
+      },
     ];
   }
 
@@ -172,7 +198,9 @@ export class PositionListComponent implements OnInit, OnDestroy {
       },
       {
         key: 'description',
-        label: this.translationService.translate('positions.columns.description'),
+        label: this.translationService.translate(
+          'positions.columns.description'
+        ),
         width: '250px',
         align: 'left',
         type: 'text',
@@ -180,7 +208,9 @@ export class PositionListComponent implements OnInit, OnDestroy {
       },
       {
         key: 'departmentName',
-        label: this.translationService.translate('positions.columns.department'),
+        label: this.translationService.translate(
+          'positions.columns.department'
+        ),
         width: '150px',
         align: 'left',
         type: 'text',
@@ -196,7 +226,9 @@ export class PositionListComponent implements OnInit, OnDestroy {
       },
       {
         key: 'isManagement',
-        label: this.translationService.translate('positions.columns.isManagement'),
+        label: this.translationService.translate(
+          'positions.columns.isManagement'
+        ),
         width: '120px',
         align: 'center',
         type: 'custom',
@@ -270,8 +302,8 @@ export class PositionListComponent implements OnInit, OnDestroy {
    * Get view mode label
    */
   getViewModeLabel(): string {
-    return this.viewMode() === 'table' 
-      ? this.translationService.translate('view.cardView') 
+    return this.viewMode() === 'table'
+      ? this.translationService.translate('view.cardView')
       : this.translationService.translate('view.tableView');
   }
 
@@ -286,22 +318,26 @@ export class PositionListComponent implements OnInit, OnDestroy {
    * Handle table sort change
    * Maps frontend column keys to backend sort field names
    */
-  onTableSortChange(event: { column: string; direction: 'asc' | 'desc' }): void {
+  onTableSortChange(event: {
+    column: string;
+    direction: 'asc' | 'desc';
+  }): void {
     // Map frontend column keys to backend sort field names
     // Backend allows: "Title", "Code", "Level", "MinSalary", "MaxSalary", "CreatedAt"
     const sortFieldMap: Record<string, string> = {
-      'title': 'Title',
-      'code': 'Code',
-      'level': 'Level',
-      'minSalary': 'MinSalary',
-      'maxSalary': 'MaxSalary',
-      'createdAt': 'CreatedAt',
+      title: 'Title',
+      code: 'Code',
+      level: 'Level',
+      minSalary: 'MinSalary',
+      maxSalary: 'MaxSalary',
+      createdAt: 'CreatedAt',
     };
 
-    const backendSortField = sortFieldMap[event.column.toLowerCase()] || event.column;
-    this.positionFacade.setFilters({ 
-      sortBy: backendSortField, 
-      sortDescending: event.direction === 'desc' 
+    const backendSortField =
+      sortFieldMap[event.column.toLowerCase()] || event.column;
+    this.positionFacade.setFilters({
+      sortBy: backendSortField,
+      sortDescending: event.direction === 'desc',
     });
   }
 
@@ -311,7 +347,7 @@ export class PositionListComponent implements OnInit, OnDestroy {
   onTablePageChange(page: number): void {
     this.positionFacade.setPagination({ currentPage: page });
   }
-  
+
   onPageSizeChange(pageSize: number): void {
     this.positionFacade.setPagination({ pageSize });
   }
@@ -347,25 +383,30 @@ export class PositionListComponent implements OnInit, OnDestroy {
 
     const confirm$: Observable<boolean> = this.dialogService.confirm({
       title: this.translationService.translate('positions.delete.confirmTitle'),
-      message: this.translationService.translate('positions.delete.confirmMessage', { name: positionTitle }),
+      message: this.translationService.translate(
+        'positions.delete.confirmMessage',
+        { name: positionTitle }
+      ),
       confirmText: this.translationService.translate('common.delete'),
       cancelText: this.translationService.translate('common.cancel'),
       confirmVariant: 'danger',
       icon: 'warning',
     });
 
-    confirm$.pipe(
-      take(1),
-      takeUntil(this.destroy$),
-      filter((confirmed: boolean) => confirmed)
-    ).subscribe(() => {
-      this.operationNotification.trackOperation({
-        type: 'delete',
-        employeeName: positionTitle,
-      });
+    confirm$
+      .pipe(
+        take(1),
+        takeUntil(this.destroy$),
+        filter((confirmed: boolean) => confirmed)
+      )
+      .subscribe(() => {
+        this.operationNotification.trackOperation({
+          type: 'delete',
+          employeeName: positionTitle,
+        });
 
-      this.positionFacade.deletePosition(position.id);
-    });
+        this.positionFacade.deletePosition(position.id);
+      });
   }
 
   onViewPosition(position: Position) {

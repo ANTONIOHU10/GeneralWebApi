@@ -7,10 +7,7 @@ import {
   forwardRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {
-  ControlValueAccessor,
-  NG_VALUE_ACCESSOR,
-} from '@angular/forms';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 @Component({
   selector: 'app-base-switch',
@@ -49,10 +46,9 @@ export class BaseSwitchComponent implements ControlValueAccessor {
   };
 
   get switchWrapperClass(): string {
-    const classes = [
-      'switch-wrapper',
-      this.disabled ? 'disabled' : '',
-    ].filter(Boolean);
+    const classes = ['switch-wrapper', this.disabled ? 'disabled' : ''].filter(
+      Boolean
+    );
     return classes.join(' ');
   }
 
@@ -97,4 +93,3 @@ export class BaseSwitchComponent implements ControlValueAccessor {
     this.disabled = isDisabled;
   }
 }
-

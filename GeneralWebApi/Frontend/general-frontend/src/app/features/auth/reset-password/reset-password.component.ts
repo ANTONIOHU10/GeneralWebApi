@@ -75,7 +75,7 @@ export class ResetPasswordComponent implements OnInit {
    */
   private verifyToken(): void {
     this.auth.verifyResetToken({ token: this.token }).subscribe({
-      next: (data) => {
+      next: data => {
         this.verifyingToken.set(false);
         if (data.isValid) {
           this.tokenValid.set(true);
@@ -83,17 +83,21 @@ export class ResetPasswordComponent implements OnInit {
           this.tokenValid.set(false);
           this.notificationService.error(
             this.translationService.translate('auth.resetPassword.error'),
-            this.translationService.translate('auth.resetPassword.invalidOrExpiredToken')
+            this.translationService.translate(
+              'auth.resetPassword.invalidOrExpiredToken'
+            )
           );
         }
       },
-      error: (err) => {
+      error: err => {
         console.error('Token verification failed:', err);
         this.verifyingToken.set(false);
         this.tokenValid.set(false);
         this.notificationService.error(
           this.translationService.translate('auth.resetPassword.error'),
-          this.translationService.translate('auth.resetPassword.invalidOrExpiredToken')
+          this.translationService.translate(
+            'auth.resetPassword.invalidOrExpiredToken'
+          )
         );
       },
     });
@@ -103,18 +107,23 @@ export class ResetPasswordComponent implements OnInit {
    * Initialize reset password form with validators
    */
   private initializeForm(): void {
-    this.resetPasswordForm = this.fb.group({
-      newPassword: ['', [Validators.required, Validators.minLength(6)]],
-      confirmPassword: ['', [Validators.required]],
-    }, {
-      validators: this.passwordMatchValidator,
-    });
+    this.resetPasswordForm = this.fb.group(
+      {
+        newPassword: ['', [Validators.required, Validators.minLength(6)]],
+        confirmPassword: ['', [Validators.required]],
+      },
+      {
+        validators: this.passwordMatchValidator,
+      }
+    );
   }
 
   /**
    * Custom validator to check if passwords match
    */
-  private passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
+  private passwordMatchValidator(
+    control: AbstractControl
+  ): ValidationErrors | null {
     const newPassword = control.get('newPassword');
     const confirmPassword = control.get('confirmPassword');
 
@@ -137,12 +146,15 @@ export class ResetPasswordComponent implements OnInit {
       });
       this.notificationService.error(
         this.translationService.translate('auth.resetPassword.validationError'),
-        this.translationService.translate('auth.resetPassword.pleaseFillAllFields')
+        this.translationService.translate(
+          'auth.resetPassword.pleaseFillAllFields'
+        )
       );
       return;
     }
 
-    const newPassword = (this.resetPasswordForm.value.newPassword as string)?.trim() || '';
+    const newPassword =
+      (this.resetPasswordForm.value.newPassword as string)?.trim() || '';
 
     if (!newPassword || newPassword.length < 6) {
       this.notificationService.error(
@@ -155,11 +167,14 @@ export class ResetPasswordComponent implements OnInit {
     this.loading.set(true);
 
     this.auth.resetPassword({ token: this.token, newPassword }).subscribe({
-      next: (data) => {
+      next: data => {
         console.log('✅ Password reset successful!', data);
         this.notificationService.success(
           this.translationService.translate('auth.resetPassword.success'),
-          data.message || this.translationService.translate('auth.resetPassword.passwordResetSuccess')
+          data.message ||
+            this.translationService.translate(
+              'auth.resetPassword.passwordResetSuccess'
+            )
         );
         this.loading.set(false);
         // Redirect to login after 2 seconds
@@ -169,9 +184,12 @@ export class ResetPasswordComponent implements OnInit {
       },
       error: (err: unknown) => {
         console.error('❌ Password reset failed:', err);
-        const errorMessage = err instanceof Error
-          ? err.message
-          : this.translationService.translate('auth.resetPassword.resetFailed');
+        const errorMessage =
+          err instanceof Error
+            ? err.message
+            : this.translationService.translate(
+                'auth.resetPassword.resetFailed'
+              );
         this.notificationService.error(
           this.translationService.translate('auth.resetPassword.error'),
           errorMessage
@@ -187,13 +205,19 @@ export class ResetPasswordComponent implements OnInit {
   getFieldError(fieldName: string): string {
     const field = this.resetPasswordForm.get(fieldName);
     if (field?.hasError('required') && field?.touched) {
-      return this.translationService.translate('auth.resetPassword.fieldRequired');
+      return this.translationService.translate(
+        'auth.resetPassword.fieldRequired'
+      );
     }
     if (field?.hasError('minlength') && field?.touched) {
-      return this.translationService.translate('auth.resetPassword.passwordTooShort');
+      return this.translationService.translate(
+        'auth.resetPassword.passwordTooShort'
+      );
     }
     if (this.resetPasswordForm.hasError('passwordMismatch') && field?.touched) {
-      return this.translationService.translate('auth.resetPassword.passwordsDoNotMatch');
+      return this.translationService.translate(
+        'auth.resetPassword.passwordsDoNotMatch'
+      );
     }
     return '';
   }
@@ -213,4 +237,3 @@ export class ResetPasswordComponent implements OnInit {
     this.router.navigate(['/login']);
   }
 }
-

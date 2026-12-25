@@ -74,7 +74,12 @@ export class BasePaginationComponent implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['currentPage'] || changes['totalPages'] || changes['config'] || changes['pageSize']) {
+    if (
+      changes['currentPage'] ||
+      changes['totalPages'] ||
+      changes['config'] ||
+      changes['pageSize']
+    ) {
       this.updateVisiblePages();
       console.log('currentPage', this.currentPage);
       console.log('totalPages', this.totalPages);
@@ -93,7 +98,7 @@ export class BasePaginationComponent implements OnChanges {
 
   onPageSizeChange(event: Event): void {
     const target = event.target as HTMLSelectElement;
-    const newPageSize = parseInt(target.value,10);
+    const newPageSize = parseInt(target.value, 10);
     console.log('onPageSizeChange', this.currentPage, this.pageSize);
     this.pageSize = newPageSize;
     //this.currentPage = 1;

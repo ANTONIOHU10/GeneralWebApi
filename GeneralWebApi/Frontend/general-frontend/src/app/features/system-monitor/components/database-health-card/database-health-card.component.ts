@@ -2,7 +2,10 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BaseBadgeComponent } from '../../../../Shared/components/base';
-import { DatabaseHealth, DatabaseTableSize } from '../../../../core/services/health-check.service';
+import {
+  DatabaseHealth,
+  DatabaseTableSize,
+} from '../../../../core/services/health-check.service';
 
 @Component({
   selector: 'app-database-health-card',
@@ -87,7 +90,9 @@ export class DatabaseHealthCardComponent {
    */
   getTableRowPercent(table: DatabaseTableSize): number {
     if (!this.databaseHealth?.statistics?.totalRowCount) return 0;
-    return Math.round((table.rowCount / this.databaseHealth.statistics.totalRowCount) * 100);
+    return Math.round(
+      (table.rowCount / this.databaseHealth.statistics.totalRowCount) * 100
+    );
   }
 
   /**
@@ -104,4 +109,3 @@ export class DatabaseHealthCardComponent {
     this.refresh.emit();
   }
 }
-

@@ -58,4 +58,3 @@ export interface DepartmentSearchParams {
   sortDescending?: boolean;
   [key: string]: unknown;
 }
-

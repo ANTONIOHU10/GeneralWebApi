@@ -14,14 +14,14 @@ export interface StorageChangeEvent<T = unknown> {
 
 /**
  * StorageService - Centralized storage management service
- * 
+ *
  * Purpose: Provides type-safe, reactive storage operations for localStorage and sessionStorage
  * - Type-safe storage operations with automatic JSON serialization/deserialization
  * - Reactive Observable streams for storage changes (Angular best practice)
  * - Support for expiration-based storage
  * - Comprehensive error handling
  * - Unified API for both localStorage and sessionStorage
- * 
+ *
  * Usage:
  * - Basic operations: getItem<T>(), setItem<T>(), removeItem()
  * - Reactive watching: watchItem<T>(key) returns Observable that emits on changes
@@ -33,11 +33,13 @@ export interface StorageChangeEvent<T = unknown> {
 })
 export class StorageService {
   // Storage change events stream
-  private readonly storageChangeSubject = new BehaviorSubject<StorageChangeEvent | null>(null);
-  public readonly storageChange$: Observable<StorageChangeEvent> = this.storageChangeSubject.asObservable().pipe(
-    map(event => event!),
-    distinctUntilChanged()
-  );
+  private readonly storageChangeSubject =
+    new BehaviorSubject<StorageChangeEvent | null>(null);
+  public readonly storageChange$: Observable<StorageChangeEvent> =
+    this.storageChangeSubject.asObservable().pipe(
+      map(event => event!),
+      distinctUntilChanged()
+    );
 
   // Track watched keys for reactive updates
   private readonly watchedKeys = new Map<string, BehaviorSubject<unknown>>();
@@ -62,10 +64,10 @@ export class StorageService {
         return null;
       }
       const parsed = JSON.parse(item) as T;
-      
+
       // Notify watchers
       this.notifyWatchers(key, parsed);
-      
+
       return parsed;
     } catch (error) {
       console.error(`Error getting item from localStorage: ${key}`, error);
@@ -83,13 +85,13 @@ export class StorageService {
     try {
       const oldValue = this.getItem(key);
       localStorage.setItem(key, JSON.stringify(value));
-      
+
       // Emit storage change event
       this.emitStorageChange(key, oldValue, value, 'localStorage');
-      
+
       // Notify watchers
       this.notifyWatchers(key, value);
-      
+
       return true;
     } catch (error) {
       console.error(`Error setting item to localStorage: ${key}`, error);
@@ -105,10 +107,10 @@ export class StorageService {
     try {
       const oldValue = this.getItem(key);
       localStorage.removeItem(key);
-      
+
       // Emit storage change event
       this.emitStorageChange(key, oldValue, null, 'localStorage');
-      
+
       // Notify watchers
       this.notifyWatchers(key, null);
     } catch (error) {
@@ -158,10 +160,10 @@ export class StorageService {
         return null;
       }
       const parsed = JSON.parse(item) as T;
-      
+
       // Notify watchers
       this.notifyWatchers(key, parsed);
-      
+
       return parsed;
     } catch (error) {
       console.error(`Error getting item from sessionStorage: ${key}`, error);
@@ -176,13 +178,13 @@ export class StorageService {
     try {
       const oldValue = this.getSessionItem(key);
       sessionStorage.setItem(key, JSON.stringify(value));
-      
+
       // Emit storage change event
       this.emitStorageChange(key, oldValue, value, 'sessionStorage');
-      
+
       // Notify watchers
       this.notifyWatchers(key, value);
-      
+
       return true;
     } catch (error) {
       console.error(`Error setting item to sessionStorage: ${key}`, error);
@@ -197,10 +199,10 @@ export class StorageService {
     try {
       const oldValue = this.getSessionItem(key);
       sessionStorage.removeItem(key);
-      
+
       // Emit storage change event
       this.emitStorageChange(key, oldValue, null, 'sessionStorage');
-      
+
       // Notify watchers
       this.notifyWatchers(key, null);
     } catch (error) {
@@ -311,11 +313,11 @@ export class StorageService {
   /**
    * Watch a storage key for changes (reactive)
    * Returns an Observable that emits whenever the key's value changes
-   * 
+   *
    * @param key Storage key to watch
    * @param storageType Type of storage to watch
    * @returns Observable that emits the current value and updates on changes
-   * 
+   *
    * @example
    * ```typescript
    * // In component
@@ -326,19 +328,23 @@ export class StorageService {
    *   });
    * ```
    */
-  watchItem<T = unknown>(key: string, storageType: StorageType = 'localStorage'): Observable<T | null> {
+  watchItem<T = unknown>(
+    key: string,
+    storageType: StorageType = 'localStorage'
+  ): Observable<T | null> {
     if (!this.watchedKeys.has(key)) {
-      const initialValue = storageType === 'localStorage' 
-        ? this.getItem<T>(key)
-        : this.getSessionItem<T>(key);
-      
+      const initialValue =
+        storageType === 'localStorage'
+          ? this.getItem<T>(key)
+          : this.getSessionItem<T>(key);
+
       const subject = new BehaviorSubject<T | null>(initialValue);
       this.watchedKeys.set(key, subject as BehaviorSubject<unknown>);
     }
 
-    return (this.watchedKeys.get(key)! as BehaviorSubject<T | null>).asObservable().pipe(
-      distinctUntilChanged()
-    );
+    return (this.watchedKeys.get(key)! as BehaviorSubject<T | null>)
+      .asObservable()
+      .pipe(distinctUntilChanged());
   }
 
   /**
@@ -349,7 +355,8 @@ export class StorageService {
 
     const oldValue = event.oldValue ? JSON.parse(event.oldValue) : null;
     const newValue = event.newValue ? JSON.parse(event.newValue) : null;
-    const storageType = event.storageArea === localStorage ? 'localStorage' : 'sessionStorage';
+    const storageType =
+      event.storageArea === localStorage ? 'localStorage' : 'sessionStorage';
 
     this.emitStorageChange(event.key, oldValue, newValue, storageType);
     this.notifyWatchers(event.key, newValue);
@@ -393,4 +400,3 @@ export class StorageService {
     }
   }
 }
-

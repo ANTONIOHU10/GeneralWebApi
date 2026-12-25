@@ -102,7 +102,11 @@
   &.active {
     color: $primary-600;
     font-weight: $font-weight-semibold;
-    background: linear-gradient(135deg, rgba($primary-500, 0.08) 0%, transparent 100%);
+    background: linear-gradient(
+      135deg,
+      rgba($primary-500, 0.08) 0%,
+      transparent 100%
+    );
 
     &::after {
       width: calc(100% - #{$spacing-4});
@@ -221,7 +225,7 @@
 }
 
 .tab-button.active .tab-icon {
-    transform: scale(1.1);
+  transform: scale(1.1);
 }
 
 .tab-label {

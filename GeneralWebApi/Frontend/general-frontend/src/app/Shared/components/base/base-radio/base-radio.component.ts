@@ -7,10 +7,7 @@ import {
   forwardRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {
-  ControlValueAccessor,
-  NG_VALUE_ACCESSOR,
-} from '@angular/forms';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 export interface RadioOption {
   value: string | number;
@@ -114,4 +111,3 @@ export class BaseRadioComponent implements ControlValueAccessor {
     this.disabled = isDisabled;
   }
 }
-

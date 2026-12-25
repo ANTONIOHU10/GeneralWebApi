@@ -1,7 +1,10 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/system-monitor/components/cache-health-card/cache-health-card.component.ts
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { BaseBadgeComponent, BaseButtonComponent } from '../../../../Shared/components/base';
+import {
+  BaseBadgeComponent,
+  BaseButtonComponent,
+} from '../../../../Shared/components/base';
 import { CacheHealth } from '../../../../core/services/health-check.service';
 
 @Component({
@@ -97,4 +100,3 @@ export class CacheHealthCardComponent {
     this.refresh.emit();
   }
 }
-

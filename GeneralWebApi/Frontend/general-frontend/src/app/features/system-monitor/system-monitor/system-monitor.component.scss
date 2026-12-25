@@ -188,7 +188,9 @@
         background: var(--background-primary);
         border-radius: $border-radius-2xl;
         border: 1px solid var(--border-secondary);
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12), 0 4px 16px rgba(0, 0, 0, 0.08);
+        box-shadow:
+          0 12px 32px rgba(0, 0, 0, 0.12),
+          0 4px 16px rgba(0, 0, 0, 0.08);
 
         .error-icon .material-icons {
           font-size: 4rem;
@@ -229,12 +231,17 @@
 
 // Animations
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes pulse-icon {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
     transform: scale(1);
   }

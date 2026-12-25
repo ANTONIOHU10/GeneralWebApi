@@ -93,4 +93,3 @@ export class PositionFacade {
     this.store.dispatch(PositionActions.resetPositionState());
   }
 }
-

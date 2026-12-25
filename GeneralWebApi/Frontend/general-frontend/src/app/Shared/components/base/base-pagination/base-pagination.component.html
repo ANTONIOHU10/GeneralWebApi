@@ -3,13 +3,17 @@
   <!-- Pagination Info -->
   <div class="pagination-info" *ngIf="config.showInfo">
     <span class="info-text">
-      {{ 'pagination.showing' | translate }} {{ startItem }} {{ 'pagination.to' | translate }} {{ endItem }} {{ 'pagination.ofTotal' | translate: {total: totalItems} }}
+      {{ 'pagination.showing' | translate }} {{ startItem }}
+      {{ 'pagination.to' | translate }} {{ endItem }}
+      {{ 'pagination.ofTotal' | translate: { total: totalItems } }}
     </span>
   </div>
 
   <!-- Page Size Selector -->
   <div class="page-size-selector" *ngIf="config.showPageSize">
-    <label class="page-size-label" for="page-size-select">{{ 'pagination.itemsPerPage' | translate }}:</label>
+    <label class="page-size-label" for="page-size-select"
+      >{{ 'pagination.itemsPerPage' | translate }}:</label
+    >
     <select
       id="page-size-select"
       [value]="pageSize"
@@ -20,7 +24,9 @@
         {{ size }}
       </option>
     </select>
-    <span class="page-size-text">{{ 'pagination.itemsPerPage' | translate }}</span>
+    <span class="page-size-text">{{
+      'pagination.itemsPerPage' | translate
+    }}</span>
   </div>
 
   <!-- Pagination Controls -->
@@ -87,7 +93,9 @@
 
   <!-- Quick Jump -->
   <div class="quick-jump" *ngIf="showQuickJump">
-    <label class="jump-label" for="jump-input">{{ 'pagination.goTo' | translate }}:</label>
+    <label class="jump-label" for="jump-input"
+      >{{ 'pagination.goTo' | translate }}:</label
+    >
     <input
       id="jump-input"
       type="number"

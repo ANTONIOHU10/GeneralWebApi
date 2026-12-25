@@ -1,5 +1,13 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/shared/components/header/header.component.ts
-import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, inject } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnInit,
+  OnDestroy,
+  inject,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '@core/services/auth.service';
 import { NotificationService } from '@core/services/notification.service';
@@ -55,7 +63,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
    * Check if user is authenticated
    */
   get isAuthenticated(): boolean {
-    return this.tokenService.isAuthenticated() && !this.tokenService.isExpired();
+    return (
+      this.tokenService.isAuthenticated() && !this.tokenService.isExpired()
+    );
   }
 
   /**
@@ -130,17 +140,20 @@ export class HeaderComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.notificationService.getUnreadCount().pipe(
-      takeUntil(this.destroy$),
-      catchError((error) => {
-        console.error('Failed to load notification count:', error);
-        return of(0);
-      })
-    ).subscribe({
-      next: (count) => {
-        this.notificationCount = count;
-      }
-    });
+    this.notificationService
+      .getUnreadCount()
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(error => {
+          console.error('Failed to load notification count:', error);
+          return of(0);
+        })
+      )
+      .subscribe({
+        next: count => {
+          this.notificationCount = count;
+        },
+      });
   }
 
   /**
@@ -148,21 +161,27 @@ export class HeaderComponent implements OnInit, OnDestroy {
    * Only polls if user is authenticated
    */
   private startNotificationCountPolling(): void {
-    interval(30000).pipe(
-      startWith(0),
-      // Check authentication before each poll
-      filter(() => this.tokenService.isAuthenticated() && !this.tokenService.isExpired()),
-      switchMap(() => this.notificationService.getUnreadCount()),
-      takeUntil(this.destroy$),
-      catchError((error) => {
-        console.error('Failed to poll notification count:', error);
-        return of(0);
-      })
-    ).subscribe({
-      next: (count) => {
-        this.notificationCount = count;
-      }
-    });
+    interval(30000)
+      .pipe(
+        startWith(0),
+        // Check authentication before each poll
+        filter(
+          () =>
+            this.tokenService.isAuthenticated() &&
+            !this.tokenService.isExpired()
+        ),
+        switchMap(() => this.notificationService.getUnreadCount()),
+        takeUntil(this.destroy$),
+        catchError(error => {
+          console.error('Failed to poll notification count:', error);
+          return of(0);
+        })
+      )
+      .subscribe({
+        next: count => {
+          this.notificationCount = count;
+        },
+      });
   }
 
   /**
@@ -171,16 +190,22 @@ export class HeaderComponent implements OnInit, OnDestroy {
    * Only refreshes if user is authenticated
    */
   private subscribeToNotificationRefresh(): void {
-    this.notificationCenterService.notificationCountRefresh$.pipe(
-      takeUntil(this.destroy$),
-      // Only refresh if user is authenticated
-      filter(() => this.tokenService.isAuthenticated() && !this.tokenService.isExpired())
-    ).subscribe({
-      next: () => {
-        // Immediately refresh notification count when notification status changes
-        this.loadNotificationCount();
-      }
-    });
+    this.notificationCenterService.notificationCountRefresh$
+      .pipe(
+        takeUntil(this.destroy$),
+        // Only refresh if user is authenticated
+        filter(
+          () =>
+            this.tokenService.isAuthenticated() &&
+            !this.tokenService.isExpired()
+        )
+      )
+      .subscribe({
+        next: () => {
+          // Immediately refresh notification count when notification status changes
+          this.loadNotificationCount();
+        },
+      });
   }
 
   /**
@@ -196,29 +221,34 @@ export class HeaderComponent implements OnInit, OnDestroy {
     }
 
     // Try to get user info from API first
-    this.authService.getCurrentUser().pipe(
-      catchError(() => {
-        // If API call fails, fallback to token
-        return of(null);
-      })
-    ).subscribe({
-      next: (userInfo) => {
-        if (userInfo) {
-          // Use API response
-          this.userProfile.name = userInfo.username || userInfo.email || 'User';
-          this.userProfile.role = userInfo.roles && userInfo.roles.length > 0
-            ? this.formatRole(userInfo.roles[0])
-            : 'User';
-        } else {
-          // Fallback to token
+    this.authService
+      .getCurrentUser()
+      .pipe(
+        catchError(() => {
+          // If API call fails, fallback to token
+          return of(null);
+        })
+      )
+      .subscribe({
+        next: userInfo => {
+          if (userInfo) {
+            // Use API response
+            this.userProfile.name =
+              userInfo.username || userInfo.email || 'User';
+            this.userProfile.role =
+              userInfo.roles && userInfo.roles.length > 0
+                ? this.formatRole(userInfo.roles[0])
+                : 'User';
+          } else {
+            // Fallback to token
+            this.loadUserProfileFromToken();
+          }
+        },
+        error: () => {
+          // If API call fails, fallback to token
           this.loadUserProfileFromToken();
-        }
-      },
-      error: () => {
-        // If API call fails, fallback to token
-        this.loadUserProfileFromToken();
-      }
-    });
+        },
+      });
   }
 
   /**
@@ -230,12 +260,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
     if (userFromToken) {
       // Use username as display name, or email if username not available
-      this.userProfile.name = userFromToken.username || userFromToken.email || 'User';
-      
+      this.userProfile.name =
+        userFromToken.username || userFromToken.email || 'User';
+
       // Get the first role, or default to 'User'
-      this.userProfile.role = roles.length > 0 
-        ? this.formatRole(roles[0])
-        : 'User';
+      this.userProfile.role =
+        roles.length > 0 ? this.formatRole(roles[0]) : 'User';
     } else {
       // Fallback if no token or token invalid
       this.userProfile.name = 'Guest';
@@ -251,5 +281,4 @@ export class HeaderComponent implements OnInit, OnDestroy {
     // Convert "Admin" -> "Administrator", "User" -> "User", etc.
     return role.charAt(0).toUpperCase() + role.slice(1).toLowerCase();
   }
-
 }

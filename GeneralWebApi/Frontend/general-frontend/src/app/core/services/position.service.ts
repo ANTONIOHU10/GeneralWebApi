@@ -38,29 +38,47 @@ export class PositionService extends BaseHttpService {
   }
 
   // Get paginated list of positions
-  getPositions(params?: PositionSearchParams): Observable<ApiResponse<Position[]>> {
-    return this.get<ApiResponse<{ items: BackendPosition[]; totalCount: number; pageNumber: number; pageSize: number; totalPages: number }>>(
-      this.endpoint,
-      params as Record<string, unknown>,
-      { extractData: false }
-    ).pipe(
-      map((response: ApiResponse<{ items: BackendPosition[]; totalCount: number; pageNumber: number; pageSize: number; totalPages: number }>) => {
-        if (!response.data) {
-          throw new Error(response.message || 'Response data is missing');
+  getPositions(
+    params?: PositionSearchParams
+  ): Observable<ApiResponse<Position[]>> {
+    return this.get<
+      ApiResponse<{
+        items: BackendPosition[];
+        totalCount: number;
+        pageNumber: number;
+        pageSize: number;
+        totalPages: number;
+      }>
+    >(this.endpoint, params as Record<string, unknown>, {
+      extractData: false,
+    }).pipe(
+      map(
+        (
+          response: ApiResponse<{
+            items: BackendPosition[];
+            totalCount: number;
+            pageNumber: number;
+            pageSize: number;
+            totalPages: number;
+          }>
+        ) => {
+          if (!response.data) {
+            throw new Error(response.message || 'Response data is missing');
+          }
+          return {
+            ...response,
+            data: response.data.items.map((item: BackendPosition) =>
+              this.transformBackendPosition(item)
+            ),
+            pagination: {
+              totalItems: response.data.totalCount,
+              currentPage: response.data.pageNumber,
+              pageSize: response.data.pageSize,
+              totalPages: response.data.totalPages,
+            },
+          };
         }
-        return {
-          ...response,
-          data: response.data.items.map((item: BackendPosition) =>
-            this.transformBackendPosition(item)
-          ),
-          pagination: {
-            totalItems: response.data.totalCount,
-            currentPage: response.data.pageNumber,
-            pageSize: response.data.pageSize,
-            totalPages: response.data.totalPages,
-          },
-        };
-      })
+      )
     );
   }
 
@@ -115,7 +133,9 @@ export class PositionService extends BaseHttpService {
 
   // Get positions by department
   getPositionsByDepartment(departmentId: number): Observable<Position[]> {
-    return this.get<BackendPosition[]>(`${this.endpoint}/department/${departmentId}`).pipe(
+    return this.get<BackendPosition[]>(
+      `${this.endpoint}/department/${departmentId}`
+    ).pipe(
       map(backendPositions =>
         backendPositions.map(item => this.transformBackendPosition(item))
       )
@@ -143,13 +163,19 @@ export class PositionService extends BaseHttpService {
     if (searchParams.description && searchParams.description.trim()) {
       params['description'] = searchParams.description.trim();
     }
-    if (searchParams.departmentId !== null && searchParams.departmentId !== undefined) {
+    if (
+      searchParams.departmentId !== null &&
+      searchParams.departmentId !== undefined
+    ) {
       params['departmentId'] = searchParams.departmentId.toString();
     }
     if (searchParams.level !== null && searchParams.level !== undefined) {
       params['level'] = searchParams.level.toString();
     }
-    if (searchParams.isManagement !== null && searchParams.isManagement !== undefined) {
+    if (
+      searchParams.isManagement !== null &&
+      searchParams.isManagement !== undefined
+    ) {
       params['isManagement'] = searchParams.isManagement.toString();
     }
 
@@ -158,19 +184,24 @@ export class PositionService extends BaseHttpService {
     params['pageNumber'] = '1';
     params['pageSize'] = '50';
 
-    return this.get<ApiResponse<{ items: BackendPosition[]; totalCount: number; pageNumber: number; pageSize: number; totalPages: number }>>(
-      `${this.endpoint}/search`,
-      params,
-      { extractData: false }
-    ).pipe(
+    return this.get<
+      ApiResponse<{
+        items: BackendPosition[];
+        totalCount: number;
+        pageNumber: number;
+        pageSize: number;
+        totalPages: number;
+      }>
+    >(`${this.endpoint}/search`, params, { extractData: false }).pipe(
       map(response => {
         if (!response.data) {
           throw new Error(response.message || 'Response data is missing');
         }
 
-        return response.data.items.map(item => this.transformBackendPosition(item));
+        return response.data.items.map(item =>
+          this.transformBackendPosition(item)
+        );
       })
     );
   }
 }
-

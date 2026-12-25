@@ -21,7 +21,7 @@ export class TranslationService {
 
   constructor() {
     // Subscribe to language changes
-    this.localeService.getCurrentLanguage$().subscribe((lang) => {
+    this.localeService.getCurrentLanguage$().subscribe(lang => {
       if (lang !== this.currentLanguage$.value) {
         this.loadTranslations(lang);
       }
@@ -51,7 +51,7 @@ export class TranslationService {
     this.http
       .get<any>(`/assets/i18n/${language}.json`)
       .pipe(
-        catchError((error) => {
+        catchError(error => {
           console.error(`Failed to load translations for ${language}:`, error);
           // Fallback to English if translation file not found
           if (language !== 'en') {
@@ -62,11 +62,11 @@ export class TranslationService {
         shareReplay(1)
       )
       .subscribe({
-        next: (translations) => {
+        next: translations => {
           this.translations = translations;
           this.translationsLoaded$.next(true);
         },
-        error: (error) => {
+        error: error => {
           console.error('Error loading translations:', error);
           this.translations = {};
           this.translationsLoaded$.next(true);
@@ -108,7 +108,10 @@ export class TranslationService {
   /**
    * Get translation as Observable (for reactive updates)
    */
-  translate$(key: TranslationKey, params?: TranslationParams): Observable<string> {
+  translate$(
+    key: TranslationKey,
+    params?: TranslationParams
+  ): Observable<string> {
     return this.translationsLoaded$.pipe(
       map(() => this.translate(key, params))
     );
@@ -128,7 +131,10 @@ export class TranslationService {
    * Replace parameters in translation string
    * @example replaceParams('Hello {{name}}', {name: 'John'}) => 'Hello John'
    */
-  private replaceParams(translation: string, params: TranslationParams): string {
+  private replaceParams(
+    translation: string,
+    params: TranslationParams
+  ): string {
     let result = translation;
 
     for (const [key, value] of Object.entries(params)) {
@@ -160,4 +166,3 @@ export class TranslationService {
     return this.translationsLoaded$.asObservable();
   }
 }
-

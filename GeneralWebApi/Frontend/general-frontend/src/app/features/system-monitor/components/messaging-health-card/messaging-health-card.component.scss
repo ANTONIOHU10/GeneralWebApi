@@ -7,7 +7,9 @@
   border-radius: $border-radius-xl;
   border: 1px solid var(--border-secondary);
   overflow: hidden;
-  transition: box-shadow $duration-200 $ease-out, transform $duration-200 $ease-out;
+  transition:
+    box-shadow $duration-200 $ease-out,
+    transform $duration-200 $ease-out;
 
   &:hover {
     box-shadow: $shadow-lg;
@@ -19,7 +21,11 @@
     justify-content: space-between;
     align-items: center;
     padding: $spacing-4 $spacing-5;
-    background: linear-gradient(135deg, rgba($warning-500, 0.1) 0%, rgba($warning-500, 0.02) 100%);
+    background: linear-gradient(
+      135deg,
+      rgba($warning-500, 0.1) 0%,
+      rgba($warning-500, 0.02) 100%
+    );
     border-bottom: 1px solid var(--border-secondary);
 
     .header-left {
@@ -37,7 +43,11 @@
         box-shadow: $shadow-md;
 
         &.messaging {
-          background: linear-gradient(135deg, $warning-500 0%, $warning-700 100%);
+          background: linear-gradient(
+            135deg,
+            $warning-500 0%,
+            $warning-700 100%
+          );
         }
 
         .material-icons {
@@ -274,7 +284,12 @@
 
     .loading-shimmer {
       height: 20px;
-      background: linear-gradient(90deg, var(--background-secondary) 25%, var(--background-tertiary) 50%, var(--background-secondary) 75%);
+      background: linear-gradient(
+        90deg,
+        var(--background-secondary) 25%,
+        var(--background-tertiary) 50%,
+        var(--background-secondary) 75%
+      );
       background-size: 200% 100%;
       border-radius: $border-radius-base;
       margin-bottom: $spacing-3;
@@ -288,13 +303,21 @@
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 @include mobile-only {

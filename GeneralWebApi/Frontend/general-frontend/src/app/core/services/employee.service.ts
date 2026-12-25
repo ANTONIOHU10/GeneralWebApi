@@ -36,12 +36,13 @@ export class EmployeeService extends BaseHttpService {
   private transformBackendEmployee(backendEmployee: BackendEmployee): Employee {
     // Transform address fields
     // Check if any address field has a value (not empty string)
-    const hasAddressData = 
+    const hasAddressData =
       (backendEmployee.address && backendEmployee.address.trim() !== '') ||
       (backendEmployee.city && backendEmployee.city.trim() !== '') ||
-      (backendEmployee.postalCode && backendEmployee.postalCode.trim() !== '') ||
+      (backendEmployee.postalCode &&
+        backendEmployee.postalCode.trim() !== '') ||
       (backendEmployee.country && backendEmployee.country.trim() !== '');
-    
+
     const address = hasAddressData
       ? {
           street: backendEmployee.address || '',
@@ -54,11 +55,14 @@ export class EmployeeService extends BaseHttpService {
 
     // Transform emergency contact
     // Check if any emergency contact field has a value (not empty string)
-    const hasEmergencyContactData = 
-      (backendEmployee.emergencyContactName && backendEmployee.emergencyContactName.trim() !== '') ||
-      (backendEmployee.emergencyContactPhone && backendEmployee.emergencyContactPhone.trim() !== '') ||
-      (backendEmployee.emergencyContactRelation && backendEmployee.emergencyContactRelation.trim() !== '');
-    
+    const hasEmergencyContactData =
+      (backendEmployee.emergencyContactName &&
+        backendEmployee.emergencyContactName.trim() !== '') ||
+      (backendEmployee.emergencyContactPhone &&
+        backendEmployee.emergencyContactPhone.trim() !== '') ||
+      (backendEmployee.emergencyContactRelation &&
+        backendEmployee.emergencyContactRelation.trim() !== '');
+
     const emergencyContact = hasEmergencyContactData
       ? {
           name: backendEmployee.emergencyContactName || '',
@@ -78,7 +82,9 @@ export class EmployeeService extends BaseHttpService {
       department: backendEmployee.departmentName || undefined,
       positionId: backendEmployee.positionId || null,
       position: backendEmployee.positionTitle || undefined,
-      managerId: backendEmployee.managerId ? backendEmployee.managerId.toString() : null,
+      managerId: backendEmployee.managerId
+        ? backendEmployee.managerId.toString()
+        : null,
       managerName: backendEmployee.managerName || undefined,
       hireDate: backendEmployee.hireDate
         ? new Date(backendEmployee.hireDate).toISOString().split('T')[0]
@@ -98,10 +104,14 @@ export class EmployeeService extends BaseHttpService {
       salary: backendEmployee.currentSalary || undefined,
       salaryCurrency: backendEmployee.salaryCurrency || undefined,
       lastSalaryIncreaseDate: backendEmployee.lastSalaryIncreaseDate
-        ? new Date(backendEmployee.lastSalaryIncreaseDate).toISOString().split('T')[0]
+        ? new Date(backendEmployee.lastSalaryIncreaseDate)
+            .toISOString()
+            .split('T')[0]
         : undefined,
       nextSalaryIncreaseDate: backendEmployee.nextSalaryIncreaseDate
-        ? new Date(backendEmployee.nextSalaryIncreaseDate).toISOString().split('T')[0]
+        ? new Date(backendEmployee.nextSalaryIncreaseDate)
+            .toISOString()
+            .split('T')[0]
         : undefined,
       contractEndDate: backendEmployee.contractEndDate
         ? new Date(backendEmployee.contractEndDate).toISOString().split('T')[0]
@@ -115,7 +125,10 @@ export class EmployeeService extends BaseHttpService {
       createdBy: backendEmployee.createdBy || undefined,
       updatedAt: backendEmployee.updatedAt || null,
       updatedBy: backendEmployee.updatedBy || null,
-      isActive: backendEmployee.isActive !== undefined ? backendEmployee.isActive : true,
+      isActive:
+        backendEmployee.isActive !== undefined
+          ? backendEmployee.isActive
+          : true,
       version: backendEmployee.version || undefined,
       sortOrder: backendEmployee.sortOrder || undefined,
       remarks: backendEmployee.remarks || null,
@@ -145,7 +158,7 @@ export class EmployeeService extends BaseHttpService {
         }
         return {
           ...response,
-        data: response.data.items.map((item: BackendEmployee) =>
+          data: response.data.items.map((item: BackendEmployee) =>
             this.transformBackendEmployee(item)
           ),
           pagination: {
@@ -156,7 +169,7 @@ export class EmployeeService extends BaseHttpService {
           },
         };
       })
-      );
+    );
   }
 
   // 根据ID获取员工 - 自动提取 data
@@ -173,8 +186,12 @@ export class EmployeeService extends BaseHttpService {
 
   // 根据部门ID获取员工列表 (deprecated - use searchEmployees instead)
   getEmployeesByDepartment(departmentId: number): Observable<Employee[]> {
-    return this.get<BackendEmployee[]>(`${this.endpoint}/department/${departmentId}`).pipe(
-      map(backendEmployees => backendEmployees.map(emp => this.transformBackendEmployee(emp)))
+    return this.get<BackendEmployee[]>(
+      `${this.endpoint}/department/${departmentId}`
+    ).pipe(
+      map(backendEmployees =>
+        backendEmployees.map(emp => this.transformBackendEmployee(emp))
+      )
     );
   }
 
@@ -193,8 +210,11 @@ export class EmployeeService extends BaseHttpService {
   }): Observable<Employee[]> {
     // Build query parameters, only including non-empty values
     const params: Record<string, string> = {};
-    
-    if (searchParams.departmentId !== null && searchParams.departmentId !== undefined) {
+
+    if (
+      searchParams.departmentId !== null &&
+      searchParams.departmentId !== undefined
+    ) {
       params['departmentId'] = searchParams.departmentId.toString();
     }
     if (searchParams.firstName && searchParams.firstName.trim()) {
@@ -212,7 +232,10 @@ export class EmployeeService extends BaseHttpService {
     if (searchParams.phone && searchParams.phone.trim()) {
       params['phone'] = searchParams.phone.trim();
     }
-    if (searchParams.positionId !== null && searchParams.positionId !== undefined) {
+    if (
+      searchParams.positionId !== null &&
+      searchParams.positionId !== undefined
+    ) {
       params['positionId'] = searchParams.positionId.toString();
     }
     if (searchParams.employmentStatus && searchParams.employmentStatus.trim()) {
@@ -226,7 +249,9 @@ export class EmployeeService extends BaseHttpService {
     }
 
     return this.get<BackendEmployee[]>(`${this.endpoint}/search`, params).pipe(
-      map(backendEmployees => backendEmployees.map(emp => this.transformBackendEmployee(emp)))
+      map(backendEmployees =>
+        backendEmployees.map(emp => this.transformBackendEmployee(emp))
+      )
     );
   }
 
@@ -239,7 +264,10 @@ export class EmployeeService extends BaseHttpService {
   }
 
   // Get list of managers from backend
-  getManagers(searchTerm?: string, excludeEmployeeId?: string): Observable<ManagerLookup[]> {
+  getManagers(
+    searchTerm?: string,
+    excludeEmployeeId?: string
+  ): Observable<ManagerLookup[]> {
     const params: Record<string, string> = {};
     if (searchTerm) {
       params['searchTerm'] = searchTerm;
@@ -289,7 +317,9 @@ export class EmployeeService extends BaseHttpService {
       PositionId: employee.positionId ?? null,
       ManagerId: employee.managerId ? parseInt(employee.managerId, 10) : null,
       HireDate: formatDate(employee.hireDate),
-      TerminationDate: employee.terminationDate ? formatDate(employee.terminationDate) : null,
+      TerminationDate: employee.terminationDate
+        ? formatDate(employee.terminationDate)
+        : null,
       EmploymentStatus: employee.status || '',
       EmploymentType: employee.employmentType || '',
       IsManager: employee.isManager ?? false,
@@ -374,7 +404,11 @@ export class EmployeeService extends BaseHttpService {
     const defaultMessage = 'Are you sure you want to save these changes?';
     const defaultSuccessMessage = 'Employee updated successfully';
 
-    return this.executeEmployeeAction<Partial<Employee>, BackendEmployee, Employee>({
+    return this.executeEmployeeAction<
+      Partial<Employee>,
+      BackendEmployee,
+      Employee
+    >({
       method: 'PUT',
       endpoint: `${this.endpoint}/${id}`,
       body: employee,
@@ -386,7 +420,8 @@ export class EmployeeService extends BaseHttpService {
       },
       defaultSuccessMessage,
       options,
-      transformResponse: (backendEmployee) => this.transformBackendEmployee(backendEmployee),
+      transformResponse: backendEmployee =>
+        this.transformBackendEmployee(backendEmployee),
     });
   }
 
@@ -400,7 +435,11 @@ export class EmployeeService extends BaseHttpService {
     const defaultMessage = 'Are you sure you want to create this employee?';
     const defaultSuccessMessage = 'Employee created successfully';
 
-    return this.executeEmployeeAction<Omit<Employee, 'id'>, BackendEmployee, Employee>({
+    return this.executeEmployeeAction<
+      Omit<Employee, 'id'>,
+      BackendEmployee,
+      Employee
+    >({
       method: 'POST',
       endpoint: this.endpoint,
       body: employee,
@@ -412,7 +451,8 @@ export class EmployeeService extends BaseHttpService {
       },
       defaultSuccessMessage,
       options,
-      transformResponse: (backendEmployee) => this.transformBackendEmployee(backendEmployee),
+      transformResponse: backendEmployee =>
+        this.transformBackendEmployee(backendEmployee),
     });
   }
 
@@ -423,7 +463,7 @@ export class EmployeeService extends BaseHttpService {
   private executeEmployeeAction<
     TRequest = unknown,
     TBackendResponse = unknown,
-    TTransformedResponse = TBackendResponse
+    TTransformedResponse = TBackendResponse,
   >(config: {
     method: 'POST' | 'PUT' | 'DELETE';
     endpoint: string;
@@ -443,13 +483,14 @@ export class EmployeeService extends BaseHttpService {
       endpoint: config.endpoint,
       body: config.body,
       confirm: config.confirmConfig,
-      showSuccessNotification: config.options?.showSuccessNotification !== false
-        ? (typeof config.options?.showSuccessNotification === 'string'
-          ? config.options.showSuccessNotification
-          : config.defaultSuccessMessage)
-        : false,
+      showSuccessNotification:
+        config.options?.showSuccessNotification !== false
+          ? typeof config.options?.showSuccessNotification === 'string'
+            ? config.options.showSuccessNotification
+            : config.defaultSuccessMessage
+          : false,
       showErrorNotification: config.options?.showErrorNotification !== false,
-      onSuccess: (response) => {
+      onSuccess: response => {
         const transformed = config.transformResponse
           ? config.transformResponse(response)
           : (response as unknown as TTransformedResponse);
@@ -460,9 +501,7 @@ export class EmployeeService extends BaseHttpService {
 
     // Apply transformation if provided
     if (config.transformResponse) {
-      return action$.pipe(
-        map((response) => config.transformResponse!(response))
-      );
+      return action$.pipe(map(response => config.transformResponse!(response)));
     }
 
     // When no transformation, TBackendResponse should be the same as TTransformedResponse

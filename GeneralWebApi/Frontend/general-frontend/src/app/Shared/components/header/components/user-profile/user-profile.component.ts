@@ -19,4 +19,3 @@ export class UserProfileComponent {
     this.profileClick.emit();
   }
 }
-

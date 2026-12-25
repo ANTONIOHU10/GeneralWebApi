@@ -4,32 +4,32 @@ import { LocaleService } from '@core/services/locale.service';
 
 /**
  * UtilityService - Common utility functions service
- * 
+ *
  * Purpose: Provides reusable utility functions for common operations
  * - Formatting utilities (date, number, currency, file size)
  * - String manipulation (truncate, capitalize, case conversion)
  * - Validation functions (email, URL)
  * - Functional utilities (debounce, throttle, deep clone)
  * - Browser utilities (download, clipboard)
- * 
+ *
  * Note: These are pure functions, but provided as Injectable service
  * for dependency injection and consistent API across the application
- * 
+ *
  * Usage:
  * - Format data: formatDate(), formatNumber(), formatCurrency()
  * - Validate: isValidEmail(), isValidUrl()
  * - Utilities: debounce(), throttle(), deepClone()
  * - Browser: downloadFile(), copyToClipboard()
- * 
+ *
  * @example
  * ```typescript
  * // Formatting
  * const date = this.utility.formatDate(new Date(), 'YYYY-MM-DD');
  * const currency = this.utility.formatCurrency(1234.56, 'USD');
- * 
+ *
  * // Validation
  * if (this.utility.isValidEmail(email)) { ... }
- * 
+ *
  * // Functional
  * const debouncedSearch = this.utility.debounce(this.search, 300);
  * ```
@@ -46,9 +46,10 @@ export class UtilityService {
     date: Date | string | number,
     format: 'short' | 'medium' | 'long' | 'full' | string = 'medium'
   ): string {
-    const dateObj = typeof date === 'string' || typeof date === 'number'
-      ? new Date(date)
-      : date;
+    const dateObj =
+      typeof date === 'string' || typeof date === 'number'
+        ? new Date(date)
+        : date;
 
     if (isNaN(dateObj.getTime())) {
       return '';
@@ -99,11 +100,7 @@ export class UtilityService {
   /**
    * Format number with thousand separators
    */
-  formatNumber(
-    value: number,
-    decimals = 2,
-    locale = 'en-US'
-  ): string {
+  formatNumber(value: number, decimals = 2, locale = 'en-US'): string {
     return new Intl.NumberFormat(locale, {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
@@ -113,11 +110,7 @@ export class UtilityService {
   /**
    * Format currency
    */
-  formatCurrency(
-    value: number,
-    currency = 'USD',
-    locale = 'en-US'
-  ): string {
+  formatCurrency(value: number, currency = 'USD', locale = 'en-US'): string {
     return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency,
@@ -284,7 +277,7 @@ export class UtilityService {
    * Convert kebab-case to camelCase
    */
   kebabToCamel(str: string): string {
-    return str.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
+    return str.replace(/-([a-z])/g, g => g[1].toUpperCase());
   }
 
   /**
@@ -305,9 +298,10 @@ export class UtilityService {
    * Download file
    */
   downloadFile(data: Blob | string, filename: string, mimeType?: string): void {
-    const blob = typeof data === 'string' 
-      ? new Blob([data], { type: mimeType || 'text/plain' })
-      : data;
+    const blob =
+      typeof data === 'string'
+        ? new Blob([data], { type: mimeType || 'text/plain' })
+        : data;
 
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -345,4 +339,3 @@ export class UtilityService {
     }
   }
 }
-

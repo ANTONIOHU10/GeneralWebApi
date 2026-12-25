@@ -3,11 +3,11 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { NotificationService } from '../notification.service';
-import { 
-  Notification, 
-  NotificationProvider, 
+import {
+  Notification,
+  NotificationProvider,
   NotificationType,
-  NotificationPriority 
+  NotificationPriority,
 } from 'app/contracts/notifications/notification.model';
 import { TaskService } from '../task.service';
 import { Task } from 'app/contracts/tasks/task.model';
@@ -40,21 +40,34 @@ export class TaskNotificationProvider implements NotificationProvider {
       const notifications: Notification[] = [];
       const now = new Date();
 
-      response.data.forEach((task) => {
+      response.data.forEach(task => {
         // Task due soon (within 3 days)
-        if (task.dueDate && task.status !== 'Completed' && task.status !== 'Cancelled') {
+        if (
+          task.dueDate &&
+          task.status !== 'Completed' &&
+          task.status !== 'Cancelled'
+        ) {
           const dueDate = new Date(task.dueDate);
-          const daysUntilDue = Math.ceil((dueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-          
+          const daysUntilDue = Math.ceil(
+            (dueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
+          );
+
           if (daysUntilDue <= 3 && daysUntilDue >= 0) {
-            notifications.push(this.createDueSoonNotification(task, daysUntilDue));
+            notifications.push(
+              this.createDueSoonNotification(task, daysUntilDue)
+            );
           } else if (daysUntilDue < 0) {
-            notifications.push(this.createOverdueNotification(task, Math.abs(daysUntilDue)));
+            notifications.push(
+              this.createOverdueNotification(task, Math.abs(daysUntilDue))
+            );
           }
         }
 
         // High priority pending tasks
-        if (task.status === 'Pending' && (task.priority === 'High' || task.priority === 'Urgent')) {
+        if (
+          task.status === 'Pending' &&
+          (task.priority === 'High' || task.priority === 'Urgent')
+        ) {
           notifications.push(this.createHighPriorityNotification(task));
         }
       });
@@ -69,9 +82,13 @@ export class TaskNotificationProvider implements NotificationProvider {
   /**
    * Create notification for task due soon
    */
-  private createDueSoonNotification(task: Task, daysUntilDue: number): Notification {
-    const priority: NotificationPriority = daysUntilDue === 0 ? 'urgent' : daysUntilDue === 1 ? 'high' : 'medium';
-    
+  private createDueSoonNotification(
+    task: Task,
+    daysUntilDue: number
+  ): Notification {
+    const priority: NotificationPriority =
+      daysUntilDue === 0 ? 'urgent' : daysUntilDue === 1 ? 'high' : 'medium';
+
     return {
       id: `task-due-${task.id}`,
       type: 'task',
@@ -99,7 +116,10 @@ export class TaskNotificationProvider implements NotificationProvider {
   /**
    * Create notification for overdue task
    */
-  private createOverdueNotification(task: Task, daysOverdue: number): Notification {
+  private createOverdueNotification(
+    task: Task,
+    daysOverdue: number
+  ): Notification {
     return {
       id: `task-overdue-${task.id}`,
       type: 'task',
@@ -180,13 +200,22 @@ export class TaskNotificationProvider implements NotificationProvider {
       const now = new Date();
       let count = 0;
 
-      response.data.forEach((task) => {
-        if (task.dueDate && task.status !== 'Completed' && task.status !== 'Cancelled') {
+      response.data.forEach(task => {
+        if (
+          task.dueDate &&
+          task.status !== 'Completed' &&
+          task.status !== 'Cancelled'
+        ) {
           const dueDate = new Date(task.dueDate);
-          const daysUntilDue = Math.ceil((dueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+          const daysUntilDue = Math.ceil(
+            (dueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
+          );
           if (daysUntilDue <= 3) count++;
         }
-        if (task.status === 'Pending' && (task.priority === 'High' || task.priority === 'Urgent')) {
+        if (
+          task.status === 'Pending' &&
+          (task.priority === 'High' || task.priority === 'Urgent')
+        ) {
           count++;
         }
       });
@@ -197,4 +226,3 @@ export class TaskNotificationProvider implements NotificationProvider {
     }
   }
 }
-

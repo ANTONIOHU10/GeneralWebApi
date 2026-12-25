@@ -51,7 +51,7 @@ export class EmployeeHierarchyComponent implements OnInit {
   loadHierarchy(): void {
     this.loading.set(true);
     this.employeeService.getEmployeeHierarchy(this.employeeId).subscribe({
-      next: (data) => {
+      next: data => {
         this.hierarchy.set(data);
         // Expand root node by default
         if (data) {
@@ -59,7 +59,7 @@ export class EmployeeHierarchyComponent implements OnInit {
         }
         this.loading.set(false);
       },
-      error: (err) => {
+      error: err => {
         console.error('Failed to load employee hierarchy:', err);
         this.notificationService.error(
           'Error',
@@ -119,7 +119,7 @@ export class EmployeeHierarchyComponent implements OnInit {
     if (node.manager) {
       ids.push(...this.getAllNodeIds(node.manager));
     }
-    node.subordinates.forEach((sub) => {
+    node.subordinates.forEach(sub => {
       ids.push(...this.getAllNodeIds(sub));
     });
     return ids;
@@ -128,7 +128,9 @@ export class EmployeeHierarchyComponent implements OnInit {
   /**
    * Get status badge variant
    */
-  getStatusVariant(status: string): 'success' | 'warning' | 'danger' | 'secondary' {
+  getStatusVariant(
+    status: string
+  ): 'success' | 'warning' | 'danger' | 'secondary' {
     switch (status.toLowerCase()) {
       case 'active':
         return 'success';
@@ -150,4 +152,3 @@ export class EmployeeHierarchyComponent implements OnInit {
     return `${firstInitial}${lastInitial}`.toUpperCase();
   }
 }
-

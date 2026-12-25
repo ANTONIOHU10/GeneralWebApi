@@ -2,7 +2,16 @@
 import { Component, signal, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subject, from, Observable, combineLatest } from 'rxjs';
-import { takeUntil, filter, take, switchMap, concatMap, delay, map, distinctUntilChanged } from 'rxjs/operators';
+import {
+  takeUntil,
+  filter,
+  take,
+  switchMap,
+  concatMap,
+  delay,
+  map,
+  distinctUntilChanged,
+} from 'rxjs/operators';
 import { AddEmployeeComponent } from '../add-employee/add-employee.component';
 import { EmployeeCardComponent } from '../employee-card/employee-card.component';
 import { EmployeeReportsComponent } from '../employee-reports/employee-reports.component';
@@ -78,15 +87,23 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   filters$ = this.employeeFacade.filters$;
   operationInProgress$ = this.employeeFacade.operationInProgress$;
   // Local state
-  activeTab = signal<'list' | 'add' | 'reports' | 'settings' | 'byDepartment'>('list');
+  activeTab = signal<'list' | 'add' | 'reports' | 'settings' | 'byDepartment'>(
+    'list'
+  );
   selectedEmployeeForDetail: Employee | null = null;
   isDetailModalOpen = false;
   detailMode: 'edit' | 'view' = 'view'; // Default to view mode
-  
+
   // pagination state
-  totalPages$: Observable<number> = this.employeeFacade.pagination$.pipe(map(pagination => pagination.totalPages));
-  currentPage$: Observable<number> = this.employeeFacade.pagination$.pipe(map(pagination => pagination.currentPage));
-  pageSize$: Observable<number> = this.employeeFacade.pagination$.pipe(map(pagination => pagination.pageSize));
+  totalPages$: Observable<number> = this.employeeFacade.pagination$.pipe(
+    map(pagination => pagination.totalPages)
+  );
+  currentPage$: Observable<number> = this.employeeFacade.pagination$.pipe(
+    map(pagination => pagination.currentPage)
+  );
+  pageSize$: Observable<number> = this.employeeFacade.pagination$.pipe(
+    map(pagination => pagination.pageSize)
+  );
 
   // if currentPage is changed, we need to update the employeesArray$ observable
   // View mode: 'table' or 'card'
@@ -113,14 +130,14 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     emptyMessage: 'No employees found',
     serverSidePagination: true,
   };
-  
+
   // Convert employees$ to array for table with fullName field
   // if currentPage is changed, we need to update the employeesArray$ observable
   // we can do this by subscribing to the currentPage$ observable and updating the employeesArray$ observable when the page changes
   // we can do this by subscribing to the currentPage$ observable and updating the employeesArray$ observable when the page changes
   employeesArray$ = combineLatest([
     this.employees$,
-    this.currentPage$ // 只用于触发刷新
+    this.currentPage$, // 只用于触发刷新
   ]).pipe(
     map(([employees, page]) => {
       console.log('🔄 employeesArray$', employees, page);
@@ -134,29 +151,29 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     })
   );
 
-  
-
   // Tab configuration - will be initialized in ngOnInit after translations are loaded
   tabs: TabItem[] = [];
 
   ngOnInit() {
     // Wait for translations to load before initializing tabs and table
-    this.translationService.getTranslationsLoaded$().pipe(
-      distinctUntilChanged(),
-      filter(loaded => loaded),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
-      this.initializeTabs();
-      this.initializeTable();
-    });
-    
+    this.translationService
+      .getTranslationsLoaded$()
+      .pipe(
+        distinctUntilChanged(),
+        filter(loaded => loaded),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.initializeTabs();
+        this.initializeTable();
+      });
+
     this.currentPage$.pipe(take(1)).subscribe(page => {
       this.loadEmployees(page);
     });
     this.setupOperationListeners();
     // this.getPaginationState();
   }
-
 
   // private getPaginationState(): void {
   //   this.pagination$.pipe(
@@ -171,11 +188,31 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
    */
   private initializeTabs(): void {
     this.tabs = [
-      { id: 'list', label: this.translationService.translate('employees.tabs.list'), icon: 'list' },
-      { id: 'add', label: this.translationService.translate('employees.tabs.add'), icon: 'person_add' },
-      { id: 'byDepartment', label: this.translationService.translate('employees.tabs.search'), icon: 'search' },
-      { id: 'reports', label: this.translationService.translate('employees.tabs.reports'), icon: 'assessment' },
-      { id: 'settings', label: this.translationService.translate('employees.tabs.settings'), icon: 'settings' },
+      {
+        id: 'list',
+        label: this.translationService.translate('employees.tabs.list'),
+        icon: 'list',
+      },
+      {
+        id: 'add',
+        label: this.translationService.translate('employees.tabs.add'),
+        icon: 'person_add',
+      },
+      {
+        id: 'byDepartment',
+        label: this.translationService.translate('employees.tabs.search'),
+        icon: 'search',
+      },
+      {
+        id: 'reports',
+        label: this.translationService.translate('employees.tabs.reports'),
+        icon: 'assessment',
+      },
+      {
+        id: 'settings',
+        label: this.translationService.translate('employees.tabs.settings'),
+        icon: 'settings',
+      },
     ];
   }
 
@@ -214,7 +251,9 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       },
       {
         key: 'department',
-        label: this.translationService.translate('employees.columns.department'),
+        label: this.translationService.translate(
+          'employees.columns.department'
+        ),
         width: '150px',
         align: 'left',
         type: 'text',
@@ -259,7 +298,9 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         },
       },
       {
-        label: this.translationService.translate('employees.hierarchy.viewHierarchy'),
+        label: this.translationService.translate(
+          'employees.hierarchy.viewHierarchy'
+        ),
         icon: 'people',
         variant: 'primary',
         showLabel: false,
@@ -321,7 +362,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   /**
    * Setup listeners for employee operations to show notifications
    * Uses OperationNotificationService for unified operation monitoring
-   * 
+   *
    * All operations now go through NgRx Store, so autoShowLoading is enabled
    * to automatically show/hide loading indicators based on Store state.
    */
@@ -362,33 +403,38 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
    */
   onDeleteEmployee(employee: Employee) {
     const employeeName = `${employee.firstName} ${employee.lastName}`;
-    
+
     // Show confirmation dialog first
     const confirm$: Observable<boolean> = this.dialogService.confirm({
       title: this.translationService.translate('common.deleteConfirm.title'),
-      message: this.translationService.translate('employees.delete.confirmMessage', { name: employeeName }),
+      message: this.translationService.translate(
+        'employees.delete.confirmMessage',
+        { name: employeeName }
+      ),
       confirmText: this.translationService.translate('common.delete'),
       cancelText: this.translationService.translate('common.cancel'),
       confirmVariant: 'danger',
       icon: 'warning',
     });
-    
-    confirm$.pipe(
-      take(1),
-      takeUntil(this.destroy$),
-      filter((confirmed: boolean) => confirmed)
-    ).subscribe(() => {
-      // Track operation for success notification
-      this.operationNotification.trackOperation({
-        type: 'delete',
-        employeeName,
-      });
 
-      // Dispatch action through Facade (NgRx architecture)
-      // Effect will handle HTTP call, Reducer will update Store,
-      // OperationNotificationService will show notifications
-      this.employeeFacade.deleteEmployee(employee.id);
-    });
+    confirm$
+      .pipe(
+        take(1),
+        takeUntil(this.destroy$),
+        filter((confirmed: boolean) => confirmed)
+      )
+      .subscribe(() => {
+        // Track operation for success notification
+        this.operationNotification.trackOperation({
+          type: 'delete',
+          employeeName,
+        });
+
+        // Dispatch action through Facade (NgRx architecture)
+        // Effect will handle HTTP call, Reducer will update Store,
+        // OperationNotificationService will show notifications
+        this.employeeFacade.deleteEmployee(employee.id);
+      });
   }
 
   /**
@@ -418,7 +464,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onEmployeeUpdated(employee: Employee) {
     // Reload employees to get updated data
-    this.currentPage$.pipe(take(1)).subscribe((page) => {
+    this.currentPage$.pipe(take(1)).subscribe(page => {
       this.loadEmployees(page);
     });
   }
@@ -429,7 +475,10 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
    */
   onBulkDelete(selectedEmployees: Employee[]) {
     if (selectedEmployees.length === 0) {
-      this.notificationService.warning('No Selection', 'Please select employees to delete.');
+      this.notificationService.warning(
+        'No Selection',
+        'Please select employees to delete.'
+      );
       return;
     }
 
@@ -439,20 +488,26 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
 
     const confirm$: Observable<boolean> = this.dialogService.confirm({
       title: this.translationService.translate('common.deleteConfirm.title'),
-      message: this.translationService.translate('employees.delete.bulkConfirmMessage', { 
-        count: selectedEmployees.length,
-        names: employeeNames 
-      }),
-      confirmText: this.translationService.translate('employees.delete.deleteAll'),
+      message: this.translationService.translate(
+        'employees.delete.bulkConfirmMessage',
+        {
+          count: selectedEmployees.length,
+          names: employeeNames,
+        }
+      ),
+      confirmText: this.translationService.translate(
+        'employees.delete.deleteAll'
+      ),
       cancelText: this.translationService.translate('common.cancel'),
       confirmVariant: 'danger',
       icon: 'warning',
     });
-    
-    confirm$.pipe(
+
+    confirm$
+      .pipe(
         take(1),
         takeUntil(this.destroy$),
-      filter((confirmed: boolean) => confirmed),
+        filter((confirmed: boolean) => confirmed),
         switchMap(() => {
           // Track operation for success notification
           this.operationNotification.trackOperation({
@@ -466,7 +521,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
             concatMap((employee, index) => {
               this.employeeFacade.deleteEmployee(employee.id);
               // Add delay between deletions to avoid overwhelming the server
-              return index < selectedEmployees.length - 1 
+              return index < selectedEmployees.length - 1
                 ? from([true]).pipe(delay(100))
                 : from([true]);
             })
@@ -476,7 +531,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       .subscribe({
         complete: () => {
           // Success notification will be shown by setupOperationListeners
-        }
+        },
       });
   }
 
@@ -491,21 +546,25 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       active: `Are you sure you want to activate ${employee.firstName} ${employee.lastName}?`,
     };
 
-    const message = statusMessages[newStatus.toLowerCase()] || `Change status to ${newStatus}?`;
+    const message =
+      statusMessages[newStatus.toLowerCase()] ||
+      `Change status to ${newStatus}?`;
 
     const confirm$: Observable<boolean> = this.dialogService.confirm({
       title: 'Change Employee Status',
       message,
       confirmText: 'Confirm',
       cancelText: 'Cancel',
-      confirmVariant: newStatus.toLowerCase() === 'terminated' ? 'danger' : 'primary',
+      confirmVariant:
+        newStatus.toLowerCase() === 'terminated' ? 'danger' : 'primary',
       icon: 'info',
     });
-    
-    confirm$.pipe(
+
+    confirm$
+      .pipe(
         take(1),
         takeUntil(this.destroy$),
-      filter((confirmed: boolean) => confirmed)
+        filter((confirmed: boolean) => confirmed)
       )
       .subscribe(() => {
         // TODO: Implement status change
@@ -532,7 +591,9 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   /**
    * 设置活动标签页
    */
-  setActiveTab(tab: 'list' | 'add' | 'reports' | 'settings' | 'byDepartment'): void {
+  setActiveTab(
+    tab: 'list' | 'add' | 'reports' | 'settings' | 'byDepartment'
+  ): void {
     this.activeTab.set(tab);
   }
 
@@ -541,9 +602,14 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
    * Clear error state when switching to list tab (unless there's an active operation)
    */
   onTabChange(tabId: string): void {
-    const newTab = tabId as 'list' | 'add' | 'reports' | 'settings' | 'byDepartment';
+    const newTab = tabId as
+      | 'list'
+      | 'add'
+      | 'reports'
+      | 'settings'
+      | 'byDepartment';
     this.setActiveTab(newTab);
-    
+
     // Clear error when switching to list tab
     // This prevents showing errors from other tabs (e.g., create employee errors)
     if (newTab === 'list') {
@@ -590,14 +656,17 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
    * Handle table sort change
    * Maps frontend column keys to backend sort field names
    */
-  onTableSortChange(event: { column: string; direction: 'asc' | 'desc' }): void {
+  onTableSortChange(event: {
+    column: string;
+    direction: 'asc' | 'desc';
+  }): void {
     // Map frontend column keys to backend sort field names
     const sortFieldMap: Record<string, string> = {
-      'fullName': 'firstname', // Map fullName to firstname for sorting
-      'status': 'employmentsstatus', // Map status to employmentsstatus (note: backend has typo)
-      'position': 'position',
-      'department': 'department',
-      'email': 'email',
+      fullName: 'firstname', // Map fullName to firstname for sorting
+      status: 'employmentsstatus', // Map status to employmentsstatus (note: backend has typo)
+      position: 'position',
+      department: 'department',
+      email: 'email',
     };
 
     const backendSortField = sortFieldMap[event.column] || event.column;
@@ -610,7 +679,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   // why does this method call loadEmployees() and where?
 
   onTablePageChange(page: number): void {
-
     this.onPageChange(page);
   }
 
@@ -644,9 +712,9 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   }
 
   onSortChange(sortBy: string, sortDirection: 'asc' | 'desc') {
-    this.employeeFacade.setFilters({ 
-      sortBy, 
-      sortDescending: sortDirection === 'desc' 
+    this.employeeFacade.setFilters({
+      sortBy,
+      sortDescending: sortDirection === 'desc',
     });
   }
 
@@ -670,7 +738,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
    * Handler for retry action in async state component
    */
   onRetryLoad = () => {
-    this.currentPage$.pipe(take(1)).subscribe((page) => {
+    this.currentPage$.pipe(take(1)).subscribe(page => {
       this.loadEmployees(page);
     });
   };

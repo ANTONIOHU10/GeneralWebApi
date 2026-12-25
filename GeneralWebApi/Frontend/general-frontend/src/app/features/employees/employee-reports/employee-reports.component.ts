@@ -138,89 +138,217 @@ export class EmployeeReportsComponent implements OnInit {
   // Table columns for department statistics
   departmentColumns: TableColumn[] = [
     { key: 'department', label: 'Department', sortable: true, width: '50%' },
-    { key: 'count', label: 'Employees', sortable: true, type: 'number', width: '25%', align: 'right' },
-    { key: 'percentageFormatted', label: 'Percentage', sortable: true, width: '25%', align: 'right' },
+    {
+      key: 'count',
+      label: 'Employees',
+      sortable: true,
+      type: 'number',
+      width: '25%',
+      align: 'right',
+    },
+    {
+      key: 'percentageFormatted',
+      label: 'Percentage',
+      sortable: true,
+      width: '25%',
+      align: 'right',
+    },
   ];
 
   // Table columns for status statistics
   statusColumns: TableColumn[] = [
     { key: 'status', label: 'Status', sortable: true, width: '50%' },
-    { key: 'count', label: 'Count', sortable: true, type: 'number', width: '25%', align: 'right' },
-    { key: 'percentageFormatted', label: 'Percentage', sortable: true, width: '25%', align: 'right' },
+    {
+      key: 'count',
+      label: 'Count',
+      sortable: true,
+      type: 'number',
+      width: '25%',
+      align: 'right',
+    },
+    {
+      key: 'percentageFormatted',
+      label: 'Percentage',
+      sortable: true,
+      width: '25%',
+      align: 'right',
+    },
   ];
 
   // Table columns for position statistics
   positionColumns: TableColumn[] = [
     { key: 'position', label: 'Position', sortable: true, width: '50%' },
-    { key: 'count', label: 'Employees', sortable: true, type: 'number', width: '25%', align: 'right' },
-    { key: 'percentageFormatted', label: 'Percentage', sortable: true, width: '25%', align: 'right' },
+    {
+      key: 'count',
+      label: 'Employees',
+      sortable: true,
+      type: 'number',
+      width: '25%',
+      align: 'right',
+    },
+    {
+      key: 'percentageFormatted',
+      label: 'Percentage',
+      sortable: true,
+      width: '25%',
+      align: 'right',
+    },
   ];
 
   // Table columns for salary range statistics
   salaryRangeColumns: TableColumn[] = [
     { key: 'range', label: 'Salary Range', sortable: true, width: '50%' },
-    { key: 'count', label: 'Employees', sortable: true, type: 'number', width: '25%', align: 'right' },
-    { key: 'percentageFormatted', label: 'Percentage', sortable: true, width: '25%', align: 'right' },
+    {
+      key: 'count',
+      label: 'Employees',
+      sortable: true,
+      type: 'number',
+      width: '25%',
+      align: 'right',
+    },
+    {
+      key: 'percentageFormatted',
+      label: 'Percentage',
+      sortable: true,
+      width: '25%',
+      align: 'right',
+    },
   ];
 
   // Table columns for hiring trends
   hiringTrendColumns: TableColumn[] = [
     { key: 'period', label: 'Period', sortable: true, width: '60%' },
-    { key: 'count', label: 'New Hires', sortable: true, type: 'number', width: '40%', align: 'right' },
+    {
+      key: 'count',
+      label: 'New Hires',
+      sortable: true,
+      type: 'number',
+      width: '40%',
+      align: 'right',
+    },
   ];
 
   // Table columns for employment type statistics
   employmentTypeColumns: TableColumn[] = [
     { key: 'type', label: 'Employment Type', sortable: true, width: '50%' },
-    { key: 'count', label: 'Count', sortable: true, type: 'number', width: '25%', align: 'right' },
-    { key: 'percentageFormatted', label: 'Percentage', sortable: true, width: '25%', align: 'right' },
+    {
+      key: 'count',
+      label: 'Count',
+      sortable: true,
+      type: 'number',
+      width: '25%',
+      align: 'right',
+    },
+    {
+      key: 'percentageFormatted',
+      label: 'Percentage',
+      sortable: true,
+      width: '25%',
+      align: 'right',
+    },
   ];
 
   // Table columns for location statistics
   locationColumns: TableColumn[] = [
     { key: 'location', label: 'Location', sortable: true, width: '50%' },
-    { key: 'count', label: 'Employees', sortable: true, type: 'number', width: '25%', align: 'right' },
-    { key: 'percentageFormatted', label: 'Percentage', sortable: true, width: '25%', align: 'right' },
+    {
+      key: 'count',
+      label: 'Employees',
+      sortable: true,
+      type: 'number',
+      width: '25%',
+      align: 'right',
+    },
+    {
+      key: 'percentageFormatted',
+      label: 'Percentage',
+      sortable: true,
+      width: '25%',
+      align: 'right',
+    },
   ];
 
   // Table columns for contract type statistics
   contractTypeColumns: TableColumn[] = [
-    { key: 'contractType', label: 'Contract Type', sortable: true, width: '50%' },
-    { key: 'count', label: 'Count', sortable: true, type: 'number', width: '25%', align: 'right' },
-    { key: 'percentageFormatted', label: 'Percentage', sortable: true, width: '25%', align: 'right' },
+    {
+      key: 'contractType',
+      label: 'Contract Type',
+      sortable: true,
+      width: '50%',
+    },
+    {
+      key: 'count',
+      label: 'Count',
+      sortable: true,
+      type: 'number',
+      width: '25%',
+      align: 'right',
+    },
+    {
+      key: 'percentageFormatted',
+      label: 'Percentage',
+      sortable: true,
+      width: '25%',
+      align: 'right',
+    },
   ];
 
   // Table columns for working hours statistics
   workingHoursColumns: TableColumn[] = [
-    { key: 'hoursRange', label: 'Hours per Week', sortable: true, width: '50%' },
-    { key: 'count', label: 'Employees', sortable: true, type: 'number', width: '25%', align: 'right' },
-    { key: 'percentageFormatted', label: 'Percentage', sortable: true, width: '25%', align: 'right' },
+    {
+      key: 'hoursRange',
+      label: 'Hours per Week',
+      sortable: true,
+      width: '50%',
+    },
+    {
+      key: 'count',
+      label: 'Employees',
+      sortable: true,
+      type: 'number',
+      width: '25%',
+      align: 'right',
+    },
+    {
+      key: 'percentageFormatted',
+      label: 'Percentage',
+      sortable: true,
+      width: '25%',
+      align: 'right',
+    },
   ];
 
   // Table columns for department salary statistics
   departmentSalaryColumns: TableColumn[] = [
     { key: 'department', label: 'Department', sortable: true, width: '30%' },
-    { key: 'employeeCount', label: 'Employees', sortable: true, type: 'number', width: '15%', align: 'right' },
-    { 
-      key: 'averageSalaryFormatted', 
-      label: 'Avg. Salary', 
+    {
+      key: 'employeeCount',
+      label: 'Employees',
+      sortable: true,
+      type: 'number',
+      width: '15%',
+      align: 'right',
+    },
+    {
+      key: 'averageSalaryFormatted',
+      label: 'Avg. Salary',
       sortable: true,
       width: '20%',
-      align: 'right'
+      align: 'right',
     },
-    { 
-      key: 'minSalaryFormatted', 
-      label: 'Min Salary', 
+    {
+      key: 'minSalaryFormatted',
+      label: 'Min Salary',
       sortable: true,
       width: '17.5%',
-      align: 'right'
+      align: 'right',
     },
-    { 
-      key: 'maxSalaryFormatted', 
-      label: 'Max Salary', 
+    {
+      key: 'maxSalaryFormatted',
+      label: 'Max Salary',
       sortable: true,
       width: '17.5%',
-      align: 'right'
+      align: 'right',
     },
   ];
 
@@ -229,8 +357,22 @@ export class EmployeeReportsComponent implements OnInit {
     { key: 'name', label: 'Name', sortable: true, width: '25%' },
     { key: 'department', label: 'Department', sortable: true, width: '25%' },
     { key: 'position', label: 'Position', sortable: true, width: '25%' },
-    { key: 'hireDate', label: 'Hire Date', sortable: true, type: 'date', width: '15%', align: 'center' },
-    { key: 'daysSinceHire', label: 'Days', sortable: true, type: 'number', width: '10%', align: 'right' },
+    {
+      key: 'hireDate',
+      label: 'Hire Date',
+      sortable: true,
+      type: 'date',
+      width: '15%',
+      align: 'center',
+    },
+    {
+      key: 'daysSinceHire',
+      label: 'Days',
+      sortable: true,
+      type: 'number',
+      width: '10%',
+      align: 'right',
+    },
   ];
 
   /**
@@ -269,9 +411,12 @@ export class EmployeeReportsComponent implements OnInit {
       const dept = emp.department || 'No Department';
       departmentMap.set(dept, (departmentMap.get(dept) || 0) + 1);
     });
-    const departmentStats: DepartmentStat[] = Array.from(departmentMap.entries())
+    const departmentStats: DepartmentStat[] = Array.from(
+      departmentMap.entries()
+    )
       .map(([department, count]) => {
-        const percentage = total > 0 ? Math.round((count / total) * 100 * 100) / 100 : 0;
+        const percentage =
+          total > 0 ? Math.round((count / total) * 100 * 100) / 100 : 0;
         return {
           department,
           count,
@@ -286,20 +431,32 @@ export class EmployeeReportsComponent implements OnInit {
       {
         status: 'Active',
         count: active,
-        percentage: total > 0 ? Math.round((active / total) * 100 * 100) / 100 : 0,
-        percentageFormatted: total > 0 ? `${Math.round((active / total) * 100 * 100) / 100}%` : '0%',
+        percentage:
+          total > 0 ? Math.round((active / total) * 100 * 100) / 100 : 0,
+        percentageFormatted:
+          total > 0
+            ? `${Math.round((active / total) * 100 * 100) / 100}%`
+            : '0%',
       },
       {
         status: 'Inactive',
         count: inactive,
-        percentage: total > 0 ? Math.round((inactive / total) * 100 * 100) / 100 : 0,
-        percentageFormatted: total > 0 ? `${Math.round((inactive / total) * 100 * 100) / 100}%` : '0%',
+        percentage:
+          total > 0 ? Math.round((inactive / total) * 100 * 100) / 100 : 0,
+        percentageFormatted:
+          total > 0
+            ? `${Math.round((inactive / total) * 100 * 100) / 100}%`
+            : '0%',
       },
       {
         status: 'Terminated',
         count: terminated,
-        percentage: total > 0 ? Math.round((terminated / total) * 100 * 100) / 100 : 0,
-        percentageFormatted: total > 0 ? `${Math.round((terminated / total) * 100 * 100) / 100}%` : '0%',
+        percentage:
+          total > 0 ? Math.round((terminated / total) * 100 * 100) / 100 : 0,
+        percentageFormatted:
+          total > 0
+            ? `${Math.round((terminated / total) * 100 * 100) / 100}%`
+            : '0%',
       },
     ];
 
@@ -311,7 +468,8 @@ export class EmployeeReportsComponent implements OnInit {
     });
     const positionStats: PositionStat[] = Array.from(positionMap.entries())
       .map(([position, count]) => {
-        const percentage = total > 0 ? Math.round((count / total) * 100 * 100) / 100 : 0;
+        const percentage =
+          total > 0 ? Math.round((count / total) * 100 * 100) / 100 : 0;
         return {
           position,
           count,
@@ -325,9 +483,10 @@ export class EmployeeReportsComponent implements OnInit {
     const employeesWithSalary = employees.filter(e => e.salary && e.salary > 0);
     const totalWithSalary = employeesWithSalary.length;
     const salaries = employeesWithSalary.map(e => e.salary || 0);
-    const averageSalary = totalWithSalary > 0
-      ? Math.round(salaries.reduce((sum, s) => sum + s, 0) / totalWithSalary)
-      : 0;
+    const averageSalary =
+      totalWithSalary > 0
+        ? Math.round(salaries.reduce((sum, s) => sum + s, 0) / totalWithSalary)
+        : 0;
     const minSalary = totalWithSalary > 0 ? Math.min(...salaries) : 0;
     const maxSalary = totalWithSalary > 0 ? Math.max(...salaries) : 0;
 
@@ -339,19 +498,27 @@ export class EmployeeReportsComponent implements OnInit {
       { label: '150,000 - 200,000', min: 150000, max: 200000 },
       { label: '200,000+', min: 200000, max: Infinity },
     ];
-    const salaryRangeStats: SalaryRangeStat[] = salaryRanges.map(range => {
-      const count = employeesWithSalary.filter(e => {
-        const salary = e.salary || 0;
-        return salary >= range.min && (range.max === Infinity || salary < range.max);
-      }).length;
-      const percentage = totalWithSalary > 0 ? Math.round((count / totalWithSalary) * 100 * 100) / 100 : 0;
-      return {
-        range: range.label,
-        count,
-        percentage,
-        percentageFormatted: `${percentage}%`,
-      };
-    }).filter(stat => stat.count > 0);
+    const salaryRangeStats: SalaryRangeStat[] = salaryRanges
+      .map(range => {
+        const count = employeesWithSalary.filter(e => {
+          const salary = e.salary || 0;
+          return (
+            salary >= range.min &&
+            (range.max === Infinity || salary < range.max)
+          );
+        }).length;
+        const percentage =
+          totalWithSalary > 0
+            ? Math.round((count / totalWithSalary) * 100 * 100) / 100
+            : 0;
+        return {
+          range: range.label,
+          count,
+          percentage,
+          percentageFormatted: `${percentage}%`,
+        };
+      })
+      .filter(stat => stat.count > 0);
 
     // Hiring trends (last 12 months)
     const now = new Date();
@@ -362,16 +529,20 @@ export class EmployeeReportsComponent implements OnInit {
       const month = date.getMonth() + 1;
       const monthStart = new Date(year, month - 1, 1);
       const monthEnd = new Date(year, month, 0, 23, 59, 59);
-      
+
       const count = employees.filter(emp => {
         if (!emp.hireDate) return false;
         const hireDate = new Date(emp.hireDate);
         return hireDate >= monthStart && hireDate <= monthEnd;
       }).length;
 
-      if (count > 0 || i >= 10) { // Show last 3 months even if 0
+      if (count > 0 || i >= 10) {
+        // Show last 3 months even if 0
         hiringTrendStats.push({
-          period: date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
+          period: date.toLocaleDateString('en-US', {
+            month: 'short',
+            year: 'numeric',
+          }),
           count,
           year,
           month,
@@ -385,9 +556,12 @@ export class EmployeeReportsComponent implements OnInit {
       const type = emp.employmentType || 'Not Specified';
       employmentTypeMap.set(type, (employmentTypeMap.get(type) || 0) + 1);
     });
-    const employmentTypeStats: EmploymentTypeStat[] = Array.from(employmentTypeMap.entries())
+    const employmentTypeStats: EmploymentTypeStat[] = Array.from(
+      employmentTypeMap.entries()
+    )
       .map(([type, count]) => {
-        const percentage = total > 0 ? Math.round((count / total) * 100 * 100) / 100 : 0;
+        const percentage =
+          total > 0 ? Math.round((count / total) * 100 * 100) / 100 : 0;
         return {
           type,
           count,
@@ -402,13 +576,20 @@ export class EmployeeReportsComponent implements OnInit {
 
     // Average tenure (years)
     const employeesWithHireDate = employees.filter(e => e.hireDate);
-    const averageTenure = employeesWithHireDate.length > 0
-      ? Math.round((employeesWithHireDate.reduce((sum, e) => {
-          const hireDate = new Date(e.hireDate!);
-          const years = (now.getTime() - hireDate.getTime()) / (1000 * 60 * 60 * 24 * 365);
-          return sum + years;
-        }, 0) / employeesWithHireDate.length) * 10) / 10
-      : 0;
+    const averageTenure =
+      employeesWithHireDate.length > 0
+        ? Math.round(
+            (employeesWithHireDate.reduce((sum, e) => {
+              const hireDate = new Date(e.hireDate!);
+              const years =
+                (now.getTime() - hireDate.getTime()) /
+                (1000 * 60 * 60 * 24 * 365);
+              return sum + years;
+            }, 0) /
+              employeesWithHireDate.length) *
+              10
+          ) / 10
+        : 0;
 
     // City statistics
     const cityMap = new Map<string, number>();
@@ -418,7 +599,8 @@ export class EmployeeReportsComponent implements OnInit {
     });
     const cityStats: LocationStat[] = Array.from(cityMap.entries())
       .map(([location, count]) => {
-        const percentage = total > 0 ? Math.round((count / total) * 100 * 100) / 100 : 0;
+        const percentage =
+          total > 0 ? Math.round((count / total) * 100 * 100) / 100 : 0;
         return {
           location,
           count,
@@ -437,7 +619,8 @@ export class EmployeeReportsComponent implements OnInit {
     });
     const countryStats: LocationStat[] = Array.from(countryMap.entries())
       .map(([location, count]) => {
-        const percentage = total > 0 ? Math.round((count / total) * 100 * 100) / 100 : 0;
+        const percentage =
+          total > 0 ? Math.round((count / total) * 100 * 100) / 100 : 0;
         return {
           location,
           count,
@@ -451,11 +634,17 @@ export class EmployeeReportsComponent implements OnInit {
     const contractTypeMap = new Map<string, number>();
     employees.forEach(emp => {
       const contractType = emp.contractType || 'Not Specified';
-      contractTypeMap.set(contractType, (contractTypeMap.get(contractType) || 0) + 1);
+      contractTypeMap.set(
+        contractType,
+        (contractTypeMap.get(contractType) || 0) + 1
+      );
     });
-    const contractTypeStats: ContractTypeStat[] = Array.from(contractTypeMap.entries())
+    const contractTypeStats: ContractTypeStat[] = Array.from(
+      contractTypeMap.entries()
+    )
       .map(([contractType, count]) => {
-        const percentage = total > 0 ? Math.round((count / total) * 100 * 100) / 100 : 0;
+        const percentage =
+          total > 0 ? Math.round((count / total) * 100 * 100) / 100 : 0;
         return {
           contractType,
           count,
@@ -473,22 +662,30 @@ export class EmployeeReportsComponent implements OnInit {
       { label: '41-50 hours', min: 41, max: 50 },
       { label: '50+ hours', min: 51, max: Infinity },
     ];
-    const workingHoursStats: WorkingHoursStat[] = workingHoursRanges.map(range => {
-      const count = employees.filter(e => {
-        const hours = e.workingHoursPerWeek || 0;
-        return hours >= range.min && (range.max === Infinity || hours <= range.max);
-      }).length;
-      const percentage = total > 0 ? Math.round((count / total) * 100 * 100) / 100 : 0;
-      return {
-        hoursRange: range.label,
-        count,
-        percentage,
-        percentageFormatted: `${percentage}%`,
-      };
-    }).filter(stat => stat.count > 0);
+    const workingHoursStats: WorkingHoursStat[] = workingHoursRanges
+      .map(range => {
+        const count = employees.filter(e => {
+          const hours = e.workingHoursPerWeek || 0;
+          return (
+            hours >= range.min && (range.max === Infinity || hours <= range.max)
+          );
+        }).length;
+        const percentage =
+          total > 0 ? Math.round((count / total) * 100 * 100) / 100 : 0;
+        return {
+          hoursRange: range.label,
+          count,
+          percentage,
+          percentageFormatted: `${percentage}%`,
+        };
+      })
+      .filter(stat => stat.count > 0);
 
     // Department salary statistics
-    const departmentSalaryMap = new Map<string, { salaries: number[]; count: number }>();
+    const departmentSalaryMap = new Map<
+      string,
+      { salaries: number[]; count: number }
+    >();
     employeesWithSalary.forEach(emp => {
       const dept = emp.department || 'No Department';
       if (!departmentSalaryMap.has(dept)) {
@@ -498,12 +695,16 @@ export class EmployeeReportsComponent implements OnInit {
       deptData.salaries.push(emp.salary || 0);
       deptData.count++;
     });
-    const departmentSalaryStats: DepartmentSalaryStat[] = Array.from(departmentSalaryMap.entries())
+    const departmentSalaryStats: DepartmentSalaryStat[] = Array.from(
+      departmentSalaryMap.entries()
+    )
       .map(([department, data]) => {
         const salaries = data.salaries;
         return {
           department,
-          averageSalary: Math.round(salaries.reduce((sum, s) => sum + s, 0) / salaries.length),
+          averageSalary: Math.round(
+            salaries.reduce((sum, s) => sum + s, 0) / salaries.length
+          ),
           minSalary: Math.min(...salaries),
           maxSalary: Math.max(...salaries),
           employeeCount: data.count,
@@ -527,7 +728,9 @@ export class EmployeeReportsComponent implements OnInit {
       })
       .map(emp => {
         const hireDate = new Date(emp.hireDate!);
-        const daysSinceHire = Math.floor((now.getTime() - hireDate.getTime()) / (1000 * 60 * 60 * 24));
+        const daysSinceHire = Math.floor(
+          (now.getTime() - hireDate.getTime()) / (1000 * 60 * 60 * 24)
+        );
         return {
           name: `${emp.firstName} ${emp.lastName}`,
           department: emp.department || 'No Department',
@@ -536,11 +739,16 @@ export class EmployeeReportsComponent implements OnInit {
           daysSinceHire,
         };
       })
-      .sort((a, b) => new Date(b.hireDate).getTime() - new Date(a.hireDate).getTime())
+      .sort(
+        (a, b) =>
+          new Date(b.hireDate).getTime() - new Date(a.hireDate).getTime()
+      )
       .slice(0, 10); // Top 10 recent hires
 
     // Expiring contracts (within next 90 days)
-    const ninetyDaysFromNow = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000);
+    const ninetyDaysFromNow = new Date(
+      now.getTime() + 90 * 24 * 60 * 60 * 1000
+    );
     const expiringContractsCount = employees.filter(emp => {
       if (!emp.contractEndDate) return false;
       const endDate = new Date(emp.contractEndDate);
@@ -656,43 +864,55 @@ export class EmployeeReportsComponent implements OnInit {
     this.loading$.next(true);
     this.error$.next(null);
 
-    this.employeeService.getEmployees({
-      pageNumber: 1,
-      pageSize: 100, // Load first 100 employees for testing
-    }).pipe(
-      catchError(err => {
-        const errorMessage = err.message || 'Failed to load employees';
-        this.error$.next(errorMessage);
-        this.loading$.next(false);
-        
-        this.notificationService.error(
-          this.translationService.translate('employees.reports.errors.loadFailed'),
-          this.translationService.translate('employees.reports.errors.loadFailedMessage'),
-          {
-            duration: 5000,
-            persistent: false,
-            autoClose: true,
-          }
-        );
-        
-        return of(null);
+    this.employeeService
+      .getEmployees({
+        pageNumber: 1,
+        pageSize: 100, // Load first 100 employees for testing
       })
-    ).subscribe({
-      next: (response) => {
-        if (response?.data) {
-          this.employees$.next(response.data);
-          this.notificationService.success(
-            this.translationService.translate('employees.reports.success.title'),
-            this.translationService.translate('employees.reports.success.message', { count: response.data.length }),
+      .pipe(
+        catchError(err => {
+          const errorMessage = err.message || 'Failed to load employees';
+          this.error$.next(errorMessage);
+          this.loading$.next(false);
+
+          this.notificationService.error(
+            this.translationService.translate(
+              'employees.reports.errors.loadFailed'
+            ),
+            this.translationService.translate(
+              'employees.reports.errors.loadFailedMessage'
+            ),
             {
-              duration: 3000,
+              duration: 5000,
+              persistent: false,
               autoClose: true,
             }
           );
-        }
-        this.loading$.next(false);
-      }
-    });
+
+          return of(null);
+        })
+      )
+      .subscribe({
+        next: response => {
+          if (response?.data) {
+            this.employees$.next(response.data);
+            this.notificationService.success(
+              this.translationService.translate(
+                'employees.reports.success.title'
+              ),
+              this.translationService.translate(
+                'employees.reports.success.message',
+                { count: response.data.length }
+              ),
+              {
+                duration: 3000,
+                autoClose: true,
+              }
+            );
+          }
+          this.loading$.next(false);
+        },
+      });
   }
 
   /**

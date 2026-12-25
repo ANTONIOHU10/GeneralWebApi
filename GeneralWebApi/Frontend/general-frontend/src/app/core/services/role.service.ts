@@ -70,7 +70,10 @@ export class RoleService extends BaseHttpService {
    * @returns Observable of roles list
    */
   getRoles(search?: RoleSearch): Observable<RoleList[]> {
-    return this.get<RoleList[]>(this.endpoint, search as Record<string, unknown> | undefined);
+    return this.get<RoleList[]>(
+      this.endpoint,
+      search as Record<string, unknown> | undefined
+    );
   }
 
   /**
@@ -119,4 +122,3 @@ export class RoleService extends BaseHttpService {
     return this.get<RoleList[]>(`${this.endpoint}/employee/${employeeId}`);
   }
 }
-

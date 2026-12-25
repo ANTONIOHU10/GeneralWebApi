@@ -3,9 +3,18 @@ import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subject, interval, EMPTY } from 'rxjs';
 import { takeUntil, catchError } from 'rxjs/operators';
-import { HealthCheckService, CacheHealth, DatabaseHealth, MessagingHealth, SystemHealth } from '../../../core/services/health-check.service';
+import {
+  HealthCheckService,
+  CacheHealth,
+  DatabaseHealth,
+  MessagingHealth,
+  SystemHealth,
+} from '../../../core/services/health-check.service';
 import { NotificationService } from '../../../Shared/services';
-import { BaseLoadingComponent, BaseErrorComponent } from '../../../Shared/components/base';
+import {
+  BaseLoadingComponent,
+  BaseErrorComponent,
+} from '../../../Shared/components/base';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import {
   DatabaseHealthCardComponent,
@@ -72,22 +81,25 @@ export class SystemMonitorComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     this.error = null;
 
-    this.healthCheckService.getSystemHealth().pipe(
-      takeUntil(this.destroy$),
-      catchError((err) => {
-        this.error = err.message || 'Failed to load system health';
-        this.isLoading = false;
-        return EMPTY;
-      })
-    ).subscribe({
-      next: (health) => {
-        this.systemHealth = health;
-        this.cacheHealth = health.services.cache;
-        this.databaseHealth = health.services.database;
-        this.messagingHealth = health.services.messaging ?? null;
-        this.isLoading = false;
-      }
-    });
+    this.healthCheckService
+      .getSystemHealth()
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(err => {
+          this.error = err.message || 'Failed to load system health';
+          this.isLoading = false;
+          return EMPTY;
+        })
+      )
+      .subscribe({
+        next: health => {
+          this.systemHealth = health;
+          this.cacheHealth = health.services.cache;
+          this.databaseHealth = health.services.database;
+          this.messagingHealth = health.services.messaging ?? null;
+          this.isLoading = false;
+        },
+      });
   }
 
   /**
@@ -95,20 +107,29 @@ export class SystemMonitorComponent implements OnInit, OnDestroy {
    */
   recoverCache(): void {
     this.isLoading = true;
-    this.healthCheckService.recoverCache().pipe(
-      takeUntil(this.destroy$),
-      catchError(() => {
-        this.notificationService.error('Error', 'Failed to recover cache', { duration: 3000 });
-        this.isLoading = false;
-        return EMPTY;
-      })
-    ).subscribe({
-      next: () => {
-        this.notificationService.success('Success', 'Cache recovery attempted', { duration: 3000 });
-        // Reload health status after recovery attempt
-        setTimeout(() => this.loadHealthStatus(), 1000);
-      }
-    });
+    this.healthCheckService
+      .recoverCache()
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(() => {
+          this.notificationService.error('Error', 'Failed to recover cache', {
+            duration: 3000,
+          });
+          this.isLoading = false;
+          return EMPTY;
+        })
+      )
+      .subscribe({
+        next: () => {
+          this.notificationService.success(
+            'Success',
+            'Cache recovery attempted',
+            { duration: 3000 }
+          );
+          // Reload health status after recovery attempt
+          setTimeout(() => this.loadHealthStatus(), 1000);
+        },
+      });
   }
 
   /**
@@ -116,22 +137,27 @@ export class SystemMonitorComponent implements OnInit, OnDestroy {
    */
   runCleanup(): void {
     this.isLoading = true;
-    this.healthCheckService.cleanup().pipe(
-      takeUntil(this.destroy$),
-      catchError(() => {
-        this.notificationService.error('Error', 'Failed to run cleanup', { duration: 3000 });
-        this.isLoading = false;
-        return EMPTY;
-      })
-    ).subscribe({
-      next: (result) => {
-        this.notificationService.success(
-          'Success',
-          `Cleanup completed: ${result.cleanupResults.expiredRefreshTokensRemoved} tokens, ${result.cleanupResults.expiredSessionsRemoved} sessions removed`,
-          { duration: 5000 }
-        );
-        this.isLoading = false;
-      }
-    });
+    this.healthCheckService
+      .cleanup()
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(() => {
+          this.notificationService.error('Error', 'Failed to run cleanup', {
+            duration: 3000,
+          });
+          this.isLoading = false;
+          return EMPTY;
+        })
+      )
+      .subscribe({
+        next: result => {
+          this.notificationService.success(
+            'Success',
+            `Cleanup completed: ${result.cleanupResults.expiredRefreshTokensRemoved} tokens, ${result.cleanupResults.expiredSessionsRemoved} sessions removed`,
+            { duration: 5000 }
+          );
+          this.isLoading = false;
+        },
+      });
   }
 }

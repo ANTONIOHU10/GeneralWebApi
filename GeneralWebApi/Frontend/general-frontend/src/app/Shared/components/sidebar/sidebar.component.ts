@@ -1,5 +1,13 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/shared/components/sidebar/sidebar.component.ts
-import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, inject } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnInit,
+  OnDestroy,
+  inject,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -26,13 +34,19 @@ export interface NavSection {
   selector: 'app-sidebar',
   templateUrl: './sidebar.component.html',
   styleUrls: ['./sidebar.component.scss'],
-  imports: [CommonModule, RouterLink, RouterLinkActive, FormsModule, TranslatePipe],
+  imports: [
+    CommonModule,
+    RouterLink,
+    RouterLinkActive,
+    FormsModule,
+    TranslatePipe,
+  ],
 })
 export class SidebarComponent implements OnInit, OnDestroy {
   @Input() isOpen = false;
   searchQuery = '';
   filteredSections: NavSection[] = [];
-  
+
   private translationService = inject(TranslationService);
   private destroy$ = new Subject<void>();
 
@@ -40,7 +54,11 @@ export class SidebarComponent implements OnInit, OnDestroy {
     {
       title: 'sidebar.workspace',
       items: [
-        { label: 'sidebar.dashboard', icon: 'dashboard', route: '/private/dashboard' },
+        {
+          label: 'sidebar.dashboard',
+          icon: 'dashboard',
+          route: '/private/dashboard',
+        },
         { label: 'sidebar.tasks', icon: 'task_alt', route: '/private/tasks' },
         {
           label: 'sidebar.myApprovals',
@@ -59,13 +77,21 @@ export class SidebarComponent implements OnInit, OnDestroy {
     {
       title: 'sidebar.hrManagement',
       items: [
-        { label: 'sidebar.employees', icon: 'people', route: '/private/employees' },
+        {
+          label: 'sidebar.employees',
+          icon: 'people',
+          route: '/private/employees',
+        },
         {
           label: 'sidebar.departments',
           icon: 'business',
           route: '/private/departments',
         },
-        { label: 'sidebar.positions', icon: 'work', route: '/private/positions' },
+        {
+          label: 'sidebar.positions',
+          icon: 'work',
+          route: '/private/positions',
+        },
       ],
       expandable: true,
       expanded: false,
@@ -114,7 +140,11 @@ export class SidebarComponent implements OnInit, OnDestroy {
     {
       title: 'sidebar.monitoringAudit',
       items: [
-        { label: 'sidebar.auditLogs', icon: 'history', route: '/private/audit-logs' },
+        {
+          label: 'sidebar.auditLogs',
+          icon: 'history',
+          route: '/private/audit-logs',
+        },
         {
           label: 'sidebar.systemMonitor',
           icon: 'monitor',
@@ -134,9 +164,10 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.applyTranslations();
-    
+
     // Listen to language changes
-    this.translationService.getTranslationsLoaded$()
+    this.translationService
+      .getTranslationsLoaded$()
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
         this.applyTranslations();
@@ -206,13 +237,15 @@ export class SidebarComponent implements OnInit, OnDestroy {
     // Translate for search comparison only, but keep original keys in the result
     this.filteredSections = this.navSections
       .map(section => {
-        const translatedTitle = this.translationService.translate(section.title);
+        const translatedTitle = this.translationService.translate(
+          section.title
+        );
         const filteredItems = section.items.filter(item => {
           const translatedLabel = this.translationService.translate(item.label);
           return (
             translatedLabel.toLowerCase().includes(query) ||
             translatedTitle.toLowerCase().includes(query)
-        );
+          );
         });
 
         if (filteredItems.length > 0) {

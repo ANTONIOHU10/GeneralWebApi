@@ -1,8 +1,21 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/audit-logs/audit-log-list/audit-log-list.component.ts
-import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  inject,
+  signal,
+  computed,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BehaviorSubject, of, Subject } from 'rxjs';
-import { first, catchError, filter, distinctUntilChanged, takeUntil } from 'rxjs/operators';
+import {
+  first,
+  catchError,
+  filter,
+  distinctUntilChanged,
+  takeUntil,
+} from 'rxjs/operators';
 import {
   BasePrivatePageContainerComponent,
   BaseAsyncStateComponent,
@@ -21,7 +34,10 @@ import { NotificationService } from '../../../Shared/services';
 import { AuditLog } from '../../../audit-logs/audit-log.model';
 import { SearchAuditLogComponent } from '../search-audit-log/search-audit-log.component';
 import { AuditLogDetailComponent } from '../audit-log-detail/audit-log-detail.component';
-import { AuditLogService, BackendAuditLog } from '../../../core/services/audit-log.service';
+import {
+  AuditLogService,
+  BackendAuditLog,
+} from '../../../core/services/audit-log.service';
 
 @Component({
   selector: 'app-audit-log-list',
@@ -57,13 +73,21 @@ export class AuditLogListComponent implements OnInit, OnDestroy {
   isDetailModalOpen = false;
 
   tabs: TabItem[] = [];
-  
+
   // Computed statistics
   totalCount = computed(() => this.allLogs.length);
-  infoCount = computed(() => this.allLogs.filter(l => l.severity === 'Info').length);
-  warningCount = computed(() => this.allLogs.filter(l => l.severity === 'Warning').length);
-  errorCount = computed(() => this.allLogs.filter(l => l.severity === 'Error').length);
-  criticalCount = computed(() => this.allLogs.filter(l => l.severity === 'Critical').length);
+  infoCount = computed(
+    () => this.allLogs.filter(l => l.severity === 'Info').length
+  );
+  warningCount = computed(
+    () => this.allLogs.filter(l => l.severity === 'Warning').length
+  );
+  errorCount = computed(
+    () => this.allLogs.filter(l => l.severity === 'Error').length
+  );
+  criticalCount = computed(
+    () => this.allLogs.filter(l => l.severity === 'Critical').length
+  );
 
   private allLogs: AuditLog[] = [];
 
@@ -72,14 +96,17 @@ export class AuditLogListComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     // Wait for translations to load before initializing tabs and table
-    this.translationService.getTranslationsLoaded$().pipe(
-      distinctUntilChanged(),
-      filter(loaded => loaded),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
-      this.initializeTabs();
-      this.initializeTable();
-    });
+    this.translationService
+      .getTranslationsLoaded$()
+      .pipe(
+        distinctUntilChanged(),
+        filter(loaded => loaded),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.initializeTabs();
+        this.initializeTable();
+      });
 
     this.loadLogs();
   }
@@ -94,8 +121,16 @@ export class AuditLogListComponent implements OnInit, OnDestroy {
    */
   private initializeTabs(): void {
     this.tabs = [
-      { id: 'list', label: this.translationService.translate('auditLogs.tabs.list'), icon: 'list' },
-      { id: 'search', label: this.translationService.translate('auditLogs.tabs.search'), icon: 'search' },
+      {
+        id: 'list',
+        label: this.translationService.translate('auditLogs.tabs.list'),
+        icon: 'list',
+      },
+      {
+        id: 'search',
+        label: this.translationService.translate('auditLogs.tabs.search'),
+        icon: 'search',
+      },
     ];
   }
 
@@ -104,51 +139,91 @@ export class AuditLogListComponent implements OnInit, OnDestroy {
    */
   private initializeTable(): void {
     this.tableColumns = [
-      { key: 'timestamp', label: this.translationService.translate('common.time'), sortable: true, type: 'date', width: '150px' },
+      {
+        key: 'timestamp',
+        label: this.translationService.translate('common.time'),
+        sortable: true,
+        type: 'date',
+        width: '150px',
+      },
       { key: 'module', label: 'Module', sortable: true, width: '120px' },
-      { key: 'action', label: this.translationService.translate('common.actions'), sortable: true, width: '100px' },
+      {
+        key: 'action',
+        label: this.translationService.translate('common.actions'),
+        sortable: true,
+        width: '100px',
+      },
       { key: 'entityType', label: 'Entity', sortable: true, width: '100px' },
-      { key: 'userName', label: this.translationService.translate('auth.username'), sortable: true, width: '150px' },
-      { key: 'description', label: this.translationService.translate('common.description'), sortable: true, width: '200px' },
+      {
+        key: 'userName',
+        label: this.translationService.translate('auth.username'),
+        sortable: true,
+        width: '150px',
+      },
+      {
+        key: 'description',
+        label: this.translationService.translate('common.description'),
+        sortable: true,
+        width: '200px',
+      },
       { key: 'severity', label: 'Severity', sortable: true, width: '100px' },
       { key: 'ipAddress', label: 'IP Address', sortable: true, width: '120px' },
     ];
 
     this.tableActions = [
-      { label: this.translationService.translate('table.actions.view'), icon: 'visibility', variant: 'ghost', showLabel: false, onClick: (item) => this.onView(item as AuditLog) },
+      {
+        label: this.translationService.translate('table.actions.view'),
+        icon: 'visibility',
+        variant: 'ghost',
+        showLabel: false,
+        onClick: item => this.onView(item as AuditLog),
+      },
     ];
   }
 
   loadLogs(): void {
     this.loading$.next(true);
 
-    this.auditLogService.getAuditLogs({ pageNumber: 1, pageSize: 100 }).pipe(
-      first(),
-      catchError(err => {
+    this.auditLogService
+      .getAuditLogs({ pageNumber: 1, pageSize: 100 })
+      .pipe(
+        first(),
+        catchError(err => {
+          this.loading$.next(false);
+          this.notificationService.error(
+            'Load Failed',
+            err.message || 'Failed to load audit logs',
+            { duration: 5000 }
+          );
+          return of({
+            items: [] as BackendAuditLog[],
+            totalCount: 0,
+            pageNumber: 1,
+            pageSize: 100,
+          });
+        })
+      )
+      .subscribe(result => {
+        const backendLogs = result.items || [];
+        this.allLogs = backendLogs.map(log => this.mapBackendToUi(log));
+
+        let filtered = this.allLogs;
+        const search = this.searchTerm().toLowerCase();
+        if (search) {
+          filtered = filtered.filter(
+            log =>
+              log.userName.toLowerCase().includes(search) ||
+              (log.description ?? '').toLowerCase().includes(search) ||
+              log.module.toLowerCase().includes(search) ||
+              log.action.toLowerCase().includes(search) ||
+              log.entityType.toLowerCase().includes(search)
+          );
+        }
+
+        this.logs.set(filtered);
+        this.logsData$.next(filtered);
         this.loading$.next(false);
-        this.notificationService.error('Load Failed', err.message || 'Failed to load audit logs', { duration: 5000 });
-        return of({ items: [] as BackendAuditLog[], totalCount: 0, pageNumber: 1, pageSize: 100 });
-      })
-    ).subscribe(result => {
-      const backendLogs = result.items || [];
-      this.allLogs = backendLogs.map(log => this.mapBackendToUi(log));
-
-      let filtered = this.allLogs;
-      const search = this.searchTerm().toLowerCase();
-      if (search) {
-        filtered = filtered.filter(log =>
-          log.userName.toLowerCase().includes(search) ||
-          (log.description ?? '').toLowerCase().includes(search) ||
-          log.module.toLowerCase().includes(search) ||
-          log.action.toLowerCase().includes(search) ||
-          log.entityType.toLowerCase().includes(search)
-        );
-      }
-
-      this.logs.set(filtered);
-      this.logsData$.next(filtered);
-      this.loading$.next(false);
-    });
+      });
   }
 
   onSearchChange(searchTerm: string): void {
@@ -157,7 +232,13 @@ export class AuditLogListComponent implements OnInit, OnDestroy {
   }
 
   getSeverityVariant(severity: string): BadgeVariant {
-    return severity === 'Critical' ? 'danger' : severity === 'Error' ? 'danger' : severity === 'Warning' ? 'warning' : 'info';
+    return severity === 'Critical'
+      ? 'danger'
+      : severity === 'Error'
+        ? 'danger'
+        : severity === 'Warning'
+          ? 'warning'
+          : 'info';
   }
 
   getActionVariant(action: string): BadgeVariant {
@@ -178,7 +259,10 @@ export class AuditLogListComponent implements OnInit, OnDestroy {
 
   onRowClick = (item: unknown) => this.onView(item as AuditLog);
   onRetryLoad = () => this.loadLogs();
-  onCloseDetailModal = () => { this.isDetailModalOpen = false; this.selectedLog = null; };
+  onCloseDetailModal = () => {
+    this.isDetailModalOpen = false;
+    this.selectedLog = null;
+  };
 
   /**
    * Map backend AuditLogDto to UI AuditLog model
@@ -193,7 +277,8 @@ export class AuditLogListComponent implements OnInit, OnDestroy {
 
     // Description: Human-readable description of the operation
     // Prefer details (which contains operation summary), fallback to errorMessage or entityName
-    const description = log.details ?? log.errorMessage ?? log.entityName ?? null;
+    const description =
+      log.details ?? log.errorMessage ?? log.entityName ?? null;
 
     // Changes field is no longer used - we only show Old Values and New Values separately
     // Set changes to null to avoid confusion

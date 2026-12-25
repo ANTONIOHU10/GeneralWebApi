@@ -2,7 +2,13 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-export type BadgeVariant = 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'info';
+export type BadgeVariant =
+  | 'primary'
+  | 'secondary'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'info';
 export type BadgeSize = 'small' | 'medium' | 'large';
 export type BadgeShape = 'pill' | 'square' | 'dot';
 
@@ -39,4 +45,3 @@ export class BaseBadgeComponent {
     return count.toString();
   }
 }
-

@@ -135,4 +135,3 @@ export const clearError = createAction('[Department] Clear Error');
 
 // Reset state
 export const resetDepartmentState = createAction('[Department] Reset State');
-

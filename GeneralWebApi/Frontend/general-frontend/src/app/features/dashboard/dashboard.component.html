@@ -83,20 +83,14 @@
       variant="elevated"
     >
       <div class="activity-list">
-        <div
-          class="activity-item"
-          *ngFor="let activity of recentActivities()"
-        >
+        <div class="activity-item" *ngFor="let activity of recentActivities()">
           <span class="activity-icon material-icons">
             {{ activity.icon }}
           </span>
           <span class="activity-text">{{ activity.text }}</span>
           <span class="activity-time">{{ activity.time }}</span>
         </div>
-        <div
-          *ngIf="recentActivities().length === 0"
-          class="no-activities"
-        >
+        <div *ngIf="recentActivities().length === 0" class="no-activities">
           {{ 'dashboard.recentActivities.noActivities' | translate }}
         </div>
       </div>
@@ -119,4 +113,3 @@
     </div>
   </ng-template>
 </app-base-private-page-container>
-

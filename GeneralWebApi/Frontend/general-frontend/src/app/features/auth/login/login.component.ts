@@ -203,26 +203,29 @@ export class LoginComponent implements OnInit {
 
     // If we have a valid refresh token but no valid access token, try to refresh
     if (!accessToken || this.tokenService.isExpired()) {
-      console.log('🔄 LoginComponent: Attempting auto-login with refresh token...');
+      console.log(
+        '🔄 LoginComponent: Attempting auto-login with refresh token...'
+      );
       this.loading.set(true);
 
       try {
-        await firstValueFrom(
-          this.auth.refreshToken({ refreshToken })
-        );
+        await firstValueFrom(this.auth.refreshToken({ refreshToken }));
         console.log('✅ LoginComponent: Auto-login successful');
         // Navigate to main page
-        this.router.navigate(['/private/employees']).then(success => {
-          if (success) {
-            console.log('🎉 Auto-login navigation successful!');
-          } else {
-            console.error('❌ Auto-login navigation failed!');
-          }
-          this.loading.set(false);
-        }).catch(err => {
-          console.error('❌ Auto-login navigation error:', err);
-          this.loading.set(false);
-        });
+        this.router
+          .navigate(['/private/employees'])
+          .then(success => {
+            if (success) {
+              console.log('🎉 Auto-login navigation successful!');
+            } else {
+              console.error('❌ Auto-login navigation failed!');
+            }
+            this.loading.set(false);
+          })
+          .catch(err => {
+            console.error('❌ Auto-login navigation error:', err);
+            this.loading.set(false);
+          });
       } catch (error) {
         console.error('❌ LoginComponent: Auto-login failed', error);
         // Clear tokens if refresh fails
@@ -269,7 +272,7 @@ export class LoginComponent implements OnInit {
       } else if (apiError?.error) {
         errorMessage = apiError.error;
       }
-    } 
+    }
     // Handle Error object (after interceptor processing)
     else if (error instanceof Error) {
       errorMessage = error.message;
@@ -288,23 +291,37 @@ export class LoginComponent implements OnInit {
     const errorMessageLower = errorMessage.toLowerCase();
 
     // Invalid credentials
-    if (errorMessageLower.includes('invalid') && 
-        (errorMessageLower.includes('credential') || errorMessageLower.includes('username') || errorMessageLower.includes('password'))) {
-      return this.translationService.translate('auth.errors.invalidCredentials');
+    if (
+      errorMessageLower.includes('invalid') &&
+      (errorMessageLower.includes('credential') ||
+        errorMessageLower.includes('username') ||
+        errorMessageLower.includes('password'))
+    ) {
+      return this.translationService.translate(
+        'auth.errors.invalidCredentials'
+      );
     }
     // User not found
-    if (errorMessageLower.includes('user') && errorMessageLower.includes('not found')) {
+    if (
+      errorMessageLower.includes('user') &&
+      errorMessageLower.includes('not found')
+    ) {
       return this.translationService.translate('auth.errors.userNotFound');
     }
     // User locked
-    if (errorMessageLower.includes('locked') || errorMessageLower.includes('blocked')) {
+    if (
+      errorMessageLower.includes('locked') ||
+      errorMessageLower.includes('blocked')
+    ) {
       return this.translationService.translate('auth.errors.userLocked');
     }
     // Network error
-    if (errorMessageLower.includes('network') || 
-        errorMessageLower.includes('connection') ||
-        errorMessageLower.includes('timeout') ||
-        errorMessageLower.includes('failed to fetch')) {
+    if (
+      errorMessageLower.includes('network') ||
+      errorMessageLower.includes('connection') ||
+      errorMessageLower.includes('timeout') ||
+      errorMessageLower.includes('failed to fetch')
+    ) {
       return this.translationService.translate('auth.errors.networkError');
     }
     // Server error (5xx)
@@ -322,9 +339,10 @@ export class LoginComponent implements OnInit {
   getFieldError(fieldName: string): string {
     const field = this.loginForm.get(fieldName);
     if (field?.hasError('required') && field?.touched) {
-      const fieldLabel = fieldName === 'username' 
-        ? this.translationService.translate('auth.username')
-        : this.translationService.translate('auth.password');
+      const fieldLabel =
+        fieldName === 'username'
+          ? this.translationService.translate('auth.username')
+          : this.translationService.translate('auth.password');
       // Use simple "is required" message
       return `${fieldLabel} is required`;
     }

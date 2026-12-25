@@ -2,7 +2,13 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-export type TagVariant = 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'outline';
+export type TagVariant =
+  | 'primary'
+  | 'secondary'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'outline';
 export type TagSize = 'small' | 'medium' | 'large';
 
 @Component({
@@ -41,6 +47,3 @@ export class BaseTagComponent {
     this.closed.emit();
   }
 }
-
-
-

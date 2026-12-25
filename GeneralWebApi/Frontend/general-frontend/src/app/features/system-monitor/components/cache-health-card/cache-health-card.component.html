@@ -18,7 +18,12 @@
         size="small"
         shape="pill"
       ></app-base-badge>
-      <button class="refresh-btn" (click)="onRefresh()" [disabled]="isLoading" title="Refresh">
+      <button
+        class="refresh-btn"
+        (click)="onRefresh()"
+        [disabled]="isLoading"
+        title="Refresh"
+      >
         <span class="material-icons" [class.spinning]="isLoading">refresh</span>
       </button>
     </div>
@@ -27,14 +32,26 @@
   @if (cacheHealth) {
     <!-- Availability Status -->
     <div class="status-section">
-      <div class="status-indicator" [class.available]="cacheHealth.available" [class.unavailable]="!cacheHealth.available">
+      <div
+        class="status-indicator"
+        [class.available]="cacheHealth.available"
+        [class.unavailable]="!cacheHealth.available"
+      >
         <div class="status-dot"></div>
-        <span class="status-text">{{ cacheHealth.available ? 'Available' : 'Unavailable' }}</span>
+        <span class="status-text">{{
+          cacheHealth.available ? 'Available' : 'Unavailable'
+        }}</span>
       </div>
-      
+
       @if (cacheHealth.testResult) {
-        <div class="test-result" [class.passed]="cacheHealth.testResult === 'Passed'" [class.failed]="cacheHealth.testResult !== 'Passed'">
-          <span class="material-icons">{{ cacheHealth.testResult === 'Passed' ? 'check_circle' : 'cancel' }}</span>
+        <div
+          class="test-result"
+          [class.passed]="cacheHealth.testResult === 'Passed'"
+          [class.failed]="cacheHealth.testResult !== 'Passed'"
+        >
+          <span class="material-icons">{{
+            cacheHealth.testResult === 'Passed' ? 'check_circle' : 'cancel'
+          }}</span>
           <span>Test {{ cacheHealth.testResult }}</span>
         </div>
       }
@@ -46,14 +63,16 @@
         <div class="performance-ring-container">
           <svg class="performance-ring" viewBox="0 0 100 100">
             <circle class="ring-background" cx="50" cy="50" r="42" />
-            <circle 
-              class="ring-progress" 
+            <circle
+              class="ring-progress"
               [class]="getPerformanceClass()"
-              cx="50" 
-              cy="50" 
+              cx="50"
+              cy="50"
               r="42"
               [style.stroke-dasharray]="264"
-              [style.stroke-dashoffset]="264 - (264 * getPerformanceScore() / 100)"
+              [style.stroke-dashoffset]="
+                264 - (264 * getPerformanceScore()) / 100
+              "
             />
           </svg>
           <div class="ring-content">
@@ -70,7 +89,7 @@
           <span class="material-icons">speed</span>
           Operation Latency
         </div>
-        
+
         <div class="operation-list">
           <div class="operation-item">
             <div class="operation-header">
@@ -78,15 +97,25 @@
                 <span class="material-icons">add_circle</span>
                 SET
               </span>
-              <span class="operation-value" [class]="getOperationClass(cacheHealth.performance.setOperationMs)">
+              <span
+                class="operation-value"
+                [class]="
+                  getOperationClass(cacheHealth.performance.setOperationMs)
+                "
+              >
                 {{ cacheHealth.performance.setOperationMs }}ms
               </span>
             </div>
             <div class="operation-bar-container">
-              <div class="operation-bar" 
-                   [class]="getOperationClass(cacheHealth.performance.setOperationMs)"
-                   [style.width.%]="getOperationBarWidth(cacheHealth.performance.setOperationMs)">
-              </div>
+              <div
+                class="operation-bar"
+                [class]="
+                  getOperationClass(cacheHealth.performance.setOperationMs)
+                "
+                [style.width.%]="
+                  getOperationBarWidth(cacheHealth.performance.setOperationMs)
+                "
+              ></div>
             </div>
           </div>
 
@@ -96,15 +125,25 @@
                 <span class="material-icons">download</span>
                 GET
               </span>
-              <span class="operation-value" [class]="getOperationClass(cacheHealth.performance.getOperationMs)">
+              <span
+                class="operation-value"
+                [class]="
+                  getOperationClass(cacheHealth.performance.getOperationMs)
+                "
+              >
                 {{ cacheHealth.performance.getOperationMs }}ms
               </span>
             </div>
             <div class="operation-bar-container">
-              <div class="operation-bar"
-                   [class]="getOperationClass(cacheHealth.performance.getOperationMs)"
-                   [style.width.%]="getOperationBarWidth(cacheHealth.performance.getOperationMs)">
-              </div>
+              <div
+                class="operation-bar"
+                [class]="
+                  getOperationClass(cacheHealth.performance.getOperationMs)
+                "
+                [style.width.%]="
+                  getOperationBarWidth(cacheHealth.performance.getOperationMs)
+                "
+              ></div>
             </div>
           </div>
 
@@ -114,15 +153,27 @@
                 <span class="material-icons">delete</span>
                 REMOVE
               </span>
-              <span class="operation-value" [class]="getOperationClass(cacheHealth.performance.removeOperationMs)">
+              <span
+                class="operation-value"
+                [class]="
+                  getOperationClass(cacheHealth.performance.removeOperationMs)
+                "
+              >
                 {{ cacheHealth.performance.removeOperationMs }}ms
               </span>
             </div>
             <div class="operation-bar-container">
-              <div class="operation-bar"
-                   [class]="getOperationClass(cacheHealth.performance.removeOperationMs)"
-                   [style.width.%]="getOperationBarWidth(cacheHealth.performance.removeOperationMs)">
-              </div>
+              <div
+                class="operation-bar"
+                [class]="
+                  getOperationClass(cacheHealth.performance.removeOperationMs)
+                "
+                [style.width.%]="
+                  getOperationBarWidth(
+                    cacheHealth.performance.removeOperationMs
+                  )
+                "
+              ></div>
             </div>
           </div>
         </div>
@@ -139,9 +190,17 @@
     <!-- Fallback Status -->
     @if (cacheHealth.fallbackEnabled !== undefined) {
       <div class="fallback-section">
-        <div class="fallback-indicator" [class.enabled]="cacheHealth.fallbackEnabled">
-          <span class="material-icons">{{ cacheHealth.fallbackEnabled ? 'backup' : 'cloud_off' }}</span>
-          <span>Fallback Mode: {{ cacheHealth.fallbackEnabled ? 'Enabled' : 'Disabled' }}</span>
+        <div
+          class="fallback-indicator"
+          [class.enabled]="cacheHealth.fallbackEnabled"
+        >
+          <span class="material-icons">{{
+            cacheHealth.fallbackEnabled ? 'backup' : 'cloud_off'
+          }}</span>
+          <span
+            >Fallback Mode:
+            {{ cacheHealth.fallbackEnabled ? 'Enabled' : 'Disabled' }}</span
+          >
         </div>
       </div>
     }
@@ -181,4 +240,3 @@
     </div>
   }
 </div>
-

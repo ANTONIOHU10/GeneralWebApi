@@ -25,7 +25,9 @@
         </div>
         <div class="stat-content">
           <div class="stat-value">{{ pendingCount() }}</div>
-          <div class="stat-label">{{ 'approvals.stats.pending' | translate }}</div>
+          <div class="stat-label">
+            {{ 'approvals.stats.pending' | translate }}
+          </div>
         </div>
       </div>
     </app-base-card>
@@ -36,7 +38,9 @@
         </div>
         <div class="stat-content">
           <div class="stat-value">{{ approvedCount() }}</div>
-          <div class="stat-label">{{ 'approvals.stats.approved' | translate }}</div>
+          <div class="stat-label">
+            {{ 'approvals.stats.approved' | translate }}
+          </div>
         </div>
       </div>
     </app-base-card>
@@ -47,7 +51,9 @@
         </div>
         <div class="stat-content">
           <div class="stat-value">{{ rejectedCount() }}</div>
-          <div class="stat-label">{{ 'approvals.stats.rejected' | translate }}</div>
+          <div class="stat-label">
+            {{ 'approvals.stats.rejected' | translate }}
+          </div>
         </div>
       </div>
     </app-base-card>
@@ -57,32 +63,53 @@
   <app-base-async-state
     [loading$]="loading$"
     [data$]="approvalsData$"
-      [loadingMessage]="'approvals.loading' | translate"
-      [emptyTitle]="'approvals.emptyTitle' | translate"
-      [emptyDescription]="'approvals.emptyDescription' | translate"
+    [loadingMessage]="'approvals.loading' | translate"
+    [emptyTitle]="'approvals.emptyTitle' | translate"
+    [emptyDescription]="'approvals.emptyDescription' | translate"
     [onRetry]="onRetryLoad"
   >
     <app-base-table
       [data]="approvals()"
       [columns]="tableColumns"
       [actions]="tableActions"
-      [config]="{ showHeader: true, showFooter: true, showPagination: true, showSearch: false, showActions: true, striped: true, hoverable: true }"
+      [config]="{
+        showHeader: true,
+        showFooter: true,
+        showPagination: true,
+        showSearch: false,
+        showActions: true,
+        striped: true,
+        hoverable: true,
+      }"
       [pageSize]="10"
       (rowClick)="onRowClick($event)"
     >
       <ng-template #cellTemplate let-row="row" let-column="column">
         <ng-container *ngIf="column.key === 'status'">
-          <app-base-badge [text]="getStatusText(row.status)" [variant]="getStatusVariant(row.status)" size="small"></app-base-badge>
+          <app-base-badge
+            [text]="getStatusText(row.status)"
+            [variant]="getStatusVariant(row.status)"
+            size="small"
+          ></app-base-badge>
         </ng-container>
         <ng-container *ngIf="column.key === 'priority'">
-          <app-base-badge [text]="row.priority" [variant]="getPriorityVariant(row.priority)" size="small"></app-base-badge>
+          <app-base-badge
+            [text]="row.priority"
+            [variant]="getPriorityVariant(row.priority)"
+            size="small"
+          ></app-base-badge>
         </ng-container>
         <ng-container *ngIf="column.key === 'currentStep'">
           <div class="progress-bar">
             <div class="progress-track">
-              <div class="progress-fill" [style.width.%]="getProgress(row)"></div>
+              <div
+                class="progress-fill"
+                [style.width.%]="getProgress(row)"
+              ></div>
             </div>
-            <span class="progress-text">{{ row.currentStep }}/{{ row.totalSteps }}</span>
+            <span class="progress-text"
+              >{{ row.currentStep }}/{{ row.totalSteps }}</span
+            >
           </div>
         </ng-container>
       </ng-template>

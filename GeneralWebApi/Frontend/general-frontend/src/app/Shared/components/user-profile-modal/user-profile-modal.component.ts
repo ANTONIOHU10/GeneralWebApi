@@ -1,5 +1,19 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/Shared/components/user-profile-modal/user-profile-modal.component.ts
-import { Component, Input, Output, EventEmitter, signal, computed, OnInit, ViewChild, TemplateRef, OnChanges, SimpleChanges, OnDestroy, inject } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  signal,
+  computed,
+  OnInit,
+  ViewChild,
+  TemplateRef,
+  OnChanges,
+  SimpleChanges,
+  OnDestroy,
+  inject,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import {
@@ -57,20 +71,25 @@ export class UserProfileModalComponent implements OnInit, OnChanges, OnDestroy {
   @Input() isOpen = false;
   @Output() closeEvent = new EventEmitter<void>();
 
-  @ViewChild('customViewTemplate', { static: false }) customViewTemplate!: TemplateRef<any>;
+  @ViewChild('customViewTemplate', { static: false })
+  customViewTemplate!: TemplateRef<any>;
 
   // Detail sections for BaseDetailComponent
   sections = signal<DetailSection[]>([]);
 
   // Loading state for logout
   logoutLoading = signal(false);
-  
+
   // Flag to prevent duplicate logout calls
   private isLoggingOut = false;
 
   // Computed properties for safe template access
   userRole = computed(() => {
-    if (this.user === null || this.user.roles === undefined || this.user.roles.length === 0) {
+    if (
+      this.user === null ||
+      this.user.roles === undefined ||
+      this.user.roles.length === 0
+    ) {
       return null;
     }
     return this.user.roles[0];
@@ -94,25 +113,31 @@ export class UserProfileModalComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnInit(): void {
     // Wait for translations to load before updating sections
-    this.translationService.getTranslationsLoaded$().pipe(
-      distinctUntilChanged(),
-      filter(loaded => loaded),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
-      this.updateSections();
-    });
+    this.translationService
+      .getTranslationsLoaded$()
+      .pipe(
+        distinctUntilChanged(),
+        filter(loaded => loaded),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.updateSections();
+      });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     // Update sections when employee or user data changes, but only if translations are loaded
     if (changes['employee'] || changes['user']) {
-      this.translationService.getTranslationsLoaded$().pipe(
-        distinctUntilChanged(),
-        filter(loaded => loaded),
-        takeUntil(this.destroy$)
-      ).subscribe(() => {
-        this.updateSections();
-      });
+      this.translationService
+        .getTranslationsLoaded$()
+        .pipe(
+          distinctUntilChanged(),
+          filter(loaded => loaded),
+          takeUntil(this.destroy$)
+        )
+        .subscribe(() => {
+          this.updateSections();
+        });
     }
   }
 
@@ -129,17 +154,40 @@ export class UserProfileModalComponent implements OnInit, OnChanges, OnDestroy {
       sections.push({
         title: t('profile.sections.userInformation'),
         fields: [
-          { label: t('profile.fields.username'), value: this.user.userName || na, type: 'text' },
-          { label: t('profile.fields.email'), value: this.user.email || na, type: 'text' },
-          { label: t('profile.fields.phone'), value: this.user.phoneNumber || na, type: 'text' },
-          { 
-            label: t('profile.fields.role'), 
-            value: this.user.roles && this.user.roles.length > 0 ? this.user.roles[0] : t('profile.fields.defaultRole'), 
-            type: 'badge', 
-            badgeVariant: this.getRoleVariant() 
+          {
+            label: t('profile.fields.username'),
+            value: this.user.userName || na,
+            type: 'text',
           },
-          { label: t('profile.fields.accountCreated'), value: this.user.createdAt || null, type: 'date' },
-          { label: t('profile.fields.lastLogin'), value: this.user.lastLoginAt || null, type: 'date' },
+          {
+            label: t('profile.fields.email'),
+            value: this.user.email || na,
+            type: 'text',
+          },
+          {
+            label: t('profile.fields.phone'),
+            value: this.user.phoneNumber || na,
+            type: 'text',
+          },
+          {
+            label: t('profile.fields.role'),
+            value:
+              this.user.roles && this.user.roles.length > 0
+                ? this.user.roles[0]
+                : t('profile.fields.defaultRole'),
+            type: 'badge',
+            badgeVariant: this.getRoleVariant(),
+          },
+          {
+            label: t('profile.fields.accountCreated'),
+            value: this.user.createdAt || null,
+            type: 'date',
+          },
+          {
+            label: t('profile.fields.lastLogin'),
+            value: this.user.lastLoginAt || null,
+            type: 'date',
+          },
         ],
       });
     }
@@ -149,23 +197,53 @@ export class UserProfileModalComponent implements OnInit, OnChanges, OnDestroy {
       sections.push({
         title: t('profile.sections.basicInformation'),
         fields: [
-          { label: t('profile.fields.fullName'), value: this.getFullName(), type: 'text' },
-          { label: t('profile.fields.employeeNumber'), value: this.employee.employeeNumber || na, type: 'text' },
-          { label: t('profile.fields.position'), value: this.employee.position || na, type: 'text' },
-          { label: t('profile.fields.department'), value: this.employee.department || na, type: 'text' },
-          { label: t('profile.fields.manager'), value: this.employee.managerName || na, type: 'text' },
-          { label: t('profile.fields.hireDate'), value: this.employee.hireDate || null, type: 'date' },
-          { label: t('profile.fields.employmentType'), value: this.employee.employmentType || na, type: 'text' },
-          { 
-            label: t('profile.fields.status'), 
-            value: this.employee.status || na, 
-            type: 'badge', 
-            badgeVariant: this.getStatusVariant() 
+          {
+            label: t('profile.fields.fullName'),
+            value: this.getFullName(),
+            type: 'text',
           },
-          { 
-            label: t('profile.fields.workingHours'), 
-            value: this.employee.workingHoursPerWeek ? `${this.employee.workingHoursPerWeek} ${t('profile.fields.hours')}` : na, 
-            type: 'text' 
+          {
+            label: t('profile.fields.employeeNumber'),
+            value: this.employee.employeeNumber || na,
+            type: 'text',
+          },
+          {
+            label: t('profile.fields.position'),
+            value: this.employee.position || na,
+            type: 'text',
+          },
+          {
+            label: t('profile.fields.department'),
+            value: this.employee.department || na,
+            type: 'text',
+          },
+          {
+            label: t('profile.fields.manager'),
+            value: this.employee.managerName || na,
+            type: 'text',
+          },
+          {
+            label: t('profile.fields.hireDate'),
+            value: this.employee.hireDate || null,
+            type: 'date',
+          },
+          {
+            label: t('profile.fields.employmentType'),
+            value: this.employee.employmentType || na,
+            type: 'text',
+          },
+          {
+            label: t('profile.fields.status'),
+            value: this.employee.status || na,
+            type: 'badge',
+            badgeVariant: this.getStatusVariant(),
+          },
+          {
+            label: t('profile.fields.workingHours'),
+            value: this.employee.workingHoursPerWeek
+              ? `${this.employee.workingHoursPerWeek} ${t('profile.fields.hours')}`
+              : na,
+            type: 'text',
           },
         ],
       });
@@ -173,9 +251,21 @@ export class UserProfileModalComponent implements OnInit, OnChanges, OnDestroy {
       sections.push({
         title: t('profile.sections.contactInformation'),
         fields: [
-          { label: t('profile.fields.workEmail'), value: this.employee.email || na, type: 'text' },
-          { label: t('profile.fields.phone'), value: this.employee.phone || na, type: 'text' },
-          { label: t('profile.fields.address'), value: this.getFormattedAddress(), type: 'text' },
+          {
+            label: t('profile.fields.workEmail'),
+            value: this.employee.email || na,
+            type: 'text',
+          },
+          {
+            label: t('profile.fields.phone'),
+            value: this.employee.phone || na,
+            type: 'text',
+          },
+          {
+            label: t('profile.fields.address'),
+            value: this.getFormattedAddress(),
+            type: 'text',
+          },
         ],
       });
 
@@ -183,10 +273,13 @@ export class UserProfileModalComponent implements OnInit, OnChanges, OnDestroy {
         sections.push({
           title: t('profile.sections.compensation'),
           fields: [
-            { 
-              label: t('profile.fields.salary'), 
-              value: this.formatCurrency(this.employee.salary || 0, this.employee.salaryCurrency || 'USD'), 
-              type: 'text' 
+            {
+              label: t('profile.fields.salary'),
+              value: this.formatCurrency(
+                this.employee.salary || 0,
+                this.employee.salaryCurrency || 'USD'
+              ),
+              type: 'text',
             },
           ],
         });
@@ -196,9 +289,21 @@ export class UserProfileModalComponent implements OnInit, OnChanges, OnDestroy {
         sections.push({
           title: t('profile.sections.emergencyContact'),
           fields: [
-            { label: t('profile.fields.name'), value: this.employee.emergencyContact.name, type: 'text' },
-            { label: t('profile.fields.phone'), value: this.employee.emergencyContact.phone || na, type: 'text' },
-            { label: t('profile.fields.relation'), value: this.employee.emergencyContact.relation || na, type: 'text' },
+            {
+              label: t('profile.fields.name'),
+              value: this.employee.emergencyContact.name,
+              type: 'text',
+            },
+            {
+              label: t('profile.fields.phone'),
+              value: this.employee.emergencyContact.phone || na,
+              type: 'text',
+            },
+            {
+              label: t('profile.fields.relation'),
+              value: this.employee.emergencyContact.relation || na,
+              type: 'text',
+            },
           ],
         });
       }
@@ -207,7 +312,11 @@ export class UserProfileModalComponent implements OnInit, OnChanges, OnDestroy {
         sections.push({
           title: t('profile.sections.additionalInformation'),
           fields: [
-            { label: t('profile.fields.taxCode'), value: this.employee.taxCode, type: 'text' },
+            {
+              label: t('profile.fields.taxCode'),
+              value: this.employee.taxCode,
+              type: 'text',
+            },
           ],
         });
       }
@@ -223,11 +332,18 @@ export class UserProfileModalComponent implements OnInit, OnChanges, OnDestroy {
     if (!this.employee) {
       // Fallback to user name if employee is not available
       if (this.user) {
-        return `${this.user.firstName || ''} ${this.user.lastName || ''}`.trim() || this.user.userName || 'N/A';
+        return (
+          `${this.user.firstName || ''} ${this.user.lastName || ''}`.trim() ||
+          this.user.userName ||
+          'N/A'
+        );
       }
       return 'N/A';
     }
-    return `${this.employee.firstName || ''} ${this.employee.lastName || ''}`.trim() || 'N/A';
+    return (
+      `${this.employee.firstName || ''} ${this.employee.lastName || ''}`.trim() ||
+      'N/A'
+    );
   }
 
   /**
@@ -315,7 +431,11 @@ export class UserProfileModalComponent implements OnInit, OnChanges, OnDestroy {
    * Get user role text for display
    */
   getUserRole(): string {
-    if (this.user === null || this.user.roles === undefined || this.user.roles.length === 0) {
+    if (
+      this.user === null ||
+      this.user.roles === undefined ||
+      this.user.roles.length === 0
+    ) {
       return '';
     }
     return this.user.roles[0];
@@ -414,65 +534,71 @@ export class UserProfileModalComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     // Show confirmation dialog using DialogService
-    this.dialogService.confirm({
-      title: this.translationService.translate('profile.logout.confirmTitle'),
-      message: this.translationService.translate('profile.logout.confirmMessage'),
-      confirmText: this.translationService.translate('auth.logout'),
-      cancelText: this.translationService.translate('common.cancel'),
-      confirmVariant: 'danger',
-      cancelVariant: 'outline',
-      icon: 'logout',
-      size: 'medium',
-    }).pipe(
-      take(1)
-    ).subscribe({
-      next: (confirmed) => {
-        if (!confirmed) {
-          // User cancelled
-          return;
-        }
+    this.dialogService
+      .confirm({
+        title: this.translationService.translate('profile.logout.confirmTitle'),
+        message: this.translationService.translate(
+          'profile.logout.confirmMessage'
+        ),
+        confirmText: this.translationService.translate('auth.logout'),
+        cancelText: this.translationService.translate('common.cancel'),
+        confirmVariant: 'danger',
+        cancelVariant: 'outline',
+        icon: 'logout',
+        size: 'medium',
+      })
+      .pipe(take(1))
+      .subscribe({
+        next: confirmed => {
+          if (!confirmed) {
+            // User cancelled
+            return;
+          }
 
-        // User confirmed, proceed with logout
-        this.isLoggingOut = true;
-        this.logoutLoading.set(true);
+          // User confirmed, proceed with logout
+          this.isLoggingOut = true;
+          this.logoutLoading.set(true);
 
-        // Get refresh token
-        const refreshToken = this.tokenService.getRefreshToken();
+          // Get refresh token
+          const refreshToken = this.tokenService.getRefreshToken();
 
-        if (refreshToken) {
-          // Call backend logout API
-          this.authService.logout({ refreshToken }).pipe(
-            catchError((error) => {
-              console.error('Logout API error:', error);
-              // Return error to be handled in error callback
-              return of(null);
-            })
-          ).subscribe({
-            next: () => {
-              // Only call performLocalLogout if not already called
-              if (this.isLoggingOut) {
-                console.log('Logout successful');
-                this.performLocalLogout();
-              }
-            },
-            error: (error) => {
-              console.error('Logout error:', error);
-              // Only call performLocalLogout if not already called
-              if (this.isLoggingOut) {
-                this.performLocalLogout();
-              }
-            }
-          });
-        } else {
-          // No refresh token, perform local logout only
-          console.log('No refresh token found, performing local logout');
-          this.performLocalLogout();
-        }
-      },
-      error: (error) => {
-        console.error('Dialog error:', error);
-      }
-    });
+          if (refreshToken) {
+            // Call backend logout API
+            this.authService
+              .logout({ refreshToken })
+              .pipe(
+                catchError(error => {
+                  console.error('Logout API error:', error);
+                  // Return error to be handled in error callback
+                  return of(null);
+                })
+              )
+              .subscribe({
+                next: () => {
+                  // Only call performLocalLogout if not already called
+                  if (this.isLoggingOut) {
+                    console.log('Logout successful');
+                    this.performLocalLogout();
+                  }
+                },
+                error: error => {
+                  console.error('Logout error:', error);
+                  // Only call performLocalLogout if not already called
+                  if (this.isLoggingOut) {
+                    this.performLocalLogout();
+                  }
+                },
+              });
+          } else {
+            // No refresh token, perform local logout only
+            console.log('No refresh token found, performing local logout');
+            this.performLocalLogout();
+          }
+        },
+        error: error => {
+          console.error('Dialog error:', error);
+        },
+      });
   }
 
   /**
@@ -502,17 +628,20 @@ export class UserProfileModalComponent implements OnInit, OnChanges, OnDestroy {
     this.isLoggingOut = false;
 
     // Redirect to login page
-    this.router.navigate(['/login']).then((success) => {
-      if (success) {
-        console.log('Redirected to login page');
-      } else {
-        console.error('Failed to redirect to login page');
-      }
-      this.logoutLoading.set(false);
-    }).catch((error) => {
-      console.error('Navigation error:', error);
-      this.logoutLoading.set(false);
-    });
+    this.router
+      .navigate(['/login'])
+      .then(success => {
+        if (success) {
+          console.log('Redirected to login page');
+        } else {
+          console.error('Failed to redirect to login page');
+        }
+        this.logoutLoading.set(false);
+      })
+      .catch(error => {
+        console.error('Navigation error:', error);
+        this.logoutLoading.set(false);
+      });
   }
 
   ngOnDestroy(): void {
@@ -520,4 +649,3 @@ export class UserProfileModalComponent implements OnInit, OnChanges, OnDestroy {
     this.destroy$.complete();
   }
 }
-

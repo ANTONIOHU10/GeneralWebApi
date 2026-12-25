@@ -1,5 +1,17 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/departments/department-detail/department-detail.component.ts
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, inject, signal, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnInit,
+  OnChanges,
+  OnDestroy,
+  SimpleChanges,
+  inject,
+  signal,
+  ChangeDetectorRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Department } from 'app/contracts/departments/department.model';
 import {
@@ -10,9 +22,20 @@ import {
 } from '../../../Shared/components/base';
 import { TranslationService } from '@core/services/translation.service';
 import { DepartmentFacade } from '@store/department/department.facade';
-import { DialogService, OperationNotificationService } from '../../../Shared/services';
+import {
+  DialogService,
+  OperationNotificationService,
+} from '../../../Shared/services';
 import { Observable, combineLatest, Subject } from 'rxjs';
-import { filter, first, pairwise, debounceTime, startWith, distinctUntilChanged, takeUntil } from 'rxjs/operators';
+import {
+  filter,
+  first,
+  pairwise,
+  debounceTime,
+  startWith,
+  distinctUntilChanged,
+  takeUntil,
+} from 'rxjs/operators';
 
 /**
  * DepartmentDetailComponent - Modal component for displaying detailed department information
@@ -20,11 +43,7 @@ import { filter, first, pairwise, debounceTime, startWith, distinctUntilChanged,
 @Component({
   selector: 'app-department-detail',
   standalone: true,
-  imports: [
-    CommonModule,
-    BaseModalComponent,
-    BaseFormComponent,
-  ],
+  imports: [CommonModule, BaseModalComponent, BaseFormComponent],
   templateUrl: './department-detail.component.html',
   styleUrls: ['./department-detail.component.scss'],
 })
@@ -129,20 +148,25 @@ export class DepartmentDetailComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnInit(): void {
     // Wait for translations to load before initializing form config
-    this.translationService.getTranslationsLoaded$().pipe(
-      distinctUntilChanged(),
-      filter(loaded => loaded),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
-      this.initializeFormConfig();
-      // Initialize form config for current mode (edit/view)
-      this.updateFormConfigForMode();
-    });
+    this.translationService
+      .getTranslationsLoaded$()
+      .pipe(
+        distinctUntilChanged(),
+        filter(loaded => loaded),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.initializeFormConfig();
+        // Initialize form config for current mode (edit/view)
+        this.updateFormConfigForMode();
+      });
 
     // Subscribe to operation progress to update loading state
     // Simplified: Direct subscription without effect wrapper
     this.departmentFacade.operationInProgress$.subscribe(operationState => {
-      this.loading.set(operationState.loading && operationState.operation === 'update');
+      this.loading.set(
+        operationState.loading && operationState.operation === 'update'
+      );
     });
 
     // Listen for successful update operation completion
@@ -150,24 +174,26 @@ export class DepartmentDetailComponent implements OnInit, OnChanges, OnDestroy {
       this.departmentFacade.operationInProgress$.pipe(
         startWith({ loading: false, operation: null })
       ),
-      this.departmentFacade.error$.pipe(
-        startWith(null)
+      this.departmentFacade.error$.pipe(startWith(null)),
+    ])
+      .pipe(
+        pairwise(),
+        filter(([prev, curr]) => {
+          const wasUpdating =
+            prev[0].loading === true && prev[0].operation === 'update';
+          const isCompleted =
+            curr[0].loading === false && curr[0].operation === null;
+          const hasNoError = curr[1] === null;
+          return wasUpdating && isCompleted && hasNoError;
+        }),
+        debounceTime(150)
       )
-    ]).pipe(
-      pairwise(),
-      filter(([prev, curr]) => {
-        const wasUpdating = prev[0].loading === true && prev[0].operation === 'update';
-        const isCompleted = curr[0].loading === false && curr[0].operation === null;
-        const hasNoError = curr[1] === null;
-        return wasUpdating && isCompleted && hasNoError;
-      }),
-      debounceTime(150)
-    ).subscribe(() => {
-      if (this.department) {
-        this.departmentUpdated.emit(this.department);
-        this.onClose();
-      }
-    });
+      .subscribe(() => {
+        if (this.department) {
+          this.departmentUpdated.emit(this.department);
+          this.onClose();
+        }
+      });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -181,7 +207,6 @@ export class DepartmentDetailComponent implements OnInit, OnChanges, OnDestroy {
       }, 0);
     }
   }
-
 
   onClose(): void {
     this.closeEvent.emit();
@@ -206,15 +231,19 @@ export class DepartmentDetailComponent implements OnInit, OnChanges, OnDestroy {
    */
   private initializeFormConfig(): void {
     const t = (key: string) => this.translationService.translate(key);
-    
+
     // Get section title
-    const departmentInfoSection = t('departments.detail.sections.departmentInformation');
+    const departmentInfoSection = t(
+      'departments.detail.sections.departmentInformation'
+    );
 
     this.formConfig = {
       sections: [
         {
           title: departmentInfoSection,
-          description: t('departments.detail.sections.departmentInformationDescription'),
+          description: t(
+            'departments.detail.sections.departmentInformationDescription'
+          ),
           order: 0,
         },
       ],
@@ -261,7 +290,9 @@ export class DepartmentDetailComponent implements OnInit, OnChanges, OnDestroy {
           key: 'parentDepartmentId',
           type: 'select',
           label: t('departments.detail.fields.parentDepartment'),
-          placeholder: t('departments.detail.fields.parentDepartmentPlaceholder'),
+          placeholder: t(
+            'departments.detail.fields.parentDepartmentPlaceholder'
+          ),
           section: departmentInfoSection,
           order: 3,
           colSpan: 2,
@@ -316,33 +347,41 @@ export class DepartmentDetailComponent implements OnInit, OnChanges, OnDestroy {
       ...this.formConfig,
       fields: updatedFields,
       showButtons: isReadOnly ? false : true,
-      buttons: isReadOnly ? [
-        {
-          label: this.translationService.translate('departments.detail.buttons.close'),
-          type: 'reset',
-          variant: 'secondary',
-          icon: 'close',
-        },
-      ] : undefined,
+      buttons: isReadOnly
+        ? [
+            {
+              label: this.translationService.translate(
+                'departments.detail.buttons.close'
+              ),
+              type: 'reset',
+              variant: 'secondary',
+              icon: 'close',
+            },
+          ]
+        : undefined,
     };
   }
 
   private loadParentDepartmentOptions(): void {
-    this.departmentFacade.departments$.pipe(
-      first() // Simplified - only take first emission
-    ).subscribe(departments => {
-      const parentOptions: SelectOption[] = departments
-        .filter(dept => dept.id !== this.department?.id)
-        .map(dept => ({
-          value: parseInt(dept.id),
-          label: `${dept.name} (${dept.code})`
-        }));
+    this.departmentFacade.departments$
+      .pipe(
+        first() // Simplified - only take first emission
+      )
+      .subscribe(departments => {
+        const parentOptions: SelectOption[] = departments
+          .filter(dept => dept.id !== this.department?.id)
+          .map(dept => ({
+            value: parseInt(dept.id),
+            label: `${dept.name} (${dept.code})`,
+          }));
 
-      const parentField = this.formConfig.fields.find(f => f.key === 'parentDepartmentId');
-      if (parentField) {
-        parentField.options = parentOptions;
-      }
-    });
+        const parentField = this.formConfig.fields.find(
+          f => f.key === 'parentDepartmentId'
+        );
+        if (parentField) {
+          parentField.options = parentOptions;
+        }
+      });
   }
 
   onFormSubmit(data: Record<string, unknown>): void {
@@ -351,35 +390,49 @@ export class DepartmentDetailComponent implements OnInit, OnChanges, OnDestroy {
     const departmentName = (data['name'] as string)?.trim() || '';
 
     const confirm$: Observable<boolean> = this.dialogService.confirm({
-      title: this.translationService.translate('departments.detail.confirm.title'),
-      message: this.translationService.translate('departments.detail.confirm.message', { name: departmentName }),
-      confirmText: this.translationService.translate('departments.detail.confirm.confirmText'),
-      cancelText: this.translationService.translate('departments.detail.confirm.cancelText'),
+      title: this.translationService.translate(
+        'departments.detail.confirm.title'
+      ),
+      message: this.translationService.translate(
+        'departments.detail.confirm.message',
+        { name: departmentName }
+      ),
+      confirmText: this.translationService.translate(
+        'departments.detail.confirm.confirmText'
+      ),
+      cancelText: this.translationService.translate(
+        'departments.detail.confirm.cancelText'
+      ),
       confirmVariant: 'primary',
       icon: 'save',
     });
 
-    confirm$.pipe(
-      first(), // Simplified - only take first emission
-      filter((confirmed: boolean) => confirmed)
-    ).subscribe(() => {
-      this.operationNotification.trackOperation({
-        type: 'update',
-        employeeName: departmentName,
+    confirm$
+      .pipe(
+        first(), // Simplified - only take first emission
+        filter((confirmed: boolean) => confirmed)
+      )
+      .subscribe(() => {
+        this.operationNotification.trackOperation({
+          type: 'update',
+          employeeName: departmentName,
+        });
+
+        const updateData: Partial<Department> = {
+          name: (data['name'] as string)?.trim() || '',
+          code: (data['code'] as string)?.trim() || '',
+          description: (data['description'] as string)?.trim() || '',
+          level: (data['level'] as number) || 1,
+          parentDepartmentId: (data['parentDepartmentId'] as number) || null,
+        };
+
+        if (this.department) {
+          this.departmentFacade.updateDepartment(
+            this.department.id,
+            updateData
+          );
+        }
       });
-
-      const updateData: Partial<Department> = {
-        name: (data['name'] as string)?.trim() || '',
-        code: (data['code'] as string)?.trim() || '',
-        description: (data['description'] as string)?.trim() || '',
-        level: (data['level'] as number) || 1,
-        parentDepartmentId: (data['parentDepartmentId'] as number) || null,
-      };
-
-      if (this.department) {
-        this.departmentFacade.updateDepartment(this.department.id, updateData);
-      }
-    });
   }
 
   onFormCancel(): void {
@@ -391,4 +444,3 @@ export class DepartmentDetailComponent implements OnInit, OnChanges, OnDestroy {
     this.destroy$.complete();
   }
 }
-

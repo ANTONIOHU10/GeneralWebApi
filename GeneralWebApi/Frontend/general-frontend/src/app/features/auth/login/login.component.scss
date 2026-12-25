@@ -28,7 +28,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 
+  box-shadow:
     0 4px 12px rgba(0, 0, 0, 0.1),
     0 0 0 1px var(--border-primary);
   transition: all $duration-300 $ease-in-out;
@@ -44,7 +44,7 @@
     background: var(--color-primary-600);
     border-color: var(--color-primary-600);
     color: var(--text-primary);
-    box-shadow: 
+    box-shadow:
       0 6px 16px rgba(0, 0, 0, 0.15),
       0 0 0 1px var(--color-primary-600);
     transform: scale(1.05);
@@ -82,7 +82,7 @@
     background: var(--bg-surface);
     border-color: var(--border-primary);
     color: var(--text-primary);
-    box-shadow: 
+    box-shadow:
       0 4px 12px rgba(0, 0, 0, 0.3),
       0 0 0 1px var(--border-primary);
 
@@ -94,7 +94,7 @@
       background: var(--color-primary-500);
       border-color: var(--color-primary-500);
       color: var(--text-primary);
-      box-shadow: 
+      box-shadow:
         0 6px 16px rgba(0, 0, 0, 0.4),
         0 0 0 1px var(--color-primary-500);
 
@@ -124,9 +124,17 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background-image: 
-      radial-gradient(circle at 20% 50%, rgba(33, 150, 243, 0.04) 0%, transparent 50%),
-      radial-gradient(circle at 80% 80%, rgba(30, 136, 229, 0.04) 0%, transparent 50%);
+    background-image:
+      radial-gradient(
+        circle at 20% 50%,
+        rgba(33, 150, 243, 0.04) 0%,
+        transparent 50%
+      ),
+      radial-gradient(
+        circle at 80% 80%,
+        rgba(30, 136, 229, 0.04) 0%,
+        transparent 50%
+      );
     pointer-events: none;
     opacity: 1;
   }
@@ -134,11 +142,19 @@
   // Dark theme - when container itself has dark-theme class
   &.dark-theme {
     background: var(--bg-primary) !important;
-    
+
     &::before {
-      background-image: 
-        radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.06) 0%, transparent 50%),
-        radial-gradient(circle at 80% 80%, rgba(37, 99, 235, 0.06) 0%, transparent 50%);
+      background-image:
+        radial-gradient(
+          circle at 20% 50%,
+          rgba(59, 130, 246, 0.06) 0%,
+          transparent 50%
+        ),
+        radial-gradient(
+          circle at 80% 80%,
+          rgba(37, 99, 235, 0.06) 0%,
+          transparent 50%
+        );
       opacity: 0.8;
     }
   }
@@ -148,11 +164,19 @@
 .dark-theme .login-container,
 body.dark-theme .login-container {
   background: var(--bg-primary) !important;
-  
+
   &::before {
-    background-image: 
-      radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.06) 0%, transparent 50%),
-      radial-gradient(circle at 80% 80%, rgba(37, 99, 235, 0.06) 0%, transparent 50%);
+    background-image:
+      radial-gradient(
+        circle at 20% 50%,
+        rgba(59, 130, 246, 0.06) 0%,
+        transparent 50%
+      ),
+      radial-gradient(
+        circle at 80% 80%,
+        rgba(37, 99, 235, 0.06) 0%,
+        transparent 50%
+      );
     opacity: 0.8;
   }
 }
@@ -166,7 +190,7 @@ body.dark-theme .login-container {
   max-height: 100vh;
   background: var(--bg-surface);
   border-radius: 0;
-  box-shadow: 
+  box-shadow:
     0 25px 50px -12px rgba(0, 0, 0, 0.1),
     0 0 0 1px var(--border-primary);
   overflow: hidden;
@@ -186,8 +210,7 @@ body.dark-theme .login-container {
 // Dark theme content - unified dark background, no white borders
 .dark-theme .login-content {
   background: var(--bg-surface);
-  box-shadow: 
-    0 25px 50px -12px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
   border: none;
 }
 
@@ -241,11 +264,19 @@ body.dark-theme .login-container {
 
   // Dark decorative elements
   &::before {
-    background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
+    background: radial-gradient(
+      circle,
+      rgba(59, 130, 246, 0.15) 0%,
+      transparent 70%
+    );
   }
 
   &::after {
-    background: radial-gradient(circle, rgba(37, 99, 235, 0.12) 0%, transparent 70%);
+    background: radial-gradient(
+      circle,
+      rgba(37, 99, 235, 0.12) 0%,
+      transparent 70%
+    );
   }
 }
 
@@ -413,7 +444,11 @@ body.dark-theme .login-container {
   width: 100%;
 
   h2 {
-    @include heading-style($font-size-3xl, $font-weight-bold, var(--text-primary));
+    @include heading-style(
+      $font-size-3xl,
+      $font-weight-bold,
+      var(--text-primary)
+    );
     margin-bottom: $spacing-2;
     letter-spacing: -0.5px;
     color: var(--text-primary);
@@ -514,7 +549,6 @@ body.dark-theme .login-container {
   }
 }
 
-
 // Additional dark theme overrides - unified dark colors
 .dark-theme {
   // Ensure all colors are unified in dark mode - no white elements
@@ -554,7 +588,6 @@ body.dark-theme .login-container {
     font-size: $font-size-3xl;
   }
 }
-
 
 // Print Styles
 @media print {

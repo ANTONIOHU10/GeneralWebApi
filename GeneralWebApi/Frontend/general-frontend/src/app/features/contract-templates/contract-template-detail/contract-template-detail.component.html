@@ -1,7 +1,11 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/contract-templates/contract-template-detail/contract-template-detail.component.html -->
 <app-base-detail
   [isOpen]="isOpen"
-  [title]="mode === 'edit' ? ('contractTemplates.detail.title.edit' | translate) : ('contractTemplates.detail.title.view' | translate)"
+  [title]="
+    mode === 'edit'
+      ? ('contractTemplates.detail.title.edit' | translate)
+      : ('contractTemplates.detail.title.view' | translate)
+  "
   [mode]="mode"
   [sections]="sections()"
   [editFormTemplate]="editFormTemplate"
@@ -22,12 +26,16 @@
 
   <!-- Variables Template -->
   <ng-template #variablesTemplate>
-    <div class="json-content json-content-small">{{ template?.variables || '' }}</div>
+    <div class="json-content json-content-small">
+      {{ template?.variables || '' }}
+    </div>
   </ng-template>
 
   <!-- Legal Requirements Template -->
   <ng-template #legalTemplate>
-    <div class="json-content json-content-no-limit">{{ template?.legalRequirements || '' }}</div>
+    <div class="json-content json-content-no-limit">
+      {{ template?.legalRequirements || '' }}
+    </div>
   </ng-template>
 
   <!-- Edit Form Template -->

@@ -18,7 +18,9 @@
 
   <!-- Empty state -->
   <app-base-empty
-    *ngIf="!state.loading && !state.error && (!state.data || state.data.length === 0)"
+    *ngIf="
+      !state.loading && !state.error && (!state.data || state.data.length === 0)
+    "
     [title]="emptyTitle"
     [description]="emptyDescription"
     [config]="defaultEmptyConfig"
@@ -26,8 +28,11 @@
   ></app-base-empty>
 
   <!-- Success content -->
-  <ng-container *ngIf="!state.loading && !state.error && state.data && state.data.length > 0">
+  <ng-container
+    *ngIf="
+      !state.loading && !state.error && state.data && state.data.length > 0
+    "
+  >
     <ng-content></ng-content>
   </ng-container>
 </ng-container>
-

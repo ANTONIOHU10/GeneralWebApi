@@ -51,10 +51,18 @@
     }
   }
 
-  &.small { width: 300px; }
-  &.medium { width: 450px; }
-  &.large { width: 600px; }
-  &.full { width: 100%; }
+  &.small {
+    width: 300px;
+  }
+  &.medium {
+    width: 450px;
+  }
+  &.large {
+    width: 600px;
+  }
+  &.full {
+    width: 100%;
+  }
 }
 
 .drawer-header {
@@ -107,7 +115,9 @@
   flex: 1;
   overflow-y: auto;
 
-  &.no-padding { padding: 0; }
+  &.no-padding {
+    padding: 0;
+  }
 }
 
 .drawer-footer {
@@ -128,4 +138,3 @@
     width: 100%;
   }
 }
-

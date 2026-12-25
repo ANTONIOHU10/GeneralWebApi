@@ -11,7 +11,7 @@ import {
 
 /**
  * ContractCardComponent - Display component for contract information
- * 
+ *
  * This is a presentational component that:
  * - Displays contract information in a card format
  * - Emits events for user actions (edit, delete, view)
@@ -68,11 +68,11 @@ export class ContractCardComponent {
 
   getContractTypeLabel(type: string): string {
     const typeMap: Record<string, string> = {
-      'Indefinite': 'Indefinite',
-      'Fixed': 'Fixed Term',
-      'PartTime': 'Part Time',
-      'Temporary': 'Temporary',
-      'Internship': 'Internship',
+      Indefinite: 'Indefinite',
+      Fixed: 'Fixed Term',
+      PartTime: 'Part Time',
+      Temporary: 'Temporary',
+      Internship: 'Internship',
     };
     return typeMap[type] || type;
   }
@@ -94,4 +94,3 @@ export class ContractCardComponent {
     }).format(amount);
   }
 }
-

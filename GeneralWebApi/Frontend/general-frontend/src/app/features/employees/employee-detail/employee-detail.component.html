@@ -10,7 +10,7 @@
     keyboard: true,
     animation: true,
     centered: true,
-    scrollable: true
+    scrollable: true,
   }"
   (closeEvent)="onClose()"
   (backdropClick)="onBackdropClick()"
@@ -20,13 +20,13 @@
     <div class="employee-detail-header">
       <div class="avatar-section">
         <div class="avatar-wrapper">
-      <app-base-avatar
+          <app-base-avatar
             [src]="avatarPreview() || employee.avatar || ''"
-        [fallbackText]="getInitials()"
-        [alt]="getFullName()"
-        size="large"
-        shape="circle"
-      ></app-base-avatar>
+            [fallbackText]="getInitials()"
+            [alt]="getFullName()"
+            size="large"
+            shape="circle"
+          ></app-base-avatar>
           @if (mode === 'edit') {
             <div class="avatar-overlay">
               <input
@@ -37,7 +37,11 @@
                 class="avatar-input"
                 [disabled]="avatarUploading()"
               />
-              <label for="avatar-upload" class="avatar-upload-button" [class.uploading]="avatarUploading()">
+              <label
+                for="avatar-upload"
+                class="avatar-upload-button"
+                [class.uploading]="avatarUploading()"
+              >
                 @if (avatarUploading()) {
                   <span class="material-icons">hourglass_empty</span>
                 } @else {
@@ -68,7 +72,8 @@
             size="small"
           ></app-base-badge>
           <span class="employee-id" *ngIf="employee.employeeNumber">
-            {{ 'employees.detail.id' | translate }}: {{ employee.employeeNumber }}
+            {{ 'employees.detail.id' | translate }}:
+            {{ employee.employeeNumber }}
           </span>
         </div>
         <div class="employee-actions">
@@ -110,7 +115,7 @@
       keyboard: true,
       animation: true,
       centered: true,
-      scrollable: true
+      scrollable: true,
     }"
     (closeEvent)="onCloseHierarchyModal()"
   >
@@ -120,4 +125,3 @@
     ></app-employee-hierarchy>
   </app-base-modal>
 }
-

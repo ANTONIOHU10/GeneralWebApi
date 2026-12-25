@@ -22,7 +22,9 @@
         >
           <!-- Custom Content -->
           <ng-container *ngIf="section.customContent">
-            <ng-container *ngTemplateOutlet="section.customContent"></ng-container>
+            <ng-container
+              *ngTemplateOutlet="section.customContent"
+            ></ng-container>
           </ng-container>
 
           <!-- Default Fields -->
@@ -30,7 +32,10 @@
             <div class="info-grid">
               <div class="info-item" *ngFor="let field of section.fields">
                 <div class="info-label">{{ field.label }}</div>
-                <div class="info-value" *ngIf="field.type !== 'badge' && field.type !== 'custom'">
+                <div
+                  class="info-value"
+                  *ngIf="field.type !== 'badge' && field.type !== 'custom'"
+                >
                   {{ getFieldValue(field) }}
                 </div>
                 <app-base-badge
@@ -39,8 +44,15 @@
                   [variant]="getBadgeVariant(field)"
                   size="small"
                 ></app-base-badge>
-                <ng-container *ngIf="field.type === 'custom' && field.customTemplate">
-                  <ng-container *ngTemplateOutlet="field.customTemplate; context: { $implicit: field }"></ng-container>
+                <ng-container
+                  *ngIf="field.type === 'custom' && field.customTemplate"
+                >
+                  <ng-container
+                    *ngTemplateOutlet="
+                      field.customTemplate;
+                      context: { $implicit: field }
+                    "
+                  ></ng-container>
                 </ng-container>
               </div>
             </div>
@@ -61,4 +73,3 @@
     <ng-container *ngTemplateOutlet="editFormTemplate"></ng-container>
   </div>
 </app-base-modal>
-

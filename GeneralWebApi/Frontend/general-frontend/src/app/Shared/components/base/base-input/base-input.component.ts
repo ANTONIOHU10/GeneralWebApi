@@ -63,7 +63,7 @@ export class BaseInputComponent implements ControlValueAccessor {
 
   value = '';
   showPassword = false; // Track password visibility state
-  
+
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   private onChange = (_value: string) => {
     // ControlValueAccessor implementation
@@ -99,7 +99,11 @@ export class BaseInputComponent implements ControlValueAccessor {
     const classes = [
       'base-input',
       this.prefixIcon ? 'with-prefix' : '',
-      this.suffixIcon || (this.clearable && !this.isPasswordType) || this.isPasswordType ? 'with-suffix' : '',
+      this.suffixIcon ||
+      (this.clearable && !this.isPasswordType) ||
+      this.isPasswordType
+        ? 'with-suffix'
+        : '',
     ].filter(Boolean);
 
     return classes.join(' ');
@@ -123,7 +127,7 @@ export class BaseInputComponent implements ControlValueAccessor {
 
   get autocompleteValue(): string {
     if (this.autocomplete) return this.autocomplete;
-    
+
     // Default autocomplete based on type
     switch (this.type) {
       case 'password':

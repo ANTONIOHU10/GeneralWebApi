@@ -22,7 +22,15 @@ export interface DropdownItem {
   children?: DropdownItem[];
 }
 
-export type DropdownPlacement = 'bottom' | 'top' | 'left' | 'right' | 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end';
+export type DropdownPlacement =
+  | 'bottom'
+  | 'top'
+  | 'left'
+  | 'right'
+  | 'bottom-start'
+  | 'bottom-end'
+  | 'top-start'
+  | 'top-end';
 export type DropdownTrigger = 'click' | 'hover' | 'manual';
 
 @Component({

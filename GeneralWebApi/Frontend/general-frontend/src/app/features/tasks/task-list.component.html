@@ -10,10 +10,16 @@
   <div slot="actions" class="header-actions">
     <app-base-button
       [icon]="showCreateForm() ? 'close' : 'add'"
-      [text]="showCreateForm() ? ('common.cancel' | translate) : ('tasks.newTask' | translate)"
+      [text]="
+        showCreateForm()
+          ? ('common.cancel' | translate)
+          : ('tasks.newTask' | translate)
+      "
       variant="primary"
       size="small"
-      (buttonClick)="showCreateForm() ? onCancelEdit() : showCreateForm.set(true)"
+      (buttonClick)="
+        showCreateForm() ? onCancelEdit() : showCreateForm.set(true)
+      "
     ></app-base-button>
   </div>
 
@@ -29,75 +35,97 @@
   ></app-base-filter-container>
 
   <!-- Create/Edit Form - Simplified -->
-    <app-base-card
-      *ngIf="showCreateForm()"
-      [title]="editingTask ? ('tasks.editTask' | translate) : ('tasks.createNewTask' | translate)"
-      variant="elevated"
-      class="task-form-card"
-    >
-      <div class="task-form">
-        <div class="form-row">
-          <app-base-input
-            [label]="'tasks.titleLabel' | translate"
-            [(ngModel)]="taskForm.title"
-            [placeholder]="'tasks.titlePlaceholder' | translate"
-            [required]="true"
-            inputId="task-title"
-          ></app-base-input>
-        </div>
+  <app-base-card
+    *ngIf="showCreateForm()"
+    [title]="
+      editingTask
+        ? ('tasks.editTask' | translate)
+        : ('tasks.createNewTask' | translate)
+    "
+    variant="elevated"
+    class="task-form-card"
+  >
+    <div class="task-form">
+      <div class="form-row">
+        <app-base-input
+          [label]="'tasks.titleLabel' | translate"
+          [(ngModel)]="taskForm.title"
+          [placeholder]="'tasks.titlePlaceholder' | translate"
+          [required]="true"
+          inputId="task-title"
+        ></app-base-input>
+      </div>
 
-        <div class="form-row">
-          <div class="form-group">
-            <label for="task-description">{{ 'tasks.descriptionLabel' | translate }}</label>
-            <textarea
-              id="task-description"
-              [(ngModel)]="taskForm.description"
-              [placeholder]="'tasks.descriptionPlaceholder' | translate"
-              class="form-control textarea"
-              rows="3"
-            ></textarea>
-          </div>
-        </div>
-
-        <div class="form-row form-row-2">
-          <div class="form-group">
-            <label for="task-status">{{ 'tasks.status' | translate }}</label>
-            <select id="task-status" [(ngModel)]="taskForm.status">
-              <option value="Pending">{{ 'tasks.statusPending' | translate }}</option>
-              <option value="InProgress">{{ 'tasks.statusInProgress' | translate }}</option>
-              <option value="Completed">{{ 'tasks.statusCompleted' | translate }}</option>
-              <option value="Cancelled">{{ 'tasks.statusCancelled' | translate }}</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="task-priority">{{ 'tasks.priority' | translate }}</label>
-            <select id="task-priority" [(ngModel)]="taskForm.priority">
-              <option value="Low">{{ 'tasks.priorityLow' | translate }}</option>
-              <option value="Medium">{{ 'tasks.priorityMedium' | translate }}</option>
-              <option value="High">{{ 'tasks.priorityHigh' | translate }}</option>
-              <option value="Urgent">{{ 'tasks.priorityUrgent' | translate }}</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-actions">
-          <app-base-button
-            [text]="editingTask ? ('tasks.updateTask' | translate) : ('tasks.createTask' | translate)"
-            [icon]="editingTask ? 'save' : 'add'"
-            variant="primary"
-            (buttonClick)="editingTask ? onSaveTask() : onCreateTask()"
-            [disabled]="(loading$ | async) ?? false"
-          ></app-base-button>
-          <app-base-button
-            [text]="'common.cancel' | translate"
-            icon="close"
-            variant="outline"
-            (buttonClick)="onCancelEdit()"
-          ></app-base-button>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="task-description">{{
+            'tasks.descriptionLabel' | translate
+          }}</label>
+          <textarea
+            id="task-description"
+            [(ngModel)]="taskForm.description"
+            [placeholder]="'tasks.descriptionPlaceholder' | translate"
+            class="form-control textarea"
+            rows="3"
+          ></textarea>
         </div>
       </div>
-    </app-base-card>
+
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label for="task-status">{{ 'tasks.status' | translate }}</label>
+          <select id="task-status" [(ngModel)]="taskForm.status">
+            <option value="Pending">
+              {{ 'tasks.statusPending' | translate }}
+            </option>
+            <option value="InProgress">
+              {{ 'tasks.statusInProgress' | translate }}
+            </option>
+            <option value="Completed">
+              {{ 'tasks.statusCompleted' | translate }}
+            </option>
+            <option value="Cancelled">
+              {{ 'tasks.statusCancelled' | translate }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="task-priority">{{ 'tasks.priority' | translate }}</label>
+          <select id="task-priority" [(ngModel)]="taskForm.priority">
+            <option value="Low">{{ 'tasks.priorityLow' | translate }}</option>
+            <option value="Medium">
+              {{ 'tasks.priorityMedium' | translate }}
+            </option>
+            <option value="High">{{ 'tasks.priorityHigh' | translate }}</option>
+            <option value="Urgent">
+              {{ 'tasks.priorityUrgent' | translate }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <app-base-button
+          [text]="
+            editingTask
+              ? ('tasks.updateTask' | translate)
+              : ('tasks.createTask' | translate)
+          "
+          [icon]="editingTask ? 'save' : 'add'"
+          variant="primary"
+          (buttonClick)="editingTask ? onSaveTask() : onCreateTask()"
+          [disabled]="(loading$ | async) ?? false"
+        ></app-base-button>
+        <app-base-button
+          [text]="'common.cancel' | translate"
+          icon="close"
+          variant="outline"
+          (buttonClick)="onCancelEdit()"
+        ></app-base-button>
+      </div>
+    </div>
+  </app-base-card>
 
   <!-- Task List - wrapped in card for clear separation -->
   <app-base-card variant="flat" class="task-list-card">
@@ -174,4 +202,3 @@
     </app-base-async-state>
   </app-base-card>
 </app-base-private-page-container>
-

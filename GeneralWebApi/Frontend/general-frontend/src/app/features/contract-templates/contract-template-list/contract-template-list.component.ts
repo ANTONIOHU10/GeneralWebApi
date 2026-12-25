@@ -1,8 +1,21 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/contract-templates/contract-template-list/contract-template-list.component.ts
-import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  inject,
+  signal,
+  computed,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BehaviorSubject, Subject, of } from 'rxjs';
-import { first, catchError, filter, distinctUntilChanged, takeUntil } from 'rxjs/operators';
+import {
+  first,
+  catchError,
+  filter,
+  distinctUntilChanged,
+  takeUntil,
+} from 'rxjs/operators';
 import {
   BasePrivatePageContainerComponent,
   BaseAsyncStateComponent,
@@ -67,7 +80,12 @@ export class ContractTemplateListComponent implements OnInit, OnDestroy {
   isDetailModalOpen = false;
   detailMode: 'edit' | 'view' = 'view';
 
-  filterOptions: ('all' | 'active' | 'inactive' | 'default')[] = ['all', 'active', 'inactive', 'default'];
+  filterOptions: ('all' | 'active' | 'inactive' | 'default')[] = [
+    'all',
+    'active',
+    'inactive',
+    'default',
+  ];
   tabs: TabItem[] = [];
   tableColumns: TableColumn[] = [];
   tableActions: TableAction[] = [];
@@ -80,7 +98,9 @@ export class ContractTemplateListComponent implements OnInit, OnDestroy {
    * Get translated filter label
    */
   getFilterLabel(filter: string): string {
-    return this.translationService.translate(`contractTemplates.filterOptions.${filter}`);
+    return this.translationService.translate(
+      `contractTemplates.filterOptions.${filter}`
+    );
   }
 
   /**
@@ -88,8 +108,16 @@ export class ContractTemplateListComponent implements OnInit, OnDestroy {
    */
   private initializeTabs(): void {
     this.tabs = [
-      { id: 'list', label: this.translationService.translate('contractTemplates.tabs.list'), icon: 'list' },
-      { id: 'add', label: this.translationService.translate('contractTemplates.tabs.add'), icon: 'add' },
+      {
+        id: 'list',
+        label: this.translationService.translate('contractTemplates.tabs.list'),
+        icon: 'list',
+      },
+      {
+        id: 'add',
+        label: this.translationService.translate('contractTemplates.tabs.add'),
+        icon: 'add',
+      },
     ];
   }
 
@@ -98,19 +126,93 @@ export class ContractTemplateListComponent implements OnInit, OnDestroy {
    */
   private initializeTableConfig(): void {
     this.tableColumns = [
-      { key: 'name', label: this.translationService.translate('contractTemplates.columns.name'), sortable: true, width: '200px' },
-      { key: 'description', label: this.translationService.translate('contractTemplates.columns.description'), sortable: false, width: '200px' },
-      { key: 'contractType', label: this.translationService.translate('contractTemplates.columns.contractType'), sortable: true, width: '120px' },
-      { key: 'category', label: this.translationService.translate('contractTemplates.columns.category'), sortable: true, width: '120px' },
-      { key: 'usageCount', label: this.translationService.translate('contractTemplates.columns.usageCount'), sortable: true, type: 'number', width: '100px' },
-      { key: 'isActive', label: this.translationService.translate('contractTemplates.columns.status'), sortable: true, width: '100px' },
-      { key: 'isDefault', label: this.translationService.translate('contractTemplates.columns.default'), sortable: true, width: '100px' },
+      {
+        key: 'name',
+        label: this.translationService.translate(
+          'contractTemplates.columns.name'
+        ),
+        sortable: true,
+        width: '200px',
+      },
+      {
+        key: 'description',
+        label: this.translationService.translate(
+          'contractTemplates.columns.description'
+        ),
+        sortable: false,
+        width: '200px',
+      },
+      {
+        key: 'contractType',
+        label: this.translationService.translate(
+          'contractTemplates.columns.contractType'
+        ),
+        sortable: true,
+        width: '120px',
+      },
+      {
+        key: 'category',
+        label: this.translationService.translate(
+          'contractTemplates.columns.category'
+        ),
+        sortable: true,
+        width: '120px',
+      },
+      {
+        key: 'usageCount',
+        label: this.translationService.translate(
+          'contractTemplates.columns.usageCount'
+        ),
+        sortable: true,
+        type: 'number',
+        width: '100px',
+      },
+      {
+        key: 'isActive',
+        label: this.translationService.translate(
+          'contractTemplates.columns.status'
+        ),
+        sortable: true,
+        width: '100px',
+      },
+      {
+        key: 'isDefault',
+        label: this.translationService.translate(
+          'contractTemplates.columns.default'
+        ),
+        sortable: true,
+        width: '100px',
+      },
     ];
 
     this.tableActions = [
-      { label: this.translationService.translate('contractTemplates.actions.view'), icon: 'visibility', variant: 'ghost', showLabel: false, onClick: (item) => this.onView(item as ContractTemplate) },
-      { label: this.translationService.translate('contractTemplates.actions.edit'), icon: 'edit', variant: 'primary', showLabel: false, onClick: (item) => this.onEdit(item as ContractTemplate) },
-      { label: this.translationService.translate('contractTemplates.actions.delete'), icon: 'delete', variant: 'danger', showLabel: false, onClick: () => this.onDelete() },
+      {
+        label: this.translationService.translate(
+          'contractTemplates.actions.view'
+        ),
+        icon: 'visibility',
+        variant: 'ghost',
+        showLabel: false,
+        onClick: item => this.onView(item as ContractTemplate),
+      },
+      {
+        label: this.translationService.translate(
+          'contractTemplates.actions.edit'
+        ),
+        icon: 'edit',
+        variant: 'primary',
+        showLabel: false,
+        onClick: item => this.onEdit(item as ContractTemplate),
+      },
+      {
+        label: this.translationService.translate(
+          'contractTemplates.actions.delete'
+        ),
+        icon: 'delete',
+        variant: 'danger',
+        showLabel: false,
+        onClick: () => this.onDelete(),
+      },
     ];
   }
 
@@ -121,20 +223,27 @@ export class ContractTemplateListComponent implements OnInit, OnDestroy {
 
   // Computed statistics from current page/filter result
   activeCount = computed(() => this.templates().filter(t => t.isActive).length);
-  inactiveCount = computed(() => this.templates().filter(t => !t.isActive).length);
-  defaultCount = computed(() => this.templates().filter(t => t.isDefault).length);
+  inactiveCount = computed(
+    () => this.templates().filter(t => !t.isActive).length
+  );
+  defaultCount = computed(
+    () => this.templates().filter(t => t.isDefault).length
+  );
 
   ngOnInit(): void {
     // Wait for translations to load before initializing tabs and table
-    this.translationService.getTranslationsLoaded$().pipe(
-      distinctUntilChanged(),
-      filter(loaded => loaded),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
-      this.initializeTabs();
-      this.initializeTableConfig();
-      this.updateTemplateFilterFields();
-    });
+    this.translationService
+      .getTranslationsLoaded$()
+      .pipe(
+        distinctUntilChanged(),
+        filter(loaded => loaded),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.initializeTabs();
+        this.initializeTableConfig();
+        this.updateTemplateFilterFields();
+      });
 
     this.initializeFilter();
     this.loadTemplates();
@@ -157,10 +266,26 @@ export class ContractTemplateListComponent implements OnInit, OnDestroy {
         key: 'status',
         type: 'segment',
         options: [
-          { value: 'all', label: this.getFilterLabel('all'), count: this.totalCount() },
-          { value: 'active', label: this.getFilterLabel('active'), count: this.activeCount() },
-          { value: 'inactive', label: this.getFilterLabel('inactive'), count: this.inactiveCount() },
-          { value: 'default', label: this.getFilterLabel('default'), count: this.defaultCount() },
+          {
+            value: 'all',
+            label: this.getFilterLabel('all'),
+            count: this.totalCount(),
+          },
+          {
+            value: 'active',
+            label: this.getFilterLabel('active'),
+            count: this.activeCount(),
+          },
+          {
+            value: 'inactive',
+            label: this.getFilterLabel('inactive'),
+            count: this.inactiveCount(),
+          },
+          {
+            value: 'default',
+            label: this.getFilterLabel('default'),
+            count: this.defaultCount(),
+          },
         ],
       },
     ];
@@ -170,7 +295,8 @@ export class ContractTemplateListComponent implements OnInit, OnDestroy {
    * Handle filter change from base filter container
    */
   onTemplateFilterChange(value: Record<string, unknown>): void {
-    const status = (value['status'] as 'all' | 'active' | 'inactive' | 'default') || 'all';
+    const status =
+      (value['status'] as 'all' | 'active' | 'inactive' | 'default') || 'all';
     this.templateFilterValue = { status };
     this.onFilterChange(status);
   }
@@ -182,32 +308,46 @@ export class ContractTemplateListComponent implements OnInit, OnDestroy {
       pageNumber: this.currentPage(),
       pageSize: this.pageSize(),
       searchTerm: this.searchTerm() || undefined,
-      isActive: filter === 'all' ? undefined : filter === 'active' ? true : filter === 'inactive' ? false : undefined,
+      isActive:
+        filter === 'all'
+          ? undefined
+          : filter === 'active'
+            ? true
+            : filter === 'inactive'
+              ? false
+              : undefined,
       isDefault: filter === 'default' ? true : undefined,
       sortBy: 'createdAt',
       sortDescending: true,
     };
-    this.contractTemplateService.getContractTemplates(params).pipe(
-      takeUntil(this.destroy$),
-      catchError(err => {
+    this.contractTemplateService
+      .getContractTemplates(params)
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(err => {
+          this.loading$.next(false);
+          this.notificationService.error(
+            'Load Failed',
+            err.message || 'Failed to load templates',
+            { duration: 5000 }
+          );
+          return of({
+            items: [] as ContractTemplate[],
+            totalCount: 0,
+            pageNumber: 1,
+            pageSize: this.pageSize(),
+            totalPages: 0,
+          });
+        })
+      )
+      .subscribe(result => {
+        this.templates.set(result.items);
+        this.templatesData$.next(result.items);
+        this.totalCount.set(result.totalCount);
+        this.totalPages.set(result.totalPages);
         this.loading$.next(false);
-        this.notificationService.error('Load Failed', err.message || 'Failed to load templates', { duration: 5000 });
-        return of({
-          items: [] as ContractTemplate[],
-          totalCount: 0,
-          pageNumber: 1,
-          pageSize: this.pageSize(),
-          totalPages: 0,
-        });
-      })
-    ).subscribe(result => {
-      this.templates.set(result.items);
-      this.templatesData$.next(result.items);
-      this.totalCount.set(result.totalCount);
-      this.totalPages.set(result.totalPages);
-      this.loading$.next(false);
-      this.updateTemplateFilterFields();
-    });
+        this.updateTemplateFilterFields();
+      });
   }
 
   onFilterChange(filter: 'all' | 'active' | 'inactive' | 'default'): void {
@@ -244,91 +384,133 @@ export class ContractTemplateListComponent implements OnInit, OnDestroy {
 
   onView(template: ContractTemplate): void {
     this.loadingDetail.set(true);
-    this.contractTemplateService.getContractTemplateById(template.id).pipe(
-      takeUntil(this.destroy$),
-      catchError(err => {
+    this.contractTemplateService
+      .getContractTemplateById(template.id)
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(err => {
+          this.loadingDetail.set(false);
+          this.notificationService.error(
+            'Load Failed',
+            err.message || 'Failed to load template',
+            { duration: 5000 }
+          );
+          return of(null);
+        })
+      )
+      .subscribe(full => {
         this.loadingDetail.set(false);
-        this.notificationService.error('Load Failed', err.message || 'Failed to load template', { duration: 5000 });
-        return of(null);
-      })
-    ).subscribe(full => {
-      this.loadingDetail.set(false);
-      if (full) {
-        this.selectedTemplate = full;
-        this.detailMode = 'view';
-        this.isDetailModalOpen = true;
-      }
-    });
+        if (full) {
+          this.selectedTemplate = full;
+          this.detailMode = 'view';
+          this.isDetailModalOpen = true;
+        }
+      });
   }
 
   onEdit(template: ContractTemplate): void {
     this.loadingDetail.set(true);
-    this.contractTemplateService.getContractTemplateById(template.id).pipe(
-      takeUntil(this.destroy$),
-      catchError(err => {
+    this.contractTemplateService
+      .getContractTemplateById(template.id)
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(err => {
+          this.loadingDetail.set(false);
+          this.notificationService.error(
+            'Load Failed',
+            err.message || 'Failed to load template',
+            { duration: 5000 }
+          );
+          return of(null);
+        })
+      )
+      .subscribe(full => {
         this.loadingDetail.set(false);
-        this.notificationService.error('Load Failed', err.message || 'Failed to load template', { duration: 5000 });
-        return of(null);
-      })
-    ).subscribe(full => {
-      this.loadingDetail.set(false);
-      if (full) {
-        this.selectedTemplate = full;
-        this.detailMode = 'edit';
-        this.isDetailModalOpen = true;
-      }
-    });
+        if (full) {
+          this.selectedTemplate = full;
+          this.detailMode = 'edit';
+          this.isDetailModalOpen = true;
+        }
+      });
   }
 
   onDuplicate(template: ContractTemplate): void {
-    this.dialogService.confirm({
-      title: 'Duplicate Template',
-      message: `Create a copy of "${template.name}"?`,
-      confirmText: 'Duplicate',
-      cancelText: 'Cancel',
-      confirmVariant: 'primary',
-      icon: 'content_copy',
-    }).pipe(first(), filter(c => c)).subscribe(() => {
-      this.contractTemplateService.getContractTemplateById(template.id).pipe(
-        takeUntil(this.destroy$),
-        catchError(err => {
-          this.notificationService.error('Load Failed', err.message || 'Failed to load template for duplication', { duration: 5000 });
-          return of(null);
-        })
-      ).subscribe(full => {
-        if (!full) return;
-        this.contractTemplateService.createContractTemplate({
-          name: `Copy of ${full.name}`,
-          description: full.description,
-          contractType: full.contractType,
-          templateContent: full.templateContent,
-          variables: full.variables || undefined,
-          category: full.category ?? undefined,
-          isActive: full.isActive,
-          isDefault: false,
-          tags: full.tags ?? undefined,
-          legalRequirements: full.legalRequirements ?? undefined,
-          approvalWorkflow: full.approvalWorkflow ?? undefined,
-        }).pipe(
-          takeUntil(this.destroy$),
-          catchError(err => {
-            this.notificationService.error('Duplicate Failed', err.message || 'Failed to duplicate template', { duration: 5000 });
-            return of(null);
-          })
-        ).subscribe(created => {
-          if (created) {
-            this.notificationService.success('Duplicated', `Template "${created.name}" has been created`, { duration: 3000 });
-            this.loadTemplates();
-          }
-        });
+    this.dialogService
+      .confirm({
+        title: 'Duplicate Template',
+        message: `Create a copy of "${template.name}"?`,
+        confirmText: 'Duplicate',
+        cancelText: 'Cancel',
+        confirmVariant: 'primary',
+        icon: 'content_copy',
+      })
+      .pipe(
+        first(),
+        filter(c => c)
+      )
+      .subscribe(() => {
+        this.contractTemplateService
+          .getContractTemplateById(template.id)
+          .pipe(
+            takeUntil(this.destroy$),
+            catchError(err => {
+              this.notificationService.error(
+                'Load Failed',
+                err.message || 'Failed to load template for duplication',
+                { duration: 5000 }
+              );
+              return of(null);
+            })
+          )
+          .subscribe(full => {
+            if (!full) return;
+            this.contractTemplateService
+              .createContractTemplate({
+                name: `Copy of ${full.name}`,
+                description: full.description,
+                contractType: full.contractType,
+                templateContent: full.templateContent,
+                variables: full.variables || undefined,
+                category: full.category ?? undefined,
+                isActive: full.isActive,
+                isDefault: false,
+                tags: full.tags ?? undefined,
+                legalRequirements: full.legalRequirements ?? undefined,
+                approvalWorkflow: full.approvalWorkflow ?? undefined,
+              })
+              .pipe(
+                takeUntil(this.destroy$),
+                catchError(err => {
+                  this.notificationService.error(
+                    'Duplicate Failed',
+                    err.message || 'Failed to duplicate template',
+                    { duration: 5000 }
+                  );
+                  return of(null);
+                })
+              )
+              .subscribe(created => {
+                if (created) {
+                  this.notificationService.success(
+                    'Duplicated',
+                    `Template "${created.name}" has been created`,
+                    { duration: 3000 }
+                  );
+                  this.loadTemplates();
+                }
+              });
+          });
       });
-    });
   }
 
   onDelete(): void {
     this.notificationService.warning(
-      this.translationService.translate('contractTemplates.delete.notSupportedTitle'),
-      this.translationService.translate('contractTemplates.delete.notSupportedMessage'),
+      this.translationService.translate(
+        'contractTemplates.delete.notSupportedTitle'
+      ),
+      this.translationService.translate(
+        'contractTemplates.delete.notSupportedMessage'
+      ),
       { duration: 5000 }
     );
   }
@@ -350,5 +532,8 @@ export class ContractTemplateListComponent implements OnInit, OnDestroy {
 
   onRowClick = (item: unknown) => this.onView(item as ContractTemplate);
   onRetryLoad = () => this.loadTemplates();
-  onCloseDetailModal = () => { this.isDetailModalOpen = false; this.selectedTemplate = null; };
+  onCloseDetailModal = () => {
+    this.isDetailModalOpen = false;
+    this.selectedTemplate = null;
+  };
 }

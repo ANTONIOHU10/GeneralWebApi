@@ -1,7 +1,12 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/system-monitor/components/system-overview-card/system-overview-card.component.ts
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SystemHealth, CacheHealth, DatabaseHealth, MessagingHealth } from '../../../../core/services/health-check.service';
+import {
+  SystemHealth,
+  CacheHealth,
+  DatabaseHealth,
+  MessagingHealth,
+} from '../../../../core/services/health-check.service';
 
 interface ServiceStatus {
   name: string;
@@ -56,9 +61,13 @@ export class SystemOverviewCardComponent {
       services.push({
         name: 'Cache',
         icon: 'memory',
-        status: this.cacheHealth.status === 'Healthy' ? 'healthy' : 
-                this.cacheHealth.status === 'Unavailable' ? 'warning' : 'error',
-        message: this.cacheHealth.available ? 'Available' : 'Unavailable'
+        status:
+          this.cacheHealth.status === 'Healthy'
+            ? 'healthy'
+            : this.cacheHealth.status === 'Unavailable'
+              ? 'warning'
+              : 'error',
+        message: this.cacheHealth.available ? 'Available' : 'Unavailable',
       });
     } else {
       services.push({ name: 'Cache', icon: 'memory', status: 'unknown' });
@@ -70,7 +79,7 @@ export class SystemOverviewCardComponent {
         name: 'Database',
         icon: 'storage',
         status: this.databaseHealth.status === 'Healthy' ? 'healthy' : 'error',
-        message: this.databaseHealth.available ? 'Connected' : 'Disconnected'
+        message: this.databaseHealth.available ? 'Connected' : 'Disconnected',
       });
     } else {
       services.push({ name: 'Database', icon: 'storage', status: 'unknown' });
@@ -98,7 +107,11 @@ export class SystemOverviewCardComponent {
         message,
       });
     } else {
-      services.push({ name: 'Messaging', icon: 'swap_horiz', status: 'unknown' });
+      services.push({
+        name: 'Messaging',
+        icon: 'swap_horiz',
+        status: 'unknown',
+      });
     }
 
     return services;
@@ -140,7 +153,7 @@ export class SystemOverviewCardComponent {
       const now = new Date();
       const diffMs = now.getTime() - date.getTime();
       const diffSec = Math.floor(diffMs / 1000);
-      
+
       if (diffSec < 60) return `${diffSec}s ago`;
       if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
       return `${Math.floor(diffSec / 3600)}h ago`;
@@ -163,4 +176,3 @@ export class SystemOverviewCardComponent {
     this.cleanup.emit();
   }
 }
-

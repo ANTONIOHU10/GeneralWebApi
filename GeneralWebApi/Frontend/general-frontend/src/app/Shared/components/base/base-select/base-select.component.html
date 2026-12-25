@@ -1,5 +1,9 @@
 <!-- src/app/Shared/components/base/base-select/base-select.component.html -->
-<div class="base-select-container" [ngClass]="containerClass" [class.dropdown-open]="isOpen">
+<div
+  class="base-select-container"
+  [ngClass]="containerClass"
+  [class.dropdown-open]="isOpen"
+>
   <label
     *ngIf="label"
     class="select-label"
@@ -26,7 +30,10 @@
     [attr.aria-labelledby]="label ? selectId + '-label' : null"
   >
     <div class="select-display">
-      <span *ngIf="!multiple && selectedOption?.icon" class="option-icon material-icons">
+      <span
+        *ngIf="!multiple && selectedOption?.icon"
+        class="option-icon material-icons"
+      >
         {{ selectedOption?.icon }}
       </span>
       <span class="select-text">
@@ -34,7 +41,9 @@
           <span *ngIf="selectedOptions.length === 0">{{ placeholder }}</span>
           <span *ngIf="selectedOptions.length > 0">
             {{ selectedOptions.length }} selected
-            <span *ngIf="selectedOptions.length === 1">: {{ selectedOptions[0].label }}</span>
+            <span *ngIf="selectedOptions.length === 1"
+              >: {{ selectedOptions[0].label }}</span
+            >
           </span>
         </ng-container>
         <ng-container *ngIf="!multiple">
@@ -107,13 +116,19 @@
                 {{ option.icon }}
               </span>
               <span class="option-label">{{ option.label }}</span>
-              <span *ngIf="isSelected(option)" class="check-icon material-icons">
+              <span
+                *ngIf="isSelected(option)"
+                class="check-icon material-icons"
+              >
                 check
               </span>
             </div>
           </div>
 
-          <div *ngIf="filteredOptions.length === 0 && !loading" class="no-options">
+          <div
+            *ngIf="filteredOptions.length === 0 && !loading"
+            class="no-options"
+          >
             No options found
           </div>
         </ng-container>

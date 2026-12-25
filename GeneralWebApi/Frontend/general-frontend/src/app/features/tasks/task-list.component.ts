@@ -1,12 +1,30 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/tasks/task-list/task-list.component.ts
-import { Component, OnInit, OnDestroy, inject, signal, DestroyRef } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  inject,
+  signal,
+  DestroyRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subject, BehaviorSubject, of, combineLatest } from 'rxjs';
-import { catchError, finalize, takeUntil, map, startWith } from 'rxjs/operators';
+import {
+  catchError,
+  finalize,
+  takeUntil,
+  map,
+  startWith,
+} from 'rxjs/operators';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Task, CreateTaskRequest, UpdateTaskRequest, TaskSearchParams } from 'app/contracts/tasks/task.model';
+import {
+  Task,
+  CreateTaskRequest,
+  UpdateTaskRequest,
+  TaskSearchParams,
+} from 'app/contracts/tasks/task.model';
 import { TaskService } from '@core/services/task.service';
 import { DialogService, NotificationService } from '../../Shared/services';
 import {
@@ -52,7 +70,7 @@ export class TaskListComponent implements OnInit, OnDestroy {
   tasks$ = new BehaviorSubject<Task[]>([]);
   loading$ = new BehaviorSubject<boolean>(false);
   error$ = new BehaviorSubject<string | null>(null);
-  
+
   // UI State
   showCreateForm = signal<boolean>(false);
   editingTask: Task | null = null;
@@ -65,13 +83,13 @@ export class TaskListComponent implements OnInit, OnDestroy {
   // Filtered tasks Observable - initialized in constructor using toObservable
   filteredTasks$ = combineLatest([
     this.tasks$.asObservable().pipe(startWith([])),
-    toObservable(this.filterStatus).pipe(startWith('all'))
+    toObservable(this.filterStatus).pipe(startWith('all')),
   ]).pipe(
     map(([tasks, status]) => {
       if (status === 'all') {
         return tasks;
       }
-      return tasks.filter((t) => t.status === status);
+      return tasks.filter(t => t.status === status);
     }),
     takeUntilDestroyed(this.destroyRef)
   );
@@ -104,11 +122,26 @@ export class TaskListComponent implements OnInit, OnDestroy {
         type: 'select',
         label: this.translationService.translate('tasks.status'),
         options: [
-          { value: 'all', label: this.translationService.translate('tasks.statusAll') },
-          { value: 'Pending', label: this.translationService.translate('tasks.statusPending') },
-          { value: 'InProgress', label: this.translationService.translate('tasks.statusInProgress') },
-          { value: 'Completed', label: this.translationService.translate('tasks.statusCompleted') },
-          { value: 'Cancelled', label: this.translationService.translate('tasks.statusCancelled') },
+          {
+            value: 'all',
+            label: this.translationService.translate('tasks.statusAll'),
+          },
+          {
+            value: 'Pending',
+            label: this.translationService.translate('tasks.statusPending'),
+          },
+          {
+            value: 'InProgress',
+            label: this.translationService.translate('tasks.statusInProgress'),
+          },
+          {
+            value: 'Completed',
+            label: this.translationService.translate('tasks.statusCompleted'),
+          },
+          {
+            value: 'Cancelled',
+            label: this.translationService.translate('tasks.statusCancelled'),
+          },
         ],
       },
     ];
@@ -143,7 +176,7 @@ export class TaskListComponent implements OnInit, OnDestroy {
       .getTasks(params)
       .pipe(
         takeUntil(this.destroy$),
-        catchError((error) => {
+        catchError(error => {
           this.error$.next(error.message || 'Failed to load tasks');
           this.notificationService.error('Error', 'Failed to load tasks');
           return of(null);
@@ -151,7 +184,7 @@ export class TaskListComponent implements OnInit, OnDestroy {
         finalize(() => this.loading$.next(false))
       )
       .subscribe({
-        next: (response) => {
+        next: response => {
           console.log('TaskListComponent: Received response:', response);
           if (response?.data) {
             console.log('TaskListComponent: Tasks data:', response.data);
@@ -184,16 +217,22 @@ export class TaskListComponent implements OnInit, OnDestroy {
       .createTask(createRequest)
       .pipe(
         takeUntil(this.destroy$),
-        catchError((error) => {
-          this.notificationService.error('Error', error.message || 'Failed to create task');
+        catchError(error => {
+          this.notificationService.error(
+            'Error',
+            error.message || 'Failed to create task'
+          );
           return of(null);
         }),
         finalize(() => this.loading$.next(false))
       )
       .subscribe({
-        next: (task) => {
+        next: task => {
           if (task) {
-            this.notificationService.success('Success', 'Task created successfully');
+            this.notificationService.success(
+              'Success',
+              'Task created successfully'
+            );
             this.resetForm();
             this.showCreateForm.set(false);
             this.loadTasks();
@@ -223,14 +262,17 @@ export class TaskListComponent implements OnInit, OnDestroy {
       .updateTask(task.id, updateRequest)
       .pipe(
         takeUntil(this.destroy$),
-        catchError((error) => {
-          this.notificationService.error('Error', error.message || 'Failed to update task');
+        catchError(error => {
+          this.notificationService.error(
+            'Error',
+            error.message || 'Failed to update task'
+          );
           return of(null);
         }),
         finalize(() => this.loading$.next(false))
       )
       .subscribe({
-        next: (updatedTask) => {
+        next: updatedTask => {
           if (updatedTask) {
             this.loadTasks();
           }
@@ -242,7 +284,10 @@ export class TaskListComponent implements OnInit, OnDestroy {
    * Delete task
    */
   onDeleteTask(task: Task): void {
-    const confirmMessage = this.translationService.translate('tasks.delete.confirmMessage', { title: task.title });
+    const confirmMessage = this.translationService.translate(
+      'tasks.delete.confirmMessage',
+      { title: task.title }
+    );
     this.dialogService
       .confirmDelete(confirmMessage)
       .pipe(takeUntil(this.destroy$))
@@ -254,15 +299,21 @@ export class TaskListComponent implements OnInit, OnDestroy {
               .deleteTask(task.id)
               .pipe(
                 takeUntil(this.destroy$),
-                catchError((error) => {
-                  this.notificationService.error('Error', error.message || 'Failed to delete task');
+                catchError(error => {
+                  this.notificationService.error(
+                    'Error',
+                    error.message || 'Failed to delete task'
+                  );
                   return of(null);
                 }),
                 finalize(() => this.loading$.next(false))
               )
               .subscribe({
                 next: () => {
-                  this.notificationService.success('Success', 'Task deleted successfully');
+                  this.notificationService.success(
+                    'Success',
+                    'Task deleted successfully'
+                  );
                   this.loadTasks();
                 },
               });
@@ -302,8 +353,10 @@ export class TaskListComponent implements OnInit, OnDestroy {
       status: this.taskForm.status,
       priority: this.taskForm.priority,
       dueDate: null,
-      completedAt: this.taskForm.status === 'Completed' && !this.editingTask.completedAt
-        ? new Date().toISOString() : null,
+      completedAt:
+        this.taskForm.status === 'Completed' && !this.editingTask.completedAt
+          ? new Date().toISOString()
+          : null,
       category: null,
       estimatedHours: null,
       actualHours: null,
@@ -314,16 +367,22 @@ export class TaskListComponent implements OnInit, OnDestroy {
       .updateTask(this.editingTask.id, updateRequest)
       .pipe(
         takeUntil(this.destroy$),
-        catchError((error) => {
-          this.notificationService.error('Error', error.message || 'Failed to update task');
+        catchError(error => {
+          this.notificationService.error(
+            'Error',
+            error.message || 'Failed to update task'
+          );
           return of(null);
         }),
         finalize(() => this.loading$.next(false))
       )
       .subscribe({
-        next: (updatedTask) => {
+        next: updatedTask => {
           if (updatedTask) {
-            this.notificationService.success('Success', 'Task updated successfully');
+            this.notificationService.success(
+              'Success',
+              'Task updated successfully'
+            );
             this.resetForm();
             this.editingTask = null;
             this.showCreateForm.set(false);
@@ -357,7 +416,9 @@ export class TaskListComponent implements OnInit, OnDestroy {
   /**
    * Get status variant for badge
    */
-  getStatusVariant(status: string): 'primary' | 'success' | 'warning' | 'danger' | 'secondary' {
+  getStatusVariant(
+    status: string
+  ): 'primary' | 'success' | 'warning' | 'danger' | 'secondary' {
     switch (status) {
       case 'Completed':
         return 'success';
@@ -375,7 +436,9 @@ export class TaskListComponent implements OnInit, OnDestroy {
   /**
    * Get priority variant for badge
    */
-  getPriorityVariant(priority: string): 'primary' | 'success' | 'warning' | 'danger' | 'secondary' {
+  getPriorityVariant(
+    priority: string
+  ): 'primary' | 'success' | 'warning' | 'danger' | 'secondary' {
     switch (priority) {
       case 'Urgent':
         return 'danger';
@@ -395,10 +458,10 @@ export class TaskListComponent implements OnInit, OnDestroy {
    */
   getStatusText(status: string): string {
     const statusMap: Record<string, string> = {
-      'Pending': this.translationService.translate('tasks.statusPending'),
-      'InProgress': this.translationService.translate('tasks.statusInProgress'),
-      'Completed': this.translationService.translate('tasks.statusCompleted'),
-      'Cancelled': this.translationService.translate('tasks.statusCancelled'),
+      Pending: this.translationService.translate('tasks.statusPending'),
+      InProgress: this.translationService.translate('tasks.statusInProgress'),
+      Completed: this.translationService.translate('tasks.statusCompleted'),
+      Cancelled: this.translationService.translate('tasks.statusCancelled'),
     };
     return statusMap[status] || status;
   }
@@ -408,10 +471,10 @@ export class TaskListComponent implements OnInit, OnDestroy {
    */
   getPriorityText(priority: string): string {
     const priorityMap: Record<string, string> = {
-      'Low': this.translationService.translate('tasks.priorityLow'),
-      'Medium': this.translationService.translate('tasks.priorityMedium'),
-      'High': this.translationService.translate('tasks.priorityHigh'),
-      'Urgent': this.translationService.translate('tasks.priorityUrgent'),
+      Low: this.translationService.translate('tasks.priorityLow'),
+      Medium: this.translationService.translate('tasks.priorityMedium'),
+      High: this.translationService.translate('tasks.priorityHigh'),
+      Urgent: this.translationService.translate('tasks.priorityUrgent'),
     };
     return priorityMap[priority] || priority;
   }

@@ -1,9 +1,22 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/notifications/notification-center/notification-center.component.ts
-import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  inject,
+  signal,
+  computed,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { BehaviorSubject, Subject, interval, EMPTY } from 'rxjs';
-import { takeUntil, catchError, startWith, filter, distinctUntilChanged } from 'rxjs/operators';
+import {
+  takeUntil,
+  catchError,
+  startWith,
+  filter,
+  distinctUntilChanged,
+} from 'rxjs/operators';
 import {
   BadgeVariant,
   BaseCardComponent,
@@ -86,7 +99,11 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
 
   // Base filter container - configuration-driven
   notificationFilterFields: BaseFilterField[] = [];
-  notificationFilterValue: Record<string, unknown> = { type: 'all', status: 'all', priority: 'all' };
+  notificationFilterValue: Record<string, unknown> = {
+    type: 'all',
+    status: 'all',
+    priority: 'all',
+  };
 
   // Computed values
   filteredNotifications = computed(() => {
@@ -127,27 +144,34 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     // Wait for translations to load before initializing filter options
-    this.translationService.getTranslationsLoaded$().pipe(
-      distinctUntilChanged(),
-      filter(loaded => loaded),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
-      this.initializeFilterOptions();
-    });
+    this.translationService
+      .getTranslationsLoaded$()
+      .pipe(
+        distinctUntilChanged(),
+        filter(loaded => loaded),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.initializeFilterOptions();
+      });
 
     // Register notification providers
     this.registerProviders();
-    
+
     // Load notifications
     this.loadNotifications();
-    
+
     // Auto-refresh every 30 seconds
     // Only refresh if user is authenticated
     interval(30000)
       .pipe(
         takeUntil(this.destroy$),
         startWith(0),
-        filter(() => this.tokenService.isAuthenticated() && !this.tokenService.isExpired())
+        filter(
+          () =>
+            this.tokenService.isAuthenticated() &&
+            !this.tokenService.isExpired()
+        )
       )
       .subscribe(() => {
         this.loadNotifications();
@@ -159,28 +183,96 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
    */
   private initializeFilterOptions(): void {
     this.typeFilterOptions = [
-      { value: 'all', label: this.translationService.translate('notifications.filters.allTypes') },
-      { value: 'approval', label: this.translationService.translate('notifications.types.approval') },
-      { value: 'task', label: this.translationService.translate('notifications.types.task') },
-      { value: 'contract', label: this.translationService.translate('notifications.types.contract') },
-      { value: 'system', label: this.translationService.translate('notifications.types.system') },
-      { value: 'audit', label: this.translationService.translate('notifications.types.audit') },
-      { value: 'employee', label: this.translationService.translate('notifications.types.employee') },
+      {
+        value: 'all',
+        label: this.translationService.translate(
+          'notifications.filters.allTypes'
+        ),
+      },
+      {
+        value: 'approval',
+        label: this.translationService.translate(
+          'notifications.types.approval'
+        ),
+      },
+      {
+        value: 'task',
+        label: this.translationService.translate('notifications.types.task'),
+      },
+      {
+        value: 'contract',
+        label: this.translationService.translate(
+          'notifications.types.contract'
+        ),
+      },
+      {
+        value: 'system',
+        label: this.translationService.translate('notifications.types.system'),
+      },
+      {
+        value: 'audit',
+        label: this.translationService.translate('notifications.types.audit'),
+      },
+      {
+        value: 'employee',
+        label: this.translationService.translate(
+          'notifications.types.employee'
+        ),
+      },
     ];
 
     this.statusFilterOptions = [
-      { value: 'all', label: this.translationService.translate('notifications.filters.allStatus') },
-      { value: 'unread', label: this.translationService.translate('notifications.unread') },
-      { value: 'read', label: this.translationService.translate('notifications.read') },
-      { value: 'archived', label: this.translationService.translate('notifications.archived') },
+      {
+        value: 'all',
+        label: this.translationService.translate(
+          'notifications.filters.allStatus'
+        ),
+      },
+      {
+        value: 'unread',
+        label: this.translationService.translate('notifications.unread'),
+      },
+      {
+        value: 'read',
+        label: this.translationService.translate('notifications.read'),
+      },
+      {
+        value: 'archived',
+        label: this.translationService.translate('notifications.archived'),
+      },
     ];
 
     this.priorityFilterOptions = [
-      { value: 'all', label: this.translationService.translate('notifications.filters.allPriorities') },
-      { value: 'urgent', label: this.translationService.translate('notifications.priorities.urgent') },
-      { value: 'high', label: this.translationService.translate('notifications.priorities.high') },
-      { value: 'medium', label: this.translationService.translate('notifications.priorities.medium') },
-      { value: 'low', label: this.translationService.translate('notifications.priorities.low') },
+      {
+        value: 'all',
+        label: this.translationService.translate(
+          'notifications.filters.allPriorities'
+        ),
+      },
+      {
+        value: 'urgent',
+        label: this.translationService.translate(
+          'notifications.priorities.urgent'
+        ),
+      },
+      {
+        value: 'high',
+        label: this.translationService.translate(
+          'notifications.priorities.high'
+        ),
+      },
+      {
+        value: 'medium',
+        label: this.translationService.translate(
+          'notifications.priorities.medium'
+        ),
+      },
+      {
+        value: 'low',
+        label: this.translationService.translate(
+          'notifications.priorities.low'
+        ),
+      },
     ];
 
     // Build base filter container fields from select options
@@ -189,19 +281,32 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
         key: 'type',
         type: 'select',
         label: this.translationService.translate('notifications.filters.type'),
-        options: this.typeFilterOptions.map(o => ({ value: String(o.value), label: o.label })),
+        options: this.typeFilterOptions.map(o => ({
+          value: String(o.value),
+          label: o.label,
+        })),
       },
       {
         key: 'status',
         type: 'select',
-        label: this.translationService.translate('notifications.filters.status'),
-        options: this.statusFilterOptions.map(o => ({ value: String(o.value), label: o.label })),
+        label: this.translationService.translate(
+          'notifications.filters.status'
+        ),
+        options: this.statusFilterOptions.map(o => ({
+          value: String(o.value),
+          label: o.label,
+        })),
       },
       {
         key: 'priority',
         type: 'select',
-        label: this.translationService.translate('notifications.filters.priority'),
-        options: this.priorityFilterOptions.map(o => ({ value: String(o.value), label: o.label })),
+        label: this.translationService.translate(
+          'notifications.filters.priority'
+        ),
+        options: this.priorityFilterOptions.map(o => ({
+          value: String(o.value),
+          label: o.label,
+        })),
       },
     ];
     this.notificationFilterValue = {
@@ -267,34 +372,38 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
     this.loading$.next(true);
     this.error$.next(null);
 
-    this.notificationCenterService.loadNotifications().pipe(
-      takeUntil(this.destroy$),
-      catchError((error) => {
-        this.error$.next(error.message || 'Failed to load notifications');
-        this.loading$.next(false);
-        return [];
-      })
-    ).subscribe({
-      next: (notifications) => {
-        this.notifications.set(notifications);
-        this.notificationsData$.next(notifications);
-        this.loading$.next(false);
-        this.loadStats();
-      }
-    });
+    this.notificationCenterService
+      .loadNotifications()
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(error => {
+          this.error$.next(error.message || 'Failed to load notifications');
+          this.loading$.next(false);
+          return [];
+        })
+      )
+      .subscribe({
+        next: notifications => {
+          this.notifications.set(notifications);
+          this.notificationsData$.next(notifications);
+          this.loading$.next(false);
+          this.loadStats();
+        },
+      });
   }
 
   /**
    * Load notification statistics
    */
   private loadStats(): void {
-    this.notificationCenterService.getStats().pipe(
-      takeUntil(this.destroy$)
-    ).subscribe({
-      next: (stats) => {
-        this.stats.set(stats);
-      }
-    });
+    this.notificationCenterService
+      .getStats()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: stats => {
+          this.stats.set(stats);
+        },
+      });
   }
 
   /**
@@ -317,20 +426,21 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
     // Save current state for potential rollback
     const currentNotifications = this.notifications();
     const currentStats = this.stats();
-    const newStatus: NotificationStatus = notification.status === 'read' ? 'unread' : 'read';
-    
+    const newStatus: NotificationStatus =
+      notification.status === 'read' ? 'unread' : 'read';
+
     // Optimistically update UI immediately for better UX
-    const updatedNotifications = currentNotifications.map(n => 
-      n.id === notification.id 
-        ? { 
-            ...n, 
+    const updatedNotifications = currentNotifications.map(n =>
+      n.id === notification.id
+        ? {
+            ...n,
             status: newStatus,
-            readAt: newStatus === 'read' ? new Date().toISOString() : undefined
+            readAt: newStatus === 'read' ? new Date().toISOString() : undefined,
           }
         : n
     );
     this.notifications.set(updatedNotifications);
-    
+
     // Update stats optimistically
     if (currentStats) {
       const updatedStats = { ...currentStats };
@@ -341,29 +451,36 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
       }
       this.stats.set(updatedStats);
     }
-    
+
     // Call backend API - service also performs optimistic update
     // Keep the optimistic update in component, don't override it after success
     // Only reload stats to ensure consistency with backend
-    this.notificationCenterService.toggleReadStatus(notification).pipe(
-      takeUntil(this.destroy$),
-      catchError(() => {
-        // Revert optimistic update on error
-        this.notifications.set(currentNotifications);
-        if (currentStats) {
-          this.stats.set(currentStats);
-        }
-        this.notificationService.error('Error', 'Failed to toggle notification read status', { duration: 3000 });
-        return EMPTY;
-      })
-    ).subscribe({
-      next: () => {
-        // API call successful - optimistic update is already applied
-        // Only reload stats to ensure consistency with backend
-        // Don't reload notifications to avoid overriding the optimistic update
-        this.loadStats();
-      }
-    });
+    this.notificationCenterService
+      .toggleReadStatus(notification)
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(() => {
+          // Revert optimistic update on error
+          this.notifications.set(currentNotifications);
+          if (currentStats) {
+            this.stats.set(currentStats);
+          }
+          this.notificationService.error(
+            'Error',
+            'Failed to toggle notification read status',
+            { duration: 3000 }
+          );
+          return EMPTY;
+        })
+      )
+      .subscribe({
+        next: () => {
+          // API call successful - optimistic update is already applied
+          // Only reload stats to ensure consistency with backend
+          // Don't reload notifications to avoid overriding the optimistic update
+          this.loadStats();
+        },
+      });
   }
 
   /**
@@ -383,19 +500,26 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
    * Mark all as read
    */
   markAllAsRead(): void {
-    this.notificationCenterService.markAllAsRead().pipe(
-      takeUntil(this.destroy$),
-      catchError(() => {
-        this.notificationService.error('Error', 'Failed to mark all as read', { duration: 3000 });
-        return EMPTY;
-      })
-    ).subscribe({
-      next: () => {
-        // Reload notifications to get updated status from backend
-        this.loadNotifications();
-        this.loadStats();
-      }
-    });
+    this.notificationCenterService
+      .markAllAsRead()
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(() => {
+          this.notificationService.error(
+            'Error',
+            'Failed to mark all as read',
+            { duration: 3000 }
+          );
+          return EMPTY;
+        })
+      )
+      .subscribe({
+        next: () => {
+          // Reload notifications to get updated status from backend
+          this.loadNotifications();
+          this.loadStats();
+        },
+      });
   }
 
   /**
@@ -406,16 +530,19 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
     if (event) {
       event.stopPropagation();
     }
-    this.notificationCenterService.deleteNotification(notification).pipe(
-      takeUntil(this.destroy$)
-    ).subscribe({
-      next: () => {
-        const updated = this.notifications().filter(n => n.id !== notification.id);
-        this.notifications.set(updated);
-        this.notificationsData$.next(updated);
-        this.loadStats();
-      }
-    });
+    this.notificationCenterService
+      .deleteNotification(notification)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          const updated = this.notifications().filter(
+            n => n.id !== notification.id
+          );
+          this.notifications.set(updated);
+          this.notificationsData$.next(updated);
+          this.loadStats();
+        },
+      });
   }
 
   /**
@@ -427,7 +554,11 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
       status: 'all',
       priority: 'all',
     });
-    this.notificationFilterValue = { type: 'all', status: 'all', priority: 'all' };
+    this.notificationFilterValue = {
+      type: 'all',
+      status: 'all',
+      priority: 'all',
+    };
   }
 
   /**
@@ -440,7 +571,10 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
     } else if (notification.status === 'read') {
       classes.push('read');
     }
-    if (notification.priority === 'urgent' || notification.priority === 'high') {
+    if (
+      notification.priority === 'urgent' ||
+      notification.priority === 'high'
+    ) {
       classes.push('priority-high');
     }
     return classes.join(' ');
@@ -522,9 +656,11 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
       size: 'md',
       showIcon: true,
       showActionButton: this.hasActiveFilters(),
-      actionButtonText: this.translationService.translate('notifications.clearFilters'),
+      actionButtonText: this.translationService.translate(
+        'notifications.clearFilters'
+      ),
       centered: true,
-      fullHeight: false
+      fullHeight: false,
     };
   }
 }

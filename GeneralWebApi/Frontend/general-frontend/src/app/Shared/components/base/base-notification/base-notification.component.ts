@@ -58,9 +58,7 @@ import {
     ]),
   ],
 })
-export class BaseNotificationComponent
-  implements OnInit, OnDestroy
-{
+export class BaseNotificationComponent implements OnInit, OnDestroy {
   @Input() notification!: NotificationData;
   // index = Z index
   @Input() index = 0;
@@ -125,7 +123,7 @@ export class BaseNotificationComponent
     this.clearTimers();
     this.timerStartTime = Date.now();
     this.remainingDuration = duration;
-    
+
     this.timer = setTimeout(() => {
       this.closeNotification();
     }, duration);

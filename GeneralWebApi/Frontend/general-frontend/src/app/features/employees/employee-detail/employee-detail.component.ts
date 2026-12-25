@@ -1,7 +1,22 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/employees/employee-detail/employee-detail.component.ts
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, inject, signal, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnInit,
+  OnChanges,
+  OnDestroy,
+  SimpleChanges,
+  inject,
+  signal,
+  ChangeDetectorRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Employee, ManagerLookup } from 'app/contracts/employees/employee.model';
+import {
+  Employee,
+  ManagerLookup,
+} from 'app/contracts/employees/employee.model';
 import { User } from 'app/users/user.model';
 import {
   BaseModalComponent,
@@ -19,17 +34,30 @@ import { TranslationService } from '@core/services/translation.service';
 import { EmployeeFacade } from '@store/employee/employee.facade';
 import { DepartmentFacade } from '@store/department/department.facade';
 import { PositionFacade } from '@store/position/position.facade';
-import { DialogService, OperationNotificationService, NotificationService } from '../../../Shared/services';
+import {
+  DialogService,
+  OperationNotificationService,
+  NotificationService,
+} from '../../../Shared/services';
 import { DocumentService } from '@core/services/document.service';
 import { EmployeeService } from '@core/services/employee.service';
 import { Observable, combineLatest, of, Subject } from 'rxjs';
-import { filter, first, pairwise, debounceTime, startWith, catchError, distinctUntilChanged, takeUntil } from 'rxjs/operators';
+import {
+  filter,
+  first,
+  pairwise,
+  debounceTime,
+  startWith,
+  catchError,
+  distinctUntilChanged,
+  takeUntil,
+} from 'rxjs/operators';
 import { Department } from 'app/contracts/departments/department.model';
 import { Position } from 'app/contracts/positions/position.model';
 
 /**
  * EmployeeDetailComponent - Modal component for displaying detailed employee information
- * 
+ *
  * Features:
  * - Modal overlay with backdrop
  * - Detailed employee information display using base-card
@@ -242,10 +270,12 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
         section: 'Personal Information',
         order: 2,
         colSpan: 1,
-        validator: (value) => {
+        validator: value => {
           if (!value) return null;
           const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-          return emailRegex.test(value as string) ? null : 'Invalid email format';
+          return emailRegex.test(value as string)
+            ? null
+            : 'Invalid email format';
         },
       },
       {
@@ -460,20 +490,25 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnInit(): void {
     // Wait for translations to load before initializing form config
-    this.translationService.getTranslationsLoaded$().pipe(
-      distinctUntilChanged(),
-      filter(loaded => loaded),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
-      this.initializeFormConfig();
-      // Initialize form config for current mode (edit/view)
-      this.updateFormConfigForMode();
-    });
+    this.translationService
+      .getTranslationsLoaded$()
+      .pipe(
+        distinctUntilChanged(),
+        filter(loaded => loaded),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.initializeFormConfig();
+        // Initialize form config for current mode (edit/view)
+        this.updateFormConfigForMode();
+      });
 
     // Subscribe to operation progress to update loading state
     // Simplified: Direct subscription without effect wrapper
     this.employeeFacade.operationInProgress$.subscribe(operationState => {
-      this.loading.set(operationState.loading && operationState.operation === 'update');
+      this.loading.set(
+        operationState.loading && operationState.operation === 'update'
+      );
     });
 
     // Listen for successful update operation completion
@@ -481,36 +516,42 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
       this.employeeFacade.operationInProgress$.pipe(
         startWith({ loading: false, operation: null })
       ),
-      this.employeeFacade.error$.pipe(
-        startWith(null)
+      this.employeeFacade.error$.pipe(startWith(null)),
+    ])
+      .pipe(
+        pairwise(), // Compare current with previous state
+        filter(([prev, curr]) => {
+          // Previous state: operation was in progress
+          const wasUpdating =
+            prev[0].loading === true && prev[0].operation === 'update';
+          // Current state: operation completed
+          const isCompleted =
+            curr[0].loading === false && curr[0].operation === null;
+          // Current state: no error
+          const hasNoError = curr[1] === null;
+
+          // Only trigger if all conditions are met
+          return wasUpdating && isCompleted && hasNoError;
+        }),
+        debounceTime(150) // Wait 150ms for Store state to stabilize after filter
       )
-    ]).pipe(
-      pairwise(), // Compare current with previous state
-      filter(([prev, curr]) => {
-        // Previous state: operation was in progress
-        const wasUpdating = prev[0].loading === true && prev[0].operation === 'update';
-        // Current state: operation completed
-        const isCompleted = curr[0].loading === false && curr[0].operation === null;
-        // Current state: no error
-        const hasNoError = curr[1] === null;
-        
-        // Only trigger if all conditions are met
-        return wasUpdating && isCompleted && hasNoError;
-      }),
-      debounceTime(150) // Wait 150ms for Store state to stabilize after filter
-    ).subscribe(() => {
-      // Operation completed successfully without errors - close modal and emit event
-      if (this.employee) {
-        this.employeeUpdated.emit(this.employee);
-        this.onClose();
-      }
-    });
+      .subscribe(() => {
+        // Operation completed successfully without errors - close modal and emit event
+        if (this.employee) {
+          this.employeeUpdated.emit(this.employee);
+          this.onClose();
+        }
+      });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     // When modal opens (isOpen changes from false/undefined to true), load fresh data
     // This ensures we always have the latest data when opening the modal
-    if (changes['isOpen'] && this.isOpen && changes['isOpen'].previousValue !== true) {
+    if (
+      changes['isOpen'] &&
+      this.isOpen &&
+      changes['isOpen'].previousValue !== true
+    ) {
       // Load departments and positions options - always refresh to get latest data
       // This ensures if user added new department/position in another component,
       // they will see it when opening this modal
@@ -518,23 +559,32 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
       this.loadPositionOptions();
 
       // Check if employees are already loaded in Store (for manager dropdown)
-      this.employeeFacade.employees$.pipe(
-        first() // Simplified - only check once
-      ).subscribe(employees => {
-        // Only load if no employees in Store
-        if (employees.length === 0) {
-          this.employeeFacade.loadEmployees();
-        }
-      });
+      this.employeeFacade.employees$
+        .pipe(
+          first() // Simplified - only check once
+        )
+        .subscribe(employees => {
+          // Only load if no employees in Store
+          if (employees.length === 0) {
+            this.employeeFacade.loadEmployees();
+          }
+        });
     }
 
-    if ((changes['employee'] && this.employee) || (changes['user'] && this.user)) {
+    if (
+      (changes['employee'] && this.employee) ||
+      (changes['user'] && this.user)
+    ) {
       this.initializeFormData();
       if (this.employee) {
         this.loadManagerOptions();
       }
     }
-    if (changes['mode'] || (changes['employee'] && this.employee) || (changes['user'] && this.user)) {
+    if (
+      changes['mode'] ||
+      (changes['employee'] && this.employee) ||
+      (changes['user'] && this.user)
+    ) {
       // Update form config for mode
       this.updateFormConfigForMode();
     }
@@ -553,7 +603,6 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
       this.loadManagerOptionsIfNeeded();
     }
   }
-
 
   getFullName(): string {
     if (!this.employee) return '';
@@ -584,13 +633,19 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
    */
   private initializeFormConfig(): void {
     const t = (key: string) => this.translationService.translate(key);
-    
+
     // Get section titles
     const userInfoSection = t('employees.detail.sections.userInformation');
-    const personalInfoSection = t('employees.detail.sections.personalInformation');
+    const personalInfoSection = t(
+      'employees.detail.sections.personalInformation'
+    );
     const workInfoSection = t('employees.detail.sections.workInformation');
-    const addressInfoSection = t('employees.detail.sections.addressInformation');
-    const emergencyContactSection = t('employees.detail.sections.emergencyContact');
+    const addressInfoSection = t(
+      'employees.detail.sections.addressInformation'
+    );
+    const emergencyContactSection = t(
+      'employees.detail.sections.emergencyContact'
+    );
 
     // Get role options
     const roleOptions: SelectOption[] = [
@@ -601,55 +656,95 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
 
     // Get account status options
     const accountStatusOptions: SelectOption[] = [
-      { value: true, label: t('employees.detail.options.accountStatus.active') },
-      { value: false, label: t('employees.detail.options.accountStatus.inactive') },
+      {
+        value: true,
+        label: t('employees.detail.options.accountStatus.active'),
+      },
+      {
+        value: false,
+        label: t('employees.detail.options.accountStatus.inactive'),
+      },
     ];
 
     // Get employment status options
     const employmentStatusOptions: SelectOption[] = [
-      { value: 'Active', label: t('employees.detail.options.employmentStatus.active') },
-      { value: 'Inactive', label: t('employees.detail.options.employmentStatus.inactive') },
-      { value: 'Terminated', label: t('employees.detail.options.employmentStatus.terminated') },
-      { value: 'OnLeave', label: t('employees.detail.options.employmentStatus.onLeave') },
+      {
+        value: 'Active',
+        label: t('employees.detail.options.employmentStatus.active'),
+      },
+      {
+        value: 'Inactive',
+        label: t('employees.detail.options.employmentStatus.inactive'),
+      },
+      {
+        value: 'Terminated',
+        label: t('employees.detail.options.employmentStatus.terminated'),
+      },
+      {
+        value: 'OnLeave',
+        label: t('employees.detail.options.employmentStatus.onLeave'),
+      },
     ];
 
     // Get employment type options
     const employmentTypeOptions: SelectOption[] = [
-      { value: 'FullTime', label: t('employees.detail.options.employmentType.fullTime') },
-      { value: 'PartTime', label: t('employees.detail.options.employmentType.partTime') },
-      { value: 'Contract', label: t('employees.detail.options.employmentType.contract') },
-      { value: 'Intern', label: t('employees.detail.options.employmentType.intern') },
+      {
+        value: 'FullTime',
+        label: t('employees.detail.options.employmentType.fullTime'),
+      },
+      {
+        value: 'PartTime',
+        label: t('employees.detail.options.employmentType.partTime'),
+      },
+      {
+        value: 'Contract',
+        label: t('employees.detail.options.employmentType.contract'),
+      },
+      {
+        value: 'Intern',
+        label: t('employees.detail.options.employmentType.intern'),
+      },
     ];
 
     this.formConfig = {
       sections: [
         {
           title: userInfoSection,
-          description: t('employees.detail.sections.userInformationDescription'),
+          description: t(
+            'employees.detail.sections.userInformationDescription'
+          ),
           order: -1,
           collapsible: true,
           collapsed: false,
         },
         {
           title: personalInfoSection,
-          description: t('employees.detail.sections.personalInformationDescription'),
+          description: t(
+            'employees.detail.sections.personalInformationDescription'
+          ),
           order: 0,
         },
         {
           title: workInfoSection,
-          description: t('employees.detail.sections.workInformationDescription'),
+          description: t(
+            'employees.detail.sections.workInformationDescription'
+          ),
           order: 1,
         },
         {
           title: addressInfoSection,
-          description: t('employees.detail.sections.addressInformationDescription'),
+          description: t(
+            'employees.detail.sections.addressInformationDescription'
+          ),
           order: 2,
           collapsible: true,
           collapsed: false,
         },
         {
           title: emergencyContactSection,
-          description: t('employees.detail.sections.emergencyContactDescription'),
+          description: t(
+            'employees.detail.sections.emergencyContactDescription'
+          ),
           order: 3,
           collapsible: true,
           collapsed: false,
@@ -758,10 +853,12 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
           section: personalInfoSection,
           order: 2,
           colSpan: 1,
-          validator: (value) => {
+          validator: value => {
             if (!value) return null;
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            return emailRegex.test(value as string) ? null : 'Invalid email format';
+            return emailRegex.test(value as string)
+              ? null
+              : 'Invalid email format';
           },
         },
         {
@@ -974,7 +1071,7 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
       return this.translationService.translate('employees.detail.title.edit');
     }
     // If user information is present, show "User Profile", otherwise "Employee Details"
-    return this.user 
+    return this.user
       ? this.translationService.translate('employees.detail.title.userProfile')
       : this.translationService.translate('employees.detail.title.view');
   }
@@ -998,10 +1095,14 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
     if (this.user) {
       userData['username'] = this.user.userName || '';
       userData['userEmail'] = this.user.email || '';
-      userData['userRole'] = this.user.roles && this.user.roles.length > 0 ? this.user.roles[0] : 'User';
+      userData['userRole'] =
+        this.user.roles && this.user.roles.length > 0
+          ? this.user.roles[0]
+          : 'User';
       userData['accountCreated'] = this.user.createdAt || null;
       userData['lastLogin'] = this.user.lastLoginAt || null;
-      userData['isActive'] = this.user.isActive !== undefined ? this.user.isActive : true;
+      userData['isActive'] =
+        this.user.isActive !== undefined ? this.user.isActive : true;
     }
 
     this.formData = {
@@ -1017,7 +1118,9 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
       terminationDate: this.employee.terminationDate || null,
       departmentId: this.employee.departmentId || null,
       positionId: this.employee.positionId || null,
-      managerId: this.employee.managerId ? parseInt(this.employee.managerId) : null,
+      managerId: this.employee.managerId
+        ? parseInt(this.employee.managerId)
+        : null,
       isManager: this.employee.isManager ?? false,
       currentSalary: this.employee.salary || null,
       salaryCurrency: this.employee.salaryCurrency || '',
@@ -1050,47 +1153,54 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
 
     const isReadOnly = this.mode === 'view';
     const hasUser = this.user !== null;
-    
+
     // Update sections - hide User Information section if no user provided
-    const userInfoSectionTitle = this.translationService.translate('employees.detail.sections.userInformation');
+    const userInfoSectionTitle = this.translationService.translate(
+      'employees.detail.sections.userInformation'
+    );
     const updatedSections = (this.formConfig.sections || []).filter(section => {
       if (section.title === userInfoSectionTitle) {
         return hasUser; // Only show if user is provided
       }
       return true;
     });
-    
+
     // Update all fields to be readonly/disabled in view mode
     // In edit mode, only preserve fields that should always be readonly (e.g., employeeNumber, user fields)
-    const updatedFields = this.formConfig.fields.map(field => {
-      // Check if this field should always be readonly
-      // User information fields and employeeNumber should always be readonly
-      const alwaysReadonly = field.key === 'employeeNumber' || 
-                            field.key === 'username' || 
-                            field.key === 'userEmail' || 
-                            field.key === 'userRole' || 
-                            field.key === 'accountCreated' || 
-                            field.key === 'lastLogin' || 
-                            field.key === 'isActive';
-      
-      return {
-        ...field,
-        // In edit mode: only readonly if field is always readonly
-        // In view mode: all fields are readonly
-        readonly: isReadOnly || alwaysReadonly,
-        // In edit mode: disabled only if field is always readonly
-        // In view mode: all fields are disabled
-        // Note: disabled state will be managed by FormControl, not template binding
-        disabled: isReadOnly || alwaysReadonly,
-      };
-    }).filter(field => {
-      // Hide user information fields if no user provided
-      const userInfoSectionTitle = this.translationService.translate('employees.detail.sections.userInformation');
-      if (!hasUser && field.section === userInfoSectionTitle) {
-        return false;
-      }
-      return true;
-    });
+    const updatedFields = this.formConfig.fields
+      .map(field => {
+        // Check if this field should always be readonly
+        // User information fields and employeeNumber should always be readonly
+        const alwaysReadonly =
+          field.key === 'employeeNumber' ||
+          field.key === 'username' ||
+          field.key === 'userEmail' ||
+          field.key === 'userRole' ||
+          field.key === 'accountCreated' ||
+          field.key === 'lastLogin' ||
+          field.key === 'isActive';
+
+        return {
+          ...field,
+          // In edit mode: only readonly if field is always readonly
+          // In view mode: all fields are readonly
+          readonly: isReadOnly || alwaysReadonly,
+          // In edit mode: disabled only if field is always readonly
+          // In view mode: all fields are disabled
+          // Note: disabled state will be managed by FormControl, not template binding
+          disabled: isReadOnly || alwaysReadonly,
+        };
+      })
+      .filter(field => {
+        // Hide user information fields if no user provided
+        const userInfoSectionTitle = this.translationService.translate(
+          'employees.detail.sections.userInformation'
+        );
+        if (!hasUser && field.section === userInfoSectionTitle) {
+          return false;
+        }
+        return true;
+      });
 
     // Create a new formConfig object to trigger change detection
     // This ensures BaseFormComponent detects the change and updates FormControl disabled states
@@ -1099,20 +1209,23 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
       sections: updatedSections, // Updated sections (hide User Information if no user)
       fields: updatedFields, // New array reference
       showButtons: isReadOnly ? false : true,
-      buttons: isReadOnly ? [
-        {
-          label: this.translationService.translate('employees.detail.buttons.close'),
-          type: 'reset', // Use 'reset' type to trigger onCancel() in base-form
-          variant: 'secondary',
-          icon: 'close',
-        },
-      ] : undefined, // Use default buttons in edit mode
+      buttons: isReadOnly
+        ? [
+            {
+              label: this.translationService.translate(
+                'employees.detail.buttons.close'
+              ),
+              type: 'reset', // Use 'reset' type to trigger onCancel() in base-form
+              variant: 'secondary',
+              icon: 'close',
+            },
+          ]
+        : undefined, // Use default buttons in edit mode
     };
 
     // Manually trigger change detection
     this.cdr.markForCheck();
   }
-
 
   /**
    * Load department options from backend when user clicks dropdown
@@ -1120,25 +1233,33 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
   private loadDepartmentOptionsIfNeeded(): void {
     // Set loading state
     this.fieldLoading.update(loading => ({ ...loading, departmentId: true }));
-    
+
     // Always load from API to ensure latest data
     this.departmentFacade.loadDepartments();
-    
+
     // Wait for departments to load, then update options
-    this.departmentFacade.departments$.pipe(
-      filter(loadedDepts => loadedDepts.length > 0),
-      first(),
-      catchError(error => {
-        console.error('❌ Error loading departments:', error);
-        this.fieldLoading.update(loading => ({ ...loading, departmentId: false }));
-        return of([]);
-      })
-    ).subscribe(loadedDepartments => {
-      if (loadedDepartments.length > 0) {
-        this.updateDepartmentOptions(loadedDepartments);
-      }
-      this.fieldLoading.update(loading => ({ ...loading, departmentId: false }));
-    });
+    this.departmentFacade.departments$
+      .pipe(
+        filter(loadedDepts => loadedDepts.length > 0),
+        first(),
+        catchError(error => {
+          console.error('❌ Error loading departments:', error);
+          this.fieldLoading.update(loading => ({
+            ...loading,
+            departmentId: false,
+          }));
+          return of([]);
+        })
+      )
+      .subscribe(loadedDepartments => {
+        if (loadedDepartments.length > 0) {
+          this.updateDepartmentOptions(loadedDepartments);
+        }
+        this.fieldLoading.update(loading => ({
+          ...loading,
+          departmentId: false,
+        }));
+      });
   }
 
   /**
@@ -1150,14 +1271,16 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
     // This ensures if user added a new department in another component,
     // it will be available in the dropdown
     this.departmentFacade.loadDepartments();
-    
+
     // Wait for departments to load, then update options
-    this.departmentFacade.departments$.pipe(
-      filter(depts => depts.length > 0),
-      first() // Simplified - only take first emission
-    ).subscribe(loadedDepartments => {
-      this.updateDepartmentOptions(loadedDepartments);
-    });
+    this.departmentFacade.departments$
+      .pipe(
+        filter(depts => depts.length > 0),
+        first() // Simplified - only take first emission
+      )
+      .subscribe(loadedDepartments => {
+        this.updateDepartmentOptions(loadedDepartments);
+      });
   }
 
   /**
@@ -1166,10 +1289,12 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
   private updateDepartmentOptions(departments: Department[]): void {
     const departmentOptions: SelectOption[] = departments.map(dept => ({
       value: parseInt(dept.id),
-      label: `${dept.name} (${dept.code})`
+      label: `${dept.name} (${dept.code})`,
     }));
 
-    const departmentField = this.formConfig.fields.find(f => f.key === 'departmentId');
+    const departmentField = this.formConfig.fields.find(
+      f => f.key === 'departmentId'
+    );
     if (departmentField) {
       // Update options directly - Angular will detect the change
       departmentField.options = [...departmentOptions];
@@ -1183,25 +1308,33 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
   private loadPositionOptionsIfNeeded(): void {
     // Set loading state
     this.fieldLoading.update(loading => ({ ...loading, positionId: true }));
-    
+
     // Always load from API to ensure latest data
     this.positionFacade.loadPositions();
-    
+
     // Wait for positions to load, then update options
-    this.positionFacade.positions$.pipe(
-      filter(loadedPos => loadedPos.length > 0),
-      first(),
-      catchError(error => {
-        console.error('❌ Error loading positions:', error);
-        this.fieldLoading.update(loading => ({ ...loading, positionId: false }));
-        return of([]);
-      })
-    ).subscribe(loadedPositions => {
-      if (loadedPositions.length > 0) {
-        this.updatePositionOptions(loadedPositions);
-      }
-      this.fieldLoading.update(loading => ({ ...loading, positionId: false }));
-    });
+    this.positionFacade.positions$
+      .pipe(
+        filter(loadedPos => loadedPos.length > 0),
+        first(),
+        catchError(error => {
+          console.error('❌ Error loading positions:', error);
+          this.fieldLoading.update(loading => ({
+            ...loading,
+            positionId: false,
+          }));
+          return of([]);
+        })
+      )
+      .subscribe(loadedPositions => {
+        if (loadedPositions.length > 0) {
+          this.updatePositionOptions(loadedPositions);
+        }
+        this.fieldLoading.update(loading => ({
+          ...loading,
+          positionId: false,
+        }));
+      });
   }
 
   /**
@@ -1213,14 +1346,16 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
     // This ensures if user added a new position in another component,
     // it will be available in the dropdown
     this.positionFacade.loadPositions();
-    
+
     // Wait for positions to load, then update options
-    this.positionFacade.positions$.pipe(
-      filter(positions => positions.length > 0),
-      first() // Simplified - only take first emission
-    ).subscribe(loadedPositions => {
-      this.updatePositionOptions(loadedPositions);
-    });
+    this.positionFacade.positions$
+      .pipe(
+        filter(positions => positions.length > 0),
+        first() // Simplified - only take first emission
+      )
+      .subscribe(loadedPositions => {
+        this.updatePositionOptions(loadedPositions);
+      });
   }
 
   /**
@@ -1229,10 +1364,12 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
   private updatePositionOptions(positions: Position[]): void {
     const positionOptions: SelectOption[] = positions.map(pos => ({
       value: parseInt(pos.id),
-      label: `${pos.title} (${pos.code})`
+      label: `${pos.title} (${pos.code})`,
     }));
 
-    const positionField = this.formConfig.fields.find(f => f.key === 'positionId');
+    const positionField = this.formConfig.fields.find(
+      f => f.key === 'positionId'
+    );
     if (positionField) {
       // Update options directly - Angular will detect the change
       positionField.options = [...positionOptions];
@@ -1246,15 +1383,19 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
   private loadManagerOptionsIfNeeded(): void {
     // Set loading state
     this.fieldLoading.update(loading => ({ ...loading, managerId: true }));
-    
+
     // Load managers from backend API
     const excludeEmployeeId = this.employee?.id;
-    this.employeeService.getManagers(undefined, excludeEmployeeId)
+    this.employeeService
+      .getManagers(undefined, excludeEmployeeId)
       .pipe(
         takeUntil(this.destroy$),
         catchError(error => {
           console.error('❌ Error loading managers:', error);
-          this.fieldLoading.update(loading => ({ ...loading, managerId: false }));
+          this.fieldLoading.update(loading => ({
+            ...loading,
+            managerId: false,
+          }));
           return of([]);
         })
       )
@@ -1268,11 +1409,13 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
    * Load manager options from employees list
    */
   private loadManagerOptions(): void {
-    this.employeeFacade.employees$.pipe(
-      first() // Simplified - only take first emission
-    ).subscribe(employees => {
-      this.updateManagerOptions(employees);
-    });
+    this.employeeFacade.employees$
+      .pipe(
+        first() // Simplified - only take first emission
+      )
+      .subscribe(employees => {
+        this.updateManagerOptions(employees);
+      });
   }
 
   /**
@@ -1287,7 +1430,8 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
           : (manager as ManagerLookup).id;
 
       const employeeNumber =
-        (manager as any).employeeNumber && (manager as any).employeeNumber !== ''
+        (manager as any).employeeNumber &&
+        (manager as any).employeeNumber !== ''
           ? (manager as any).employeeNumber
           : undefined;
 
@@ -1297,7 +1441,9 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
       } as SelectOption;
     });
 
-    const managerField = this.formConfig.fields.find(f => f.key === 'managerId');
+    const managerField = this.formConfig.fields.find(
+      f => f.key === 'managerId'
+    );
     if (managerField) {
       // Update options directly - Angular will detect the change
       managerField.options = [...managerOptions];
@@ -1317,63 +1463,87 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
 
     // Show confirmation dialog
     const confirm$: Observable<boolean> = this.dialogService.confirm({
-      title: this.translationService.translate('employees.detail.confirm.title'),
-      message: this.translationService.translate('employees.detail.confirm.message', { name: employeeName }),
-      confirmText: this.translationService.translate('employees.detail.confirm.confirmText'),
-      cancelText: this.translationService.translate('employees.detail.confirm.cancelText'),
+      title: this.translationService.translate(
+        'employees.detail.confirm.title'
+      ),
+      message: this.translationService.translate(
+        'employees.detail.confirm.message',
+        { name: employeeName }
+      ),
+      confirmText: this.translationService.translate(
+        'employees.detail.confirm.confirmText'
+      ),
+      cancelText: this.translationService.translate(
+        'employees.detail.confirm.cancelText'
+      ),
       confirmVariant: 'primary',
       icon: 'save',
     });
 
-    confirm$.pipe(
-      first(), // Simplified - only take first emission
-      filter((confirmed: boolean) => confirmed)
-    ).subscribe(() => {
-      // Track operation for success notification
-      this.operationNotification.trackOperation({
-        type: 'update',
-        employeeName,
-      });
-
-      // Upload avatar if a new file was selected
-      let avatarUrl = this.employee?.avatar || '';
-      if (this.selectedAvatarFile) {
-        this.avatarUploading.set(true);
-        this.documentService.uploadFile(this.selectedAvatarFile).pipe(
-          takeUntil(this.destroy$),
-          catchError((error) => {
-            console.error('Avatar upload failed:', error);
-            this.avatarUploading.set(false);
-            this.notificationService.error(
-              this.translationService.translate('employees.detail.errors.avatarUploadFailed'),
-              error.message || this.translationService.translate('employees.detail.errors.avatarUploadFailedMessage')
-            );
-            return of(null);
-          })
-        ).subscribe({
-          next: (uploadResponse) => {
-            this.avatarUploading.set(false);
-            if (uploadResponse) {
-              // Build avatar URL from file ID
-              avatarUrl = this.documentService.getFileDownloadUrl(uploadResponse.id);
-              this.avatarPreview.set(avatarUrl);
-              // Continue with employee update
-              this.updateEmployeeWithAvatar(data, avatarUrl);
-            }
-          }
+    confirm$
+      .pipe(
+        first(), // Simplified - only take first emission
+        filter((confirmed: boolean) => confirmed)
+      )
+      .subscribe(() => {
+        // Track operation for success notification
+        this.operationNotification.trackOperation({
+          type: 'update',
+          employeeName,
         });
-        return; // Wait for avatar upload to complete
-      }
 
-      // No new avatar, proceed with update
-      this.updateEmployeeWithAvatar(data, avatarUrl);
-    });
+        // Upload avatar if a new file was selected
+        let avatarUrl = this.employee?.avatar || '';
+        if (this.selectedAvatarFile) {
+          this.avatarUploading.set(true);
+          this.documentService
+            .uploadFile(this.selectedAvatarFile)
+            .pipe(
+              takeUntil(this.destroy$),
+              catchError(error => {
+                console.error('Avatar upload failed:', error);
+                this.avatarUploading.set(false);
+                this.notificationService.error(
+                  this.translationService.translate(
+                    'employees.detail.errors.avatarUploadFailed'
+                  ),
+                  error.message ||
+                    this.translationService.translate(
+                      'employees.detail.errors.avatarUploadFailedMessage'
+                    )
+                );
+                return of(null);
+              })
+            )
+            .subscribe({
+              next: uploadResponse => {
+                this.avatarUploading.set(false);
+                if (uploadResponse) {
+                  // Build avatar URL from file ID
+                  avatarUrl = this.documentService.getFileDownloadUrl(
+                    uploadResponse.id
+                  );
+                  this.avatarPreview.set(avatarUrl);
+                  // Continue with employee update
+                  this.updateEmployeeWithAvatar(data, avatarUrl);
+                }
+              },
+            });
+          return; // Wait for avatar upload to complete
+        }
+
+        // No new avatar, proceed with update
+        this.updateEmployeeWithAvatar(data, avatarUrl);
+      });
   }
 
   /**
    * Update employee with avatar URL
    */
-  private updateEmployeeWithAvatar(data: Record<string, unknown>, avatarUrl: string): void {
+  private updateEmployeeWithAvatar(
+    data: Record<string, unknown>,
+    avatarUrl: string
+  ): void {
     if (!this.employee) return;
 
     const firstName = (data['firstName'] as string)?.trim() || '';
@@ -1388,13 +1558,18 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
       employeeNumber: (data['employeeNumber'] as string)?.trim() || undefined,
       hireDate: (data['hireDate'] as string) || '',
       terminationDate: (data['terminationDate'] as string) || null,
-      status: (data['employmentStatus'] as string) as 'Active' | 'Inactive' | 'Terminated',
+      status: data['employmentStatus'] as string as
+        | 'Active'
+        | 'Inactive'
+        | 'Terminated',
       employmentType: (data['employmentType'] as string) || undefined,
-      departmentId: data['departmentId'] as number || null,
-      positionId: data['positionId'] as number || null,
-      managerId: data['managerId'] ? (data['managerId'] as number).toString() : null,
+      departmentId: (data['departmentId'] as number) || null,
+      positionId: (data['positionId'] as number) || null,
+      managerId: data['managerId']
+        ? (data['managerId'] as number).toString()
+        : null,
       isManager: (data['isManager'] as boolean) ?? false,
-      salary: data['currentSalary'] as number || undefined,
+      salary: (data['currentSalary'] as number) || undefined,
       salaryCurrency: (data['salaryCurrency'] as string)?.trim() || undefined,
       avatar: avatarUrl, // Include avatar URL
       address: {
@@ -1423,14 +1598,18 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
   onAvatarFileSelect(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
-    
+
     if (!file) return;
 
     // Validate file type
     if (!file.type.startsWith('image/')) {
       this.notificationService.error(
-        this.translationService.translate('employees.detail.errors.invalidImageType'),
-        this.translationService.translate('employees.detail.errors.invalidImageTypeMessage')
+        this.translationService.translate(
+          'employees.detail.errors.invalidImageType'
+        ),
+        this.translationService.translate(
+          'employees.detail.errors.invalidImageTypeMessage'
+        )
       );
       return;
     }
@@ -1439,8 +1618,12 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
     const maxSize = 5 * 1024 * 1024; // 5MB
     if (file.size > maxSize) {
       this.notificationService.error(
-        this.translationService.translate('employees.detail.errors.imageTooLarge'),
-        this.translationService.translate('employees.detail.errors.imageTooLargeMessage')
+        this.translationService.translate(
+          'employees.detail.errors.imageTooLarge'
+        ),
+        this.translationService.translate(
+          'employees.detail.errors.imageTooLargeMessage'
+        )
       );
       return;
     }
@@ -1450,7 +1633,7 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
 
     // Create preview
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = e => {
       const result = e.target?.result as string;
       if (result) {
         this.avatarPreview.set(result);
@@ -1510,6 +1693,4 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
   }
-
 }
-

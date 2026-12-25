@@ -7,7 +7,10 @@
 
   <div class="demo-content">
     <!-- Form Type Selector -->
-    <app-base-card title="Form Examples" subtitle="Select a form example to test">
+    <app-base-card
+      title="Form Examples"
+      subtitle="Select a form example to test"
+    >
       <div class="form-type-selector">
         <button
           class="type-button"
@@ -38,7 +41,9 @@
       <div class="form-status">
         <p><strong>Form Valid:</strong> {{ isFormValid ? 'Yes' : 'No' }}</p>
         <p><strong>Form Type:</strong> {{ currentFormType }}</p>
-        <p><strong>Fields Count:</strong> {{ currentFormConfig.fields.length }}</p>
+        <p>
+          <strong>Fields Count:</strong> {{ currentFormConfig.fields.length }}
+        </p>
       </div>
     </app-base-card>
 
@@ -65,4 +70,3 @@
     </app-base-card>
   </div>
 </app-base-container>
-

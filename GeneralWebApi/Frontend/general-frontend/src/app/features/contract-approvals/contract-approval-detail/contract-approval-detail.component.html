@@ -2,10 +2,7 @@
 
 <!-- Route Mode: Full Page View -->
 @if (isRouteMode) {
-  <app-base-private-page-container
-    [title]="getModalTitle()"
-    icon="approval"
-  >
+  <app-base-private-page-container [title]="getModalTitle()" icon="approval">
     <app-base-button
       slot="actions"
       [text]="'common.back' | translate"
@@ -15,11 +12,19 @@
     ></app-base-button>
 
     @if (loadingFromRoute()) {
-      <app-base-loading [config]="{ centered: true, message: ('approvals.loading' | translate) }"></app-base-loading>
+      <app-base-loading
+        [config]="{
+          centered: true,
+          message: ('approvals.loading' | translate),
+        }"
+      ></app-base-loading>
     }
 
     @if (errorFromRoute() && !loadingFromRoute()) {
-      <app-base-error [message]="errorFromRoute() || ('common.error' | translate)" (retry)="onRetryLoad()"></app-base-error>
+      <app-base-error
+        [message]="errorFromRoute() || ('common.error' | translate)"
+        (retry)="onRetryLoad()"
+      ></app-base-error>
     }
 
     @if (!loadingFromRoute() && !errorFromRoute() && approvalFromRoute()) {
@@ -33,8 +38,15 @@
           <div class="info-grid">
             <div class="info-item" *ngFor="let field of section.fields">
               <div class="info-label">{{ field.label }}</div>
-              <div class="info-value" *ngIf="field.type !== 'badge' && field.type !== 'custom'">
-                {{ field.type === 'date' ? formatDate(field.value) : (field.value || 'N/A') }}
+              <div
+                class="info-value"
+                *ngIf="field.type !== 'badge' && field.type !== 'custom'"
+              >
+                {{
+                  field.type === 'date'
+                    ? formatDate(field.value)
+                    : field.value || 'N/A'
+                }}
               </div>
               <app-base-badge
                 *ngIf="field.type === 'badge'"
@@ -42,8 +54,15 @@
                 [variant]="field.badgeVariant || 'secondary'"
                 size="small"
               ></app-base-badge>
-              <ng-container *ngIf="field.type === 'custom' && field.customTemplate">
-                <ng-container *ngTemplateOutlet="field.customTemplate; context: { $implicit: field }"></ng-container>
+              <ng-container
+                *ngIf="field.type === 'custom' && field.customTemplate"
+              >
+                <ng-container
+                  *ngTemplateOutlet="
+                    field.customTemplate;
+                    context: { $implicit: field }
+                  "
+                ></ng-container>
               </ng-container>
             </div>
           </div>
@@ -74,7 +93,10 @@
 
 <!-- Steps Template -->
 <ng-template #stepsTemplate>
-  <div class="step-list" *ngIf="currentApproval && currentApproval.approvalSteps">
+  <div
+    class="step-list"
+    *ngIf="currentApproval && currentApproval.approvalSteps"
+  >
     <div
       *ngFor="let step of currentApproval.approvalSteps; let i = index"
       class="step-item"
@@ -83,23 +105,42 @@
     >
       <div class="step-number">
         <div class="step-number-circle">{{ step.stepOrder }}</div>
-        <div *ngIf="currentApproval && i < currentApproval.approvalSteps.length - 1" class="step-connector"></div>
+        <div
+          *ngIf="
+            currentApproval && i < currentApproval.approvalSteps.length - 1
+          "
+          class="step-connector"
+        ></div>
       </div>
       <div class="step-content">
         <div class="step-header">
-          <div style="font-weight: 500;">{{ step.stepName }}</div>
-          <app-base-badge [text]="step.status" [variant]="getStepStatusVariant(step.status)" size="small"></app-base-badge>
+          <div style="font-weight: 500">{{ step.stepName }}</div>
+          <app-base-badge
+            [text]="step.status"
+            [variant]="getStepStatusVariant(step.status)"
+            size="small"
+          ></app-base-badge>
         </div>
         <div class="step-meta">
-          <div>{{ 'contractApprovals.detail.steps.role' | translate }}: {{ step.approverRole }}</div>
-          <div *ngIf="step.approverUserName">{{ 'contractApprovals.detail.steps.approver' | translate }}: {{ step.approverUserName }}</div>
-          <div *ngIf="step.dueDate">{{ 'contractApprovals.detail.steps.due' | translate }}: {{ formatDate(step.dueDate) }}</div>
+          <div>
+            {{ 'contractApprovals.detail.steps.role' | translate }}:
+            {{ step.approverRole }}
+          </div>
+          <div *ngIf="step.approverUserName">
+            {{ 'contractApprovals.detail.steps.approver' | translate }}:
+            {{ step.approverUserName }}
+          </div>
+          <div *ngIf="step.dueDate">
+            {{ 'contractApprovals.detail.steps.due' | translate }}:
+            {{ formatDate(step.dueDate) }}
+          </div>
         </div>
         <div *ngIf="step.comments" class="step-comments">
           {{ step.comments }}
         </div>
         <div *ngIf="step.processedAt" class="step-processed">
-          {{ 'contractApprovals.detail.steps.processed' | translate }}: {{ formatDate(step.processedAt) }} by {{ step.processedBy }}
+          {{ 'contractApprovals.detail.steps.processed' | translate }}:
+          {{ formatDate(step.processedAt) }} by {{ step.processedBy }}
         </div>
       </div>
     </div>

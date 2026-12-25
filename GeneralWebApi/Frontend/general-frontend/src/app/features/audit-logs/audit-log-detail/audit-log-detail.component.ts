@@ -1,8 +1,14 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/audit-logs/audit-log-detail/audit-log-detail.component.ts
-import { 
-  Component, Input, Output, EventEmitter, 
-  AfterViewInit, OnChanges, 
-  TemplateRef, ViewChild, signal 
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  AfterViewInit,
+  OnChanges,
+  TemplateRef,
+  ViewChild,
+  signal,
 } from '@angular/core';
 import type { SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -16,10 +22,7 @@ import { AuditLog } from '../../../audit-logs/audit-log.model';
 @Component({
   selector: 'app-audit-log-detail',
   standalone: true,
-  imports: [
-    CommonModule,
-    BaseDetailComponent,
-  ],
+  imports: [CommonModule, BaseDetailComponent],
   templateUrl: './audit-log-detail.component.html',
   styleUrls: ['./audit-log-detail.component.scss'],
 })
@@ -44,14 +47,52 @@ export class AuditLogDetailComponent implements AfterViewInit, OnChanges {
         fields: [
           { label: 'Timestamp', value: this.log.timestamp, type: 'date' },
           { label: 'Module', value: this.log.module, type: 'text' },
-          { label: 'Action', value: this.log.action, type: 'badge', badgeVariant: this.getActionVariant(this.log.action) },
-          { label: 'Severity', value: this.log.severity, type: 'badge', badgeVariant: this.getSeverityVariant(this.log.severity) },
+          {
+            label: 'Action',
+            value: this.log.action,
+            type: 'badge',
+            badgeVariant: this.getActionVariant(this.log.action),
+          },
+          {
+            label: 'Severity',
+            value: this.log.severity,
+            type: 'badge',
+            badgeVariant: this.getSeverityVariant(this.log.severity),
+          },
           { label: 'Entity Type', value: this.log.entityType, type: 'text' },
-          { label: 'Entity ID', value: this.log.entityId > 0 ? this.log.entityId.toString() : 'N/A', type: 'text' },
-          { label: 'User', value: this.formatUserDisplay(this.log.userName, this.log.userId), type: 'text' },
-          { label: 'IP Address', value: this.log.ipAddress || 'N/A', type: 'text' },
-          ...(this.log.userAgent ? [{ label: 'User Agent', value: this.log.userAgent, type: 'text' as const }] : []),
-          ...(this.log.description ? [{ label: 'Description', value: this.log.description, type: 'text' as const }] : []),
+          {
+            label: 'Entity ID',
+            value: this.log.entityId > 0 ? this.log.entityId.toString() : 'N/A',
+            type: 'text',
+          },
+          {
+            label: 'User',
+            value: this.formatUserDisplay(this.log.userName, this.log.userId),
+            type: 'text',
+          },
+          {
+            label: 'IP Address',
+            value: this.log.ipAddress || 'N/A',
+            type: 'text',
+          },
+          ...(this.log.userAgent
+            ? [
+                {
+                  label: 'User Agent',
+                  value: this.log.userAgent,
+                  type: 'text' as const,
+                },
+              ]
+            : []),
+          ...(this.log.description
+            ? [
+                {
+                  label: 'Description',
+                  value: this.log.description,
+                  type: 'text' as const,
+                },
+              ]
+            : []),
         ],
       },
     ];
@@ -62,7 +103,12 @@ export class AuditLogDetailComponent implements AfterViewInit, OnChanges {
       sections.push({
         title: 'Old Values',
         fields: [
-          { label: 'Old Values', value: null, type: 'custom' as const, customTemplate: this.oldValuesTemplate },
+          {
+            label: 'Old Values',
+            value: null,
+            type: 'custom' as const,
+            customTemplate: this.oldValuesTemplate,
+          },
         ],
       });
     }
@@ -71,7 +117,12 @@ export class AuditLogDetailComponent implements AfterViewInit, OnChanges {
       sections.push({
         title: 'New Values',
         fields: [
-          { label: 'New Values', value: null, type: 'custom' as const, customTemplate: this.newValuesTemplate },
+          {
+            label: 'New Values',
+            value: null,
+            type: 'custom' as const,
+            customTemplate: this.newValuesTemplate,
+          },
         ],
       });
     }
@@ -95,7 +146,13 @@ export class AuditLogDetailComponent implements AfterViewInit, OnChanges {
   }
 
   getSeverityVariant(severity: string): BadgeVariant {
-    return severity === 'Critical' ? 'danger' : severity === 'Error' ? 'danger' : severity === 'Warning' ? 'warning' : 'info';
+    return severity === 'Critical'
+      ? 'danger'
+      : severity === 'Error'
+        ? 'danger'
+        : severity === 'Warning'
+          ? 'warning'
+          : 'info';
   }
 
   getActionVariant(action: string): BadgeVariant {

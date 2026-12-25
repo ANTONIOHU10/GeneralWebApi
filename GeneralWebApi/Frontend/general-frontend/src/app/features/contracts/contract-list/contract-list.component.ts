@@ -2,7 +2,14 @@
 import { Component, signal, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subject, Observable, BehaviorSubject } from 'rxjs';
-import { takeUntil, filter, take, catchError, map, distinctUntilChanged } from 'rxjs/operators';
+import {
+  takeUntil,
+  filter,
+  take,
+  catchError,
+  map,
+  distinctUntilChanged,
+} from 'rxjs/operators';
 import { ContractCardComponent } from '../contract-card/contract-card.component';
 import { AddContractComponent } from '../add-contract/add-contract.component';
 import { ContractDetailComponent } from '../contract-detail/contract-detail.component';
@@ -22,10 +29,7 @@ import {
   BadgeVariant,
 } from '../../../Shared/components/base';
 import { Contract } from 'app/contracts/contracts/contract.model';
-import {
-  DialogService,
-  NotificationService,
-} from '../../../Shared/services';
+import { DialogService, NotificationService } from '../../../Shared/services';
 import { ContractService } from '../../../core/services/contract.service';
 import { of } from 'rxjs';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
@@ -79,7 +83,7 @@ export class ContractListComponent implements OnInit, OnDestroy {
   isDetailModalOpen = false;
   detailMode: 'edit' | 'view' = 'view';
   searchTerm = signal<string>('');
-  
+
   // View mode: 'table' or 'card'
   viewMode = signal<'table' | 'card'>('table');
 
@@ -100,25 +104,26 @@ export class ContractListComponent implements OnInit, OnDestroy {
     emptyMessage: 'No contracts found',
     serverSidePagination: true,
   };
-  
+
   // Convert contracts$ to array for table
-  contractsArray$ = this.contracts$.pipe(
-    map(contracts => contracts || [])
-  );
+  contractsArray$ = this.contracts$.pipe(map(contracts => contracts || []));
 
   // Tab configuration - will be initialized in ngOnInit
   tabs: TabItem[] = [];
 
   ngOnInit() {
     // Wait for translations to load before initializing tabs and table
-    this.translationService.getTranslationsLoaded$().pipe(
-      distinctUntilChanged(),
-      filter(loaded => loaded),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
-      this.initializeTabs();
-      this.initializeTable();
-    });
+    this.translationService
+      .getTranslationsLoaded$()
+      .pipe(
+        distinctUntilChanged(),
+        filter(loaded => loaded),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.initializeTabs();
+        this.initializeTable();
+      });
 
     this.loadContracts();
   }
@@ -128,10 +133,28 @@ export class ContractListComponent implements OnInit, OnDestroy {
    */
   private initializeTabs(): void {
     this.tabs = [
-      { id: 'list', label: this.translationService.translate('contracts.tabs.list'), icon: 'list' },
-      { id: 'add', label: this.translationService.translate('contracts.tabs.add'), icon: 'add' },
-      { id: 'submit-approval', label: this.translationService.translate('contracts.tabs.submitApproval'), icon: 'check_circle' },
-      { id: 'search', label: this.translationService.translate('contracts.tabs.search'), icon: 'search' },
+      {
+        id: 'list',
+        label: this.translationService.translate('contracts.tabs.list'),
+        icon: 'list',
+      },
+      {
+        id: 'add',
+        label: this.translationService.translate('contracts.tabs.add'),
+        icon: 'add',
+      },
+      {
+        id: 'submit-approval',
+        label: this.translationService.translate(
+          'contracts.tabs.submitApproval'
+        ),
+        icon: 'check_circle',
+      },
+      {
+        id: 'search',
+        label: this.translationService.translate('contracts.tabs.search'),
+        icon: 'search',
+      },
     ];
   }
 
@@ -152,7 +175,9 @@ export class ContractListComponent implements OnInit, OnDestroy {
       },
       {
         key: 'contractType',
-        label: this.translationService.translate('contracts.columns.contractType'),
+        label: this.translationService.translate(
+          'contracts.columns.contractType'
+        ),
         width: '140px',
         align: 'left',
         type: 'text',
@@ -273,7 +298,10 @@ export class ContractListComponent implements OnInit, OnDestroy {
   /**
    * Handle table sort change (not implemented for contracts yet)
    */
-  onTableSortChange(event: { column: string; direction: 'asc' | 'desc' }): void {
+  onTableSortChange(event: {
+    column: string;
+    direction: 'asc' | 'desc';
+  }): void {
     this.sortBy.set(event.column);
     this.sortDescending.set(event.direction === 'desc');
     this.currentPage$.next(1);
@@ -301,42 +329,57 @@ export class ContractListComponent implements OnInit, OnDestroy {
     const params = {
       pageNumber: this.currentPage$.value,
       pageSize: this.pageSize$.value,
-      ...(searchTerm && searchTerm.trim() ? { searchTerm: searchTerm.trim() } : {}),
+      ...(searchTerm && searchTerm.trim()
+        ? { searchTerm: searchTerm.trim() }
+        : {}),
       sortBy: this.sortBy(),
       sortDescending: this.sortDescending(),
     };
 
-    this.contractService.getContracts(params).pipe(
-      takeUntil(this.destroy$),
-      catchError(error => {
-        const errorMessage = error.message || 'Failed to load contracts';
-        this.error$.next(errorMessage);
-        this.loading$.next(false);
-        this.notificationService.error(
-          'Load Failed',
-          errorMessage,
-          { duration: 5000, persistent: false, autoClose: true }
-        );
-        return of(null);
-      })
-    ).subscribe({
-      next: (response) => {
-        if (response?.data) {
-          this.contracts$.next(response.data);
-          const pagination = (response as { pagination?: { totalPages: number; pageSize: number; currentPage: number } }).pagination;
-          if (pagination) {
-            this.totalPages$.next(pagination.totalPages || 1);
-            this.pageSize$.next(pagination.pageSize || this.pageSize$.value);
-            this.currentPage$.next(pagination.currentPage || this.currentPage$.value);
+    this.contractService
+      .getContracts(params)
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(error => {
+          const errorMessage = error.message || 'Failed to load contracts';
+          this.error$.next(errorMessage);
+          this.loading$.next(false);
+          this.notificationService.error('Load Failed', errorMessage, {
+            duration: 5000,
+            persistent: false,
+            autoClose: true,
+          });
+          return of(null);
+        })
+      )
+      .subscribe({
+        next: response => {
+          if (response?.data) {
+            this.contracts$.next(response.data);
+            const pagination = (
+              response as {
+                pagination?: {
+                  totalPages: number;
+                  pageSize: number;
+                  currentPage: number;
+                };
+              }
+            ).pagination;
+            if (pagination) {
+              this.totalPages$.next(pagination.totalPages || 1);
+              this.pageSize$.next(pagination.pageSize || this.pageSize$.value);
+              this.currentPage$.next(
+                pagination.currentPage || this.currentPage$.value
+              );
+            }
+            this.loading$.next(false);
+            console.log('✅ Contracts loaded:', response.data.length);
+          } else {
+            this.contracts$.next([]);
+            this.loading$.next(false);
           }
-          this.loading$.next(false);
-          console.log('✅ Contracts loaded:', response.data.length);
-        } else {
-          this.contracts$.next([]);
-          this.loading$.next(false);
-        }
-      }
-    });
+        },
+      });
   }
 
   onPageSizeChange(pageSize: number) {
@@ -356,43 +399,51 @@ export class ContractListComponent implements OnInit, OnDestroy {
 
     const confirm$: Observable<boolean> = this.dialogService.confirm({
       title: this.translationService.translate('common.deleteConfirm.title'),
-      message: this.translationService.translate('contracts.delete.confirmMessage', { name: employeeName }),
+      message: this.translationService.translate(
+        'contracts.delete.confirmMessage',
+        { name: employeeName }
+      ),
       confirmText: this.translationService.translate('common.delete'),
       cancelText: this.translationService.translate('common.cancel'),
       confirmVariant: 'danger',
       icon: 'warning',
     });
 
-    confirm$.pipe(
-      take(1),
-      takeUntil(this.destroy$),
-      filter((confirmed: boolean) => confirmed)
-    ).subscribe(() => {
-      this.loading$.next(true);
-
-      this.contractService.deleteContract(contract.id).pipe(
+    confirm$
+      .pipe(
+        take(1),
         takeUntil(this.destroy$),
-        catchError(error => {
-          this.loading$.next(false);
-          this.notificationService.error(
-            'Delete Failed',
-            error.message || 'Failed to delete contract',
-            { duration: 5000, persistent: false, autoClose: true }
-          );
-          return of(null);
-        })
-      ).subscribe({
-        next: () => {
-          // Reload contracts after successful deletion
-          this.loadContracts(this.searchTerm());
-          this.notificationService.success(
-            'Contract Deleted',
-            `Contract for ${employeeName} has been deleted successfully`,
-            { duration: 3000, autoClose: true }
-          );
-        }
+        filter((confirmed: boolean) => confirmed)
+      )
+      .subscribe(() => {
+        this.loading$.next(true);
+
+        this.contractService
+          .deleteContract(contract.id)
+          .pipe(
+            takeUntil(this.destroy$),
+            catchError(error => {
+              this.loading$.next(false);
+              this.notificationService.error(
+                'Delete Failed',
+                error.message || 'Failed to delete contract',
+                { duration: 5000, persistent: false, autoClose: true }
+              );
+              return of(null);
+            })
+          )
+          .subscribe({
+            next: () => {
+              // Reload contracts after successful deletion
+              this.loadContracts(this.searchTerm());
+              this.notificationService.success(
+                'Contract Deleted',
+                `Contract for ${employeeName} has been deleted successfully`,
+                { duration: 3000, autoClose: true }
+              );
+            },
+          });
       });
-    });
   }
 
   onViewContract(contract: Contract) {

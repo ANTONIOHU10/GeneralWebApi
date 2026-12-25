@@ -12,7 +12,7 @@
   transition: all $duration-300 cubic-bezier(0.4, 0, 0.2, 1);
   overflow: hidden;
   position: relative;
-  
+
   // Subtle gradient overlay for depth
   &::before {
     content: '';
@@ -21,7 +21,11 @@
     left: 0;
     right: 0;
     height: 200px;
-    background: linear-gradient(180deg, rgba($primary-500, 0.02) 0%, transparent 100%);
+    background: linear-gradient(
+      180deg,
+      rgba($primary-500, 0.02) 0%,
+      transparent 100%
+    );
     pointer-events: none;
     z-index: 0;
   }
@@ -46,7 +50,7 @@
     &::-webkit-scrollbar-thumb {
       background: var(--border-secondary);
       border-radius: 3px;
-      
+
       &:hover {
         background: var(--border-primary);
       }
@@ -140,7 +144,7 @@
             .nav-arrow {
               color: $primary-500;
               transform: rotate(0deg);
-          }
+            }
           }
 
           .nav-arrow {
@@ -202,7 +206,7 @@
 
             &:hover {
               color: var(--text-primary);
-              
+
               &::before {
                 background: var(--background-secondary);
               }
@@ -216,7 +220,11 @@
             &.active {
               color: $primary-600;
               font-weight: $font-weight-semibold;
-              background: linear-gradient(135deg, rgba($primary-500, 0.12) 0%, rgba($primary-500, 0.06) 100%);
+              background: linear-gradient(
+                135deg,
+                rgba($primary-500, 0.12) 0%,
+                rgba($primary-500, 0.06) 100%
+              );
 
               // Active indicator
               &::after {
@@ -227,7 +235,11 @@
                 transform: translateY(-50%);
                 width: 3px;
                 height: 24px;
-                background: linear-gradient(180deg, $primary-400 0%, $primary-600 100%);
+                background: linear-gradient(
+                  180deg,
+                  $primary-400 0%,
+                  $primary-600 100%
+                );
                 border-radius: 0 2px 2px 0;
               }
 

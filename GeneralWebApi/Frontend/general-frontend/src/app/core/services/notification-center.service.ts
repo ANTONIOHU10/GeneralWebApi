@@ -1,27 +1,30 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/core/services/notification-center.service.ts
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Subject, Observable, from, of, EMPTY } from 'rxjs';
-import { 
-  map, 
-  catchError, 
+import {
+  map,
+  catchError,
   shareReplay,
   distinctUntilChanged,
-  } from 'rxjs/operators';
-import { 
-  Notification, 
-  NotificationFilter, 
-  NotificationStats, 
+} from 'rxjs/operators';
+import {
+  Notification,
+  NotificationFilter,
+  NotificationStats,
   NotificationProvider,
   NotificationType,
   NotificationPriority,
-  NotificationStatus
+  NotificationStatus,
 } from 'app/contracts/notifications/notification.model';
-import { NotificationService, BackendNotificationListDto } from './notification.service';
+import {
+  NotificationService,
+  BackendNotificationListDto,
+} from './notification.service';
 
 /**
  * Notification Center Service
  * Modern Observable-based service for managing notifications from multiple providers
- * 
+ *
  * Features:
  * - Fully reactive with RxJS Observables
  * - Clean, composable code with modern operators
@@ -33,39 +36,44 @@ import { NotificationService, BackendNotificationListDto } from './notification.
 })
 export class NotificationCenterService {
   // Registered providers
-  private readonly providers = new Map<NotificationType, NotificationProvider>();
-  
+  private readonly providers = new Map<
+    NotificationType,
+    NotificationProvider
+  >();
+
   // Backend notification service
   private readonly notificationService = inject(NotificationService);
-  
+
   // State management with BehaviorSubject (reactive and Observable-compatible)
-  private readonly notificationsSubject = new BehaviorSubject<Notification[]>([]);
+  private readonly notificationsSubject = new BehaviorSubject<Notification[]>(
+    []
+  );
   private readonly loadingSubject = new BehaviorSubject<boolean>(false);
   private readonly errorSubject = new BehaviorSubject<string | null>(null);
-  
+
   // Notification count refresh trigger - emits when notification status changes
   private readonly notificationCountRefreshSubject = new Subject<void>();
-  public readonly notificationCountRefresh$ = this.notificationCountRefreshSubject.asObservable();
+  public readonly notificationCountRefresh$ =
+    this.notificationCountRefreshSubject.asObservable();
 
   // Public readonly observables
-  public readonly notifications$ = this.notificationsSubject.asObservable().pipe(
-    distinctUntilChanged(),
-    shareReplay(1)
-  );
+  public readonly notifications$ = this.notificationsSubject
+    .asObservable()
+    .pipe(distinctUntilChanged(), shareReplay(1));
 
-  public readonly loading$ = this.loadingSubject.asObservable().pipe(
-    distinctUntilChanged(),
-    shareReplay(1)
-  );
+  public readonly loading$ = this.loadingSubject
+    .asObservable()
+    .pipe(distinctUntilChanged(), shareReplay(1));
 
-  public readonly error$ = this.errorSubject.asObservable().pipe(
-    distinctUntilChanged(),
-    shareReplay(1)
-  );
+  public readonly error$ = this.errorSubject
+    .asObservable()
+    .pipe(distinctUntilChanged(), shareReplay(1));
 
   // Computed observables for derived state
   public readonly unreadCount$ = this.notifications$.pipe(
-    map(notifications => notifications.filter(n => n.status === 'unread').length),
+    map(
+      notifications => notifications.filter(n => n.status === 'unread').length
+    ),
     distinctUntilChanged(),
     shareReplay(1)
   );
@@ -100,32 +108,44 @@ export class NotificationCenterService {
     this.errorSubject.next(null);
 
     // Load from backend API
-    return this.notificationService.getNotifications({
-      pageNumber: 1,
-      pageSize: 100, // Load first 100 notifications
-      includeExpired: false,
-    }).pipe(
-      map((response: { items: BackendNotificationListDto[]; totalCount: number; pageNumber: number; pageSize: number }) => {
-        // Transform backend DTOs to frontend Notification models
-        const notifications = response.items.map((dto: BackendNotificationListDto) => 
-          this.notificationService.transformToNotification(dto)
-        );
-        
-        // Sort notifications
-        const sorted = this.sortNotifications(notifications);
-        
-        this.notificationsSubject.next(sorted);
-        this.loadingSubject.next(false);
-        // Trigger notification count refresh when notifications are loaded
-        this.notificationCountRefreshSubject.next();
-        return sorted;
-      }),
-      catchError(error => {
-        this.errorSubject.next(error.message || 'Failed to load notifications');
-        this.loadingSubject.next(false);
-        return of([]);
+    return this.notificationService
+      .getNotifications({
+        pageNumber: 1,
+        pageSize: 100, // Load first 100 notifications
+        includeExpired: false,
       })
-    );
+      .pipe(
+        map(
+          (response: {
+            items: BackendNotificationListDto[];
+            totalCount: number;
+            pageNumber: number;
+            pageSize: number;
+          }) => {
+            // Transform backend DTOs to frontend Notification models
+            const notifications = response.items.map(
+              (dto: BackendNotificationListDto) =>
+                this.notificationService.transformToNotification(dto)
+            );
+
+            // Sort notifications
+            const sorted = this.sortNotifications(notifications);
+
+            this.notificationsSubject.next(sorted);
+            this.loadingSubject.next(false);
+            // Trigger notification count refresh when notifications are loaded
+            this.notificationCountRefreshSubject.next();
+            return sorted;
+          }
+        ),
+        catchError(error => {
+          this.errorSubject.next(
+            error.message || 'Failed to load notifications'
+          );
+          this.loadingSubject.next(false);
+          return of([]);
+        })
+      );
   }
 
   /**
@@ -133,7 +153,9 @@ export class NotificationCenterService {
    * Converts Promise to Observable using modern RxJS
    * Note: This is kept for backward compatibility, but notifications should be loaded from backend
    */
-  private fetchFromProvider(provider: NotificationProvider): Observable<Notification[]> {
+  private fetchFromProvider(
+    provider: NotificationProvider
+  ): Observable<Notification[]> {
     return from(provider.getNotifications()).pipe(
       catchError(error => {
         console.error(`Provider ${provider.getType()} error:`, error);
@@ -155,13 +177,14 @@ export class NotificationCenterService {
 
     return [...notifications].sort((a, b) => {
       // Sort by priority first
-      const priorityDiff = priorityOrder[a.priority] - priorityOrder[b.priority];
+      const priorityDiff =
+        priorityOrder[a.priority] - priorityOrder[b.priority];
       if (priorityDiff !== 0) return priorityDiff;
-      
+
       // Then by unread status (unread first)
       if (a.status === 'unread' && b.status !== 'unread') return -1;
       if (a.status !== 'unread' && b.status === 'unread') return 1;
-      
+
       // Finally by creation date (newest first)
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
@@ -188,11 +211,15 @@ export class NotificationCenterService {
         }
 
         if (filter.startDate) {
-          filtered = filtered.filter(n => new Date(n.createdAt) >= new Date(filter.startDate!));
+          filtered = filtered.filter(
+            n => new Date(n.createdAt) >= new Date(filter.startDate!)
+          );
         }
 
         if (filter.endDate) {
-          filtered = filtered.filter(n => new Date(n.createdAt) <= new Date(filter.endDate!));
+          filtered = filtered.filter(
+            n => new Date(n.createdAt) <= new Date(filter.endDate!)
+          );
         }
 
         return filtered;
@@ -244,7 +271,7 @@ export class NotificationCenterService {
    */
   toggleReadStatus(notification: Notification): Observable<void> {
     const notificationId = parseInt(notification.id, 10);
-    
+
     if (isNaN(notificationId)) {
       // If ID is not a number (e.g., "approval-123"), it's from a provider
       // Update local state only
@@ -256,8 +283,9 @@ export class NotificationCenterService {
     }
 
     // Determine new status
-    const newStatus: NotificationStatus = notification.status === 'read' ? 'unread' : 'read';
-    
+    const newStatus: NotificationStatus =
+      notification.status === 'read' ? 'unread' : 'read';
+
     // Optimistic update: update local state immediately
     this.updateNotificationStatus(notification.id, newStatus);
     // Trigger notification count refresh
@@ -270,7 +298,10 @@ export class NotificationCenterService {
         this.updateNotificationStatus(notification.id, notification.status);
         // Trigger refresh again to revert the count
         this.notificationCountRefreshSubject.next();
-        console.error(`Failed to toggle notification ${notification.id} read status:`, error);
+        console.error(
+          `Failed to toggle notification ${notification.id} read status:`,
+          error
+        );
         return EMPTY;
       }),
       map(() => {
@@ -286,8 +317,10 @@ export class NotificationCenterService {
    */
   markAllAsRead(): Observable<void> {
     const notifications = this.notificationsSubject.value;
-    const unreadNotifications = notifications.filter(n => n.status === 'unread');
-    
+    const unreadNotifications = notifications.filter(
+      n => n.status === 'unread'
+    );
+
     if (unreadNotifications.length === 0) {
       return of(void 0);
     }
@@ -295,7 +328,11 @@ export class NotificationCenterService {
     // Update all locally (optimistic update)
     const updated = notifications.map(n =>
       n.status === 'unread'
-        ? { ...n, status: 'read' as NotificationStatus, readAt: new Date().toISOString() }
+        ? {
+            ...n,
+            status: 'read' as NotificationStatus,
+            readAt: new Date().toISOString(),
+          }
         : n
     );
     this.notificationsSubject.next(updated);
@@ -327,7 +364,7 @@ export class NotificationCenterService {
   getUnreadCount(): Observable<number> {
     // Option 1: Use computed from local state (faster, but may be stale)
     // return this.unreadCount$;
-    
+
     // Option 2: Fetch from backend (always accurate)
     return this.notificationService.getUnreadCount().pipe(
       catchError(error => {
@@ -343,7 +380,7 @@ export class NotificationCenterService {
    */
   deleteNotification(notification: Notification): Observable<void> {
     const notificationId = parseInt(notification.id, 10);
-    
+
     if (isNaN(notificationId)) {
       // If ID is not a number, it's from a provider - just remove locally
       const notifications = this.notificationsSubject.value;
@@ -368,7 +405,10 @@ export class NotificationCenterService {
         this.notificationsSubject.next(notifications);
         // Trigger refresh again to revert the count
         this.notificationCountRefreshSubject.next();
-        console.error(`Failed to delete notification ${notification.id}:`, error);
+        console.error(
+          `Failed to delete notification ${notification.id}:`,
+          error
+        );
         return EMPTY;
       }),
       map(() => {
@@ -390,14 +430,22 @@ export class NotificationCenterService {
   /**
    * Helper: Update notification status
    */
-  private updateNotificationStatus(notificationId: string, status: NotificationStatus): void {
+  private updateNotificationStatus(
+    notificationId: string,
+    status: NotificationStatus
+  ): void {
     const notifications = this.notificationsSubject.value;
     const updated = notifications.map(n =>
       n.id === notificationId
-        ? { 
-            ...n, 
-            status, 
-            readAt: status === 'read' ? new Date().toISOString() : (status === 'unread' ? undefined : n.readAt)
+        ? {
+            ...n,
+            status,
+            readAt:
+              status === 'read'
+                ? new Date().toISOString()
+                : status === 'unread'
+                  ? undefined
+                  : n.readAt,
           }
         : n
     );

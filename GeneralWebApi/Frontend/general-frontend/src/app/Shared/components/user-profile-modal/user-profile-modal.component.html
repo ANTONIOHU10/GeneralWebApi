@@ -20,9 +20,18 @@
           shape="circle"
         ></app-base-avatar>
         <div class="profile-header-info">
-          <h2 class="profile-name">{{ user?.userName || employee?.firstName || 'N/A' }}</h2>
-          <p class="profile-role" *ngIf="employeePosition() as position">{{ position }}</p>
-          <p class="profile-department" *ngIf="employeeDepartment() as department">{{ department }}</p>
+          <h2 class="profile-name">
+            {{ user?.userName || employee?.firstName || 'N/A' }}
+          </h2>
+          <p class="profile-role" *ngIf="employeePosition() as position">
+            {{ position }}
+          </p>
+          <p
+            class="profile-department"
+            *ngIf="employeeDepartment() as department"
+          >
+            {{ department }}
+          </p>
           <div class="profile-badges">
             <app-base-badge
               *ngIf="userRole() as role"
@@ -54,7 +63,10 @@
           <div class="info-grid">
             <div class="info-item" *ngFor="let field of section.fields">
               <div class="info-label">{{ field.label }}</div>
-              <div class="info-value" *ngIf="field.type !== 'badge' && field.type !== 'custom'">
+              <div
+                class="info-value"
+                *ngIf="field.type !== 'badge' && field.type !== 'custom'"
+              >
                 {{ getFieldValue(field) }}
               </div>
               <app-base-badge
@@ -83,4 +95,3 @@
     </div>
   </ng-template>
 </app-base-detail>
-

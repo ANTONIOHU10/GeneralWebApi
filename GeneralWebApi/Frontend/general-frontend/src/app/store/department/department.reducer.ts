@@ -219,4 +219,3 @@ export const departmentReducer = createReducer(
   // Reset state
   on(DepartmentActions.resetDepartmentState, () => initialDepartmentState)
 );
-

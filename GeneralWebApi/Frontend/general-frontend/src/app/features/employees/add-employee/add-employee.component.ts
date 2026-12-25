@@ -1,8 +1,22 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/employees/add-employee/add-employee.component.ts
-import { Component, inject, OnInit, Output, EventEmitter, signal, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnInit,
+  Output,
+  EventEmitter,
+  signal,
+  ChangeDetectorRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Observable, combineLatest } from 'rxjs';
-import { filter, first, pairwise, debounceTime, catchError } from 'rxjs/operators';
+import {
+  filter,
+  first,
+  pairwise,
+  debounceTime,
+  catchError,
+} from 'rxjs/operators';
 import { of } from 'rxjs';
 import {
   BaseCardComponent,
@@ -10,25 +24,26 @@ import {
   FormConfig,
   SelectOption,
 } from '../../../Shared/components/base';
-import { DialogService, OperationNotificationService } from '../../../Shared/services';
+import {
+  DialogService,
+  OperationNotificationService,
+} from '../../../Shared/services';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { TranslationService } from '@core/services/translation.service';
 import { EmployeeFacade } from '@store/employee/employee.facade';
 import { DepartmentFacade } from '@store/department/department.facade';
 import { PositionFacade } from '@store/position/position.facade';
-import { CreateEmployeeRequest, Employee } from 'app/contracts/employees/employee.model';
+import {
+  CreateEmployeeRequest,
+  Employee,
+} from 'app/contracts/employees/employee.model';
 import { Department } from 'app/contracts/departments/department.model';
 import { Position } from 'app/contracts/positions/position.model';
 
 @Component({
   selector: 'app-add-employee',
   standalone: true,
-  imports: [
-    CommonModule,
-    BaseCardComponent,
-    BaseFormComponent,
-    TranslatePipe,
-  ],
+  imports: [CommonModule, BaseCardComponent, BaseFormComponent, TranslatePipe],
   templateUrl: './add-employee.component.html',
   styleUrls: ['./add-employee.component.scss'],
 })
@@ -88,7 +103,7 @@ export class AddEmployeeComponent implements OnInit {
     sections: [
       {
         title: 'Personal Information',
-        description: 'Enter the employee\'s personal details',
+        description: "Enter the employee's personal details",
         order: 0,
       },
       {
@@ -150,10 +165,12 @@ export class AddEmployeeComponent implements OnInit {
         section: 'Personal Information',
         order: 2,
         colSpan: 1,
-        validator: (value) => {
+        validator: value => {
           if (!value) return null;
           const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-          return emailRegex.test(value as string) ? null : 'Invalid email format';
+          return emailRegex.test(value as string)
+            ? null
+            : 'Invalid email format';
         },
       },
       {
@@ -351,33 +368,39 @@ export class AddEmployeeComponent implements OnInit {
     // Subscribe to operation progress to update loading state
     // Simplified: Direct subscription without effect wrapper
     this.employeeFacade.operationInProgress$.subscribe(operationState => {
-      this.loading.set(operationState.loading && operationState.operation === 'create');
+      this.loading.set(
+        operationState.loading && operationState.operation === 'create'
+      );
     });
 
     // Listen for successful create operation completion
     combineLatest([
       this.employeeFacade.operationInProgress$,
-      this.employeeFacade.error$
-    ]).pipe(
-      pairwise(), // Compare current with previous state
-      debounceTime(50), // Wait 50ms for Store state to stabilize
-      filter(([prev, curr]) => {
-        // Previous state: operation was in progress
-        const wasCreating = prev[0].loading === true && prev[0].operation === 'create';
-        // Current state: operation completed
-        const isCompleted = curr[0].loading === false && curr[0].operation === null;
-        // Current state: no error
-        const hasNoError = curr[1] === null;
-        
-        // Only trigger if all conditions are met
-        return wasCreating && isCompleted && hasNoError;
-      })
-    ).subscribe(() => {
-      // Operation completed successfully without errors - reset form
-      this.resetForm();
-      // Emit event to parent component
-      this.employeeCreated.emit();
-    });
+      this.employeeFacade.error$,
+    ])
+      .pipe(
+        pairwise(), // Compare current with previous state
+        debounceTime(50), // Wait 50ms for Store state to stabilize
+        filter(([prev, curr]) => {
+          // Previous state: operation was in progress
+          const wasCreating =
+            prev[0].loading === true && prev[0].operation === 'create';
+          // Current state: operation completed
+          const isCompleted =
+            curr[0].loading === false && curr[0].operation === null;
+          // Current state: no error
+          const hasNoError = curr[1] === null;
+
+          // Only trigger if all conditions are met
+          return wasCreating && isCompleted && hasNoError;
+        })
+      )
+      .subscribe(() => {
+        // Operation completed successfully without errors - reset form
+        this.resetForm();
+        // Emit event to parent component
+        this.employeeCreated.emit();
+      });
   }
 
   /**
@@ -388,7 +411,7 @@ export class AddEmployeeComponent implements OnInit {
     const firstName = (data['firstName'] as string)?.trim() || '';
     const lastName = (data['lastName'] as string)?.trim() || '';
     const employeeName = `${firstName} ${lastName}`;
-    
+
     // Show confirmation dialog first
     const confirm$: Observable<boolean> = this.dialogService.confirm({
       title: 'Confirm Create',
@@ -398,114 +421,162 @@ export class AddEmployeeComponent implements OnInit {
       confirmVariant: 'primary',
       icon: 'add',
     });
-    
-    confirm$.pipe(
-      first(), // Simplified - only take first emission
-      filter((confirmed: boolean) => confirmed)
-    ).subscribe(() => {
-      // Track operation for success notification
-      this.operationNotification.trackOperation({
-        type: 'create',
-        employeeName,
+
+    confirm$
+      .pipe(
+        first(), // Simplified - only take first emission
+        filter((confirmed: boolean) => confirmed)
+      )
+      .subscribe(() => {
+        // Track operation for success notification
+        this.operationNotification.trackOperation({
+          type: 'create',
+          employeeName,
+        });
+
+        // Prepare employee data matching backend CreateEmployeeDto
+        const createRequest: CreateEmployeeRequest = {
+          // Required fields
+          firstName: firstName,
+          lastName: lastName,
+          email: (data['email'] as string)?.trim() || '',
+          hireDate: (data['hireDate'] as string) || '',
+          employmentStatus: (data['employmentStatus'] as string) || 'Active',
+          employmentType: (data['employmentType'] as string) || 'FullTime',
+          // Optional fields - only include if provided
+          ...((data['employeeNumber'] as string)?.trim()
+            ? {
+                employeeNumber: (data['employeeNumber'] as string).trim(),
+              }
+            : {}),
+          ...((data['phoneNumber'] as string)?.trim()
+            ? {
+                phoneNumber: (data['phoneNumber'] as string).trim(),
+              }
+            : {}),
+          ...(data['departmentId']
+            ? {
+                departmentId: data['departmentId'] as number,
+              }
+            : {}),
+          ...(data['positionId']
+            ? {
+                positionId: data['positionId'] as number,
+              }
+            : {}),
+          ...(data['managerId']
+            ? {
+                managerId: data['managerId'] as number,
+              }
+            : {}),
+          ...(data['currentSalary']
+            ? {
+                currentSalary: data['currentSalary'] as number,
+              }
+            : {}),
+          ...((data['salaryCurrency'] as string)?.trim()
+            ? {
+                salaryCurrency: (data['salaryCurrency'] as string).trim(),
+              }
+            : {}),
+          ...((data['address'] as string)?.trim()
+            ? {
+                address: (data['address'] as string).trim(),
+              }
+            : {}),
+          ...((data['city'] as string)?.trim()
+            ? {
+                city: (data['city'] as string).trim(),
+              }
+            : {}),
+          ...((data['postalCode'] as string)?.trim()
+            ? {
+                postalCode: (data['postalCode'] as string).trim(),
+              }
+            : {}),
+          ...((data['country'] as string)?.trim()
+            ? {
+                country: (data['country'] as string).trim(),
+              }
+            : {}),
+          ...((data['emergencyContactName'] as string)?.trim()
+            ? {
+                emergencyContactName: (
+                  data['emergencyContactName'] as string
+                ).trim(),
+              }
+            : {}),
+          ...((data['emergencyContactPhone'] as string)?.trim()
+            ? {
+                emergencyContactPhone: (
+                  data['emergencyContactPhone'] as string
+                ).trim(),
+              }
+            : {}),
+          ...((data['emergencyContactRelation'] as string)?.trim()
+            ? {
+                emergencyContactRelation: (
+                  data['emergencyContactRelation'] as string
+                ).trim(),
+              }
+            : {}),
+          // TaxCode is required - always include it
+          taxCode: (data['taxCode'] as string)?.trim() || '',
+        };
+
+        // Convert CreateEmployeeRequest to Omit<Employee, 'id'> for Facade
+        // Facade uses Employee format, but we have CreateEmployeeRequest
+        const employeeData: Omit<Employee, 'id'> = {
+          firstName: createRequest.firstName,
+          lastName: createRequest.lastName,
+          email: createRequest.email,
+          employeeNumber: createRequest.employeeNumber,
+          phone: createRequest.phoneNumber,
+          departmentId: createRequest.departmentId,
+          positionId: createRequest.positionId,
+          managerId: createRequest.managerId
+            ? createRequest.managerId.toString()
+            : null,
+          hireDate: createRequest.hireDate,
+          status: createRequest.employmentStatus as
+            | 'Active'
+            | 'Inactive'
+            | 'Terminated',
+          employmentType: createRequest.employmentType,
+          salary: createRequest.currentSalary,
+          salaryCurrency: createRequest.salaryCurrency,
+          address:
+            createRequest.address ||
+            createRequest.city ||
+            createRequest.postalCode ||
+            createRequest.country
+              ? {
+                  street: createRequest.address || '',
+                  city: createRequest.city || '',
+                  state: '',
+                  zipCode: createRequest.postalCode || '',
+                  country: createRequest.country || '',
+                }
+              : undefined,
+          emergencyContact:
+            createRequest.emergencyContactName ||
+            createRequest.emergencyContactPhone ||
+            createRequest.emergencyContactRelation
+              ? {
+                  name: createRequest.emergencyContactName || '',
+                  phone: createRequest.emergencyContactPhone || '',
+                  relation: createRequest.emergencyContactRelation || '',
+                }
+              : undefined,
+          taxCode: createRequest.taxCode,
+        };
+
+        // Dispatch action through Facade (NgRx architecture)
+        // Effect will handle HTTP call, Reducer will update Store,
+        // OperationNotificationService will show notifications
+        // Form reset will be handled in ngOnInit subscription only on success
+        this.employeeFacade.createEmployee(employeeData);
       });
-
-      // Prepare employee data matching backend CreateEmployeeDto
-      const createRequest: CreateEmployeeRequest = {
-        // Required fields
-        firstName: firstName,
-        lastName: lastName,
-        email: (data['email'] as string)?.trim() || '',
-        hireDate: (data['hireDate'] as string) || '',
-        employmentStatus: (data['employmentStatus'] as string) || 'Active',
-        employmentType: (data['employmentType'] as string) || 'FullTime',
-        // Optional fields - only include if provided
-        ...((data['employeeNumber'] as string)?.trim() ? {
-          employeeNumber: (data['employeeNumber'] as string).trim(),
-        } : {}),
-        ...((data['phoneNumber'] as string)?.trim() ? {
-          phoneNumber: (data['phoneNumber'] as string).trim(),
-        } : {}),
-        ...(data['departmentId'] ? {
-          departmentId: data['departmentId'] as number,
-        } : {}),
-        ...(data['positionId'] ? {
-          positionId: data['positionId'] as number,
-        } : {}),
-        ...(data['managerId'] ? {
-          managerId: data['managerId'] as number,
-        } : {}),
-        ...(data['currentSalary'] ? {
-          currentSalary: data['currentSalary'] as number,
-        } : {}),
-        ...((data['salaryCurrency'] as string)?.trim() ? {
-          salaryCurrency: (data['salaryCurrency'] as string).trim(),
-        } : {}),
-        ...((data['address'] as string)?.trim() ? {
-          address: (data['address'] as string).trim(),
-        } : {}),
-        ...((data['city'] as string)?.trim() ? {
-          city: (data['city'] as string).trim(),
-        } : {}),
-        ...((data['postalCode'] as string)?.trim() ? {
-          postalCode: (data['postalCode'] as string).trim(),
-        } : {}),
-        ...((data['country'] as string)?.trim() ? {
-          country: (data['country'] as string).trim(),
-        } : {}),
-        ...((data['emergencyContactName'] as string)?.trim() ? {
-          emergencyContactName: (data['emergencyContactName'] as string).trim(),
-        } : {}),
-        ...((data['emergencyContactPhone'] as string)?.trim() ? {
-          emergencyContactPhone: (data['emergencyContactPhone'] as string).trim(),
-        } : {}),
-        ...((data['emergencyContactRelation'] as string)?.trim() ? {
-          emergencyContactRelation: (data['emergencyContactRelation'] as string).trim(),
-        } : {}),
-        // TaxCode is required - always include it
-        taxCode: (data['taxCode'] as string)?.trim() || '',
-      };
-
-      // Convert CreateEmployeeRequest to Omit<Employee, 'id'> for Facade
-      // Facade uses Employee format, but we have CreateEmployeeRequest
-      const employeeData: Omit<Employee, 'id'> = {
-        firstName: createRequest.firstName,
-        lastName: createRequest.lastName,
-        email: createRequest.email,
-        employeeNumber: createRequest.employeeNumber,
-        phone: createRequest.phoneNumber,
-        departmentId: createRequest.departmentId,
-        positionId: createRequest.positionId,
-        managerId: createRequest.managerId ? createRequest.managerId.toString() : null,
-        hireDate: createRequest.hireDate,
-        status: createRequest.employmentStatus as 'Active' | 'Inactive' | 'Terminated',
-        employmentType: createRequest.employmentType,
-        salary: createRequest.currentSalary,
-        salaryCurrency: createRequest.salaryCurrency,
-        address: createRequest.address || createRequest.city || createRequest.postalCode || createRequest.country
-          ? {
-              street: createRequest.address || '',
-              city: createRequest.city || '',
-              state: '',
-              zipCode: createRequest.postalCode || '',
-              country: createRequest.country || '',
-            }
-          : undefined,
-        emergencyContact: createRequest.emergencyContactName || createRequest.emergencyContactPhone || createRequest.emergencyContactRelation
-          ? {
-              name: createRequest.emergencyContactName || '',
-              phone: createRequest.emergencyContactPhone || '',
-              relation: createRequest.emergencyContactRelation || '',
-            }
-          : undefined,
-        taxCode: createRequest.taxCode,
-      };
-
-      // Dispatch action through Facade (NgRx architecture)
-      // Effect will handle HTTP call, Reducer will update Store,
-      // OperationNotificationService will show notifications
-      // Form reset will be handled in ngOnInit subscription only on success
-      this.employeeFacade.createEmployee(employeeData);
-    });
   }
 
   /**
@@ -529,32 +600,40 @@ export class AddEmployeeComponent implements OnInit {
    */
   private loadDepartmentOptionsIfNeeded(): void {
     console.log('🔍 loadDepartmentOptionsIfNeeded called');
-    
+
     // Set loading state
     this.fieldLoading.update(loading => ({ ...loading, departmentId: true }));
-    
+
     // Always load from API to ensure latest data
     console.log('🚀 Loading departments from API...');
     this.departmentFacade.loadDepartments();
-    
+
     // Wait for departments to load, then update options
-    this.departmentFacade.departments$.pipe(
-      filter(loadedDepts => loadedDepts.length > 0),
-      first(), // Simplified - only take first emission
-      catchError(error => {
-        console.error('❌ Error loading departments:', error);
-        // Clear loading state on error
-        this.fieldLoading.update(loading => ({ ...loading, departmentId: false }));
-        return of([]);
-      })
-    ).subscribe(loadedDepartments => {
-      if (loadedDepartments.length > 0) {
-        console.log('✅ Departments loaded:', loadedDepartments.length);
-        this.updateDepartmentOptions(loadedDepartments);
-      }
-      // Clear loading state
-      this.fieldLoading.update(loading => ({ ...loading, departmentId: false }));
-    });
+    this.departmentFacade.departments$
+      .pipe(
+        filter(loadedDepts => loadedDepts.length > 0),
+        first(), // Simplified - only take first emission
+        catchError(error => {
+          console.error('❌ Error loading departments:', error);
+          // Clear loading state on error
+          this.fieldLoading.update(loading => ({
+            ...loading,
+            departmentId: false,
+          }));
+          return of([]);
+        })
+      )
+      .subscribe(loadedDepartments => {
+        if (loadedDepartments.length > 0) {
+          console.log('✅ Departments loaded:', loadedDepartments.length);
+          this.updateDepartmentOptions(loadedDepartments);
+        }
+        // Clear loading state
+        this.fieldLoading.update(loading => ({
+          ...loading,
+          departmentId: false,
+        }));
+      });
   }
 
   /**
@@ -564,14 +643,16 @@ export class AddEmployeeComponent implements OnInit {
   private loadDepartmentOptions(): void {
     // Always reload departments to get the latest data
     this.departmentFacade.loadDepartments();
-    
+
     // Wait for departments to load, then update options
-    this.departmentFacade.departments$.pipe(
-      filter(depts => depts.length > 0),
-      first() // Simplified - only take first emission
-    ).subscribe(loadedDepartments => {
-      this.updateDepartmentOptions(loadedDepartments);
-    });
+    this.departmentFacade.departments$
+      .pipe(
+        filter(depts => depts.length > 0),
+        first() // Simplified - only take first emission
+      )
+      .subscribe(loadedDepartments => {
+        this.updateDepartmentOptions(loadedDepartments);
+      });
   }
 
   /**
@@ -582,17 +663,19 @@ export class AddEmployeeComponent implements OnInit {
   private updateDepartmentOptions(departments: Department[]): void {
     const departmentOptions: SelectOption[] = departments.map(dept => ({
       value: parseInt(dept.id),
-      label: `${dept.name} (${dept.code})`
+      label: `${dept.name} (${dept.code})`,
     }));
 
     // Find and update the department field directly
-    const departmentField = this.formConfig.fields.find(f => f.key === 'departmentId');
+    const departmentField = this.formConfig.fields.find(
+      f => f.key === 'departmentId'
+    );
     if (departmentField) {
       // Update options directly - Angular will detect the change
       departmentField.options = [...departmentOptions];
       console.log('🔄 Updated department options:', departmentOptions.length);
     }
-    
+
     // Manually trigger change detection
     this.cdr.markForCheck();
   }
@@ -603,32 +686,40 @@ export class AddEmployeeComponent implements OnInit {
    */
   private loadPositionOptionsIfNeeded(): void {
     console.log('🔍 loadPositionOptionsIfNeeded called');
-    
+
     // Set loading state
     this.fieldLoading.update(loading => ({ ...loading, positionId: true }));
-    
+
     // Always load from API to ensure latest data
     console.log('🚀 Loading positions from API...');
     this.positionFacade.loadPositions();
-    
+
     // Wait for positions to load, then update options
-    this.positionFacade.positions$.pipe(
-      filter(loadedPos => loadedPos.length > 0),
-      first(), // Simplified - only take first emission
-      catchError(error => {
-        console.error('❌ Error loading positions:', error);
-        // Clear loading state on error
-        this.fieldLoading.update(loading => ({ ...loading, positionId: false }));
-        return of([]);
-      })
-    ).subscribe(loadedPositions => {
-      if (loadedPositions.length > 0) {
-        console.log('✅ Positions loaded:', loadedPositions.length);
-        this.updatePositionOptions(loadedPositions);
-      }
-      // Clear loading state
-      this.fieldLoading.update(loading => ({ ...loading, positionId: false }));
-    });
+    this.positionFacade.positions$
+      .pipe(
+        filter(loadedPos => loadedPos.length > 0),
+        first(), // Simplified - only take first emission
+        catchError(error => {
+          console.error('❌ Error loading positions:', error);
+          // Clear loading state on error
+          this.fieldLoading.update(loading => ({
+            ...loading,
+            positionId: false,
+          }));
+          return of([]);
+        })
+      )
+      .subscribe(loadedPositions => {
+        if (loadedPositions.length > 0) {
+          console.log('✅ Positions loaded:', loadedPositions.length);
+          this.updatePositionOptions(loadedPositions);
+        }
+        // Clear loading state
+        this.fieldLoading.update(loading => ({
+          ...loading,
+          positionId: false,
+        }));
+      });
   }
 
   /**
@@ -638,14 +729,16 @@ export class AddEmployeeComponent implements OnInit {
   private loadPositionOptions(): void {
     // Always reload positions to get the latest data
     this.positionFacade.loadPositions();
-    
+
     // Wait for positions to load, then update options
-    this.positionFacade.positions$.pipe(
-      filter(positions => positions.length > 0),
-      first() // Simplified - only take first emission
-    ).subscribe(loadedPositions => {
-      this.updatePositionOptions(loadedPositions);
-    });
+    this.positionFacade.positions$
+      .pipe(
+        filter(positions => positions.length > 0),
+        first() // Simplified - only take first emission
+      )
+      .subscribe(loadedPositions => {
+        this.updatePositionOptions(loadedPositions);
+      });
   }
 
   /**
@@ -656,17 +749,19 @@ export class AddEmployeeComponent implements OnInit {
   private updatePositionOptions(positions: Position[]): void {
     const positionOptions: SelectOption[] = positions.map(pos => ({
       value: parseInt(pos.id),
-      label: `${pos.title} (${pos.code})`
+      label: `${pos.title} (${pos.code})`,
     }));
 
     // Find and update the position field directly
-    const positionField = this.formConfig.fields.find(f => f.key === 'positionId');
+    const positionField = this.formConfig.fields.find(
+      f => f.key === 'positionId'
+    );
     if (positionField) {
       // Update options directly - Angular will detect the change
       positionField.options = [...positionOptions];
       console.log('🔄 Updated position options:', positionOptions.length);
     }
-    
+
     // Manually trigger change detection
     this.cdr.markForCheck();
   }
@@ -687,19 +782,35 @@ export class AddEmployeeComponent implements OnInit {
     // Translate sections
     if (this.formConfig.sections) {
       this.formConfig.sections.forEach(section => {
-      if (section.title === 'Personal Information') {
-        section.title = this.translationService.translate('employees.add.sections.personalInformation');
-        section.description = this.translationService.translate('employees.add.sections.personalInformationDescription');
-      } else if (section.title === 'Work Information') {
-        section.title = this.translationService.translate('employees.add.sections.workInformation');
-        section.description = this.translationService.translate('employees.add.sections.workInformationDescription');
-      } else if (section.title === 'Address Information') {
-        section.title = this.translationService.translate('employees.add.sections.addressInformation');
-        section.description = this.translationService.translate('employees.add.sections.addressInformationDescription');
-      } else if (section.title === 'Emergency Contact') {
-        section.title = this.translationService.translate('employees.add.sections.emergencyContact');
-        section.description = this.translationService.translate('employees.add.sections.emergencyContactDescription');
-      }
+        if (section.title === 'Personal Information') {
+          section.title = this.translationService.translate(
+            'employees.add.sections.personalInformation'
+          );
+          section.description = this.translationService.translate(
+            'employees.add.sections.personalInformationDescription'
+          );
+        } else if (section.title === 'Work Information') {
+          section.title = this.translationService.translate(
+            'employees.add.sections.workInformation'
+          );
+          section.description = this.translationService.translate(
+            'employees.add.sections.workInformationDescription'
+          );
+        } else if (section.title === 'Address Information') {
+          section.title = this.translationService.translate(
+            'employees.add.sections.addressInformation'
+          );
+          section.description = this.translationService.translate(
+            'employees.add.sections.addressInformationDescription'
+          );
+        } else if (section.title === 'Emergency Contact') {
+          section.title = this.translationService.translate(
+            'employees.add.sections.emergencyContact'
+          );
+          section.description = this.translationService.translate(
+            'employees.add.sections.emergencyContactDescription'
+          );
+        }
       });
     }
 
@@ -708,32 +819,48 @@ export class AddEmployeeComponent implements OnInit {
       this.formConfig.fields.forEach(field => {
         const fieldKey = String(field.key);
         const translationKey = `employees.add.fields.${fieldKey}`;
-      const translatedLabel = this.translationService.translate(translationKey);
-      const translatedPlaceholder = this.translationService.translate(`${translationKey}Placeholder`);
-      
-      if (translatedLabel && translatedLabel !== translationKey) {
-        field.label = translatedLabel;
-      }
-      if (translatedPlaceholder && translatedPlaceholder !== `${translationKey}Placeholder`) {
-        field.placeholder = translatedPlaceholder;
-      }
+        const translatedLabel =
+          this.translationService.translate(translationKey);
+        const translatedPlaceholder = this.translationService.translate(
+          `${translationKey}Placeholder`
+        );
 
-      // Translate section names in fields
-      if (field.section === 'Personal Information') {
-        field.section = this.translationService.translate('employees.add.sections.personalInformation');
-      } else if (field.section === 'Work Information') {
-        field.section = this.translationService.translate('employees.add.sections.workInformation');
-      } else if (field.section === 'Address Information') {
-        field.section = this.translationService.translate('employees.add.sections.addressInformation');
-      } else if (field.section === 'Emergency Contact') {
-        field.section = this.translationService.translate('employees.add.sections.emergencyContact');
-      }
+        if (translatedLabel && translatedLabel !== translationKey) {
+          field.label = translatedLabel;
+        }
+        if (
+          translatedPlaceholder &&
+          translatedPlaceholder !== `${translationKey}Placeholder`
+        ) {
+          field.placeholder = translatedPlaceholder;
+        }
+
+        // Translate section names in fields
+        if (field.section === 'Personal Information') {
+          field.section = this.translationService.translate(
+            'employees.add.sections.personalInformation'
+          );
+        } else if (field.section === 'Work Information') {
+          field.section = this.translationService.translate(
+            'employees.add.sections.workInformation'
+          );
+        } else if (field.section === 'Address Information') {
+          field.section = this.translationService.translate(
+            'employees.add.sections.addressInformation'
+          );
+        } else if (field.section === 'Emergency Contact') {
+          field.section = this.translationService.translate(
+            'employees.add.sections.emergencyContact'
+          );
+        }
       });
     }
 
     // Translate button texts
-    this.formConfig.submitButtonText = this.translationService.translate('employees.tabs.add');
-    this.formConfig.cancelButtonText = this.translationService.translate('common.cancel');
+    this.formConfig.submitButtonText =
+      this.translationService.translate('employees.tabs.add');
+    this.formConfig.cancelButtonText =
+      this.translationService.translate('common.cancel');
   }
 
   /**

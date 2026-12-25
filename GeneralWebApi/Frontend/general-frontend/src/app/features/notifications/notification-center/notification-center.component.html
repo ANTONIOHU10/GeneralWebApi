@@ -1,6 +1,10 @@
 <app-base-private-page-container
   [title]="'notifications.title' | translate"
-  [subtitle]="unreadCount() > 0 ? ('notifications.unreadCount' | translate: {count: unreadCount()}) : ('notifications.allCaughtUp' | translate)"
+  [subtitle]="
+    unreadCount() > 0
+      ? ('notifications.unreadCount' | translate: { count: unreadCount() })
+      : ('notifications.allCaughtUp' | translate)
+  "
   icon="notifications"
   [showTabs]="false"
   [showSearch]="false"
@@ -17,9 +21,13 @@
         (buttonClick)="markAllAsRead()"
       ></app-base-button>
     }
-      <app-base-button
-        [text]="loading$.value ? ('common.loading' | translate) : ('common.refresh' | translate)"
-        icon="refresh"
+    <app-base-button
+      [text]="
+        loading$.value
+          ? ('common.loading' | translate)
+          : ('common.refresh' | translate)
+      "
+      icon="refresh"
       variant="ghost"
       size="small"
       [loading]="loading$.value"
@@ -37,8 +45,10 @@
             <span class="material-icons">notifications</span>
           </div>
           <div class="stat-content">
-                  <div class="stat-value">{{ stats()!.total }}</div>
-                  <div class="stat-label">{{ 'notifications.totalNotifications' | translate }}</div>
+            <div class="stat-value">{{ stats()!.total }}</div>
+            <div class="stat-label">
+              {{ 'notifications.totalNotifications' | translate }}
+            </div>
           </div>
         </div>
       </app-base-card>
@@ -49,8 +59,10 @@
             <span class="material-icons">mark_email_unread</span>
           </div>
           <div class="stat-content">
-                  <div class="stat-value">{{ stats()!.unread }}</div>
-                  <div class="stat-label">{{ 'notifications.unread' | translate }}</div>
+            <div class="stat-value">{{ stats()!.unread }}</div>
+            <div class="stat-label">
+              {{ 'notifications.unread' | translate }}
+            </div>
           </div>
         </div>
       </app-base-card>
@@ -61,10 +73,15 @@
             <span class="material-icons">priority_high</span>
           </div>
           <div class="stat-content">
-                  <div class="stat-value">
-                    {{ (stats()!.byPriority.urgent || 0) + (stats()!.byPriority.high || 0) }}
-                  </div>
-                  <div class="stat-label">{{ 'notifications.urgentHigh' | translate }}</div>
+            <div class="stat-value">
+              {{
+                (stats()!.byPriority.urgent || 0) +
+                  (stats()!.byPriority.high || 0)
+              }}
+            </div>
+            <div class="stat-label">
+              {{ 'notifications.urgentHigh' | translate }}
+            </div>
           </div>
         </div>
       </app-base-card>
@@ -101,7 +118,7 @@
           type: 'spinner',
           message: ('notifications.loading' | translate),
           centered: true,
-          fullHeight: false
+          fullHeight: false,
         }"
       ></app-base-loading>
     } @else if (error$.value) {
@@ -112,8 +129,16 @@
       ></app-base-error>
     } @else if (filteredNotifications().length === 0) {
       <app-base-empty
-        [title]="hasActiveFilters() ? ('notifications.noMatchFilters' | translate) : ('notifications.noNotifications' | translate)"
-        [description]="hasActiveFilters() ? ('notifications.noMatchFiltersDescription' | translate) : ('notifications.noNotificationsDescription' | translate)"
+        [title]="
+          hasActiveFilters()
+            ? ('notifications.noMatchFilters' | translate)
+            : ('notifications.noNotifications' | translate)
+        "
+        [description]="
+          hasActiveFilters()
+            ? ('notifications.noMatchFiltersDescription' | translate)
+            : ('notifications.noNotificationsDescription' | translate)
+        "
         [config]="getEmptyStateConfig()"
         (actionClick)="clearFilters()"
       ></app-base-empty>
@@ -121,10 +146,12 @@
       <div class="notification-list">
         @for (notification of filteredNotifications(); track notification.id) {
           <app-base-card
-            [variant]="notification.status === 'unread' ? 'elevated' : 'outlined'"
+            [variant]="
+              notification.status === 'unread' ? 'elevated' : 'outlined'
+            "
             [customClass]="getNotificationCardClass(notification)"
           >
-            <div 
+            <div
               class="notification-item"
               (click)="onNotificationClick(notification)"
               (keydown.enter)="onNotificationClick(notification)"
@@ -134,8 +161,14 @@
             >
               <!-- Icon with read status indicator -->
               <div class="notification-icon-wrapper">
-                <div class="notification-icon" [class]="'icon-' + notification.type" [class.read]="notification.status === 'read'">
-                  <span class="material-icons">{{ getTypeIcon(notification.type) }}</span>
+                <div
+                  class="notification-icon"
+                  [class]="'icon-' + notification.type"
+                  [class.read]="notification.status === 'read'"
+                >
+                  <span class="material-icons">{{
+                    getTypeIcon(notification.type)
+                  }}</span>
                   @if (notification.status === 'read') {
                     <div class="read-overlay">
                       <span class="material-icons">check</span>
@@ -151,7 +184,10 @@
               <div class="notification-content">
                 <div class="notification-header">
                   <div class="title-section">
-                    <h3 class="notification-title" [class.read]="notification.status === 'read'">
+                    <h3
+                      class="notification-title"
+                      [class.read]="notification.status === 'read'"
+                    >
                       {{ notification.title }}
                     </h3>
                     <div class="notification-badges">
@@ -190,20 +226,38 @@
                     }
                   </div>
 
-                  <div 
+                  <div
                     class="notification-actions"
                     tabindex="-1"
                     (click)="$event.stopPropagation()"
                     (keydown.enter)="$event.stopPropagation()"
                   >
                     <app-base-button
-                      [text]="notification.status === 'read' ? ('notifications.unread' | translate) : ('notifications.read' | translate)"
-                      [icon]="notification.status === 'read' ? 'mark_email_unread' : 'done'"
-                      [variant]="notification.status === 'read' ? 'outline' : 'outline'"
+                      [text]="
+                        notification.status === 'read'
+                          ? ('notifications.unread' | translate)
+                          : ('notifications.read' | translate)
+                      "
+                      [icon]="
+                        notification.status === 'read'
+                          ? 'mark_email_unread'
+                          : 'done'
+                      "
+                      [variant]="
+                        notification.status === 'read' ? 'outline' : 'outline'
+                      "
                       size="small"
-                      [customClass]="notification.status === 'read' ? 'toggle-status-btn unread-state' : 'toggle-status-btn read-state'"
+                      [customClass]="
+                        notification.status === 'read'
+                          ? 'toggle-status-btn unread-state'
+                          : 'toggle-status-btn read-state'
+                      "
                       (buttonClick)="toggleReadStatus(notification, $event)"
-                      [attr.title]="notification.status === 'read' ? ('notifications.unread' | translate) : ('notifications.read' | translate)"
+                      [attr.title]="
+                        notification.status === 'read'
+                          ? ('notifications.unread' | translate)
+                          : ('notifications.read' | translate)
+                      "
                     ></app-base-button>
                     <app-base-button
                       icon="delete_outline"
@@ -211,7 +265,9 @@
                       size="small"
                       customClass="action-btn delete-btn"
                       (buttonClick)="deleteNotification(notification, $event)"
-                      [attr.title]="'notifications.deleteNotification' | translate"
+                      [attr.title]="
+                        'notifications.deleteNotification' | translate
+                      "
                     ></app-base-button>
                   </div>
                 </div>

@@ -137,4 +137,3 @@ export const clearError = createAction('[Position] Clear Error');
 
 // Reset state
 export const resetPositionState = createAction('[Position] Reset State');
-

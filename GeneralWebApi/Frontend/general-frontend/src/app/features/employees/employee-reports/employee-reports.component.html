@@ -19,10 +19,16 @@
             <div class="stat-content">
               <div class="stat-value">{{ stat.value }}</div>
               <div class="stat-trend" *ngIf="stat.trend">
-                <span class="material-icons trend-icon" [class.positive]="stat.trend.positive" [class.negative]="!stat.trend.positive">
+                <span
+                  class="material-icons trend-icon"
+                  [class.positive]="stat.trend.positive"
+                  [class.negative]="!stat.trend.positive"
+                >
                   {{ stat.trend.positive ? 'trending_up' : 'trending_down' }}
                 </span>
-                <span class="trend-text">{{ stat.trend.value }}% {{ stat.trend.label }}</span>
+                <span class="trend-text"
+                  >{{ stat.trend.value }}% {{ stat.trend.label }}</span
+                >
               </div>
             </div>
           </app-base-card>
@@ -92,7 +98,10 @@
         </div>
 
         <!-- Salary Range Distribution -->
-        <div class="statistics-section" *ngIf="stats.salaryRangeStats.length > 0">
+        <div
+          class="statistics-section"
+          *ngIf="stats.salaryRangeStats.length > 0"
+        >
           <h3>
             <span class="material-icons">attach_money</span>
             {{ 'employees.reports.salaryRangeDistribution' | translate }}
@@ -113,7 +122,10 @@
         </div>
 
         <!-- Hiring Trends -->
-        <div class="statistics-section" *ngIf="stats.hiringTrendStats.length > 0">
+        <div
+          class="statistics-section"
+          *ngIf="stats.hiringTrendStats.length > 0"
+        >
           <h3>
             <span class="material-icons">trending_up</span>
             {{ 'employees.reports.hiringTrends' | translate }}
@@ -134,7 +146,10 @@
         </div>
 
         <!-- Employment Type Distribution -->
-        <div class="statistics-section" *ngIf="stats.employmentTypeStats.length > 0">
+        <div
+          class="statistics-section"
+          *ngIf="stats.employmentTypeStats.length > 0"
+        >
           <h3>
             <span class="material-icons">badge</span>
             {{ 'employees.reports.employmentTypeDistribution' | translate }}
@@ -197,7 +212,10 @@
         </div>
 
         <!-- Contract Type Distribution -->
-        <div class="statistics-section" *ngIf="stats.contractTypeStats.length > 0">
+        <div
+          class="statistics-section"
+          *ngIf="stats.contractTypeStats.length > 0"
+        >
           <h3>
             <span class="material-icons">description</span>
             {{ 'employees.reports.contractTypeDistribution' | translate }}
@@ -218,7 +236,10 @@
         </div>
 
         <!-- Working Hours Distribution -->
-        <div class="statistics-section" *ngIf="stats.workingHoursStats.length > 0">
+        <div
+          class="statistics-section"
+          *ngIf="stats.workingHoursStats.length > 0"
+        >
           <h3>
             <span class="material-icons">schedule</span>
             {{ 'employees.reports.workingHoursDistribution' | translate }}
@@ -239,7 +260,10 @@
         </div>
 
         <!-- Department Salary Comparison -->
-        <div class="statistics-section" *ngIf="stats.departmentSalaryStats.length > 0">
+        <div
+          class="statistics-section"
+          *ngIf="stats.departmentSalaryStats.length > 0"
+        >
           <h3>
             <span class="material-icons">compare_arrows</span>
             {{ 'employees.reports.departmentSalaryComparison' | translate }}

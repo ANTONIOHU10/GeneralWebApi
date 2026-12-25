@@ -8,33 +8,27 @@
         class="breadcrumb-link"
         [class.active]="item.active"
       >
-        <span *ngIf="item.icon" class="breadcrumb-icon material-icons">{{ item.icon }}</span>
+        <span *ngIf="item.icon" class="breadcrumb-icon material-icons">{{
+          item.icon
+        }}</span>
         {{ item.label }}
       </a>
-      <span *ngIf="isLast" class="breadcrumb-current" [attr.aria-current]="'page'">
-        <span *ngIf="item.icon" class="breadcrumb-icon material-icons">{{ item.icon }}</span>
+      <span
+        *ngIf="isLast"
+        class="breadcrumb-current"
+        [attr.aria-current]="'page'"
+      >
+        <span *ngIf="item.icon" class="breadcrumb-icon material-icons">{{
+          item.icon
+        }}</span>
         {{ item.label }}
       </span>
       <span *ngIf="!isLast" class="breadcrumb-separator">
-        <span *ngIf="separator === 'icon'" class="material-icons">chevron_right</span>
+        <span *ngIf="separator === 'icon'" class="material-icons"
+          >chevron_right</span
+        >
         <span *ngIf="separator === 'text'">{{ separatorText }}</span>
       </span>
     </li>
   </ol>
 </nav>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

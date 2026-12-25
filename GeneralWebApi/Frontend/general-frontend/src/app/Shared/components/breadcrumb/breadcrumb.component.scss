@@ -70,7 +70,11 @@
         padding: $spacing-2 $spacing-3;
         color: $primary-600;
         font-weight: $font-weight-semibold;
-        background: linear-gradient(135deg, rgba($primary-500, 0.1) 0%, rgba($primary-500, 0.05) 100%);
+        background: linear-gradient(
+          135deg,
+          rgba($primary-500, 0.1) 0%,
+          rgba($primary-500, 0.05) 100%
+        );
         border-radius: $border-radius-lg;
 
         .breadcrumb-icon {

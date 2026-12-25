@@ -58,16 +58,16 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
   isUserProfileModalOpen = false;
   isDarkMode = false;
   isSidebarOpen = this.getInitialSidebarState(); // 根据屏幕尺寸设置初始状态
-  
+
   // Notification center modal state
   isNotificationCenterOpen = false;
-  
+
   // Reference to header component for refreshing notification count
   @ViewChild(HeaderComponent) headerComponent?: HeaderComponent;
-  
+
   // Settings panel state
   isSettingsPanelOpen = false;
-  
+
   // Change password modal state
   isChangePasswordModalOpen = false;
 
@@ -100,7 +100,7 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
         // the size in css trigger is about 768px, here we use 800 to be safe
         // to prevet flashing of the sidebar when the window is resized
         map(() => window.innerWidth > 800),
-        takeUntil(this.destroy$),
+        takeUntil(this.destroy$)
       )
       .subscribe(isDesktop => {
         this.isSidebarOpen = isDesktop;
@@ -176,7 +176,7 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
   onNotificationClick(): void {
     this.isNotificationCenterOpen = true;
   }
-  
+
   /**
    * Handle notification center close
    */
@@ -195,7 +195,7 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
     console.log('Profile clicked - Current user:', this.currentUser);
     console.log('Profile clicked - Current employee:', this.currentEmployee);
     this.isUserProfileModalOpen = true;
-    
+
     // If data is not loaded yet, try to load it
     if (!this.currentUser && !this.currentEmployee) {
       console.log('No user data found, attempting to load...');
@@ -216,11 +216,11 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
   onSettingsClick(): void {
     // Option 1: Open settings panel (modal)
     this.isSettingsPanelOpen = true;
-    
+
     // Option 2: Navigate to settings page (uncomment if you prefer navigation)
     // this.router.navigate(['/private/settings']);
   }
-  
+
   /**
    * Handle settings panel close
    */
@@ -271,90 +271,99 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
    */
   private loadCurrentUserData(): void {
     // Get current user info from API
-    this.authService.getCurrentUser().pipe(
-      catchError((error) => {
-        console.error('Error loading current user from API, trying token fallback:', error);
-        // Fallback to token
-        const userFromToken = this.authService.getUserFromToken();
-        if (userFromToken && userFromToken.id) {
-          const userId = parseInt(userFromToken.id, 10);
-          if (!isNaN(userId)) {
-            return this.userService.getUserWithEmployee(userId).pipe(
-              catchError(() => {
-                // If getUserWithEmployee also fails, create user from token
-                return of({
-                  userId: userFromToken.id,
-                  username: userFromToken.username || '',
-                  email: userFromToken.email || '',
-                  role: 'User',
-                  roles: []
-                });
-              })
-            );
+    this.authService
+      .getCurrentUser()
+      .pipe(
+        catchError(error => {
+          console.error(
+            'Error loading current user from API, trying token fallback:',
+            error
+          );
+          // Fallback to token
+          const userFromToken = this.authService.getUserFromToken();
+          if (userFromToken && userFromToken.id) {
+            const userId = parseInt(userFromToken.id, 10);
+            if (!isNaN(userId)) {
+              return this.userService.getUserWithEmployee(userId).pipe(
+                catchError(() => {
+                  // If getUserWithEmployee also fails, create user from token
+                  return of({
+                    userId: userFromToken.id,
+                    username: userFromToken.username || '',
+                    email: userFromToken.email || '',
+                    role: 'User',
+                    roles: [],
+                  });
+                })
+              );
+            }
           }
-        }
-        return of(null);
-      })
-    ).subscribe({
-      next: (userInfo) => {
-        if (!userInfo) {
-          console.warn('No user info received from API or token');
-          return;
-        }
+          return of(null);
+        })
+      )
+      .subscribe({
+        next: userInfo => {
+          if (!userInfo) {
+            console.warn('No user info received from API or token');
+            return;
+          }
 
-        console.log('Current user info received:', userInfo);
+          console.log('Current user info received:', userInfo);
 
-        // Handle both getCurrentUser response and getUserWithEmployee response
-        let userData: any;
-        if ('userId' in userInfo || 'username' in userInfo) {
-          // UserWithEmployee format
-          userData = {
-            id: (userInfo as any).userId?.toString() || '',
-            userName: (userInfo as any).username || '',
-            email: (userInfo as any).email || '',
-            roles: (userInfo as any).role ? [(userInfo as any).role] : ((userInfo as any).roles || []),
-            createdAt: (userInfo as any).createdAt || new Date().toISOString(),
+          // Handle both getCurrentUser response and getUserWithEmployee response
+          let userData: any;
+          if ('userId' in userInfo || 'username' in userInfo) {
+            // UserWithEmployee format
+            userData = {
+              id: (userInfo as any).userId?.toString() || '',
+              userName: (userInfo as any).username || '',
+              email: (userInfo as any).email || '',
+              roles: (userInfo as any).role
+                ? [(userInfo as any).role]
+                : (userInfo as any).roles || [],
+              createdAt:
+                (userInfo as any).createdAt || new Date().toISOString(),
+            };
+          } else {
+            // getCurrentUser format
+            userData = {
+              id: userInfo.userId || '',
+              userName: userInfo.username || '',
+              email: userInfo.email || '',
+              roles: userInfo.roles || [],
+              createdAt: new Date().toISOString(),
+            };
+          }
+
+          // Map to User model
+          this.currentUser = {
+            id: userData.id,
+            userName: userData.userName,
+            email: userData.email,
+            firstName: '',
+            lastName: '',
+            phoneNumber: null,
+            isActive: true,
+            emailConfirmed: true,
+            lockoutEnabled: false,
+            lockoutEnd: null,
+            roles: userData.roles,
+            createdAt: userData.createdAt,
+            updatedAt: null,
+            lastLoginAt: null,
           };
-        } else {
-          // getCurrentUser format
-          userData = {
-            id: userInfo.userId || '',
-            userName: userInfo.username || '',
-            email: userInfo.email || '',
-            roles: userInfo.roles || [],
-            createdAt: new Date().toISOString(),
-          };
-        }
 
-        // Map to User model
-        this.currentUser = {
-          id: userData.id,
-          userName: userData.userName,
-          email: userData.email,
-          firstName: '',
-          lastName: '',
-          phoneNumber: null,
-          isActive: true,
-          emailConfirmed: true,
-          lockoutEnabled: false,
-          lockoutEnd: null,
-          roles: userData.roles,
-          createdAt: userData.createdAt,
-          updatedAt: null,
-          lastLoginAt: null,
-        };
+          console.log('Current user set:', this.currentUser);
 
-        console.log('Current user set:', this.currentUser);
-
-        // Try to find employee by email
-        if (this.currentUser.email) {
-          this.findEmployeeByEmail(this.currentUser.email);
-        }
-      },
-      error: (error) => {
-        console.error('Error loading user data:', error);
-      }
-    });
+          // Try to find employee by email
+          if (this.currentUser.email) {
+            this.findEmployeeByEmail(this.currentUser.email);
+          }
+        },
+        error: error => {
+          console.error('Error loading user data:', error);
+        },
+      });
   }
 
   /**
@@ -362,40 +371,48 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
    */
   private findEmployeeByEmail(email: string): void {
     console.log('Searching for employee with email:', email);
-    
-    this.employeeService.getEmployees({
-      searchTerm: email,
-      pageNumber: 1,
-      pageSize: 25
-    }).pipe(
-      catchError((error) => {
-        console.error('Error searching employees:', error);
-        return of({ data: [] });
+
+    this.employeeService
+      .getEmployees({
+        searchTerm: email,
+        pageNumber: 1,
+        pageSize: 25,
       })
-    ).subscribe({
-      next: (response) => {
-        console.log('Employee search response:', response);
-        
-        if (response.data && Array.isArray(response.data) && response.data.length > 0) {
-          // Find exact email match
-          const employee = response.data.find((emp: Employee) => 
-            emp.email?.toLowerCase() === email.toLowerCase()
-          );
-          
-          if (employee) {
-            console.log('Found employee:', employee);
-            this.currentEmployee = employee;
+      .pipe(
+        catchError(error => {
+          console.error('Error searching employees:', error);
+          return of({ data: [] });
+        })
+      )
+      .subscribe({
+        next: response => {
+          console.log('Employee search response:', response);
+
+          if (
+            response.data &&
+            Array.isArray(response.data) &&
+            response.data.length > 0
+          ) {
+            // Find exact email match
+            const employee = response.data.find(
+              (emp: Employee) =>
+                emp.email?.toLowerCase() === email.toLowerCase()
+            );
+
+            if (employee) {
+              console.log('Found employee:', employee);
+              this.currentEmployee = employee;
+            } else {
+              console.log('No employee found with matching email');
+            }
           } else {
-            console.log('No employee found with matching email');
+            console.log('No employees found in search results');
           }
-        } else {
-          console.log('No employees found in search results');
-        }
-      },
-      error: (error) => {
-        console.error('Error in employee search:', error);
-      }
-    });
+        },
+        error: error => {
+          console.error('Error in employee search:', error);
+        },
+      });
   }
 
   /**
@@ -403,26 +420,29 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
    */
   private loadEmployeeData(employeeId: string): void {
     console.log('Loading employee data for employeeId:', employeeId);
-    
-    this.employeeService.getEmployeeById(employeeId).pipe(
-      catchError((error) => {
-        console.error('Error loading employee:', error);
-        return of(null);
-      })
-    ).subscribe({
-      next: (employee) => {
-        console.log('Employee data received:', employee);
-        
-        if (employee) {
-          this.currentEmployee = employee;
-          console.log('Current employee set:', this.currentEmployee);
-        } else {
-          console.warn('No employee data received from API');
-        }
-      },
-      error: (error) => {
-        console.error('Error loading employee data:', error);
-      }
-    });
+
+    this.employeeService
+      .getEmployeeById(employeeId)
+      .pipe(
+        catchError(error => {
+          console.error('Error loading employee:', error);
+          return of(null);
+        })
+      )
+      .subscribe({
+        next: employee => {
+          console.log('Employee data received:', employee);
+
+          if (employee) {
+            this.currentEmployee = employee;
+            console.log('Current employee set:', this.currentEmployee);
+          } else {
+            console.warn('No employee data received from API');
+          }
+        },
+        error: error => {
+          console.error('Error loading employee data:', error);
+        },
+      });
   }
 }

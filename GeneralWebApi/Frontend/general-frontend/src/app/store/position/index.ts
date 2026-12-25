@@ -5,4 +5,3 @@ export * from './position.reducer';
 export * from './position.effects';
 export * from './position.selectors';
 export * from './position.facade';
-

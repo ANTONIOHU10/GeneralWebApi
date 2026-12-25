@@ -41,7 +41,8 @@ export class BaseDatepickerComponent implements ControlValueAccessor {
   @Input() hint = '';
   @Input() error = '';
   @Input() customClass = '';
-  @Input() datepickerId = `datepicker-${Math.random().toString(36).slice(2, 11)}`;
+  @Input() datepickerId =
+    `datepicker-${Math.random().toString(36).slice(2, 11)}`;
 
   @Output() inputChange = new EventEmitter<string>();
   @Output() inputFocus = new EventEmitter<FocusEvent>();
@@ -121,4 +122,3 @@ export class BaseDatepickerComponent implements ControlValueAccessor {
     this.disabled = isDisabled;
   }
 }
-

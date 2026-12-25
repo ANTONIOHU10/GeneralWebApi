@@ -2,11 +2,11 @@
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { 
-  Notification, 
-  NotificationProvider, 
+import {
+  Notification,
+  NotificationProvider,
   NotificationType,
-  NotificationPriority 
+  NotificationPriority,
 } from 'app/contracts/notifications/notification.model';
 import { ContractApprovalService } from '../contract-approval.service';
 import { ContractApproval } from 'app/contracts/contract-approvals/contract-approval.model';
@@ -33,9 +33,9 @@ export class ApprovalNotificationProvider implements NotificationProvider {
     try {
       // Get current user ID
       const userInfo = await firstValueFrom(
-        this.authService.getCurrentUser().pipe(
-          catchError(() => of({ userId: null }))
-        )
+        this.authService
+          .getCurrentUser()
+          .pipe(catchError(() => of({ userId: null })))
       );
 
       if (!userInfo?.userId) {
@@ -45,7 +45,10 @@ export class ApprovalNotificationProvider implements NotificationProvider {
 
       // Get pending approvals
       const response = await firstValueFrom(
-        this.contractApprovalService.getPendingApprovals({ pageNumber: 1, pageSize: 50 })
+        this.contractApprovalService.getPendingApprovals({
+          pageNumber: 1,
+          pageSize: 50,
+        })
       );
 
       if (!response?.data || response.data.length === 0) {
@@ -54,9 +57,9 @@ export class ApprovalNotificationProvider implements NotificationProvider {
 
       // Transform to notifications and ensure they exist in backend
       const notifications = await Promise.all(
-        response.data.map(async (approval) => {
+        response.data.map(async approval => {
           const notification = this.transformToNotification(approval);
-          
+
           // Check if notification already exists in backend
           // If not, create it
           try {
@@ -73,7 +76,10 @@ export class ApprovalNotificationProvider implements NotificationProvider {
           try {
             const created = await firstValueFrom(
               this.notificationService.createNotification(
-                this.notificationService.transformToRequest(notification, userInfo.userId!)
+                this.notificationService.transformToRequest(
+                  notification,
+                  userInfo.userId!
+                )
               )
             );
             return this.notificationService.transformToNotification(created);
@@ -98,12 +104,15 @@ export class ApprovalNotificationProvider implements NotificationProvider {
     // Determine priority based on due date
     let priority: NotificationPriority = 'medium';
     const currentStep = approval.approvalSteps.find(
-      step => step.status === 'Pending' && step.stepOrder === approval.currentApprovalLevel
+      step =>
+        step.status === 'Pending' &&
+        step.stepOrder === approval.currentApprovalLevel
     );
-    
+
     if (currentStep?.dueDate) {
       const daysUntilDue = Math.ceil(
-        (new Date(currentStep.dueDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)
+        (new Date(currentStep.dueDate).getTime() - new Date().getTime()) /
+          (1000 * 60 * 60 * 24)
       );
       if (daysUntilDue < 1) priority = 'urgent';
       else if (daysUntilDue < 3) priority = 'high';
@@ -112,7 +121,8 @@ export class ApprovalNotificationProvider implements NotificationProvider {
     }
 
     // Build title and message
-    const employeeName = approval.contractEmployeeName || `Contract #${approval.contractId}`;
+    const employeeName =
+      approval.contractEmployeeName || `Contract #${approval.contractId}`;
     const title = `Contract Approval Required: ${employeeName}`;
     const message = `You have a pending contract approval for ${employeeName}. Current step: ${approval.currentApprovalLevel}/${approval.maxApprovalLevel}`;
 
@@ -163,7 +173,10 @@ export class ApprovalNotificationProvider implements NotificationProvider {
   async getUnreadCount(): Promise<number> {
     try {
       const response = await firstValueFrom(
-        this.contractApprovalService.getPendingApprovals({ pageNumber: 1, pageSize: 1 })
+        this.contractApprovalService.getPendingApprovals({
+          pageNumber: 1,
+          pageSize: 1,
+        })
       );
       return response?.data?.length || 0;
     } catch {
@@ -171,4 +184,3 @@ export class ApprovalNotificationProvider implements NotificationProvider {
     }
   }
 }
-

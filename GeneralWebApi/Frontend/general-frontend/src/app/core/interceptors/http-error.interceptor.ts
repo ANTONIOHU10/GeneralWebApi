@@ -8,7 +8,7 @@ export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
         status: error.status,
         statusText: error.statusText,
         errorBody: error.error,
-        url: error.url
+        url: error.url,
       });
 
       let message = 'Request error';
@@ -24,12 +24,19 @@ export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
         if (error.error.message && error.error.message.trim()) {
           const messageValue = error.error.message.trim();
           // Check if message is the old default value, use error field instead
-          if (messageValue === 'Operation failed' && error.error.error && error.error.error.trim()) {
+          if (
+            messageValue === 'Operation failed' &&
+            error.error.error &&
+            error.error.error.trim()
+          ) {
             message = error.error.error.trim();
             console.log('✅ Message is default, using error field:', message);
           } else {
             message = messageValue;
-            console.log('✅ Extracted from error.error.message (priority - detailed):', message);
+            console.log(
+              '✅ Extracted from error.error.message (priority - detailed):',
+              message
+            );
           }
         }
         // Priority 2: Check for ASP.NET Core validation errors
@@ -47,7 +54,10 @@ export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
         // Use error field as fallback if message is not available
         else if (error.error.error && error.error.error.trim()) {
           message = error.error.error.trim();
-          console.log('✅ Extracted from error.error.error (fallback - title):', message);
+          console.log(
+            '✅ Extracted from error.error.error (fallback - title):',
+            message
+          );
         }
         // Fallback to statusText
         else if (error.statusText) {

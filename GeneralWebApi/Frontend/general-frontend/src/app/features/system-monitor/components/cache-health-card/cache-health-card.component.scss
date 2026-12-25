@@ -7,7 +7,9 @@
   border-radius: $border-radius-xl;
   border: 1px solid var(--border-secondary);
   overflow: hidden;
-  transition: box-shadow $duration-200 $ease-out, transform $duration-200 $ease-out;
+  transition:
+    box-shadow $duration-200 $ease-out,
+    transform $duration-200 $ease-out;
 
   &:hover {
     box-shadow: $shadow-lg;
@@ -20,7 +22,11 @@
     justify-content: space-between;
     align-items: center;
     padding: $spacing-4 $spacing-5;
-    background: linear-gradient(135deg, rgba($info-500, 0.08) 0%, rgba($info-500, 0.02) 100%);
+    background: linear-gradient(
+      135deg,
+      rgba($info-500, 0.08) 0%,
+      rgba($info-500, 0.02) 100%
+    );
     border-bottom: 1px solid var(--border-secondary);
 
     .header-left {
@@ -134,7 +140,9 @@
           background: $success-500;
           box-shadow: 0 0 8px rgba($success-500, 0.5);
         }
-        .status-text { color: $success-600; }
+        .status-text {
+          color: $success-600;
+        }
       }
 
       &.unavailable {
@@ -143,7 +151,9 @@
           box-shadow: 0 0 8px rgba($error-500, 0.5);
           animation: none;
         }
-        .status-text { color: $error-600; }
+        .status-text {
+          color: $error-600;
+        }
       }
     }
 
@@ -197,11 +207,21 @@
           stroke-linecap: round;
           transition: stroke-dashoffset $duration-500 $ease-out;
 
-          &.excellent { stroke: $success-500; }
-          &.good { stroke: $success-400; }
-          &.fair { stroke: $warning-500; }
-          &.slow { stroke: $warning-600; }
-          &.poor { stroke: $error-500; }
+          &.excellent {
+            stroke: $success-500;
+          }
+          &.good {
+            stroke: $success-400;
+          }
+          &.fair {
+            stroke: $warning-500;
+          }
+          &.slow {
+            stroke: $warning-600;
+          }
+          &.poor {
+            stroke: $error-500;
+          }
         }
       }
 
@@ -289,11 +309,21 @@
           font-size: $font-size-sm;
           font-weight: $font-weight-bold;
 
-          &.excellent { color: $success-500; }
-          &.good { color: $success-400; }
-          &.fair { color: $warning-500; }
-          &.slow { color: $warning-600; }
-          &.poor { color: $error-500; }
+          &.excellent {
+            color: $success-500;
+          }
+          &.good {
+            color: $success-400;
+          }
+          &.fair {
+            color: $warning-500;
+          }
+          &.slow {
+            color: $warning-600;
+          }
+          &.poor {
+            color: $error-500;
+          }
         }
       }
 
@@ -308,11 +338,21 @@
           border-radius: $border-radius-full;
           transition: width $duration-300 $ease-out;
 
-          &.excellent { background: $success-500; }
-          &.good { background: $success-400; }
-          &.fair { background: $warning-500; }
-          &.slow { background: $warning-600; }
-          &.poor { background: $error-500; }
+          &.excellent {
+            background: $success-500;
+          }
+          &.good {
+            background: $success-400;
+          }
+          &.fair {
+            background: $warning-500;
+          }
+          &.slow {
+            background: $warning-600;
+          }
+          &.poor {
+            background: $error-500;
+          }
         }
       }
     }
@@ -334,11 +374,21 @@
         font-size: $font-size-lg;
         font-weight: $font-weight-bold;
 
-        &.excellent { color: $success-500; }
-        &.good { color: $success-400; }
-        &.fair { color: $warning-500; }
-        &.slow { color: $warning-600; }
-        &.poor { color: $error-500; }
+        &.excellent {
+          color: $success-500;
+        }
+        &.good {
+          color: $success-400;
+        }
+        &.fair {
+          color: $warning-500;
+        }
+        &.slow {
+          color: $warning-600;
+        }
+        &.poor {
+          color: $error-500;
+        }
       }
     }
   }
@@ -407,7 +457,12 @@
 
     .loading-shimmer {
       height: 20px;
-      background: linear-gradient(90deg, var(--background-secondary) 25%, var(--background-tertiary) 50%, var(--background-secondary) 75%);
+      background: linear-gradient(
+        90deg,
+        var(--background-secondary) 25%,
+        var(--background-tertiary) 50%,
+        var(--background-secondary) 75%
+      );
       background-size: 200% 100%;
       border-radius: $border-radius-base;
       margin-bottom: $spacing-3;
@@ -422,17 +477,29 @@
 
 // Animations
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
 
 @keyframes shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
-

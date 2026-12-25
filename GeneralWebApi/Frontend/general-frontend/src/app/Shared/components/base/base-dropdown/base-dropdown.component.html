@@ -19,7 +19,10 @@
     <span *ngIf="!triggerText && !triggerIcon" class="default-trigger">
       <span class="material-icons">more_vert</span>
     </span>
-    <span *ngIf="triggerIcon && !triggerText" class="trigger-icon material-icons">
+    <span
+      *ngIf="triggerIcon && !triggerText"
+      class="trigger-icon material-icons"
+    >
       {{ triggerIcon }}
     </span>
     <span *ngIf="triggerText" class="trigger-text">{{ triggerText }}</span>

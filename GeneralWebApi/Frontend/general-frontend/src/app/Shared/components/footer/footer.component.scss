@@ -32,7 +32,11 @@
         .brand-icon {
           width: 28px;
           height: 28px;
-          background: linear-gradient(135deg, $primary-500 0%, $primary-600 100%);
+          background: linear-gradient(
+            135deg,
+            $primary-500 0%,
+            $primary-600 100%
+          );
           border-radius: $border-radius-md;
           display: flex;
           align-items: center;
@@ -65,7 +69,7 @@
 
       .footer-link {
         font-size: $font-size-xs;
-    color: var(--text-secondary);
+        color: var(--text-secondary);
         text-decoration: none;
         padding: $spacing-1 $spacing-2;
         border-radius: $border-radius-base;
@@ -155,7 +159,8 @@
 
 // Animation
 @keyframes status-pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
     transform: scale(1);
   }

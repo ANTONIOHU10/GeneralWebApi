@@ -16,19 +16,9 @@
   <span *ngIf="showBadge" class="avatar-badge" [class]="badgeClass">
     <span *ngIf="badgeCount">{{ badgeCount > 99 ? '99+' : badgeCount }}</span>
   </span>
-  <span *ngIf="status" class="avatar-status" [class]="'status-' + status"></span>
+  <span
+    *ngIf="status"
+    class="avatar-status"
+    [class]="'status-' + status"
+  ></span>
 </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-

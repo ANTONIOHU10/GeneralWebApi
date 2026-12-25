@@ -10,7 +10,7 @@
   width: 100%;
   overflow: visible;
   z-index: 1;
-  
+
   &.dropdown-open {
     z-index: 10001;
   }
@@ -111,7 +111,9 @@
   background: var(--bg-surface);
   border: 1px solid var(--border-secondary);
   border-radius: $border-radius-xl;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.12),
+    0 4px 8px rgba(0, 0, 0, 0.08);
   z-index: 10000;
   /* Cap height to viewport so dropdown never overflows screen; single scroll area with viewport margin */
   max-height: min(200px, 50vh);
@@ -215,7 +217,11 @@
   }
 
   &.selected {
-    background: linear-gradient(135deg, rgba($primary-500, 0.12) 0%, rgba($primary-500, 0.06) 100%);
+    background: linear-gradient(
+      135deg,
+      rgba($primary-500, 0.12) 0%,
+      rgba($primary-500, 0.06) 100%
+    );
     color: $primary-700;
     font-weight: $font-weight-semibold;
     border-left: 3px solid $primary-500;

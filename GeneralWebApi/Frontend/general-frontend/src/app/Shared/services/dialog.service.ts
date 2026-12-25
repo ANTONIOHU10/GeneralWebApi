@@ -13,28 +13,28 @@ export interface DialogData extends ConfirmDialogConfig {
 
 /**
  * DialogService - Centralized dialog management service using RxJS Observables
- * 
+ *
  * Purpose: Provides reactive dialog confirmation system following Angular best practices
  * - Uses Observable pattern instead of Promise for better Angular integration
  * - Supports RxJS operators for advanced use cases
  * - Automatic cleanup and memory management
  * - Type-safe dialog configuration
- * 
+ *
  * Use Cases:
  * 1. **Standalone confirmations**: Direct user confirmation before actions
  * 2. **ActionService integration**: Used by ActionService for automatic confirmations
  * 3. **Component-level confirmations**: Manual confirmation dialogs in components
- * 
+ *
  * Relationship with other services:
  * - Used by ActionService for automatic confirmations
  * - Can be used independently in components
  * - Works with RxJS operators for complex flows
- * 
+ *
  * Usage:
  * - Use confirm() or quick methods (confirmDelete, confirmSave, etc.)
  * - Subscribe to Observable to handle user response
  * - Use RxJS operators (take(1), pipe, etc.) for better control
- * 
+ *
  * @example
  * ```typescript
  * // Basic usage
@@ -45,7 +45,7 @@ export interface DialogData extends ConfirmDialogConfig {
  *       // Delete logic
  *     }
  *   });
- * 
+ *
  * // With RxJS operators
  * this.dialogService.confirm({ message: 'Save changes?' })
  *   .pipe(
@@ -61,7 +61,8 @@ export interface DialogData extends ConfirmDialogConfig {
 })
 export class DialogService {
   private readonly dialogsSubject = new BehaviorSubject<DialogData[]>([]);
-  public readonly dialogs$: Observable<DialogData[]> = this.dialogsSubject.asObservable();
+  public readonly dialogs$: Observable<DialogData[]> =
+    this.dialogsSubject.asObservable();
   private translationService = inject(TranslationService);
 
   private dialogId = 0;
@@ -69,10 +70,10 @@ export class DialogService {
   /**
    * Show a confirmation dialog
    * Returns Observable that emits once with the user's decision (true = confirmed, false = cancelled)
-   * 
+   *
    * @param config Configuration for the confirmation dialog
    * @returns Observable<boolean> that emits once and completes
-   * 
+   *
    * @example
    * ```typescript
    * this.dialogService.confirm({ message: 'Are you sure?' })
@@ -90,11 +91,11 @@ export class DialogService {
     return new Observable<boolean>(subscriber => {
       // Generate unique ID for this dialog
       const id = this.generateId();
-      
+
       // Create a Subject to handle user's click result (confirm = true, cancel = false)
       // This Subject will emit the result when user clicks a button
       const resultSubject = new Subject<boolean>();
-      
+
       // Create dialog data object that will be displayed in UI
       // result$ contains the Subject that will emit user's choice
       const dialogData: DialogData = {
@@ -122,16 +123,16 @@ export class DialogService {
           })
         )
         .subscribe({
-          next: (result) => {
+          next: result => {
             // When user clicks confirm/cancel, resultSubject emits true/false
             // Forward the result to the component's subscriber
             subscriber.next(result);
             subscriber.complete();
-          }, 
-          error: (error) => {
+          },
+          error: error => {
             // Forward any errors to the component's subscriber
             subscriber.error(error);
-          }
+          },
         });
 
       // Cleanup function - executed when component unsubscribes
@@ -143,7 +144,7 @@ export class DialogService {
         // 1. Unsubscribe from resultSubject to stop listening
         //    This prevents memory leaks if component cancels before user clicks
         resultSubscription.unsubscribe();
-        
+
         // 2. If dialog still exists, mark it as cancelled (false)
         //    This ensures the dialog is properly closed even if component unsubscribes
         const dialogs = this.dialogsSubject.value;
@@ -166,7 +167,7 @@ export class DialogService {
   resolveDialog(id: string, result: boolean): void {
     const currentDialogs = this.dialogsSubject.value;
     const dialog = currentDialogs.find(d => d.id === id);
-    
+
     if (dialog) {
       // Emit result first
       dialog.result$.next(result);
@@ -221,14 +222,17 @@ export class DialogService {
    * Quick confirmation methods with predefined configurations
    * All methods return Observable<boolean> following Angular RxJS patterns
    */
-  
+
   /**
    * Show delete confirmation dialog
    * @param message Optional custom message (can be a translation key or plain text)
    * @param params Optional parameters for translation
    * @returns Observable<boolean> that emits true if confirmed, false if cancelled
    */
-  confirmDelete(message?: string, params?: Record<string, string | number>): Observable<boolean> {
+  confirmDelete(
+    message?: string,
+    params?: Record<string, string | number>
+  ): Observable<boolean> {
     const t = (key: string) => this.translationService.translate(key, params);
     return this.confirm({
       title: t('common.deleteConfirm.title'),
@@ -272,4 +276,3 @@ export class DialogService {
     });
   }
 }
-

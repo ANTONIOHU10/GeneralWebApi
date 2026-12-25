@@ -11,13 +11,22 @@
   </button>
 
   <!-- Theme Toggle Button -->
-  <button 
-    class="action-button theme-toggle" 
+  <button
+    class="action-button theme-toggle"
     (click)="onThemeToggle()"
-    [attr.aria-label]="isDarkMode ? ('header.switchToLightMode' | translate) : ('header.switchToDarkMode' | translate)"
-    [title]="isDarkMode ? ('header.lightMode' | translate) : ('header.darkMode' | translate)"
+    [attr.aria-label]="
+      isDarkMode
+        ? ('header.switchToLightMode' | translate)
+        : ('header.switchToDarkMode' | translate)
+    "
+    [title]="
+      isDarkMode
+        ? ('header.lightMode' | translate)
+        : ('header.darkMode' | translate)
+    "
   >
-    <span class="action-icon material-icons">{{ isDarkMode ? 'light_mode' : 'dark_mode' }}</span>
+    <span class="action-icon material-icons">{{
+      isDarkMode ? 'light_mode' : 'dark_mode'
+    }}</span>
   </button>
 </div>
-

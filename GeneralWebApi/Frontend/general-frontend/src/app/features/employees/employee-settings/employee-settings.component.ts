@@ -56,7 +56,7 @@ export class EmployeeSettingsComponent {
     try {
       // TODO: 添加实际的保存API调用
       // await this.settingsService.saveEmployeeSettings(this.settings);
-      
+
       // 显示成功提示
       this.notificationService.success(
         this.translationService.translate('employees.settings.success.title'),
@@ -69,8 +69,12 @@ export class EmployeeSettingsComponent {
     } catch {
       // 显示错误提示
       this.notificationService.error(
-        this.translationService.translate('employees.settings.errors.saveFailed'),
-        this.translationService.translate('employees.settings.errors.saveFailedMessage'),
+        this.translationService.translate(
+          'employees.settings.errors.saveFailed'
+        ),
+        this.translationService.translate(
+          'employees.settings.errors.saveFailedMessage'
+        ),
         {
           duration: 5000,
           persistent: false,

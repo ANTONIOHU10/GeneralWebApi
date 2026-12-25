@@ -202,7 +202,11 @@
     }
 
     &.selected {
-      background: linear-gradient(135deg, rgba($primary-500, 0.08) 0%, rgba($primary-500, 0.04) 100%);
+      background: linear-gradient(
+        135deg,
+        rgba($primary-500, 0.08) 0%,
+        rgba($primary-500, 0.04) 100%
+      );
       border-left: 3px solid $primary-500;
     }
 
@@ -224,7 +228,7 @@
     font-size: $font-size-sm;
     line-height: 1.6;
     max-width: 0; // Required for text-overflow to work with table-layout: fixed
-    
+
     // For custom templates (like avatar, badge), don't apply any overflow restrictions
     > ng-container,
     > app-base-avatar,
@@ -233,7 +237,7 @@
       overflow: visible;
       max-width: none;
     }
-    
+
     // Apply ellipsis only to text content spans (not custom templates, icons, or boolean cells)
     > span:not(.material-icons) {
       display: block;
@@ -242,27 +246,27 @@
       white-space: nowrap;
       max-width: 100%;
     }
-    
+
     // Boolean cells should not have ellipsis
     .boolean-cell {
       overflow: visible;
       text-overflow: clip;
       white-space: normal;
     }
-    
+
     // Center and right aligned cells
-    &[style*="text-align: right"],
-    &[style*="text-align: center"] {
+    &[style*='text-align: right'],
+    &[style*='text-align: center'] {
       white-space: nowrap;
       overflow: hidden;
-      
+
       > span:not(.material-icons) {
         display: inline-block;
       }
     }
-    
+
     // Left aligned text cells
-    &[style*="text-align: left"] {
+    &[style*='text-align: left'] {
       > span:not(.material-icons):not(.boolean-cell *) {
         min-width: 0;
       }

@@ -1,5 +1,14 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/Shared/components/header/components/notification-dropdown/notification-dropdown.component.ts
-import { Component, Input, Output, EventEmitter, OnDestroy, inject, HostListener, ElementRef } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnDestroy,
+  inject,
+  HostListener,
+  ElementRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { NotificationService } from '@core/services/notification.service';
@@ -47,7 +56,7 @@ export class NotificationDropdownComponent implements OnDestroy {
   toggleDropdown(event: Event): void {
     event.stopPropagation();
     this.isOpen = !this.isOpen;
-    
+
     if (this.isOpen) {
       this.loadRecentNotifications();
     }
@@ -75,27 +84,30 @@ export class NotificationDropdownComponent implements OnDestroy {
     }
 
     if (this.isLoadingNotifications) return;
-    
+
     this.isLoadingNotifications = true;
-    this.notificationService.getNotifications({
-      pageNumber: 1,
-      pageSize: 5,
-      includeExpired: false,
-    }).pipe(
-      takeUntil(this.destroy$),
-      catchError((error) => {
-        console.error('Failed to load recent notifications:', error);
-        this.isLoadingNotifications = false;
-        return of({ items: [], totalCount: 0, pageNumber: 1, pageSize: 5 });
+    this.notificationService
+      .getNotifications({
+        pageNumber: 1,
+        pageSize: 5,
+        includeExpired: false,
       })
-    ).subscribe({
-      next: (response) => {
-        this.recentNotifications = response.items.map(item => 
-          this.notificationService.transformToNotification(item)
-        );
-        this.isLoadingNotifications = false;
-      }
-    });
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(error => {
+          console.error('Failed to load recent notifications:', error);
+          this.isLoadingNotifications = false;
+          return of({ items: [], totalCount: 0, pageNumber: 1, pageSize: 5 });
+        })
+      )
+      .subscribe({
+        next: response => {
+          this.recentNotifications = response.items.map(item =>
+            this.notificationService.transformToNotification(item)
+          );
+          this.isLoadingNotifications = false;
+        },
+      });
   }
 
   /**
@@ -114,7 +126,7 @@ export class NotificationDropdownComponent implements OnDestroy {
   onNotificationItemClick(notification: Notification): void {
     this.isOpen = false;
     this.notificationItemClick.emit(notification);
-    
+
     // Handle navigation based on notification type
     if (notification.type === 'approval') {
       // For approval notifications, navigate to approval detail page
@@ -143,17 +155,19 @@ export class NotificationDropdownComponent implements OnDestroy {
    */
   private normalizeActionUrl(actionUrl: string): string {
     if (!actionUrl) return actionUrl;
-    
+
     // Handle contracts detail routes - frontend doesn't have /private/contracts/:id route
     // Convert to list route
-    const contractsDetailMatch = actionUrl.match(/^\/private\/contracts\/(\d+)$/);
+    const contractsDetailMatch = actionUrl.match(
+      /^\/private\/contracts\/(\d+)$/
+    );
     if (contractsDetailMatch) {
       return '/private/contracts';
     }
-    
+
     // Handle other potential detail routes that don't exist
     // Add more patterns here if needed
-    
+
     return actionUrl;
   }
 
@@ -166,38 +180,45 @@ export class NotificationDropdownComponent implements OnDestroy {
     if (notification.sourceId) {
       return notification.sourceId;
     }
-    
+
     // Second, try to get from actionData
-    if (notification.actionData && typeof notification.actionData === 'object') {
-      const approvalId = (notification.actionData as Record<string, unknown>)['approvalId'];
+    if (
+      notification.actionData &&
+      typeof notification.actionData === 'object'
+    ) {
+      const approvalId = (notification.actionData as Record<string, unknown>)[
+        'approvalId'
+      ];
       if (approvalId) {
         return String(approvalId);
       }
     }
-    
+
     // Third, try to extract from metadata
     if (notification.metadata && typeof notification.metadata === 'object') {
-      const approvalId = (notification.metadata as Record<string, unknown>)['approvalId'];
+      const approvalId = (notification.metadata as Record<string, unknown>)[
+        'approvalId'
+      ];
       if (approvalId) {
         return String(approvalId);
       }
     }
-    
+
     // Fourth, try to extract from actionUrl if it contains an ID
     if (notification.actionUrl) {
-      const match = notification.actionUrl.match(/(?:approvalId=|approvals\/)(\d+)/);
+      const match = notification.actionUrl.match(
+        /(?:approvalId=|approvals\/)(\d+)/
+      );
       if (match && match[1]) {
         return match[1];
       }
     }
-    
+
     return null;
   }
-
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }
 }
-

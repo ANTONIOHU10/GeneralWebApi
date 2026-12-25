@@ -119,4 +119,3 @@ export class BaseDrawerComponent implements OnInit, OnDestroy {
     }
   }
 }
-

@@ -29,7 +29,9 @@
       ></app-base-avatar>
       <div class="employee-name-section">
         <h3 class="employee-name">{{ getFullName() }}</h3>
-        <p class="employee-position">{{ employee.position || 'No position' }}</p>
+        <p class="employee-position">
+          {{ employee.position || 'No position' }}
+        </p>
         <p class="employee-department">
           {{ employee.department || 'No department' }}
         </p>

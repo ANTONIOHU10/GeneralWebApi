@@ -77,7 +77,9 @@ export class TaskService extends BaseHttpService {
             totalItems: response.data.totalCount,
             currentPage: response.data.pageNumber,
             pageSize: response.data.pageSize,
-            totalPages: Math.ceil(response.data.totalCount / response.data.pageSize),
+            totalPages: Math.ceil(
+              response.data.totalCount / response.data.pageSize
+            ),
           },
         };
       })
@@ -99,7 +101,10 @@ export class TaskService extends BaseHttpService {
   }
 
   // Update task
-  updateTask(id: string, task: Omit<UpdateTaskRequest, 'id'>): Observable<Task> {
+  updateTask(
+    id: string,
+    task: Omit<UpdateTaskRequest, 'id'>
+  ): Observable<Task> {
     const updateRequest: UpdateTaskRequest = {
       id: parseInt(id, 10),
       ...task,
@@ -114,4 +119,3 @@ export class TaskService extends BaseHttpService {
     return this.delete<void>(`${this.endpoint}/${id}`);
   }
 }
-

@@ -133,7 +133,14 @@ export interface FormLayoutConfig {
 export interface FormButton {
   label: string;
   type: 'submit' | 'button' | 'reset';
-  variant?: 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'outline' | 'ghost';
+  variant?:
+    | 'primary'
+    | 'secondary'
+    | 'success'
+    | 'warning'
+    | 'danger'
+    | 'outline'
+    | 'ghost';
   icon?: string;
   disabled?: boolean;
   customClass?: string;
@@ -150,8 +157,20 @@ export interface FormConfig {
   showButtons?: boolean; // Show default submit/cancel buttons if no custom buttons
   submitButtonText?: string;
   cancelButtonText?: string;
-  submitButtonVariant?: 'primary' | 'secondary' | 'success' | 'warning' | 'danger';
-  cancelButtonVariant?: 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'outline' | 'ghost';
+  submitButtonVariant?:
+    | 'primary'
+    | 'secondary'
+    | 'success'
+    | 'warning'
+    | 'danger';
+  cancelButtonVariant?:
+    | 'primary'
+    | 'secondary'
+    | 'success'
+    | 'warning'
+    | 'danger'
+    | 'outline'
+    | 'ghost';
 }
 
 @Component({
@@ -191,7 +210,7 @@ export class BaseFormComponent implements OnInit, OnChanges, OnDestroy {
 
   // Reactive Form
   form!: FormGroup;
-  
+
   // Internal state
   sections: FormSection[] = [];
   fieldsBySection: Record<string, FormField[]> = {};
@@ -220,7 +239,7 @@ export class BaseFormComponent implements OnInit, OnChanges, OnDestroy {
       // Update form values when formData changes
       this.updateFormValues(this.formData);
     }
-    
+
     // Update disabled state when loading or config changes
     if ((changes['loading'] || changes['config']) && this.form) {
       this.updateDisabledState();
@@ -236,7 +255,7 @@ export class BaseFormComponent implements OnInit, OnChanges, OnDestroy {
     Object.keys(this.form.controls).forEach(key => {
       const control = this.form.get(key);
       const field = this.config.fields.find(f => f.key === key);
-      
+
       if (control && field) {
         const shouldDisable = field.disabled || this.loading;
         if (shouldDisable && !control.disabled) {
@@ -292,7 +311,8 @@ export class BaseFormComponent implements OnInit, OnChanges, OnDestroy {
       if (field.hidden) return;
 
       // Get initial value from formData or field default
-      const initialValue = this.formData[field.key] ?? this.getDefaultValue(field);
+      const initialValue =
+        this.formData[field.key] ?? this.getDefaultValue(field);
 
       // Build validators array
       const validators: ValidatorFn[] = [];
@@ -384,21 +404,17 @@ export class BaseFormComponent implements OnInit, OnChanges, OnDestroy {
 
     // Subscribe to form value changes, it will emit the value of the form when it changes
     // every field will be emitted, not only the changed field
-    this.form.valueChanges
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(value => {
-        // Emit field change for each changed field
-        Object.keys(value).forEach(key => {
-          this.fieldChange.emit({ key, value: value[key] });
-        });
+    this.form.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
+      // Emit field change for each changed field
+      Object.keys(value).forEach(key => {
+        this.fieldChange.emit({ key, value: value[key] });
       });
+    });
 
     // Subscribe to form status changes
-    this.form.statusChanges
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(() => {
-        this.formValid.emit(this.form.valid);
-      });
+    this.form.statusChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
+      this.formValid.emit(this.form.valid);
+    });
 
     // Initial validity check
     this.formValid.emit(this.form.valid);
@@ -414,7 +430,9 @@ export class BaseFormComponent implements OnInit, OnChanges, OnDestroy {
    */
   private initializeSections(): void {
     if (this.config.sections && this.config.sections.length > 0) {
-      this.sections = [...this.config.sections].sort((a, b) => (a.order || 0) - (b.order || 0));
+      this.sections = [...this.config.sections].sort(
+        (a, b) => (a.order || 0) - (b.order || 0)
+      );
     } else {
       // Auto-create sections from fields
       const sectionNames = new Set<string>();
@@ -453,7 +471,9 @@ export class BaseFormComponent implements OnInit, OnChanges, OnDestroy {
 
     // Sort fields within each section
     Object.keys(this.fieldsBySection).forEach(sectionName => {
-      this.fieldsBySection[sectionName].sort((a, b) => (a.order || 0) - (b.order || 0));
+      this.fieldsBySection[sectionName].sort(
+        (a, b) => (a.order || 0) - (b.order || 0)
+      );
     });
   }
 
@@ -533,7 +553,7 @@ export class BaseFormComponent implements OnInit, OnChanges, OnDestroy {
 
     // use the validator of every control, touched, format ecc.
 
-    // if 
+    // if
     // all fields are filled and valid, then the form is valid
     if (this.form.valid) {
       // Get form value (including disabled fields)
@@ -653,4 +673,3 @@ export class BaseFormComponent implements OnInit, OnChanges, OnDestroy {
     ];
   }
 }
-

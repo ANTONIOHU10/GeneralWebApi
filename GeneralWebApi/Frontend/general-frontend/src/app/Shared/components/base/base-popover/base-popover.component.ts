@@ -9,7 +9,7 @@ import {
   HostListener,
   ElementRef,
   ViewChild,
-  } from '@angular/core';
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 export type PopoverPlacement =

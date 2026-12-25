@@ -11,7 +11,10 @@ import {
   selectDepartmentFilters,
   selectDepartmentPagination,
 } from './department.selectors';
-import { CreateDepartmentRequest, DepartmentSearchParams } from 'app/contracts/departments/department.model';
+import {
+  CreateDepartmentRequest,
+  DepartmentSearchParams,
+} from 'app/contracts/departments/department.model';
 
 @Injectable()
 export class DepartmentEffects {
@@ -32,7 +35,8 @@ export class DepartmentEffects {
           pageNumber: action.pageNumber ?? pagination.currentPage,
           pageSize: action.pageSize ?? pagination.pageSize,
           searchTerm: action.searchTerm ?? filters.searchTerm,
-          parentDepartmentId: action.parentDepartmentId ?? filters.parentDepartmentId,
+          parentDepartmentId:
+            action.parentDepartmentId ?? filters.parentDepartmentId,
           level: action.level ?? filters.level,
           sortBy: action.sortBy ?? filters.sortBy,
           sortDescending: action.sortDescending ?? filters.sortDescending,
@@ -40,7 +44,9 @@ export class DepartmentEffects {
 
         return this.departmentService.getDepartments(params).pipe(
           map(response => {
-            const departments = Array.isArray(response.data) ? response.data : [];
+            const departments = Array.isArray(response.data)
+              ? response.data
+              : [];
             const totalItems =
               (response as { pagination?: { totalItems: number } }).pagination
                 ?.totalItems ?? departments.length;
@@ -70,7 +76,9 @@ export class DepartmentEffects {
       ofType(DepartmentActions.loadDepartment),
       switchMap(action =>
         this.departmentService.getDepartmentById(action.id).pipe(
-          map(department => DepartmentActions.loadDepartmentSuccess({ department })),
+          map(department =>
+            DepartmentActions.loadDepartmentSuccess({ department })
+          ),
           catchError(error =>
             of(
               DepartmentActions.loadDepartmentFailure({
@@ -122,16 +130,20 @@ export class DepartmentEffects {
     this.actions$.pipe(
       ofType(DepartmentActions.updateDepartment),
       switchMap(action =>
-        this.departmentService.updateDepartment(action.id, action.department).pipe(
-          map(department => DepartmentActions.updateDepartmentSuccess({ department })),
-          catchError(error =>
-            of(
-              DepartmentActions.updateDepartmentFailure({
-                error: error.message || 'Failed to update department',
-              })
+        this.departmentService
+          .updateDepartment(action.id, action.department)
+          .pipe(
+            map(department =>
+              DepartmentActions.updateDepartmentSuccess({ department })
+            ),
+            catchError(error =>
+              of(
+                DepartmentActions.updateDepartmentFailure({
+                  error: error.message || 'Failed to update department',
+                })
+              )
             )
           )
-        )
       )
     )
   );
@@ -142,7 +154,9 @@ export class DepartmentEffects {
       ofType(DepartmentActions.deleteDepartment),
       switchMap(action =>
         this.departmentService.deleteDepartment(action.id).pipe(
-          map(() => DepartmentActions.deleteDepartmentSuccess({ id: action.id })),
+          map(() =>
+            DepartmentActions.deleteDepartmentSuccess({ id: action.id })
+          ),
           catchError(error =>
             of(
               DepartmentActions.deleteDepartmentFailure({
@@ -175,4 +189,3 @@ export class DepartmentEffects {
     )
   );
 }
-

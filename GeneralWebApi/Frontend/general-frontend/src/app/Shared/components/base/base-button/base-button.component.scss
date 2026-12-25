@@ -31,7 +31,9 @@
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.3);
     transform: translate(-50%, -50%);
-    transition: width $duration-300 $ease-out, height $duration-300 $ease-out;
+    transition:
+      width $duration-300 $ease-out,
+      height $duration-300 $ease-out;
   }
 
   &:active::before {
@@ -69,8 +71,12 @@
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Button variants */
