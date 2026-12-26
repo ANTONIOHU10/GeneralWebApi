@@ -1,10 +1,15 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { Title } from '@angular/platform-browser';
 import { environment } from '@environments/environment';
 import { RuntimeConfig } from './runtime-config';
 
 @Injectable({ providedIn: 'root' })
 export class RuntimeConfigService {
-  private _config: RuntimeConfig = { apiUrl: environment.apiUrl };
+  private title = inject(Title);
+  private _config: RuntimeConfig = {
+    appName: environment.appName,
+    apiUrl: environment.apiUrl,
+  };
 
   get config(): RuntimeConfig {
     return this._config;
@@ -32,6 +37,7 @@ export class RuntimeConfigService {
       const json = (await res.json()) as Partial<RuntimeConfig> | null;
       if (json?.apiUrl && typeof json.apiUrl === 'string') {
         this._config = {
+          appName: json.appName || environment.appName,
           apiUrl: json.apiUrl,
           environment: json.environment,
           timestampUtc: json.timestampUtc,
@@ -39,6 +45,8 @@ export class RuntimeConfigService {
       }
     } catch {
       // Keep environment fallback on network failures.
+    } finally {
+      this.title.setTitle(this._config.appName);
     }
   }
 }

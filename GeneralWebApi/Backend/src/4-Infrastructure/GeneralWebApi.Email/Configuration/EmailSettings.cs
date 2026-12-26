@@ -38,9 +38,9 @@ public class EmailSettings
     public string FromEmail { get; set; } = string.Empty;
 
     /// <summary>
-    /// Sender display name
+    /// Sender display name; when empty, the name of the application (AppName) is used
     /// </summary>
-    public string FromName { get; set; } = "GeneralWebApi";
+    public string FromName { get; set; } = string.Empty;
 
     /// <summary>
     /// Frontend base URL for generating reset links

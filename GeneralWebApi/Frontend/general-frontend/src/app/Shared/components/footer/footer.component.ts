@@ -1,7 +1,8 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/shared/components/footer/footer.component.ts
-import { Component, Input } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
+import { RuntimeConfigService } from '@core/config/runtime-config.service';
 
 @Component({
   standalone: true,
@@ -13,7 +14,7 @@ import { TranslatePipe } from '@core/pipes/translate.pipe';
 export class FooterComponent {
   @Input() showVersion = true;
   @Input() version = '1.0.0';
-  @Input() copyrightText = 'GeneralWebApi';
+  readonly appName = inject(RuntimeConfigService).config.appName;
   @Input() year = new Date().getFullYear();
   @Input() isPublicLayout = false;
 }

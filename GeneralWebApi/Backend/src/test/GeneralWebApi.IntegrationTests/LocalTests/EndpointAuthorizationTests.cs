@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Claims;
 using FluentAssertions;
+using GeneralWebApi.Email.Configuration;
 using GeneralWebApi.Identity.Services;
 using GeneralWebApi.IntegrationTests.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
@@ -11,6 +12,7 @@ using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace GeneralWebApi.IntegrationTests.LocalTests;
 
@@ -186,6 +188,18 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await response.Content.ReadAsStringAsync()).Should().Contain("does not match its extension");
+    }
+
+    [Fact]
+    public async Task AppName_IsUsedByTheFrontendAndTheEmails()
+    {
+        using var factory = _factory.WithWebHostBuilder(builder => builder.UseSetting("AppName", "Renamed"));
+        using var client = factory.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
+
+        var config = await client.GetFromJsonAsync<Dictionary<string, object>>("/app-config");
+
+        config!["appName"].ToString().Should().Be("Renamed");
+        factory.Services.GetRequiredService<IOptions<EmailSettings>>().Value.FromName.Should().Be("Renamed");
     }
 
     [Fact]

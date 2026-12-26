@@ -6,7 +6,7 @@ export const environment = {
   // if the runtime config service is not available, use the default api url
   apiUrl:
     'https://generalwebapi-gwddatbmdxg6f5eu.swedencentral-01.azurewebsites.net',
-  appName: 'GeneralWebApi Frontend',
+  appName: 'Accordo',
   version: '1.0.0',
   enableLogging: false,
   enableDevTools: false,

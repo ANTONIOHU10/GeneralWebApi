@@ -20,6 +20,13 @@ public static class ServiceCollectionExtensions
     {
         // Register email settings
         services.Configure<EmailSettings>(configuration.GetSection(EmailSettings.SectionName));
+        services.PostConfigure<EmailSettings>(settings =>
+        {
+            if (string.IsNullOrWhiteSpace(settings.FromName))
+            {
+                settings.FromName = configuration["AppName"] ?? string.Empty;
+            }
+        });
 
         // Register Razor template service (singleton for template caching)
         services.AddSingleton<RazorTemplateService>();

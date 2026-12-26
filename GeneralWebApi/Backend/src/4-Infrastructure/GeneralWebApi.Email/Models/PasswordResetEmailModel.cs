@@ -18,7 +18,7 @@ public class PasswordResetEmailModel
     /// <summary>
     /// Company/Application name
     /// </summary>
-    public string CompanyName { get; set; } = "GeneralWebApi";
+    public string CompanyName { get; set; } = string.Empty;
 
     /// <summary>
     /// Token expiration time in minutes

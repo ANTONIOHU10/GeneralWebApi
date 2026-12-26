@@ -191,7 +191,7 @@ app.UseMiddleware<AuditMiddleware>();
 app.MapControllers().RequireAuthorization();
 
 // Runtime frontend config (served before SPA fallback).
-// Override via environment variable: Frontend__ApiUrl
+// Override via environment variables: AppName, Frontend__ApiUrl
 app.MapGet("/app-config", (IConfiguration configuration) =>
 {
     var apiUrl = configuration["Frontend:ApiUrl"];
@@ -202,6 +202,7 @@ app.MapGet("/app-config", (IConfiguration configuration) =>
 
     return Results.Ok(new
     {
+        appName = configuration["AppName"],
         apiUrl,
         environment = app.Environment.EnvironmentName,
         timestampUtc = DateTime.UtcNow,

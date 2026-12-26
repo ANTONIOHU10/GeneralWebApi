@@ -1,6 +1,7 @@
 import { InjectionToken } from '@angular/core';
 
 export interface RuntimeConfig {
+  appName: string;
   apiUrl: string;
   environment?: string;
   timestampUtc?: string;

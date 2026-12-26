@@ -1,7 +1,8 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/Shared/components/header/components/header-brand/header-brand.component.ts
-import { Component, Input, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { RuntimeConfigService } from '@core/config/runtime-config.service';
 
 @Component({
   standalone: true,
@@ -11,8 +12,7 @@ import { Router } from '@angular/router';
   imports: [CommonModule],
 })
 export class HeaderBrandComponent {
-  @Input() brandTitle = 'GeneralWebApi';
-  @Input() logoText = 'GW';
+  readonly brandTitle = inject(RuntimeConfigService).config.appName;
 
   private router = inject(Router);
 

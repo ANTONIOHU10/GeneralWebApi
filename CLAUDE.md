@@ -1,6 +1,6 @@
 # GeneralWebApi
 
-HR / contract management system: .NET 9 Web API + Angular 19 SPA, SQL Server, Redis, RabbitMQ.
+HR / contract management system, shown to users as **Accordo** (`AppName` in `appsettings.json`); code, folders and database keep the name GeneralWebApi: .NET 9 Web API + Angular 19 SPA, SQL Server, Redis, RabbitMQ.
 The code lives in the nested `GeneralWebApi/` folder; all paths below are relative to the repo root.
 
 ## Commands
@@ -58,7 +58,7 @@ Things to know:
 - `core` (HTTP services, interceptors, guards, runtime config), `Shared/components/base` (in-house `app-base-*` UI kit), `features/<entity>`, `layout`, `contracts` (API models)
 - NgRx (`store/`) covers only employee, department and position, through facades. Other features call services directly.
 - Services extend `BaseHttpService`, which unwraps `ApiResponse<T>` to `T`.
-- The API base URL is loaded at startup from `/app-config`, falling back to `environments/*`.
+- The API base URL and the application name are loaded at startup from `/app-config`, falling back to `environments/*`.
 - Look and light/dark mode are switched only through `ThemeService`. In SCSS, `$primary-500`, `$spacing-4` etc. are CSS variables: use `with-alpha($color, 0.3)`, not `rgba()`, and no hard-coded colors, sizes or radii (see `docs/frontend/STYLE_ARCHITECTURE.md`).
 - Path aliases (`@core`, `@features`, ...) are in `tsconfig.json`. UI strings are in `src/assets/i18n`.
 

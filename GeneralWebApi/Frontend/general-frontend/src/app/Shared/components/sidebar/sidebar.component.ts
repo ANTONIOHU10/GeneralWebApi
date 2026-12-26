@@ -51,7 +51,6 @@ export interface NavSection {
 })
 export class SidebarComponent implements OnInit, OnDestroy {
   @Input() isOpen = false;
-  @Input() brandTitle = 'GeneralWebApi';
   @Input() notificationCount = 0;
   searchQuery = '';
   filteredSections: NavSection[] = [];

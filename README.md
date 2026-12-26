@@ -1,4 +1,4 @@
-# GeneralWebApi
+# Accordo
 
 A modern enterprise management system built with .NET 9 and Angular, featuring employee management, organizational structure, contract management, and role-based access control.
 

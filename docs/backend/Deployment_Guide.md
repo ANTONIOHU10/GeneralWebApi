@@ -156,6 +156,7 @@ dotnet run --project src/1-Presentation/GeneralWebApi.WebApi --launch-profile "I
 | `Database__ConnectionString` | SQL Server connection string |
 | `JWT_SECRET` | Token signing key, at least 32 random characters |
 | `Email__SmtpUsername`, `Email__SmtpPassword` | SMTP credentials |
+| `AppName` | Optional: name shown in the pages and the emails (default `Accordo`) |
 | `Database__InitialAdminPassword` | Only for an empty database: password of the first `admin` user. Remove it after the first start |
 | `Authentication__ApiKey__ValidApiKeys__<Client>` | Optional API keys |
 

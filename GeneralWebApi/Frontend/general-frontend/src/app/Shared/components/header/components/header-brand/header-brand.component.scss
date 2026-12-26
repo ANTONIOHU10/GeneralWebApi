@@ -18,19 +18,16 @@ $header-title-font-size: $font-size-lg;
 
     width: var(--header-logo-size);
     height: var(--header-logo-size);
-    background: linear-gradient(135deg, $primary-500 0%, $primary-600 100%);
-    border-radius: $border-radius-lg;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all $duration-200 $ease-out;
-    box-shadow: 0 4px 12px decor($primary-500, 0.3);
+    flex: none;
 
-    .logo-text {
-      font-size: 0.6875rem;
-      font-weight: $font-weight-bold;
-      color: var(--palette-white);
-      letter-spacing: -0.5px;
+    rect {
+      fill: $primary-600;
+    }
+
+    circle {
+      fill: none;
+      stroke: var(--palette-white);
+      stroke-width: 2.5;
     }
   }
 

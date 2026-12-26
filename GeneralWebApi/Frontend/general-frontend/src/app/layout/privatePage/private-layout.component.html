@@ -3,7 +3,6 @@
   <!-- Sidebar Section -->
   <app-sidebar
     [isOpen]="isSidebarOpen"
-    [brandTitle]="'GeneralWebApi'"
     [notificationCount]="header.notificationCount"
     (closeSidebar)="closeSidebar()"
   >
@@ -33,12 +32,7 @@
     </main>
 
     <!-- Footer Section -->
-    <app-footer
-      [showVersion]="true"
-      [version]="'1.0.0'"
-      [copyrightText]="'GeneralWebApi'"
-    >
-    </app-footer>
+    <app-footer [showVersion]="true" [version]="'1.0.0'"> </app-footer>
   </div>
 
   <!-- User Profile Modal -->
