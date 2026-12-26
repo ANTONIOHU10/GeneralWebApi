@@ -147,38 +147,13 @@ namespace GeneralWebApi.Application.Services;
 
         _mapper.Map(updateDto, existingEmployee);
         
-        // Automatically set IsManager to true if employee has subordinates
-        // Check if any other employees have this employee as their manager
-        var hasSubordinates = await _employeeRepository.GetPagedAsync(
-            pageNumber: 1,
-            pageSize: 1,
-            searchTerm: null,
-            departmentId: null,
-            positionId: null,
-            employmentStatus: "Active",
-            hireDateFrom: null,
-            hireDateTo: null,
-            firstName: null,
-            lastName: null,
-            email: null,
-            employeeNumber: null,
-            phone: null,
-            isManager: null,
-            sortBy: null,
-            sortDescending: false,
-            cancellationToken: cancellationToken);
-        var hasSubordinatesResult = hasSubordinates.Items.Any(e => e.ManagerId == id && e.Id != id);
-        if (hasSubordinatesResult && !existingEmployee.IsManager)
+        // The mapping keeps the manual setting, but an employee with direct reports is always a manager
+        if (!existingEmployee.IsManager && await _employeeRepository.HasDirectReportsAsync(id, cancellationToken))
         {
             existingEmployee.IsManager = true;
-            _logger.LogInformation("Automatically set IsManager to true for employee {EmployeeId} because they have subordinates", id);
+            _logger.LogInformation("Automatically set IsManager to true for employee {EmployeeId} because they have direct reports", id);
         }
-        // If manually set IsManager, respect the manual setting
-        else if (updateDto.IsManager != existingEmployee.IsManager)
-        {
-            existingEmployee.IsManager = updateDto.IsManager;
-        }
-        
+
         var updatedEmployee = await _employeeRepository.UpdateAsync(existingEmployee, cancellationToken);
 
         _logger.LogInformation("Successfully updated employee with ID: {EmployeeId}", id);

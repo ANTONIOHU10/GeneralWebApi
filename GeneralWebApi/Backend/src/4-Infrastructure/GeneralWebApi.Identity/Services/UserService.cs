@@ -220,7 +220,8 @@ public class UserService : IUserService
                         Role = user.Role
                     };
 
-                    const int cacheExpiryMinutes = 60;
+                    // Short: a role changed while Redis is down stays in the cache until it expires
+                    const int cacheExpiryMinutes = 10;
                     await _cacheService.SetAsync(CachedUserInfo.CacheKey(userName), userInfoToCache, TimeSpan.FromMinutes(cacheExpiryMinutes));
                     _logger.LogInformation(LogTemplates.Identity.UserClaimsCached, userName, cacheExpiryMinutes);
                 }

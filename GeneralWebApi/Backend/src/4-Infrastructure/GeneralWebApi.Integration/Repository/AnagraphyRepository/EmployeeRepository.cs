@@ -30,6 +30,12 @@ public class EmployeeRepository : BaseRepository<Employee>, IEmployeeRepository
             .AnyAsync(e => e.Email == email, cancellationToken);
     }
 
+    public async Task<bool> HasDirectReportsAsync(int id, CancellationToken cancellationToken = default)
+    {
+        return await GetActiveAndEnabledEntities()
+            .AnyAsync(e => e.ManagerId == id && e.Id != id && e.EmploymentStatus == "Active", cancellationToken);
+    }
+
     public override async Task<Employee> GetByIdAsync(object id, CancellationToken cancellationToken = default)
     {
         var employee = await GetActiveAndEnabledEntities()
