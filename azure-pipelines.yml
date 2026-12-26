@@ -17,6 +17,7 @@ variables:
 
   # .NET paths
   solutionPath: '$(rootDir)/Backend/GeneralWebApi.sln'
+  testsPath: '$(rootDir)/Backend/src/test'
   webProjectPath: '$(rootDir)/Backend/src/1-Presentation/GeneralWebApi.WebApi/GeneralWebApi.csproj'
   webRootTarget: '$(Build.SourcesDirectory)/$(rootDir)/Backend/src/1-Presentation/GeneralWebApi.WebApi/wwwroot'
 
@@ -74,6 +75,15 @@ steps:
 - script: dotnet restore $(solutionPath)
   workingDirectory: '$(Build.SourcesDirectory)'
   displayName: 'Restore .NET packages'
+
+# Run the tests that need no database, Redis or Docker; a failure stops the pipeline before publishing
+- script: dotnet test $(testsPath)/GeneralWebApi.UnitTests -c $(buildConfiguration)
+  workingDirectory: '$(Build.SourcesDirectory)'
+  displayName: 'Run unit tests'
+
+- script: dotnet test $(testsPath)/GeneralWebApi.IntegrationTests -c $(buildConfiguration) --filter "FullyQualifiedName~EndpointAuthorizationTests"
+  workingDirectory: '$(Build.SourcesDirectory)'
+  displayName: 'Run endpoint permission tests'
 
 # Publish Web API
 - script: dotnet publish $(webProjectPath) -c $(buildConfiguration) -o $(Build.ArtifactStagingDirectory)

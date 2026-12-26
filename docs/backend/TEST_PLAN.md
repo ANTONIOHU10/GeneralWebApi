@@ -115,7 +115,8 @@
    - [x] 按需引入 Testcontainers，为依赖数据库的关键业务流程（如员工层级查询、部门层级、职位按部门查询）编写集成用例，并验证数据持久化正确性。
    - [x] （可选）为关键接口与安全敏感操作（如权限变更）添加简单性能/耗时断言与基础审计链路验证。
 3. **CI / 规范**
-   - [ ] 在 CI 中执行 `dotnet test` 并收集覆盖率（Coverlet 输出）。
+   - [x] 在 CI 中执行单元测试和 `EndpointAuthorizationTests`（`azure-pipelines.yml`）；其余集成测试需要数据库或 Docker，只在本地运行。
+   - [ ] 在 CI 中收集覆盖率（Coverlet 输出）。
    - [ ] （可选）配置 ReportGenerator，将覆盖率报告发布为制品或注释到 PR。
 
 ---
