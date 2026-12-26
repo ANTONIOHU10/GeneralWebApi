@@ -78,7 +78,7 @@ export class NotificationDropdownComponent implements OnDestroy {
    */
   private loadRecentNotifications(): void {
     // Don't load notifications if user is not authenticated
-    if (!this.tokenService.isAuthenticated() || this.tokenService.isExpired()) {
+    if (!this.tokenService.isAuthenticated()) {
       this.recentNotifications = [];
       return;
     }

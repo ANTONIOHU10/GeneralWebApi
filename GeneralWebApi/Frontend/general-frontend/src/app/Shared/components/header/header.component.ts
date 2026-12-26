@@ -58,11 +58,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   /**
    * Check if user is authenticated
+   * An expired access token still counts: the next request renews it
    */
   get isAuthenticated(): boolean {
-    return (
-      this.tokenService.isAuthenticated() && !this.tokenService.isExpired()
-    );
+    return this.tokenService.isAuthenticated();
   }
 
   /**
