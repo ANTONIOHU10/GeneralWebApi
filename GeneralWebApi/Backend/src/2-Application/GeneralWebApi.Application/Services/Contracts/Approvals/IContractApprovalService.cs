@@ -12,7 +12,7 @@ public interface IContractApprovalService
     Task<Dictionary<string, int>> GetStatusCountsAsync(string? searchTerm = null, string? contractType = null, CancellationToken cancellationToken = default);
     Task<PagedResult<ContractApprovalDto>> GetPendingApprovalsAsync(string approverUserId, int pageNumber, int pageSize, CancellationToken cancellationToken = default);
     Task<PagedResult<ContractApprovalDto>> GetPendingApprovalsAsync(string approverUserId, string[] approverRoles, int pageNumber, int pageSize, CancellationToken cancellationToken = default);
-    Task<ContractApprovalDto?> GetApprovalByIdAsync(int approvalId, CancellationToken cancellationToken = default);
+    Task<ContractApprovalDto?> GetApprovalByIdAsync(int approvalId, string userId, IReadOnlyCollection<string> userRoles, CancellationToken cancellationToken = default);
     Task<List<ContractApprovalStepDto>> GetApprovalHistoryAsync(int contractId, CancellationToken cancellationToken = default);
 }
 

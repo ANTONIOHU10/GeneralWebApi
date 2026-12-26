@@ -7,16 +7,9 @@ import {
   ActivatedRoute,
   RouterModule,
 } from '@angular/router';
-import {
-  filter,
-  map,
-  distinctUntilChanged,
-  takeUntil,
-  catchError,
-} from 'rxjs/operators';
-import { Subject, EMPTY } from 'rxjs';
+import { filter, map, distinctUntilChanged, takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 import { TranslationService } from '@core/services/translation.service';
-import { ContractApprovalService } from '@core/services/contract-approval.service';
 
 export interface BreadcrumbItem {
   label: string;
@@ -40,7 +33,6 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private activatedRoute = inject(ActivatedRoute);
   private translationService = inject(TranslationService);
-  private contractApprovalService = inject(ContractApprovalService);
   private destroy$ = new Subject<void>();
 
   // Route to breadcrumb mapping (using translation keys)
@@ -178,98 +170,13 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
     const url = this.router.url.split('?')[0];
     const routeMap = this.getRouteMap();
 
-    // Check if URL matches approval detail route pattern
-    const approvalDetailMatch = url.match(/^\/private\/approvals\/(\d+)$/);
-    if (approvalDetailMatch) {
-      // For approval detail page, show: Approvals > Approval Detail #ID
-      const approvalId = parseInt(approvalDetailMatch[1], 10);
+    // Detail pages show their list and the number of the item
+    const [, listUrl, id] =
+      url.match(
+        /^(\/private\/(?:approvals|contract-approvals|notifications))\/(\d+)$/
+      ) ?? [];
 
-      // Set initial breadcrumbs with loading state
-      this.breadcrumbs = [
-        {
-          label: this.translationService.translate('breadcrumb.myApprovals'),
-          icon: 'approval',
-          route: '/private/approvals',
-        },
-        {
-          label:
-            this.translationService.translate('approvals.loading') ||
-            'Loading...',
-          icon: 'approval',
-          route: undefined, // Current page, not clickable
-        },
-      ];
-
-      // Load approval to get title
-      this.contractApprovalService
-        .getApprovalById(approvalId)
-        .pipe(
-          takeUntil(this.destroy$),
-          catchError(() => {
-            // On error, show approval ID
-            const approvalIdLabel = this.translationService.translate(
-              'breadcrumb.approvalId',
-              { id: approvalId }
-            );
-            this.breadcrumbs = [
-              {
-                label: this.translationService.translate(
-                  'breadcrumb.myApprovals'
-                ),
-                icon: 'approval',
-                route: '/private/approvals',
-              },
-              {
-                label: approvalIdLabel || `Approval #${approvalId}`,
-                icon: 'approval',
-                route: undefined,
-              },
-            ];
-            return EMPTY;
-          })
-        )
-        .subscribe({
-          next: () => {
-            // Update breadcrumb: show "Approvals > Approval Detail #ID"
-            const detailLabel =
-              this.translationService.translate('breadcrumb.approvalDetail') ||
-              'Approval Details';
-            this.breadcrumbs = [
-              {
-                label: this.translationService.translate(
-                  'breadcrumb.myApprovals'
-                ),
-                icon: 'approval',
-                route: '/private/approvals',
-              },
-              {
-                label: `${detailLabel} #${approvalId}`,
-                icon: 'approval',
-                route: undefined, // Current page, not clickable
-              },
-            ];
-          },
-        });
-      return;
-    }
-
-    // Check if URL matches notification detail route pattern
-    const notificationDetailMatch = url.match(
-      /^\/private\/notifications\/(\d+)$/
-    );
-    if (notificationDetailMatch) {
-      this.breadcrumbs = [
-        {
-          label: this.translationService.translate('breadcrumb.notifications'),
-          icon: 'notifications',
-          route: '/private/notifications',
-        },
-        { label: `#${notificationDetailMatch[1]}`, icon: 'notifications' },
-      ];
-      return;
-    }
-
-    const routeConfig = routeMap[url] || [
+    const routeConfig = routeMap[listUrl ?? url] || [
       { labelKey: 'breadcrumb.dashboard', icon: 'dashboard' },
     ];
 
@@ -279,6 +186,18 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
       icon: config.icon,
       route: this.getRouteForBreadcrumb(config.labelKey),
     }));
+
+    if (id) {
+      this.breadcrumbs.push({
+        label: listUrl.endsWith('approvals')
+          ? this.translationService.translate(
+              'contractApprovals.requestNumber',
+              { id }
+            )
+          : `#${id}`,
+        icon: this.breadcrumbs[0].icon,
+      });
+    }
   }
 
   /**

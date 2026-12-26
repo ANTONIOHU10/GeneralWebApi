@@ -1,186 +1,162 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/contract-approvals/contract-approval-detail/contract-approval-detail.component.html -->
-
-<!-- Route Mode: Full Page View -->
-@if (isRouteMode) {
-  <app-base-private-page-container [title]="getModalTitle()" icon="approval">
-    <app-base-button
-      slot="actions"
-      [text]="'common.back' | translate"
-      icon="arrow_back"
-      variant="ghost"
-      (buttonClick)="goBack()"
-    ></app-base-button>
-
-    @if (loadingFromRoute()) {
-      <app-base-loading
-        [config]="{
-          centered: true,
-          message: ('approvals.loading' | translate),
-        }"
-      ></app-base-loading>
-    }
-
-    @if (errorFromRoute() && !loadingFromRoute()) {
-      <app-base-error
-        [message]="errorFromRoute() || ('common.error' | translate)"
-        (retry)="onRetryLoad()"
-      ></app-base-error>
-    }
-
-    @if (!loadingFromRoute() && !errorFromRoute() && approvalFromRoute()) {
-      <div class="detail-container">
-        <app-base-card
-          *ngFor="let section of sections(); let last = last"
-          [title]="section.title"
-          [variant]="'elevated'"
-          [customClass]="last ? '' : 'mb-3'"
-        >
-          <div class="info-grid">
-            <div class="info-item" *ngFor="let field of section.fields">
-              <div class="info-label">{{ field.label }}</div>
-              <div
-                class="info-value"
-                *ngIf="field.type !== 'badge' && field.type !== 'custom'"
-              >
-                {{
-                  field.type === 'date'
-                    ? formatDate(field.value)
-                    : field.value || 'N/A'
-                }}
-              </div>
-              <app-base-badge
-                *ngIf="field.type === 'badge'"
-                [text]="field.value?.toString() || 'N/A'"
-                [variant]="field.badgeVariant || 'secondary'"
-                size="small"
-              ></app-base-badge>
-              <ng-container
-                *ngIf="field.type === 'custom' && field.customTemplate"
-              >
-                <ng-container
-                  *ngTemplateOutlet="
-                    field.customTemplate;
-                    context: { $implicit: field }
-                  "
-                ></ng-container>
-              </ng-container>
-            </div>
-          </div>
-          <div *ngIf="section.showDivider" class="section-divider"></div>
-        </app-base-card>
-
-        <!-- Actions -->
-        <div *ngIf="actionsTemplate" class="detail-actions">
-          <ng-container *ngTemplateOutlet="actionsTemplate"></ng-container>
-        </div>
-      </div>
-    }
-  </app-base-private-page-container>
-}
-
-<!-- Modal Mode: Dialog View -->
-@if (!isRouteMode) {
-  <app-base-detail
-    [isOpen]="isOpen"
-    [title]="getModalTitle()"
-    [mode]="'view'"
-    [sections]="sections()"
-    [actionsTemplate]="actionsTemplate"
-    (closeEvent)="onClose()"
-  >
-  </app-base-detail>
-}
-
-<!-- Steps Template -->
-<ng-template #stepsTemplate>
-  <div
-    class="step-list"
-    *ngIf="currentApproval && currentApproval.approvalSteps"
-  >
-    <div
-      *ngFor="let step of currentApproval.approvalSteps; let i = index"
-      class="step-item"
-      [class.approved]="step.status === 'Approved'"
-      [class.rejected]="step.status === 'Rejected'"
-    >
-      <div class="step-number">
-        <div class="step-number-circle">{{ step.stepOrder }}</div>
-        <div
-          *ngIf="
-            currentApproval && i < currentApproval.approvalSteps.length - 1
-          "
-          class="step-connector"
-        ></div>
-      </div>
-      <div class="step-content">
-        <div class="step-header">
-          <div style="font-weight: 500">{{ step.stepName }}</div>
+@if (approval(); as item) {
+  <article class="detail-page">
+    <header>
+      <div class="heading">
+        <h2>
+          {{ getEmployeeName(item) }}
+          @if (item.contractType) {
+            · {{ getTypeLabelKey(item.contractType) | translate }}
+          }
+        </h2>
+        <div class="facts">
           <app-base-badge
-            [text]="step.status"
-            [variant]="getStepStatusVariant(step.status)"
-            size="small"
+            [text]="getStatusLabelKey(item.status) | translate"
+            [variant]="getStatusVariant(item.status)"
+            shape="status"
           ></app-base-badge>
-        </div>
-        <div class="step-meta">
-          <div>
-            {{ 'contractApprovals.detail.steps.role' | translate }}:
-            {{ step.approverRole }}
-          </div>
-          <div *ngIf="step.approverUserName">
-            {{ 'contractApprovals.detail.steps.approver' | translate }}:
-            {{ step.approverUserName }}
-          </div>
-          <div *ngIf="step.dueDate">
-            {{ 'contractApprovals.detail.steps.due' | translate }}:
-            {{ formatDate(step.dueDate) }}
-          </div>
-        </div>
-        <div *ngIf="step.comments" class="step-comments">
-          {{ step.comments }}
-        </div>
-        <div *ngIf="step.processedAt" class="step-processed">
-          {{ 'contractApprovals.detail.steps.processed' | translate }}:
-          {{ formatDate(step.processedAt) }} by {{ step.processedBy }}
+          <span>{{
+            'contractApprovals.detail.requestedOn'
+              | translate: { date: formatLongDay(item.requestedAt) }
+          }}</span>
+          @if (lateApproval(); as late) {
+            <app-approval-due [approval]="late"></app-approval-due>
+          }
         </div>
       </div>
+      @if (item.canReject) {
+        <div class="actions">
+          <app-base-button
+            [text]="'contractApprovals.actions.reject' | translate"
+            variant="outline-danger"
+            [loading]="submitting() === 'reject'"
+            [disabled]="submitting() !== null"
+            (buttonClick)="reject(item)"
+          ></app-base-button>
+          @if (item.canApprove) {
+            <app-base-button
+              [text]="'contractApprovals.actions.approve' | translate"
+              [loading]="submitting() === 'approve'"
+              [disabled]="submitting() !== null"
+              (buttonClick)="approve(item)"
+            ></app-base-button>
+          }
+        </div>
+      }
+    </header>
+
+    <div class="columns">
+      <div class="main-column">
+        <section>
+          <h3>{{ 'contractApprovals.detail.steps' | translate }}</h3>
+          <ol>
+            @for (step of steps(); track step.id) {
+              <li>
+                <div class="marker">
+                  <span class="look material-icons" [class]="step.look">{{
+                    step.icon
+                  }}</span>
+                </div>
+                <div class="step">
+                  <div class="step-name">{{ step.name }}</div>
+                  <div class="step-text">{{ step.text }}</div>
+                  @if (step.comment) {
+                    <p class="message">{{ step.comment }}</p>
+                  }
+                </div>
+              </li>
+            }
+          </ol>
+        </section>
+
+        @if (item.canReject) {
+          <section>
+            <h3>
+              <label [for]="commentId">{{
+                'contractApprovals.detail.comment' | translate
+              }}</label>
+            </h3>
+            <app-base-textarea
+              [textareaId]="commentId"
+              [placeholder]="
+                (item.canApprove
+                  ? 'contractApprovals.detail.commentPlaceholder'
+                  : 'contractApprovals.detail.reasonPlaceholder'
+                ) | translate
+              "
+              [hint]="
+                item.canApprove
+                  ? ''
+                  : ('contractApprovals.detail.ownRequest' | translate)
+              "
+              [error]="commentError() ? (commentError() | translate) : ''"
+              [maxLength]="500"
+              [ngModel]="comment()"
+              (ngModelChange)="onCommentChange($event)"
+            ></app-base-textarea>
+          </section>
+        }
+      </div>
+
+      <section class="side-column">
+        <h3>{{ 'contractApprovals.detail.contract' | translate }}</h3>
+        <dl>
+          <div>
+            <dt>{{ 'contractApprovals.detail.contract' | translate }}</dt>
+            <dd>
+              <a
+                routerLink="/private/contracts"
+                [queryParams]="{ contractId: item.contractId }"
+                >#{{ item.contractId }}</a
+              >
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'contractApprovals.columns.employee' | translate }}</dt>
+            <dd>{{ getEmployeeName(item) }}</dd>
+          </div>
+          @if (item.contractType) {
+            <div>
+              <dt>{{ 'contracts.columns.contractType' | translate }}</dt>
+              <dd>{{ getTypeLabelKey(item.contractType) | translate }}</dd>
+            </div>
+          }
+          <div>
+            <dt>{{ 'contracts.columns.startDate' | translate }}</dt>
+            <dd>{{ formatDay(item.contractStartDate) || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'contracts.columns.endDate' | translate }}</dt>
+            <dd>
+              {{
+                formatDay(item.contractEndDate) ||
+                  ('contracts.noEndDate' | translate)
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'contractApprovals.columns.requestedBy' | translate }}</dt>
+            <dd>{{ item.requestedByName || '#' + item.requestedBy }}</dd>
+          </div>
+          @if (item.comments) {
+            <div>
+              <dt>
+                {{ 'contractApprovals.detail.requestComment' | translate }}
+              </dt>
+              <dd>{{ item.comments }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
     </div>
-  </div>
-</ng-template>
-
-<!-- Actions Template -->
-<ng-template #actionsTemplate>
-  <div *ngIf="currentApproval?.status === 'Pending'" class="detail-actions">
-    <app-base-button
-      [text]="'contractApprovals.detail.buttons.reject' | translate"
-      icon="close"
-      variant="danger"
-      [loading]="loading()"
-      (buttonClick)="onReject()"
-    ></app-base-button>
-    <app-base-button
-      [text]="'contractApprovals.detail.buttons.approve' | translate"
-      icon="check"
-      variant="primary"
-      [loading]="loading()"
-      (buttonClick)="onApprove()"
-    ></app-base-button>
-  </div>
-</ng-template>
-
-<!-- Approve Dialog -->
-<app-base-prompt-dialog
-  [isOpen]="showApproveDialog()"
-  [config]="getApproveDialogConfig()"
-  (confirm)="onApproveConfirm($event)"
-  (cancelAction)="onApproveDialogClose()"
-  (dialogClose)="onApproveDialogClose()"
-></app-base-prompt-dialog>
-
-<!-- Reject Dialog -->
-<app-base-prompt-dialog
-  [isOpen]="showRejectDialog()"
-  [config]="getRejectDialogConfig()"
-  (confirm)="onRejectConfirm($event)"
-  (cancelAction)="onRejectDialogClose()"
-  (dialogClose)="onRejectDialogClose()"
-></app-base-prompt-dialog>
+  </article>
+} @else if (error()) {
+  <app-base-error [message]="error()!" (retry)="load()"></app-base-error>
+} @else {
+  <app-base-loading
+    [config]="{
+      centered: true,
+      message: ('contractApprovals.loading' | translate),
+    }"
+  ></app-base-loading>
+}

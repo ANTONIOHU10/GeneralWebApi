@@ -254,8 +254,6 @@
     "notifications": "Notificaciones",
     "notificationDetail": "Detalles de Notificación",
     "notificationId": "Notificación Id #{{id}}",
-    "approvalDetail": "Detalles de Aprobación",
-    "approvalId": "Aprobación #{{id}}",
     "hrManagement": "Gestión de RRHH",
     "employeeList": "Empleados",
     "departments": "Departamentos",
@@ -1114,7 +1112,35 @@
     "searchPlaceholder": "Buscar por empleado o tipo de contrato",
     "requestNumber": "Solicitud #{{id}}",
     "progressOf": "{{done}} de {{total}}",
-    "allStatuses": "Todas"
+    "allStatuses": "Todas",
+    "detail": {
+      "steps": "Pasos de aprobación",
+      "comment": "Tu comentario",
+      "commentPlaceholder": "Opcional al aprobar, obligatorio al rechazar",
+      "reasonPlaceholder": "Obligatorio al rechazar",
+      "reasonRequired": "Indica un motivo para rechazar la solicitud",
+      "ownRequest": "Tú enviaste esta solicitud, así que debe aprobarla otra persona.",
+      "contract": "Contrato",
+      "requestComment": "Comentario de la solicitud",
+      "requestedOn": "Solicitada el {{date}}",
+      "approvedBy": "Aprobada por {{name}}",
+      "rejectedBy": "Rechazada por {{name}}",
+      "waitingForYou": "Pendiente de ti",
+      "waitingFor": "Pendiente de {{name}}",
+      "due": "vence el {{date}}",
+      "next": "Después {{name}}",
+      "notNeeded": "No es necesario",
+      "notifications": {
+        "approveSuccess": "Aprobada",
+        "approveSuccessMessage": "El contrato de {{name}} se ha aprobado",
+        "approveFailed": "No se pudo aprobar",
+        "approveFailedMessage": "No se ha podido aprobar el contrato",
+        "rejectSuccess": "Rechazada",
+        "rejectSuccessMessage": "El contrato de {{name}} se ha rechazado",
+        "rejectFailed": "No se pudo rechazar",
+        "rejectFailedMessage": "No se ha podido rechazar el contrato"
+      }
+    }
   },
   "contractTemplates": {
     "title": "Plantillas de Contrato",
@@ -1629,24 +1655,45 @@
     }
   },
   "systemMonitor": {
-    "title": "Monitor del Sistema",
-    "subtitle": "Monitoreo de salud de infraestructura en tiempo real",
-    "autoRefresh": "Actualización automática: {{seconds}}s",
-    "loading": "Cargando datos de salud del sistema...",
-    "connectionError": "Error de Conexión",
-    "tryAgain": "Intentar de Nuevo",
-    "info": "Los datos de salud se actualizan automáticamente cada 30 segundos. Actualización manual disponible a través de los botones arriba.",
-    "messaging": {
-      "title": "Mensajería",
-      "subtitle": "RabbitMQ / cola de correo asíncrona",
-      "brokerSection": "Broker",
-      "brokerStatus": "Estado del broker",
-      "hostPort": "Host y puerto",
-      "reachable": "Alcanzable",
-      "notReachable": "No alcanzable",
-      "disabledHint": "No utilizado",
-      "latencySection": "Latencia de conexión",
-      "refreshTitle": "Actualizar"
+    "title": "Monitor del sistema",
+    "loading": "Comprobando los servicios...",
+    "refresh": "Actualizar",
+    "refreshFailed": "No se ha podido comprobar el servicio",
+    "operational": "Todos los sistemas funcionan",
+    "problem": "Algunos servicios no están disponibles",
+    "checked": "Comprobado a las {{time}} · se actualiza cada 30 segundos",
+    "detailsFailed": "No se han podido cargar los detalles de la aplicación",
+    "services": {
+      "title": "Servicios",
+      "service": "Servicio",
+      "status": "Estado",
+      "responseTime": "Tiempo de respuesta",
+      "address": "Dirección",
+      "database": "Base de datos",
+      "cache": "Caché",
+      "messaging": "Mensajería",
+      "emailQueue": "RabbitMQ, cola de correo"
+    },
+    "status": {
+      "healthy": "Correcto",
+      "unavailable": "No disponible",
+      "disabled": "Sin usar"
+    },
+    "application": {
+      "title": "Aplicación",
+      "version": "Versión",
+      "environment": "Entorno",
+      "runningFor": "En marcha desde hace",
+      "serverTime": "Hora del servidor"
+    },
+    "resources": {
+      "title": "Recursos",
+      "processor": "Procesador",
+      "memory": "Memoria",
+      "databaseConnections": "Conexiones a la base de datos",
+      "countOf": "{{count}} de {{max}}",
+      "databaseSize": "Tamaño de la base de datos",
+      "cachedKeys": "Claves en caché"
     }
   },
   "view": {

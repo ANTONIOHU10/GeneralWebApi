@@ -20,6 +20,7 @@ export class BaseButtonComponent {
     | 'warning'
     | 'danger'
     | 'outline'
+    | 'outline-danger'
     | 'ghost' = 'primary';
   @Input() size: 'small' | 'medium' | 'large' = 'medium';
   @Input() type: 'button' | 'submit' | 'reset' = 'button';

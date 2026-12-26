@@ -101,13 +101,6 @@
   </div>
 </app-base-private-page-container>
 
-<app-contract-approval-detail
-  [approval]="selectedApproval"
-  [isOpen]="isDetailModalOpen"
-  (closeEvent)="onCloseDetailModal()"
-  (approvalUpdated)="onApprovalUpdated()"
-></app-contract-approval-detail>
-
 <!-- Approve Dialog -->
 <app-base-prompt-dialog
   [isOpen]="!!showApproveDialog().approval"

@@ -254,8 +254,6 @@
     "notifications": "Notifiche",
     "notificationDetail": "Dettagli Notifica",
     "notificationId": "Notifica #{{id}}",
-    "approvalDetail": "Dettagli Approvazione",
-    "approvalId": "Approvazione #{{id}}",
     "hrManagement": "Gestione Risorse Umane",
     "employeeList": "Dipendenti",
     "departments": "Dipartimenti",
@@ -1029,7 +1027,35 @@
     "searchPlaceholder": "Cerca per dipendente o tipo di contratto",
     "requestNumber": "Richiesta #{{id}}",
     "progressOf": "{{done}} di {{total}}",
-    "allStatuses": "Tutte"
+    "allStatuses": "Tutte",
+    "detail": {
+      "steps": "Fasi di approvazione",
+      "comment": "Il tuo commento",
+      "commentPlaceholder": "Facoltativo se approvi, obbligatorio se rifiuti",
+      "reasonPlaceholder": "Obbligatorio se rifiuti",
+      "reasonRequired": "Inserisci un motivo per rifiutare la richiesta",
+      "ownRequest": "Hai inviato tu questa richiesta, quindi deve approvarla un’altra persona.",
+      "contract": "Contratto",
+      "requestComment": "Commento alla richiesta",
+      "requestedOn": "Richiesta il {{date}}",
+      "approvedBy": "Approvata da {{name}}",
+      "rejectedBy": "Rifiutata da {{name}}",
+      "waitingForYou": "In attesa di te",
+      "waitingFor": "In attesa di {{name}}",
+      "due": "scadenza {{date}}",
+      "next": "Poi {{name}}",
+      "notNeeded": "Non necessaria",
+      "notifications": {
+        "approveSuccess": "Approvata",
+        "approveSuccessMessage": "Il contratto di {{name}} è stato approvato",
+        "approveFailed": "Approvazione non riuscita",
+        "approveFailedMessage": "Impossibile approvare il contratto",
+        "rejectSuccess": "Rifiutata",
+        "rejectSuccessMessage": "Il contratto di {{name}} è stato rifiutato",
+        "rejectFailed": "Rifiuto non riuscito",
+        "rejectFailedMessage": "Impossibile rifiutare il contratto"
+      }
+    }
   },
   "contractTemplates": {
     "title": "Modelli Contratto",
@@ -1738,24 +1764,45 @@
     }
   },
   "systemMonitor": {
-    "title": "Monitor Sistema",
-    "subtitle": "Monitoraggio in tempo reale dello stato dell'infrastruttura",
-    "autoRefresh": "Auto-aggiornamento: {{seconds}}s",
-    "loading": "Caricamento dati stato sistema...",
-    "connectionError": "Errore di Connessione",
-    "tryAgain": "Riprova",
-    "info": "I dati di stato vengono aggiornati automaticamente ogni 30 secondi. Aggiornamento manuale disponibile tramite i pulsanti sopra.",
-    "messaging": {
-      "title": "Messaging",
-      "subtitle": "RabbitMQ / coda email asincrona",
-      "brokerSection": "Broker",
-      "brokerStatus": "Stato broker",
-      "hostPort": "Host e porta",
-      "reachable": "Raggiungibile",
-      "notReachable": "Non raggiungibile",
-      "disabledHint": "Non in uso",
-      "latencySection": "Latenza connessione",
-      "refreshTitle": "Aggiorna"
+    "title": "Monitoraggio del sistema",
+    "loading": "Verifica dei servizi...",
+    "refresh": "Aggiorna",
+    "refreshFailed": "Impossibile verificare il servizio",
+    "operational": "Tutti i sistemi sono operativi",
+    "problem": "Alcuni servizi non sono disponibili",
+    "checked": "Verificato alle {{time}} · si aggiorna ogni 30 secondi",
+    "detailsFailed": "Impossibile caricare i dettagli dell’applicazione",
+    "services": {
+      "title": "Servizi",
+      "service": "Servizio",
+      "status": "Stato",
+      "responseTime": "Tempo di risposta",
+      "address": "Indirizzo",
+      "database": "Database",
+      "cache": "Cache",
+      "messaging": "Messaggistica",
+      "emailQueue": "RabbitMQ, coda email"
+    },
+    "status": {
+      "healthy": "Funzionante",
+      "unavailable": "Non disponibile",
+      "disabled": "Non in uso"
+    },
+    "application": {
+      "title": "Applicazione",
+      "version": "Versione",
+      "environment": "Ambiente",
+      "runningFor": "In esecuzione da",
+      "serverTime": "Ora del server"
+    },
+    "resources": {
+      "title": "Risorse",
+      "processor": "Processore",
+      "memory": "Memoria",
+      "databaseConnections": "Connessioni al database",
+      "countOf": "{{count}} di {{max}}",
+      "databaseSize": "Dimensione del database",
+      "cachedKeys": "Chiavi in cache"
     }
   },
   "view": {

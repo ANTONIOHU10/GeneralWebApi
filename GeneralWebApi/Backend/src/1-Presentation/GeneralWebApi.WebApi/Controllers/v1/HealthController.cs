@@ -2,11 +2,16 @@ using GeneralWebApi.Caching.Services;
 using GeneralWebApi.Caching.Configuration;
 using GeneralWebApi.Integration.Repository.BasesRepository;
 using GeneralWebApi.Integration.Context;
+using GeneralWebApi.Messaging.Configuration;
 using GeneralWebApi.Messaging.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
+using StackExchange.Redis;
+using System.Diagnostics;
+using System.Reflection;
 
 namespace GeneralWebApi.WebApi.Controllers.v1;
 
@@ -20,32 +25,38 @@ namespace GeneralWebApi.WebApi.Controllers.v1;
 public class HealthController : ControllerBase
 {
     private readonly IRedisCacheService _cacheService;
-    private readonly IUserRepository _userRepository;
     private readonly IRefreshTokenRepository _refreshTokenRepository;
     private readonly IUserSessionRepository _userSessionRepository;
     private readonly ApplicationDbContext _dbContext;
     private readonly CacheFallbackSettings _cacheFallbackSettings;
     private readonly HealthCheckSettings _healthCheckSettings;
     private readonly IRabbitMqHealthService _rabbitMqHealthService;
+    private readonly RabbitMqSettings _rabbitMqSettings;
+    private readonly RedisConfiguration _redisConfiguration;
+    private readonly IWebHostEnvironment _environment;
 
     public HealthController(
         IRedisCacheService cacheService,
-        IUserRepository userRepository,
         IRefreshTokenRepository refreshTokenRepository,
         IUserSessionRepository userSessionRepository,
         ApplicationDbContext dbContext,
         IOptions<CacheFallbackSettings> cacheFallbackOptions,
         IOptions<HealthCheckSettings> healthCheckOptions,
-        IRabbitMqHealthService rabbitMqHealthService)
+        IRabbitMqHealthService rabbitMqHealthService,
+        IOptions<RabbitMqSettings> rabbitMqOptions,
+        IOptions<RedisConfiguration> redisOptions,
+        IWebHostEnvironment environment)
     {
         _cacheService = cacheService;
-        _userRepository = userRepository;
         _refreshTokenRepository = refreshTokenRepository;
         _userSessionRepository = userSessionRepository;
         _dbContext = dbContext;
         _cacheFallbackSettings = cacheFallbackOptions.Value;
         _healthCheckSettings = healthCheckOptions.Value;
         _rabbitMqHealthService = rabbitMqHealthService;
+        _rabbitMqSettings = rabbitMqOptions.Value;
+        _redisConfiguration = redisOptions.Value;
+        _environment = environment;
     }
 
     /// <summary>
@@ -73,6 +84,59 @@ public class HealthController : ControllerBase
             };
 
             return Ok(healthStatus);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new
+            {
+                Status = "Unhealthy",
+                Timestamp = DateTime.UtcNow,
+                Error = ex.Message
+            });
+        }
+    }
+
+    /// <summary>
+    /// Get the service addresses and information about the running application
+    /// </summary>
+    /// <returns>Addresses, application and resources</returns>
+    [HttpGet("details")]
+    [Authorize(Policy = "ManagerOrAdmin")] // Shows internal addresses
+    public async Task<IActionResult> GetDetails()
+    {
+        try
+        {
+            using var process = Process.GetCurrentProcess();
+            var connectionString = new SqlConnectionStringBuilder(_dbContext.Database.GetConnectionString());
+
+            return Ok(new
+            {
+                // Only the addresses: the connection strings may contain a password
+                Addresses = new
+                {
+                    Database = connectionString.DataSource.Replace(',', ':'),
+                    Cache = string.Join(", ", ConfigurationOptions.Parse(_redisConfiguration.ConnectionString ?? string.Empty)
+                        .EndPoints.Select(EndPointCollection.ToString)),
+                    Messaging = $"{_rabbitMqSettings.Host}:{_rabbitMqSettings.Port}"
+                },
+                Application = new
+                {
+                    // Without the commit after the plus sign
+                    Version = Assembly.GetExecutingAssembly()
+                        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0],
+                    Environment = _environment.EnvironmentName,
+                    StartedAt = process.StartTime.ToUniversalTime(),
+                    ServerTime = DateTime.UtcNow
+                },
+                Resources = new
+                {
+                    CpuPercent = await MeasureCpuPercentAsync(process),
+                    MemoryMB = process.WorkingSet64 / 1024 / 1024,
+                    DatabaseConnections = await CountDatabaseConnectionsAsync(),
+                    MaxDatabaseConnections = connectionString.MaxPoolSize,
+                    CachedKeys = await CountCachedKeysAsync()
+                }
+            });
         }
         catch (Exception ex)
         {
@@ -338,13 +402,8 @@ public class HealthController : ControllerBase
     {
         try
         {
-            // Test database connection by getting a user (simple test)
-            var users = await _userRepository.GetAllAsync();
-            int userCount = 0;
-            if (users != null)
-            {
-                userCount = users.Count();
-            }
+            // Test database connection by counting the users (simple test)
+            var userCount = await _dbContext.Users.CountAsync(u => !u.IsDeleted);
 
             // Get database statistics
             var dbStats = await GetDatabaseStatisticsAsync();
@@ -532,7 +591,7 @@ public class HealthController : ControllerBase
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
         try
         {
-            await _userRepository.GetAllAsync();
+            await _dbContext.Database.ExecuteSqlRawAsync("SELECT 1");
             stopwatch.Stop();
             return stopwatch.ElapsedMilliseconds;
         }
@@ -540,6 +599,56 @@ public class HealthController : ControllerBase
         {
             stopwatch.Stop();
             return -1; // Indicates error
+        }
+    }
+
+    /// <summary>
+    /// Measure how much of all processor cores this process uses
+    /// </summary>
+    private static async Task<int> MeasureCpuPercentAsync(Process process)
+    {
+        var usedBefore = process.TotalProcessorTime;
+        var stopwatch = Stopwatch.StartNew();
+        await Task.Delay(250);
+        process.Refresh();
+
+        var used = process.TotalProcessorTime - usedBefore;
+        return (int)Math.Round(used / stopwatch.Elapsed / Environment.ProcessorCount * 100);
+    }
+
+    /// <summary>
+    /// Count the open database connections of this process, null if that is not possible
+    /// </summary>
+    private async Task<int?> CountDatabaseConnectionsAsync()
+    {
+        try
+        {
+            // Without the permission SQL Server would only show the current connection
+            return await _dbContext.Database.SqlQuery<int?>($@"
+                SELECT CASE WHEN HAS_PERMS_BY_NAME(NULL, NULL, 'VIEW SERVER STATE') = 1 THEN (
+                    SELECT COUNT(*) FROM sys.dm_exec_sessions
+                    WHERE host_process_id = {Environment.ProcessId} AND host_name = {Environment.MachineName}
+                ) END AS [Value]").SingleAsync();
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Count the keys in the cache, null if the cache is not available
+    /// </summary>
+    private async Task<long?> CountCachedKeysAsync()
+    {
+        try
+        {
+            var database = await _cacheService.GetDatabase();
+            return (long)await database.ExecuteAsync("DBSIZE");
+        }
+        catch (Exception)
+        {
+            return null;
         }
     }
 

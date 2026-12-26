@@ -93,6 +93,10 @@ export const routes: Routes = [
       // 📄 Contract Management
       { path: 'contracts', component: ContractListComponent },
       { path: 'contract-approvals', component: ContractApprovalListComponent },
+      {
+        path: 'contract-approvals/:id',
+        component: ContractApprovalDetailComponent,
+      },
       { path: 'contract-templates', component: ContractTemplateListComponent },
       { path: 'contract-reminders', component: ContractReminderListComponent },
 

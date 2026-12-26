@@ -19,6 +19,13 @@ public class ContractApprovalDto
     public int CurrentApprovalLevel { get; set; }
     public int MaxApprovalLevel { get; set; }
     public List<ContractApprovalStepDto> ApprovalSteps { get; set; } = new();
+
+    // Only filled for a single approval
+    public DateTime? ContractStartDate { get; set; }
+    public DateTime? ContractEndDate { get; set; }
+    public string? RequestedByName { get; set; }
+    public bool CanApprove { get; set; } // By the current user
+    public bool CanReject { get; set; }
 }
 
 public class ContractApprovalStepDto
@@ -33,6 +40,7 @@ public class ContractApprovalStepDto
     public string? Comments { get; set; }
     public DateTime? ProcessedAt { get; set; }
     public string? ProcessedBy { get; set; }
+    public string? ProcessedByName { get; set; }
     public DateTime? DueDate { get; set; }
 }
 

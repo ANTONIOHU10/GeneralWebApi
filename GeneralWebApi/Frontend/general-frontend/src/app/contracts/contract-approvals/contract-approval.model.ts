@@ -11,6 +11,7 @@ export interface ContractApprovalStep {
   comments: string | null;
   processedAt: string | null;
   processedBy: string | null;
+  processedByName?: string | null;
   dueDate: string | null;
 }
 
@@ -32,6 +33,12 @@ export interface ContractApproval {
   currentApprovalLevel: number;
   maxApprovalLevel: number;
   approvalSteps: ContractApprovalStep[];
+  // Only sent for a single approval
+  contractStartDate?: string | null;
+  contractEndDate?: string | null;
+  requestedByName?: string | null;
+  canApprove?: boolean; // By the current user
+  canReject?: boolean;
 }
 
 export interface SubmitApprovalRequest {
@@ -74,4 +81,10 @@ export interface BackendContractApproval {
   currentApprovalLevel: number;
   maxApprovalLevel: number;
   approvalSteps: ContractApprovalStep[];
+  // Only sent for a single approval
+  contractStartDate?: string | null;
+  contractEndDate?: string | null;
+  requestedByName?: string | null;
+  canApprove?: boolean; // By the current user
+  canReject?: boolean;
 }

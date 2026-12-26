@@ -115,6 +115,8 @@ this.themeService.setStyle('modern');
 - 页面用 `app-base-private-page-container` 提供标题、总数（`count`）、返回链接（`backLabel`）、右侧按钮和标签页，不要自己写页面头部。
 - `html` 的字号固定为 100%，所有风格的 `1rem` 都是 16px。风格只能用 `--font-size-*` 改文字大小，不要改 `html` 的字号，否则间距会一起缩放。
 - 员工列表（`features/employees/employee-list`）是列表页的参考写法：按钮代替标签页、筛选栏、`•••` 行菜单、精简分页。样式来自 `_mixin.scss` 的 `@include list-page`，新的列表页直接引入它，不要复制样式。
+- 审批详情（`features/contract-approvals/contract-approval-detail`）是详情页的参考写法：样式用 `detail-page` mixin；
+  次要的危险操作（如“拒绝”）用按钮的 `outline-danger`，主操作用 `primary`。
 
 #### 页面容器
 

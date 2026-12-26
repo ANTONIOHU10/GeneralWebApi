@@ -82,6 +82,30 @@ export interface SystemHealth {
 }
 
 /**
+ * Service addresses and the running application, from GET /health/details
+ */
+export interface HealthDetails {
+  addresses: {
+    database: string;
+    cache: string;
+    messaging: string;
+  };
+  application: {
+    version: string | null;
+    environment: string;
+    startedAt: string;
+    serverTime: string;
+  };
+  resources: {
+    cpuPercent: number;
+    memoryMB: number;
+    databaseConnections: number | null; // Null: not allowed to count them
+    maxDatabaseConnections: number;
+    cachedKeys: number | null; // Null: cache not available
+  };
+}
+
+/**
  * Health Check Service
  * Handles all health check related API calls
  */
@@ -97,6 +121,15 @@ export class HealthCheckService extends BaseHttpService {
    */
   getSystemHealth(): Observable<SystemHealth> {
     return this.get<SystemHealth>(this.endpoint, undefined, {
+      extractData: false,
+    });
+  }
+
+  /**
+   * Get addresses, application and resources — requires ManagerOrAdmin
+   */
+  getDetails(): Observable<HealthDetails> {
+    return this.get<HealthDetails>(`${this.endpoint}/details`, undefined, {
       extractData: false,
     });
   }
@@ -144,27 +177,5 @@ export class HealthCheckService extends BaseHttpService {
       timestamp: string;
       cacheAvailable: boolean;
     }>(`${this.endpoint}/cache/recover`, {}, { extractData: false });
-  }
-
-  /**
-   * Cleanup expired tokens and sessions
-   * Note: Health endpoints return data directly, not wrapped in ApiResponse
-   */
-  cleanup(): Observable<{
-    status: string;
-    timestamp: string;
-    cleanupResults: {
-      expiredRefreshTokensRemoved: number;
-      expiredSessionsRemoved: number;
-    };
-  }> {
-    return this.post<{
-      status: string;
-      timestamp: string;
-      cleanupResults: {
-        expiredRefreshTokensRemoved: number;
-        expiredSessionsRemoved: number;
-      };
-    }>(`${this.endpoint}/cleanup`, {}, { extractData: false });
   }
 }

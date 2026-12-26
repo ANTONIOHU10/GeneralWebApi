@@ -5,6 +5,7 @@ using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Documents;
 using GeneralWebApi.Domain.Entities.Documents.Approvals;
 using GeneralWebApi.DTOs.Contracts.Approvals;
+using GeneralWebApi.Integration.Repository.BasesRepository;
 using GeneralWebApi.Integration.Repository.DocumentsRepository;
 using GeneralWebApi.Integration.Repository.DocumentsRepository.Approvals;
 using Microsoft.Extensions.Logging;
@@ -30,6 +31,7 @@ public sealed class ContractApprovalServiceTests
         _sut = new ContractApprovalService(
             _contractRepositoryMock.Object,
             _approvalRepositoryMock.Object,
+            Mock.Of<IUserRepository>(),
             _notificationServiceMock.Object,
             _loggerMock.Object);
     }

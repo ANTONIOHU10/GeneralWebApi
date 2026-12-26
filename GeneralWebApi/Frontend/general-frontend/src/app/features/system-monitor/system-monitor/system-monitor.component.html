@@ -1,110 +1,97 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/system-monitor/system-monitor/system-monitor.component.html -->
-<div class="system-monitor-page">
-  <!-- Page Header -->
-  <header class="page-header">
-    <div class="header-content">
-      <div class="header-title-section">
-        <div class="title-icon">
-          <span class="material-icons">dashboard</span>
-        </div>
-        <div class="title-text">
-          <h1>{{ 'systemMonitor.title' | translate }}</h1>
-          <p>{{ 'systemMonitor.subtitle' | translate }}</p>
-        </div>
-      </div>
-      <div class="header-meta">
-        <div class="auto-refresh-badge">
-          <span class="material-icons pulse">sync</span>
-          <span>{{
-            'systemMonitor.autoRefresh' | translate: { seconds: 30 }
+<app-base-private-page-container [title]="'systemMonitor.title' | translate">
+  <div slot="actions">
+    <app-base-button
+      [text]="'systemMonitor.refresh' | translate"
+      variant="outline"
+      [disabled]="loading()"
+      (buttonClick)="load()"
+    ></app-base-button>
+  </div>
+
+  @if (error()) {
+    <app-base-error [message]="error()!" (retry)="load()"></app-base-error>
+  } @else if (services()) {
+    <div class="detail-page">
+      <div class="banner" [class.problem]="problems().length" role="status">
+        <div class="banner-title">
+          <span class="material-icons" aria-hidden="true">{{
+            problems().length ? 'error_outline' : 'check_circle_outline'
           }}</span>
+          {{
+            (problems().length
+              ? 'systemMonitor.problem'
+              : 'systemMonitor.operational'
+            ) | translate
+          }}
         </div>
+        <span>{{ checkedText() }}</span>
+        @for (row of problems(); track row.id) {
+          <p>{{ row.name }}: {{ row.problem }}</p>
+        }
+      </div>
+
+      <section>
+        <h3>{{ 'systemMonitor.services.title' | translate }}</h3>
+        <app-base-table
+          class="list-table"
+          [data]="rows()"
+          [columns]="tableColumns"
+          [config]="tableConfig"
+        >
+          <ng-template #nameTemplate let-row="$implicit">
+            <div class="name-text">
+              <div class="name-main">{{ row.name }}</div>
+              <div class="name-sub">{{ row.technology }}</div>
+            </div>
+          </ng-template>
+          <ng-template #statusTemplate let-row="$implicit">
+            <app-base-badge
+              [text]="row.status"
+              [variant]="row.variant"
+              shape="status"
+            ></app-base-badge>
+          </ng-template>
+          <ng-template #actionsTemplate let-row="$implicit">
+            <app-base-button
+              [text]="'systemMonitor.refresh' | translate"
+              variant="outline"
+              size="small"
+              [loading]="refreshing() === row.id"
+              [disabled]="refreshing() !== null"
+              (buttonClick)="refresh(row)"
+            ></app-base-button>
+          </ng-template>
+        </app-base-table>
+      </section>
+
+      @if (detailsFailed) {
+        <p class="empty-note">
+          {{ 'systemMonitor.detailsFailed' | translate }}
+        </p>
+      }
+      <div class="columns">
+        @for (section of sections(); track section.titleKey) {
+          <section [class]="$first ? 'main-column' : 'side-column'">
+            <h3>{{ section.titleKey | translate }}</h3>
+            <dl>
+              @for (row of section.rows; track row.labelKey) {
+                <div>
+                  <dt>{{ row.labelKey | translate }}</dt>
+                  <dd>{{ row.value }}</dd>
+                </div>
+              }
+            </dl>
+          </section>
+        }
       </div>
     </div>
-  </header>
-
-  <!-- Main Content Grid -->
-  <main class="monitor-content">
-    <!-- Content Loading Overlay - Only covers content area -->
-    @if (isLoading && !cacheHealth && !databaseHealth && !systemHealth) {
-      <div class="loading-overlay">
-        <app-base-loading
-          [overlay]="true"
-          [centered]="true"
-          [message]="'systemMonitor.loading' | translate"
-          [size]="'lg'"
-          [type]="'spinner'"
-        ></app-base-loading>
-      </div>
-    }
-
-    <!-- Content Error Overlay - Only covers content area -->
-    @if (error) {
-      <div class="error-overlay">
-        <app-base-error
-          [message]="'systemMonitor.connectionError' | translate"
-          [details]="error"
-          [type]="'error'"
-          [size]="'lg'"
-          [showIcon]="true"
-          [showRetryButton]="true"
-          [retryButtonText]="'systemMonitor.tryAgain' | translate"
-          [centered]="true"
-          (retry)="loadHealthStatus()"
-        ></app-base-error>
-      </div>
-    }
-
-    <!-- System Overview Card - Full Width -->
-    <section class="overview-section">
-      <app-system-overview-card
-        [systemHealth]="systemHealth"
-        [cacheHealth]="cacheHealth"
-        [databaseHealth]="databaseHealth"
-        [messagingHealth]="messagingHealth"
-        [isLoading]="isLoading"
-        (refresh)="loadHealthStatus()"
-        (cleanup)="runCleanup()"
-      ></app-system-overview-card>
-    </section>
-
-    <!-- Health Details Grid -->
-    <section class="details-section">
-      <!-- Cache Health Card -->
-      <div class="health-card-wrapper">
-        <app-cache-health-card
-          [cacheHealth]="cacheHealth"
-          [isLoading]="isLoading"
-          (refresh)="loadHealthStatus()"
-          (recover)="recoverCache()"
-        ></app-cache-health-card>
-      </div>
-
-      <!-- Database Health Card -->
-      <div class="health-card-wrapper">
-        <app-database-health-card
-          [databaseHealth]="databaseHealth"
-          [isLoading]="isLoading"
-          (refresh)="loadHealthStatus()"
-        ></app-database-health-card>
-      </div>
-
-      <!-- Messaging (RabbitMQ) Health Card -->
-      <div class="health-card-wrapper">
-        <app-messaging-health-card
-          [messagingHealth]="messagingHealth"
-          [isLoading]="isLoading"
-          (refresh)="loadHealthStatus()"
-        ></app-messaging-health-card>
-      </div>
-    </section>
-
-    <!-- Quick Info Footer -->
-    <section class="info-footer">
-      <div class="info-item">
-        <span class="material-icons">info</span>
-        <span>{{ 'systemMonitor.info' | translate }}</span>
-      </div>
-    </section>
-  </main>
-</div>
+  } @else {
+    <app-base-loading
+      [config]="{
+        centered: true,
+        message: ('systemMonitor.loading' | translate),
+      }"
+    ></app-base-loading>
+  }
+</app-base-private-page-container>

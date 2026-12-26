@@ -45,6 +45,11 @@ export class ContractApprovalService extends BaseHttpService {
       currentApprovalLevel: backendApproval.currentApprovalLevel,
       maxApprovalLevel: backendApproval.maxApprovalLevel,
       approvalSteps: backendApproval.approvalSteps || [],
+      contractStartDate: backendApproval.contractStartDate,
+      contractEndDate: backendApproval.contractEndDate,
+      requestedByName: backendApproval.requestedByName,
+      canApprove: backendApproval.canApprove,
+      canReject: backendApproval.canReject,
     };
   }
 

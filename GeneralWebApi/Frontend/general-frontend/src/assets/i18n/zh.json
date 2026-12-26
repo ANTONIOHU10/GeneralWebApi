@@ -254,8 +254,6 @@
     "notifications": "通知",
     "notificationDetail": "通知详情",
     "notificationId": "通知 #{{id}}",
-    "approvalDetail": "审批详情",
-    "approvalId": "审批 #{{id}}",
     "hrManagement": "人力资源管理",
     "employeeList": "员工",
     "departments": "部门",
@@ -1039,66 +1037,31 @@
       "rejectPlaceholder": "请输入拒绝原因..."
     },
     "detail": {
-      "title": "合同审批详情",
-      "sections": {
-        "approvalInformation": "审批信息",
-        "approvalSteps": "审批步骤"
-      },
-      "fields": {
-        "approvalId": "审批ID",
-        "contractId": "合同ID",
-        "employeeId": "员工ID",
-        "employeeName": "员工姓名",
-        "contractType": "合同类型",
-        "status": "状态",
-        "progress": "进度",
-        "requestedBy": "申请人",
-        "requestedAt": "申请时间",
-        "approvedBy": "批准人",
-        "approvedAt": "批准时间",
-        "rejectedBy": "拒绝人",
-        "rejectedAt": "拒绝时间",
-        "rejectionReason": "拒绝原因",
-        "comments": "备注",
-        "steps": "步骤"
-      },
-      "steps": {
-        "role": "角色",
-        "approver": "审批人",
-        "due": "截止日期",
-        "processed": "处理时间"
-      },
-      "buttons": {
-        "approve": "批准",
-        "reject": "拒绝"
-      },
-      "approveDialog": {
-        "title": "批准合同",
-        "message": "批准 {{name}} 的合同？",
-        "label": "备注（可选）",
-        "placeholder": "输入批准备注...",
-        "confirmText": "批准",
-        "cancelText": "取消"
-      },
-      "rejectDialog": {
-        "title": "拒绝合同",
-        "message": "拒绝 {{name}} 的合同？",
-        "label": "拒绝原因",
-        "placeholder": "请输入拒绝原因...",
-        "confirmText": "拒绝",
-        "cancelText": "取消"
-      },
+      "steps": "审批步骤",
+      "comment": "你的意见",
+      "commentPlaceholder": "批准时可不填，拒绝时必填",
+      "reasonPlaceholder": "拒绝时必填",
+      "reasonRequired": "请填写拒绝原因",
+      "ownRequest": "这是你提交的申请，需要由其他人批准。",
+      "contract": "合同",
+      "requestComment": "申请备注",
+      "requestedOn": "{{date}} 提交",
+      "approvedBy": "{{name}} 已批准",
+      "rejectedBy": "{{name}} 已拒绝",
+      "waitingForYou": "等待你处理",
+      "waitingFor": "等待 {{name}} 处理",
+      "due": "截止 {{date}}",
+      "next": "之后由 {{name}} 处理",
+      "notNeeded": "无需处理",
       "notifications": {
         "approveSuccess": "已批准",
         "approveSuccessMessage": "{{name}} 的合同已批准",
         "approveFailed": "批准失败",
-        "approveFailedMessage": "批准合同失败",
+        "approveFailedMessage": "无法批准该合同",
         "rejectSuccess": "已拒绝",
         "rejectSuccessMessage": "{{name}} 的合同已拒绝",
         "rejectFailed": "拒绝失败",
-        "rejectFailedMessage": "拒绝合同失败",
-        "rejectionReasonRequired": "需要拒绝原因",
-        "rejectionReasonRequiredMessage": "请提供拒绝原因"
+        "rejectFailedMessage": "无法拒绝该合同"
       }
     },
     "searchPlaceholder": "搜索员工或合同类型",
@@ -1856,23 +1819,44 @@
   },
   "systemMonitor": {
     "title": "系统监控",
-    "subtitle": "实时基础设施健康监控",
-    "autoRefresh": "自动刷新：{{seconds}}秒",
-    "loading": "加载系统健康数据中...",
-    "connectionError": "连接错误",
-    "tryAgain": "重试",
-    "info": "健康数据每30秒自动刷新一次。可通过上方按钮手动刷新。",
-    "messaging": {
-      "title": "消息队列",
-      "subtitle": "RabbitMQ / 异步邮件",
-      "brokerSection": "代理",
-      "brokerStatus": "代理状态",
-      "hostPort": "主机与端口",
-      "reachable": "可达",
-      "notReachable": "不可达",
-      "disabledHint": "未启用",
-      "latencySection": "连接耗时",
-      "refreshTitle": "刷新"
+    "loading": "正在检查服务...",
+    "refresh": "刷新",
+    "refreshFailed": "无法检查该服务",
+    "operational": "所有系统运行正常",
+    "problem": "部分服务不可用",
+    "checked": "{{time}} 检查 · 每 30 秒更新",
+    "detailsFailed": "无法加载应用信息",
+    "services": {
+      "title": "服务",
+      "service": "服务",
+      "status": "状态",
+      "responseTime": "响应时间",
+      "address": "地址",
+      "database": "数据库",
+      "cache": "缓存",
+      "messaging": "消息队列",
+      "emailQueue": "RabbitMQ，邮件队列"
+    },
+    "status": {
+      "healthy": "正常",
+      "unavailable": "不可用",
+      "disabled": "未启用"
+    },
+    "application": {
+      "title": "应用",
+      "version": "版本",
+      "environment": "环境",
+      "runningFor": "已运行",
+      "serverTime": "服务器时间"
+    },
+    "resources": {
+      "title": "资源",
+      "processor": "处理器",
+      "memory": "内存",
+      "databaseConnections": "数据库连接",
+      "countOf": "{{count}} / {{max}}",
+      "databaseSize": "数据库大小",
+      "cachedKeys": "缓存键数"
     }
   },
   "view": {

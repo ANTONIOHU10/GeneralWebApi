@@ -3,6 +3,7 @@ using GeneralWebApi.Domain.Entities.Documents.Approvals;
 using GeneralWebApi.Domain.Enums;
 using GeneralWebApi.DTOs.Contracts.Approvals;
 using GeneralWebApi.DTOs.Notification;
+using GeneralWebApi.Integration.Repository.BasesRepository;
 using GeneralWebApi.Integration.Repository.DocumentsRepository;
 using GeneralWebApi.Integration.Repository.DocumentsRepository.Approvals;
 using GeneralWebApi.Application.Services;
@@ -14,17 +15,20 @@ public class ContractApprovalService : IContractApprovalService
 {
     private readonly IContractRepository _contractRepository;
     private readonly IContractApprovalRepository _approvalRepository;
+    private readonly IUserRepository _userRepository;
     private readonly INotificationService _notificationService;
     private readonly ILogger<ContractApprovalService> _logger;
 
     public ContractApprovalService(
         IContractRepository contractRepository,
         IContractApprovalRepository approvalRepository,
+        IUserRepository userRepository,
         INotificationService notificationService,
         ILogger<ContractApprovalService> logger)
     {
         _contractRepository = contractRepository ?? throw new ArgumentNullException(nameof(contractRepository));
         _approvalRepository = approvalRepository ?? throw new ArgumentNullException(nameof(approvalRepository));
+        _userRepository = userRepository ?? throw new ArgumentNullException(nameof(userRepository));
         _notificationService = notificationService ?? throw new ArgumentNullException(nameof(notificationService));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
@@ -136,8 +140,7 @@ public class ContractApprovalService : IContractApprovalService
 
         EnsureCanProcessStep(approval, current, approverId, approverRoles);
 
-        // Requesters choose the approvers, so they must not be able to approve their own request
-        if (approval.RequestedBy == approverId && !approverRoles.Contains(nameof(Role.Admin)))
+        if (IsOwnRequest(approval, approverId, approverRoles))
         {
             _logger.LogWarning("User {ApproverId} tried to approve their own request {ApprovalId}", approverId, approvalId);
             throw new UnauthorizedAccessException("You cannot approve your own request");
@@ -233,14 +236,21 @@ public class ContractApprovalService : IContractApprovalService
     /// A step assigned to a user can only be processed by that user. Otherwise the caller needs
     /// the step's role; admins can process any step that is not assigned to a specific user.
     /// </summary>
-    private void EnsureCanProcessStep(ContractApproval approval, ContractApprovalStep step, string userId, IReadOnlyCollection<string> roles)
-    {
-        var allowed = !string.IsNullOrEmpty(step.ApproverUserId)
+    private static bool CanProcessStep(ContractApprovalStep step, string userId, IReadOnlyCollection<string> roles) =>
+        !string.IsNullOrEmpty(step.ApproverUserId)
             ? step.ApproverUserId == userId
             : roles.Contains(nameof(Role.Admin)) ||
               (!string.IsNullOrEmpty(step.ApproverRole) && roles.Contains(step.ApproverRole));
 
-        if (allowed)
+    /// <summary>
+    /// Requesters choose the approvers, so they must not be able to approve their own request
+    /// </summary>
+    private static bool IsOwnRequest(ContractApproval approval, string userId, IReadOnlyCollection<string> roles) =>
+        approval.RequestedBy == userId && !roles.Contains(nameof(Role.Admin));
+
+    private void EnsureCanProcessStep(ContractApproval approval, ContractApprovalStep step, string userId, IReadOnlyCollection<string> roles)
+    {
+        if (CanProcessStep(step, userId, roles))
         {
             return;
         }
@@ -603,7 +613,7 @@ public class ContractApprovalService : IContractApprovalService
         return mapped;
     }
 
-    public async Task<ContractApprovalDto?> GetApprovalByIdAsync(int approvalId, CancellationToken cancellationToken = default)
+    public async Task<ContractApprovalDto?> GetApprovalByIdAsync(int approvalId, string userId, IReadOnlyCollection<string> userRoles, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Getting approval by ID {ApprovalId}", approvalId);
 
@@ -614,8 +624,50 @@ public class ContractApprovalService : IContractApprovalService
             return null;
         }
 
+        var current = approval.ApprovalSteps.FirstOrDefault(s => s.StepOrder == approval.CurrentApprovalLevel && s.Status == "Pending");
+
+        var result = MapToDto(approval);
+        result.ContractStartDate = approval.Contract?.StartDate;
+        result.ContractEndDate = approval.Contract?.EndDate;
+        // A deleted contract can no longer be approved or rejected
+        result.CanReject = approval.Status == "Pending" && approval.Contract is { IsDeleted: false } &&
+            current != null && CanProcessStep(current, userId, userRoles);
+        result.CanApprove = result.CanReject && !IsOwnRequest(approval, userId, userRoles);
+
+        var names = await GetUserNamesAsync(approval.ApprovalSteps.Select(s => s.ProcessedBy).Append(approval.RequestedBy), cancellationToken);
+        result.RequestedByName = names.GetValueOrDefault(approval.RequestedBy);
+        foreach (var step in result.ApprovalSteps.Where(s => s.ProcessedBy != null))
+        {
+            step.ProcessedByName = names.GetValueOrDefault(step.ProcessedBy!);
+        }
+
         _logger.LogInformation("Successfully retrieved approval {ApprovalId}", approvalId);
-        return MapToDto(approval);
+        return result;
+    }
+
+    /// <summary>
+    /// Names of the users with these IDs, deleted users included. Unknown IDs are left out.
+    /// </summary>
+    private async Task<Dictionary<string, string>> GetUserNamesAsync(IEnumerable<string?> userIds, CancellationToken cancellationToken)
+    {
+        var names = new Dictionary<string, string>();
+        foreach (var userId in userIds.Distinct())
+        {
+            if (!int.TryParse(userId, out var id))
+            {
+                continue;
+            }
+
+            try
+            {
+                names[userId] = (await _userRepository.GetByIdAsync(id, cancellationToken)).Name;
+            }
+            catch (KeyNotFoundException)
+            {
+                _logger.LogWarning("User {UserId} of an approval not found", userId);
+            }
+        }
+        return names;
     }
 
     public async Task<List<ContractApprovalStepDto>> GetApprovalHistoryAsync(int contractId, CancellationToken cancellationToken = default)

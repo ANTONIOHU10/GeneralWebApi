@@ -254,8 +254,6 @@
     "notifications": "Notifications",
     "notificationDetail": "Notification Details",
     "notificationId": "Notification Id #{{id}}",
-    "approvalDetail": "Approval Details",
-    "approvalId": "Approval #{{id}}",
     "hrManagement": "HR Management",
     "employeeList": "Employees",
     "departments": "Departments",
@@ -1039,66 +1037,31 @@
       "rejectPlaceholder": "Please provide a reason for rejection..."
     },
     "detail": {
-      "title": "Contract Approval Details",
-      "sections": {
-        "approvalInformation": "Approval Information",
-        "approvalSteps": "Approval Steps"
-      },
-      "fields": {
-        "approvalId": "Approval ID",
-        "contractId": "Contract ID",
-        "employeeId": "Employee ID",
-        "employeeName": "Employee Name",
-        "contractType": "Contract Type",
-        "status": "Status",
-        "progress": "Progress",
-        "requestedBy": "Requested By",
-        "requestedAt": "Requested At",
-        "approvedBy": "Approved By",
-        "approvedAt": "Approved At",
-        "rejectedBy": "Rejected By",
-        "rejectedAt": "Rejected At",
-        "rejectionReason": "Rejection Reason",
-        "comments": "Comments",
-        "steps": "Steps"
-      },
-      "steps": {
-        "role": "Role",
-        "approver": "Approver",
-        "due": "Due",
-        "processed": "Processed"
-      },
-      "buttons": {
-        "approve": "Approve",
-        "reject": "Reject"
-      },
-      "approveDialog": {
-        "title": "Approve Contract",
-        "message": "Approve contract for {{name}}?",
-        "label": "Comments (Optional)",
-        "placeholder": "Enter approval comments...",
-        "confirmText": "Approve",
-        "cancelText": "Cancel"
-      },
-      "rejectDialog": {
-        "title": "Reject Contract",
-        "message": "Reject contract for {{name}}?",
-        "label": "Rejection Reason",
-        "placeholder": "Please provide a reason for rejection...",
-        "confirmText": "Reject",
-        "cancelText": "Cancel"
-      },
+      "steps": "Approval steps",
+      "comment": "Your comment",
+      "commentPlaceholder": "Optional when approving, required when rejecting",
+      "reasonPlaceholder": "Required when rejecting",
+      "reasonRequired": "Enter a reason to reject the request",
+      "ownRequest": "You submitted this request, so someone else has to approve it.",
+      "contract": "Contract",
+      "requestComment": "Request comment",
+      "requestedOn": "Requested on {{date}}",
+      "approvedBy": "Approved by {{name}}",
+      "rejectedBy": "Rejected by {{name}}",
+      "waitingForYou": "Waiting for you",
+      "waitingFor": "Waiting for {{name}}",
+      "due": "due {{date}}",
+      "next": "Then {{name}}",
+      "notNeeded": "Not needed",
       "notifications": {
         "approveSuccess": "Approved",
         "approveSuccessMessage": "Contract for {{name}} has been approved",
-        "approveFailed": "Approve Failed",
-        "approveFailedMessage": "Failed to approve contract",
+        "approveFailed": "Approval failed",
+        "approveFailedMessage": "The contract could not be approved",
         "rejectSuccess": "Rejected",
         "rejectSuccessMessage": "Contract for {{name}} has been rejected",
-        "rejectFailed": "Reject Failed",
-        "rejectFailedMessage": "Failed to reject contract",
-        "rejectionReasonRequired": "Rejection Reason Required",
-        "rejectionReasonRequiredMessage": "Please provide a reason for rejection"
+        "rejectFailed": "Rejection failed",
+        "rejectFailedMessage": "The contract could not be rejected"
       }
     },
     "searchPlaceholder": "Search by employee or contract type",
@@ -1855,24 +1818,45 @@
     }
   },
   "systemMonitor": {
-    "title": "System Monitor",
-    "subtitle": "Real-time infrastructure health monitoring",
-    "autoRefresh": "Auto-refresh: {{seconds}}s",
-    "loading": "Loading system health data...",
-    "connectionError": "Connection Error",
-    "tryAgain": "Try Again",
-    "info": "Health data is automatically refreshed every 30 seconds. Manual refresh available via the buttons above.",
-    "messaging": {
-      "title": "Messaging",
-      "subtitle": "RabbitMQ / async email queue",
-      "brokerSection": "Broker",
-      "brokerStatus": "Broker status",
-      "hostPort": "Host & port",
-      "reachable": "Reachable",
-      "notReachable": "Unreachable",
-      "disabledHint": "Not in use",
-      "latencySection": "Connect latency",
-      "refreshTitle": "Refresh"
+    "title": "System monitor",
+    "loading": "Checking the services...",
+    "refresh": "Refresh",
+    "refreshFailed": "Service could not be checked",
+    "operational": "All systems operational",
+    "problem": "Some services are not available",
+    "checked": "Checked at {{time}} · updates every 30 seconds",
+    "detailsFailed": "Application details could not be loaded",
+    "services": {
+      "title": "Services",
+      "service": "Service",
+      "status": "Status",
+      "responseTime": "Response time",
+      "address": "Address",
+      "database": "Database",
+      "cache": "Cache",
+      "messaging": "Messaging",
+      "emailQueue": "RabbitMQ, email queue"
+    },
+    "status": {
+      "healthy": "Healthy",
+      "unavailable": "Not available",
+      "disabled": "Not in use"
+    },
+    "application": {
+      "title": "Application",
+      "version": "Version",
+      "environment": "Environment",
+      "runningFor": "Running for",
+      "serverTime": "Server time"
+    },
+    "resources": {
+      "title": "Resources",
+      "processor": "Processor",
+      "memory": "Memory",
+      "databaseConnections": "Database connections",
+      "countOf": "{{count}} of {{max}}",
+      "databaseSize": "Database size",
+      "cachedKeys": "Cached keys"
     }
   },
   "view": {

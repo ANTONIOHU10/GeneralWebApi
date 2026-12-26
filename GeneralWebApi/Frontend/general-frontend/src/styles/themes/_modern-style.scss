@@ -139,6 +139,10 @@
   --button-outline-color: var(--text-primary);
   --button-outline-hover-bg: var(--background-secondary);
   --button-outline-hover-color: var(--text-primary);
+  --button-outline-danger-border: 1px solid var(--control-border);
+  --button-outline-danger-color: var(--color-error-600);
+  --button-outline-danger-hover-bg: var(--background-secondary);
+  --button-outline-danger-hover-color: var(--color-error-600);
 
   // Tables
   --table-header-bg: var(--bg-surface);

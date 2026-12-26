@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { BehaviorSubject, of, Subject, Subscription } from 'rxjs';
 import {
   catchError,
@@ -43,7 +44,6 @@ import {
   ApprovalActionRequest,
   RejectionActionRequest,
 } from 'app/contracts/contract-approvals/contract-approval.model';
-import { ContractApprovalDetailComponent } from '../contract-approval-detail/contract-approval-detail.component';
 import { ContractApprovalService } from '../../../core/services/contract-approval.service';
 import { ApprovalProgressComponent } from '../approval-progress/approval-progress.component';
 import {
@@ -72,7 +72,6 @@ import { getInitials } from '../../../Shared/utils/initials';
     BaseSearchComponent,
     BaseSelectComponent,
     ApprovalProgressComponent,
-    ContractApprovalDetailComponent,
     BasePromptDialogComponent,
     TranslatePipe,
   ],
@@ -80,6 +79,8 @@ import { getInitials } from '../../../Shared/utils/initials';
   styleUrls: ['./contract-approval-list.component.scss'],
 })
 export class ContractApprovalListComponent implements OnInit, OnDestroy {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private notificationService = inject(NotificationService);
   private contractApprovalService = inject(ContractApprovalService);
   private translationService = inject(TranslationService);
@@ -94,7 +95,10 @@ export class ContractApprovalListComponent implements OnInit, OnDestroy {
   // Filters
   searchTerm = signal('');
   contractType = signal('');
-  status = signal('Pending'); // 'All' or one of the statuses
+  // 'All' or one of the statuses. In the URL, so that it is kept when going back.
+  status = signal<string>(
+    this.route.snapshot.queryParams['status'] || 'Pending'
+  );
   searchConfig: SearchConfig = {};
   typeOptions: SelectOption[] = [];
 
@@ -120,9 +124,6 @@ export class ContractApprovalListComponent implements OnInit, OnDestroy {
   readonly getTypeLabelKey = getContractTypeLabelKey;
   readonly getFinishedSteps = getFinishedSteps;
   readonly getInitials = getInitials;
-
-  selectedApproval: ContractApproval | null = null;
-  isDetailModalOpen = false;
 
   // Pagination state
   totalItems = signal(0);
@@ -365,6 +366,7 @@ export class ContractApprovalListComponent implements OnInit, OnDestroy {
 
   onStatusChange(status: string): void {
     this.status.set(status);
+    this.router.navigate([], { queryParams: { status }, replaceUrl: true });
     this.loadFirstPage();
   }
 
@@ -384,8 +386,7 @@ export class ContractApprovalListComponent implements OnInit, OnDestroy {
   }
 
   onView(approval: ContractApproval): void {
-    this.selectedApproval = approval;
-    this.isDetailModalOpen = true;
+    this.router.navigate(['/private/contract-approvals', approval.id]);
   }
 
   showApproveDialog = signal<{ approval: ContractApproval | null }>({
@@ -568,13 +569,4 @@ export class ContractApprovalListComponent implements OnInit, OnDestroy {
 
   onRowClick = (item: unknown) => this.onView(item as ContractApproval);
   onRetryLoad = () => this.loadApprovals();
-  onApprovalUpdated = () => {
-    this.loadApprovals();
-    this.isDetailModalOpen = false;
-    this.selectedApproval = null;
-  };
-  onCloseDetailModal = () => {
-    this.isDetailModalOpen = false;
-    this.selectedApproval = null;
-  };
 }

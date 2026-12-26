@@ -1,8 +1,10 @@
 using FluentAssertions;
 using GeneralWebApi.Application.Services;
 using GeneralWebApi.Application.Services.Contracts.Approvals;
+using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Documents;
 using GeneralWebApi.Domain.Entities.Documents.Approvals;
+using GeneralWebApi.Integration.Repository.BasesRepository;
 using GeneralWebApi.Integration.Repository.DocumentsRepository;
 using GeneralWebApi.Integration.Repository.DocumentsRepository.Approvals;
 using Microsoft.Extensions.Logging;
@@ -14,14 +16,16 @@ public sealed class ContractApprovalAuthorizationTests
 {
     private readonly Mock<IContractRepository> _contracts = new();
     private readonly Mock<IContractApprovalRepository> _approvals = new();
+    private readonly Mock<IUserRepository> _users = new();
     private readonly ContractApprovalService _sut;
 
     public ContractApprovalAuthorizationTests()
     {
         _contracts.Setup(r => r.GetByIdAsync(It.IsAny<object>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Contract { Id = 10, Status = "Pending" });
+        _users.Setup(r => r.GetByIdAsync(It.IsAny<object>(), It.IsAny<CancellationToken>())).ReturnsAsync(new User());
         _sut = new ContractApprovalService(_contracts.Object, _approvals.Object,
-            Mock.Of<INotificationService>(), Mock.Of<ILogger<ContractApprovalService>>());
+            _users.Object, Mock.Of<INotificationService>(), Mock.Of<ILogger<ContractApprovalService>>());
     }
 
     private ContractApproval Approval(string? userId = null, string role = "", string requestedBy = "99", string status = "Pending")
@@ -90,5 +94,52 @@ public sealed class ContractApprovalAuthorizationTests
         Approval(status: "Approved");
         await _sut.Invoking(s => s.RejectAsync(1, "5", ["Admin"], "late")).Should().ThrowAsync<InvalidOperationException>();
         _contracts.Verify(r => r.UpdateAsync(It.IsAny<Contract>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData("5", "", "99", "5", "User", true, true)]
+    [InlineData("5", "", "99", "6", "Admin", false, false)]     // assigned to someone else
+    [InlineData(null, "Manager", "99", "6", "Manager", true, true)]
+    [InlineData(null, "Manager", "6", "6", "Manager", false, true)] // own request
+    [InlineData(null, "Manager", "6", "6", "Admin", true, true)]
+    [InlineData(null, "Admin", "99", "6", "Manager", false, false)]
+    public async Task GetApprovalById_TellsWhatTheCallerMayDo(string? stepUser, string stepRole, string requestedBy, string caller, string callerRole, bool canApprove, bool canReject)
+    {
+        Approval(stepUser, stepRole, requestedBy).Contract = new Contract { Id = 10 };
+
+        var result = await _sut.GetApprovalByIdAsync(1, caller, [callerRole]);
+
+        result!.CanApprove.Should().Be(canApprove);
+        result.CanReject.Should().Be(canReject);
+    }
+
+    [Theory]
+    [InlineData("Approved", false)] // finished
+    [InlineData("Pending", true)]   // contract deleted
+    public async Task GetApprovalById_NothingToDecide(string status, bool contractDeleted)
+    {
+        Approval(role: "Admin", status: status).Contract = new Contract { Id = 10, IsDeleted = contractDeleted };
+
+        var result = await _sut.GetApprovalByIdAsync(1, "6", ["Admin"]);
+
+        result!.CanApprove.Should().BeFalse();
+        result.CanReject.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task GetApprovalById_ReturnsUserNamesAndContractDates()
+    {
+        var approval = Approval(role: "Admin", requestedBy: "7");
+        approval.Contract = new Contract { Id = 10, StartDate = new DateTime(2027, 1, 1), EndDate = new DateTime(2027, 12, 31) };
+        approval.ApprovalSteps.First().ProcessedBy = "8"; // no longer exists
+        _users.Setup(r => r.GetByIdAsync((object)7, It.IsAny<CancellationToken>())).ReturnsAsync(new User { Name = "manager" });
+        _users.Setup(r => r.GetByIdAsync((object)8, It.IsAny<CancellationToken>())).ThrowsAsync(new KeyNotFoundException());
+
+        var result = await _sut.GetApprovalByIdAsync(1, "6", ["Admin"]);
+
+        result!.RequestedByName.Should().Be("manager");
+        result.ApprovalSteps[0].ProcessedByName.Should().BeNull();
+        result.ContractStartDate.Should().Be(new DateTime(2027, 1, 1));
+        result.ContractEndDate.Should().Be(new DateTime(2027, 12, 31));
     }
 }

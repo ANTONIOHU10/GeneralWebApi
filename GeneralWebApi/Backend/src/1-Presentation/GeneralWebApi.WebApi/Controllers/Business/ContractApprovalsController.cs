@@ -185,7 +185,8 @@ public class ContractApprovalsController : ControllerBase
     {
         try
         {
-            var result = await _approvalService.GetApprovalByIdAsync(approvalId);
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? string.Empty;
+            var result = await _approvalService.GetApprovalByIdAsync(approvalId, userId, GetUserRoles());
             if (result == null)
             {
                 return NotFound(ApiResponse<object>.NotFound($"Approval with ID {approvalId} not found"));

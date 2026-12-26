@@ -171,7 +171,15 @@
   }
 }
 
-.base-button.outline {
+.base-button.outline-danger {
+  --button-outline-border: var(--button-outline-danger-border);
+  --button-outline-color: var(--button-outline-danger-color);
+  --button-outline-hover-bg: var(--button-outline-danger-hover-bg);
+  --button-outline-hover-color: var(--button-outline-danger-hover-color);
+}
+
+.base-button.outline,
+.base-button.outline-danger {
   background: var(--background-primary);
   border: var(--button-outline-border);
   color: var(--button-outline-color);
