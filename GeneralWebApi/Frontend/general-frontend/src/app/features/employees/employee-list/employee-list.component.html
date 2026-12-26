@@ -172,14 +172,13 @@
   </div>
 </app-base-private-page-container>
 
-<!-- Employee Detail Modal -->
-<app-employee-detail
-  [employee]="selectedEmployeeForDetail"
-  [isOpen]="isDetailModalOpen"
-  [mode]="detailMode"
-  (closeEvent)="onCloseDetailModal()"
+<!-- Employee Edit Modal -->
+<app-employee-edit
+  [employee]="employeeToEdit"
+  [isOpen]="employeeToEdit !== null"
+  (closeEvent)="employeeToEdit = null"
   (employeeUpdated)="onEmployeeUpdated($event)"
-></app-employee-detail>
+></app-employee-edit>
 
 <!-- Employee Hierarchy Modal -->
 @if (showHierarchyModal() && selectedEmployeeForHierarchy()) {

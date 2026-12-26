@@ -7,6 +7,7 @@ import {
   forwardRef,
   OnInit,
   OnChanges,
+  SimpleChanges,
   HostListener,
   ElementRef,
   ViewChild,
@@ -78,6 +79,7 @@ export class BaseSelectComponent
   @Output() searchChange = new EventEmitter<string>();
 
   isOpen = false;
+  private value: unknown = null;
   selectedOption: SelectOption | null = null; // For single select
   selectedOptions: SelectOption[] = []; // For multiple select
   searchQuery = '';
@@ -154,9 +156,11 @@ export class BaseSelectComponent
     this.updateFilteredOptions();
   }
 
-  ngOnChanges(): void {
+  ngOnChanges(changes: SimpleChanges): void {
     // Update filtered options when options change
     this.updateFilteredOptions();
+    // The options are often loaded after the value was set
+    if (changes['options']) this.selectValue();
   }
 
   toggleDropdown(): void {
@@ -196,12 +200,14 @@ export class BaseSelectComponent
 
       // Emit array of values
       const values = this.selectedOptions.map(opt => opt.value);
+      this.value = values;
       this.onChange(values);
       this.selectionChange.emit([...this.selectedOptions]);
       // Don't close dropdown for multiple select - allow selecting multiple options
     } else {
       // Single select
       this.selectedOption = option;
+      this.value = option.value;
       this.onChange(option.value);
       this.selectionChange.emit(option);
       this.closeDropdown();
@@ -261,21 +267,28 @@ export class BaseSelectComponent
 
   // ControlValueAccessor implementation
   writeValue(value: unknown): void {
-    if (this.multiple) {
-      // Handle array of values for multiple select
-      if (Array.isArray(value)) {
-        this.selectedOptions = this.options.filter(opt =>
-          value.some(v => this.valuesEqual(v, opt.value))
-        );
-      } else {
-        this.selectedOptions = [];
-      }
-    } else {
-      // Handle single value for single select
-      const option = this.options.find(opt =>
-        this.valuesEqual(opt.value, value)
+    this.value = value;
+    this.selectValue();
+  }
+
+  /**
+   * Find the options of the value. An option that is already selected stays,
+   * also when it is not in the options any more, for example after a search.
+   */
+  private selectValue(): void {
+    const find = (value: unknown, selected: SelectOption[]) =>
+      [...this.options, ...selected].find(option =>
+        this.valuesEqual(option.value, value)
       );
-      this.selectedOption = option || null;
+
+    if (this.multiple) {
+      const values = Array.isArray(this.value) ? this.value : [];
+      this.selectedOptions = values
+        .map(value => find(value, this.selectedOptions))
+        .filter(option => option !== undefined);
+    } else {
+      const selected = this.selectedOption ? [this.selectedOption] : [];
+      this.selectedOption = find(this.value, selected) ?? null;
     }
   }
 

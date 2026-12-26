@@ -102,8 +102,6 @@ export class DepartmentEffects {
           Code: department.code,
           Description: department.description || '',
           ParentDepartmentId: department.parentDepartmentId ?? null,
-          Level: department.level || 1,
-          Path: department.path || '',
         };
 
         return this.departmentService.createDepartment(createRequest).pipe(

@@ -1,5 +1,12 @@
 // src/app/features/employees/employee-list/employee-list.component.ts
-import { Component, signal, inject, OnInit, OnDestroy } from '@angular/core';
+import {
+  Component,
+  WritableSignal,
+  signal,
+  inject,
+  OnInit,
+  OnDestroy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -20,7 +27,7 @@ import { EmployeeCardComponent } from '../employee-card/employee-card.component'
 import { EmployeeReportsComponent } from '../employee-reports/employee-reports.component';
 import { EmployeeSettingsComponent } from '../employee-settings/employee-settings.component';
 import { SearchEmployeeComponent } from '../search-employee/search-employee.component';
-import { EmployeeDetailComponent } from '../employee-detail/employee-detail.component';
+import { EmployeeEditComponent } from '../employee-edit/employee-edit.component';
 import { EmployeeHierarchyComponent } from '../employee-hierarchy/employee-hierarchy.component';
 import {
   BasePrivatePageContainerComponent,
@@ -58,6 +65,14 @@ import {
 import { loadFilterOptions } from '../../../Shared/utils/filter-options';
 import { getStatusLabelKey, getStatusVariant } from '../employee-status';
 
+// Backend sort field of each table column
+const SORT_FIELDS: Record<string, string> = {
+  fullName: 'firstname',
+  status: 'employmentsstatus', // The backend has this typo
+  position: 'position',
+  department: 'department',
+};
+
 @Component({
   selector: 'app-employee-list',
   standalone: true,
@@ -69,7 +84,7 @@ import { getStatusLabelKey, getStatusVariant } from '../employee-status';
     EmployeeReportsComponent,
     EmployeeSettingsComponent,
     SearchEmployeeComponent,
-    EmployeeDetailComponent,
+    EmployeeEditComponent,
     EmployeeHierarchyComponent,
     BaseModalComponent,
     BasePrivatePageContainerComponent,
@@ -101,6 +116,11 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private destroy$ = new Subject<void>();
 
+  // Only known while the component is created
+  private previousUrl = this.router
+    .getCurrentNavigation()
+    ?.previousNavigation?.finalUrl?.toString();
+
   // Observable streams from NgRx store
   employees$ = this.employeeFacade.employees$;
   loading$ = this.employeeFacade.loading$;
@@ -113,9 +133,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   activeTab = signal<'list' | 'add' | 'reports' | 'settings' | 'byDepartment'>(
     'list'
   );
-  selectedEmployeeForDetail: Employee | null = null;
-  isDetailModalOpen = false;
-  detailMode: 'edit' | 'view' = 'view'; // Default to view mode
+  employeeToEdit: Employee | null = null;
 
   totalItems$: Observable<number> = this.pagination$.pipe(
     map(pagination => pagination.totalItems)
@@ -202,8 +220,68 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     }
 
     this.setupOptions();
-    this.employeeFacade.clearFilters(); // Also loads the first page
+    this.initializeFilters(); // Also loads the employees
     this.setupOperationListeners();
+  }
+
+  /**
+   * Keep the filters and page when coming back from an employee, otherwise
+   * start with all employees or those of ?departmentId=16
+   */
+  private initializeFilters(): void {
+    const departmentId = Number(
+      this.route.snapshot.queryParamMap.get('departmentId')
+    );
+
+    if (/^\/private\/employees\/\d+/.test(this.previousUrl ?? '')) {
+      const { sortBy, sortDescending } = this.filters();
+      this.sortColumn.set(this.getColumnOfSort(sortBy));
+      this.sortDirection.set(sortDescending ? 'desc' : 'asc');
+      this.employeeFacade.clearError();
+      this.employeeFacade.loadEmployees();
+    } else {
+      this.employeeFacade.clearFilters();
+      if (departmentId) this.employeeFacade.setFilters({ departmentId });
+    }
+    this.loadFilterNames();
+  }
+
+  /**
+   * Load the names of the filters that are already set
+   */
+  private loadFilterNames(): void {
+    const { departmentId, positionId } = this.filters();
+    if (departmentId) {
+      this.departmentService
+        .getDepartmentById(String(departmentId))
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: ({ name }) =>
+            this.addOption(this.departmentOptions, departmentId, name),
+          error: () => undefined, // The filter works without its name
+        });
+    }
+    if (positionId) {
+      this.positionService
+        .getPositionById(String(positionId))
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: ({ title }) =>
+            this.addOption(this.positionOptions, positionId, title),
+          error: () => undefined,
+        });
+    }
+  }
+
+  private addOption(
+    options: WritableSignal<SelectOption[]>,
+    value: number,
+    label: string
+  ): void {
+    options.update(current => [
+      ...current.filter(option => option.value !== value),
+      { value, label },
+    ]);
   }
 
   /**
@@ -432,13 +510,11 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
 
   /**
    * Handle edit employee action
-   * Opens employee detail modal in edit mode
+   * Opens the edit modal
    */
   onEditEmployee(employee: Employee) {
     this.employeeFacade.selectEmployee(employee);
-    this.selectedEmployeeForDetail = employee;
-    this.detailMode = 'edit';
-    this.isDetailModalOpen = true;
+    this.employeeToEdit = employee;
   }
 
   /**
@@ -483,22 +559,9 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
 
   /**
    * Handle view employee action
-   * Opens employee detail modal in view mode (read-only)
    */
   onViewEmployee(employee: Employee) {
-    this.employeeFacade.selectEmployee(employee);
-    this.selectedEmployeeForDetail = employee;
-    this.detailMode = 'view';
-    this.isDetailModalOpen = true;
-  }
-
-  /**
-   * Handle close employee detail modal
-   */
-  onCloseDetailModal() {
-    this.isDetailModalOpen = false;
-    this.selectedEmployeeForDetail = null;
-    this.detailMode = 'view'; // Reset to default
+    this.router.navigate(['/private/employees', employee.id]);
   }
 
   /**
@@ -704,18 +767,18 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     column: string;
     direction: 'asc' | 'desc';
   }): void {
-    // Map frontend column keys to backend sort field names
-    const sortFieldMap: Record<string, string> = {
-      fullName: 'firstname', // Map fullName to firstname for sorting
-      status: 'employmentsstatus', // Map status to employmentsstatus (note: backend has typo)
-      position: 'position',
-      department: 'department',
-    };
-
     this.sortColumn.set(event.column);
     this.sortDirection.set(event.direction);
-    const backendSortField = sortFieldMap[event.column] || event.column;
+    const backendSortField = SORT_FIELDS[event.column] || event.column;
     this.onSortChange(backendSortField, event.direction);
+  }
+
+  private getColumnOfSort(sortBy: string): string {
+    return (
+      Object.keys(SORT_FIELDS).find(
+        column => SORT_FIELDS[column] === sortBy.toLowerCase()
+      ) ?? 'fullName'
+    );
   }
 
   onDepartmentFilterChange(departmentId: number | null) {

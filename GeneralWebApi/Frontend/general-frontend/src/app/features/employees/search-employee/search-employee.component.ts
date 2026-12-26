@@ -8,6 +8,7 @@ import {
   effect,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { BehaviorSubject, of, Observable } from 'rxjs';
 import {
@@ -19,7 +20,7 @@ import {
   distinctUntilChanged,
   map,
 } from 'rxjs/operators';
-import { EmployeeDetailComponent } from '../employee-detail/employee-detail.component';
+import { EmployeeEditComponent } from '../employee-edit/employee-edit.component';
 import {
   BaseCardComponent,
   BaseAsyncStateComponent,
@@ -48,7 +49,7 @@ import { Position } from 'app/contracts/positions/position.model';
   imports: [
     CommonModule,
     FormsModule,
-    EmployeeDetailComponent,
+    EmployeeEditComponent,
     BaseCardComponent,
     BaseAsyncStateComponent,
     BaseFormComponent,
@@ -66,6 +67,7 @@ export class SearchEmployeeComponent implements OnInit {
   private notificationService = inject(NotificationService);
   private dialogService = inject(DialogService);
   private translationService = inject(TranslationService);
+  private router = inject(Router);
 
   // State
   selectedDepartmentId = signal<number | null>(null);
@@ -110,9 +112,7 @@ export class SearchEmployeeComponent implements OnInit {
   loading$ = new BehaviorSubject<boolean>(false);
   employees$ = new BehaviorSubject<Employee[] | null>(null);
 
-  selectedEmployeeForDetail: Employee | null = null;
-  isDetailModalOpen = false;
-  detailMode: 'edit' | 'view' = 'view';
+  employeeToEdit: Employee | null = null;
 
   // Table configuration - will be initialized in ngOnInit
   tableColumns: TableColumn[] = [];
@@ -741,9 +741,7 @@ export class SearchEmployeeComponent implements OnInit {
   }
 
   onEditEmployee(employee: Employee): void {
-    this.selectedEmployeeForDetail = employee;
-    this.detailMode = 'edit';
-    this.isDetailModalOpen = true;
+    this.employeeToEdit = employee;
   }
 
   /**
@@ -794,9 +792,7 @@ export class SearchEmployeeComponent implements OnInit {
   }
 
   onViewEmployee(employee: Employee): void {
-    this.selectedEmployeeForDetail = employee;
-    this.detailMode = 'view';
-    this.isDetailModalOpen = true;
+    this.router.navigate(['/private/employees', employee.id]);
   }
 
   /**
@@ -805,12 +801,6 @@ export class SearchEmployeeComponent implements OnInit {
    */
   onRowClick(item: unknown): void {
     this.onViewEmployee(item as Employee);
-  }
-
-  onCloseDetailModal(): void {
-    this.isDetailModalOpen = false;
-    this.selectedEmployeeForDetail = null;
-    this.detailMode = 'view';
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars

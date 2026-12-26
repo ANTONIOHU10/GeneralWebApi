@@ -27,3 +27,14 @@ export function getStatusLabelKey(status?: string): string {
   const key = value.charAt(0).toLowerCase() + value.slice(1);
   return `employees.detail.options.employmentStatus.${key}`;
 }
+
+const EMPLOYMENT_TYPES = ['FullTime', 'PartTime', 'Contract', 'Intern'];
+
+/**
+ * Translation key of an employment type. Unknown values are shown as they are.
+ */
+export function getEmploymentTypeLabelKey(type = ''): string {
+  return EMPLOYMENT_TYPES.includes(type)
+    ? `employees.detail.options.employmentType.${type.charAt(0).toLowerCase()}${type.slice(1)}`
+    : type;
+}

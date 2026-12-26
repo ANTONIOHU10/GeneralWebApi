@@ -1,127 +1,267 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/employees/employee-detail/employee-detail.component.html -->
-<app-base-modal
-  [isOpen]="isOpen && employee !== null"
-  [title]="getModalTitle()"
-  [icon]="mode === 'edit' ? 'edit' : 'person'"
-  [config]="{
-    size: 'large',
-    closable: true,
-    backdrop: true,
-    keyboard: true,
-    animation: true,
-    centered: true,
-    scrollable: true,
-  }"
-  (closeEvent)="onClose()"
-  (backdropClick)="onBackdropClick()"
->
-  <div class="employee-detail-content" *ngIf="employee">
-    <!-- Employee Header Section -->
-    <div class="employee-detail-header">
-      <div class="avatar-section">
-        <div class="avatar-wrapper">
-          <app-base-avatar
-            [src]="avatarPreview() || employee.avatar || ''"
-            [fallbackText]="getInitials()"
-            [alt]="getFullName()"
-            size="large"
-            shape="circle"
-          ></app-base-avatar>
-          @if (mode === 'edit') {
-            <div class="avatar-overlay">
-              <input
-                type="file"
-                id="avatar-upload"
-                accept="image/*"
-                (change)="onAvatarFileSelect($event)"
-                class="avatar-input"
-                [disabled]="avatarUploading()"
-              />
-              <label
-                for="avatar-upload"
-                class="avatar-upload-button"
-                [class.uploading]="avatarUploading()"
-              >
-                @if (avatarUploading()) {
-                  <span class="material-icons">hourglass_empty</span>
-                } @else {
-                  <span class="material-icons">camera_alt</span>
-                }
-              </label>
-              @if (selectedAvatarFile || avatarPreview()) {
-                <button
-                  type="button"
-                  class="avatar-remove-button"
-                  (click)="onRemoveAvatar()"
-                  [disabled]="avatarUploading()"
-                  [attr.aria-label]="'Remove avatar' | translate"
-                >
-                  <span class="material-icons">close</span>
-                </button>
-              }
-            </div>
+@if (employee(); as item) {
+  <article class="detail-page">
+    <header>
+      <div class="heading">
+        <h2>{{ fullName() }}</h2>
+        <div class="facts">
+          <app-base-badge
+            [text]="getStatusLabelKey(item.status) | translate"
+            [variant]="getStatusVariant(item.status)"
+            shape="status"
+          ></app-base-badge>
+          @if (job()) {
+            <span>{{ job() }}</span>
+          }
+          @if (item.employeeNumber) {
+            <span>{{
+              'employees.detail.number'
+                | translate: { number: item.employeeNumber }
+            }}</span>
           }
         </div>
       </div>
-      <div class="employee-header-info">
-        <h2 class="employee-name">{{ getFullName() }}</h2>
-        <div class="employee-badges">
-          <app-base-badge
-            [text]="getStatusLabelKey(employee.status) | translate"
-            [variant]="getStatusVariant(employee.status)"
-            size="small"
-          ></app-base-badge>
-          <span class="employee-id" *ngIf="employee.employeeNumber">
-            {{ 'employees.detail.id' | translate }}:
-            {{ employee.employeeNumber }}
-          </span>
-        </div>
-        <div class="employee-actions">
+      <div class="actions">
+        @if (canDelete) {
+          <app-base-dropdown
+            [items]="menuItems()"
+            [ariaLabel]="'employees.moreActions' | translate"
+            triggerIcon="more_horiz"
+            placement="bottom-end"
+          ></app-base-dropdown>
+        }
+        <app-base-button
+          [text]="'employees.hierarchy.viewHierarchy' | translate"
+          variant="outline"
+          (buttonClick)="showHierarchy.set(true)"
+        ></app-base-button>
+        @if (canEdit) {
           <app-base-button
-            [text]="'employees.hierarchy.viewHierarchy' | translate"
-            variant="outline"
-            size="small"
-            (buttonClick)="onViewHierarchy()"
-            icon="people"
+            [text]="'common.edit' | translate"
+            (buttonClick)="editing.set(true)"
           ></app-base-button>
-        </div>
+        }
+      </div>
+    </header>
+
+    <div class="columns">
+      <div class="main-column">
+        <section>
+          <h3>{{ 'employees.detail.sections.work' | translate }}</h3>
+          <dl>
+            <div>
+              <dt>{{ 'employees.columns.position' | translate }}</dt>
+              <dd>{{ item.position || '—' }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'employees.columns.department' | translate }}</dt>
+              <dd>
+                @if (item.departmentId) {
+                  <a
+                    routerLink="/private/departments"
+                    [queryParams]="{ departmentId: item.departmentId }"
+                    >{{ item.department || '#' + item.departmentId }}</a
+                  >
+                } @else {
+                  —
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'employees.detail.fields.manager' | translate }}</dt>
+              <dd>
+                @if (item.managerId) {
+                  <a [routerLink]="['/private/employees', item.managerId]">{{
+                    item.managerName || '#' + item.managerId
+                  }}</a>
+                } @else {
+                  —
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'employees.detail.hireDate' | translate }}</dt>
+              <dd>{{ formatDay(item.hireDate, 'long') || '—' }}</dd>
+            </div>
+            @if (item.terminationDate) {
+              <div>
+                <dt>{{ 'employees.detail.terminationDate' | translate }}</dt>
+                <dd>{{ formatDay(item.terminationDate, 'long') }}</dd>
+              </div>
+            }
+            <div>
+              <dt>{{ 'employees.detail.employmentType' | translate }}</dt>
+              <dd>
+                {{
+                  item.employmentType
+                    ? (getEmploymentTypeLabelKey(item.employmentType)
+                      | translate)
+                    : '—'
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'employees.detail.salary' | translate }}</dt>
+              <dd>{{ formatSalary(item) }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section>
+          <div class="section-title">
+            <h3>{{ 'contracts.title' | translate }}</h3>
+            @if (canEdit) {
+              <a
+                routerLink="/private/contracts"
+                [queryParams]="{ view: 'add', employeeId: item.id }"
+                >{{ 'employees.detail.addContract' | translate }}</a
+              >
+            }
+          </div>
+          @if (contracts(); as found) {
+            @if (found.length) {
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>{{ 'common.type' | translate }}</th>
+                      <th>{{ 'employees.detail.period' | translate }}</th>
+                      <th>{{ 'common.status' | translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (contract of found; track contract.id) {
+                      <tr>
+                        <td>
+                          <a
+                            routerLink="/private/contracts"
+                            [queryParams]="{ contractId: contract.id }"
+                            >{{
+                              getContractTypeLabelKey(contract.contractType)
+                                | translate
+                            }}</a
+                          >
+                        </td>
+                        <td>
+                          {{ formatDay(contract.startDate) }} –
+                          {{
+                            formatDay(contract.endDate) ||
+                              ('contracts.noEndDate' | translate)
+                          }}
+                        </td>
+                        <td>
+                          <app-base-badge
+                            [text]="
+                              getContractStatusLabelKey(contract.status)
+                                | translate
+                            "
+                            [variant]="
+                              getContractStatusVariant(contract.status)
+                            "
+                            shape="status"
+                          ></app-base-badge>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <p class="muted">
+                {{ 'employees.detail.noContracts' | translate }}
+              </p>
+            }
+          } @else if (contractsFailed()) {
+            <p class="muted">
+              {{ 'employees.detail.contractsFailed' | translate }}
+            </p>
+          }
+        </section>
+      </div>
+
+      <div class="side-column">
+        <section>
+          <h3>{{ 'employees.detail.sections.contact' | translate }}</h3>
+          <dl>
+            <div>
+              <dt>{{ 'employees.columns.email' | translate }}</dt>
+              <dd>
+                @if (item.email) {
+                  <a [href]="'mailto:' + item.email">{{ item.email }}</a>
+                } @else {
+                  —
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'employees.columns.phone' | translate }}</dt>
+              <dd>{{ item.phone || '—' }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'employees.detail.address' | translate }}</dt>
+              <dd>{{ address() || '—' }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section>
+          <h3>
+            {{ 'employees.detail.sections.emergencyContact' | translate }}
+          </h3>
+          <dl>
+            <div>
+              <dt>{{ 'employees.columns.name' | translate }}</dt>
+              <dd>{{ item.emergencyContact?.name || '—' }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'employees.detail.relation' | translate }}</dt>
+              <dd>{{ item.emergencyContact?.relation || '—' }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'employees.columns.phone' | translate }}</dt>
+              <dd>{{ item.emergencyContact?.phone || '—' }}</dd>
+            </div>
+          </dl>
+        </section>
       </div>
     </div>
+  </article>
 
-    <!-- Employee Edit Form -->
-    <div class="employee-form-container">
-      <app-base-form
-        [config]="formConfig"
-        [formData]="formData"
-        [loading]="loading()"
-        [fieldLoading]="fieldLoading()"
-        (formSubmit)="onFormSubmit($event)"
-        (formCancel)="onFormCancel()"
-        (fieldDropdownOpen)="onFieldDropdownOpen($event.key)"
-      ></app-base-form>
-    </div>
-  </div>
-</app-base-modal>
+  <app-employee-edit
+    [employee]="item"
+    [isOpen]="editing()"
+    (closeEvent)="editing.set(false)"
+    (employeeUpdated)="load()"
+  ></app-employee-edit>
 
-<!-- Employee Hierarchy Modal -->
-@if (showHierarchyModal() && employee) {
-  <app-base-modal
-    [isOpen]="showHierarchyModal()"
-    [title]="'employees.hierarchy.title' | translate"
+  @if (showHierarchy()) {
+    <app-base-modal
+      [isOpen]="true"
+      [title]="'employees.hierarchy.title' | translate"
+      [config]="{
+        size: 'large',
+        closable: true,
+        backdrop: true,
+        keyboard: true,
+        animation: true,
+        centered: true,
+        scrollable: true,
+      }"
+      (closeEvent)="showHierarchy.set(false)"
+    >
+      <app-employee-hierarchy
+        [employeeId]="item.id"
+        [employeeName]="fullName()"
+      ></app-employee-hierarchy>
+    </app-base-modal>
+  }
+} @else if (error()) {
+  <app-base-error [message]="error()!" (retry)="load()"></app-base-error>
+} @else {
+  <app-base-loading
     [config]="{
-      size: 'large',
-      closable: true,
-      backdrop: true,
-      keyboard: true,
-      animation: true,
       centered: true,
-      scrollable: true,
+      message: ('common.loading' | translate),
     }"
-    (closeEvent)="onCloseHierarchyModal()"
-  >
-    <app-employee-hierarchy
-      [employeeId]="employee.id"
-      [employeeName]="getFullNameForHierarchy()"
-    ></app-employee-hierarchy>
-  </app-base-modal>
+  ></app-base-loading>
 }

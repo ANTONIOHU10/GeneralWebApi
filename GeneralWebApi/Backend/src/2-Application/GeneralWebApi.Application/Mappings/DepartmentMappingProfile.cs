@@ -9,7 +9,8 @@ public class DepartmentMappingProfile : Profile
     public DepartmentMappingProfile()
     {
         CreateMap<Department, DepartmentDto>()
-            .ForMember(dest => dest.ParentDepartmentName, opt => opt.MapFrom(src => src.ParentDepartment != null ? src.ParentDepartment.Name : null));
+            .ForMember(dest => dest.ParentDepartmentName, opt => opt.MapFrom(src => src.ParentDepartment != null ? src.ParentDepartment.Name : null))
+            .ForMember(dest => dest.EmployeeCount, opt => opt.Ignore());
 
         CreateMap<CreateDepartmentDto, Department>();
 

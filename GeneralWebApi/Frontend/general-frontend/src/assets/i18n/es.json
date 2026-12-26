@@ -552,35 +552,22 @@
     },
     "detail": {
       "title": {
-        "edit": "Editar Empleado",
-        "view": "Detalles del Empleado",
-        "userProfile": "Perfil de Usuario"
+        "edit": "Editar empleado"
       },
       "sections": {
-        "userInformation": "Información de Usuario",
-        "userInformationDescription": "Detalles de la cuenta de usuario",
         "personalInformation": "Información Personal",
         "personalInformationDescription": "Detalles personales del empleado",
         "workInformation": "Información Laboral",
         "workInformationDescription": "Detalles de empleo y trabajo",
         "addressInformation": "Información de Dirección",
         "addressInformationDescription": "Detalles de dirección",
-        "emergencyContact": "Contacto de Emergencia",
-        "emergencyContactDescription": "Información de contacto de emergencia"
+        "emergencyContact": "Contacto de emergencia",
+        "emergencyContactDescription": "Información de contacto de emergencia",
+        "work": "Trabajo",
+        "contact": "Contacto"
       },
       "fields": {
-        "username": "Nombre de Usuario",
-        "usernamePlaceholder": "Nombre de usuario",
-        "userEmail": "Correo del Usuario",
-        "userEmailPlaceholder": "Correo del usuario",
-        "role": "Rol",
         "userRolePlaceholder": "Rol del usuario",
-        "accountCreated": "Cuenta Creada",
-        "accountCreatedPlaceholder": "Fecha de creación de cuenta",
-        "lastLogin": "Último Acceso",
-        "lastLoginPlaceholder": "Fecha de último acceso",
-        "accountStatus": "Estado de la Cuenta",
-        "accountStatusPlaceholder": "Estado de la cuenta",
         "firstName": "Nombre",
         "firstNamePlaceholder": "Ingrese el nombre",
         "lastName": "Apellido",
@@ -627,15 +614,6 @@
         "contactRelationPlaceholder": "ej., Cónyuge, Padre"
       },
       "options": {
-        "role": {
-          "admin": "Administrador",
-          "manager": "Gerente",
-          "user": "Usuario"
-        },
-        "accountStatus": {
-          "active": "Activo",
-          "inactive": "Inactivo"
-        },
         "employmentStatus": {
           "active": "Activo",
           "inactive": "Inactivo",
@@ -647,12 +625,16 @@
           "partTime": "Tiempo Parcial",
           "contract": "Contrato",
           "intern": "Prácticas"
+        },
+        "role": {
+          "admin": "Administrador",
+          "manager": "Gerente",
+          "user": "Usuario"
         }
       },
       "buttons": {
-        "saveChanges": "Guardar Cambios",
-        "cancel": "Cancelar",
-        "close": "Cerrar"
+        "saveChanges": "Guardar cambios",
+        "cancel": "Cancelar"
       },
       "errors": {
         "avatarUploadFailed": "Error al Subir Avatar",
@@ -663,15 +645,29 @@
         "imageTooLargeMessage": "El tamaño del archivo de imagen no debe exceder 5MB"
       },
       "confirm": {
-        "updateTitle": "Confirmar Actualización",
-        "updateMessage": "¿Está seguro de que desea actualizar el empleado {{employeeName}}?"
+        "title": "Confirmar actualización",
+        "message": "¿Seguro que quieres actualizar al empleado {{name}}?",
+        "confirmText": "Actualizar",
+        "cancelText": "Cancelar"
       },
       "notifications": {
         "updateSuccess": "Empleado Actualizado",
         "updateSuccessMessage": "El empleado \"{{name}}\" ha sido actualizado exitosamente",
         "updateFailed": "Actualización Fallida",
         "updateFailedMessage": "Error al actualizar el empleado"
-      }
+      },
+      "number": "Empleado {{number}}",
+      "hireDate": "Fecha de contratación",
+      "terminationDate": "Fecha de baja",
+      "employmentType": "Tipo de empleo",
+      "salary": "Salario",
+      "address": "Dirección",
+      "relation": "Relación",
+      "period": "Período",
+      "addContract": "Añadir contrato",
+      "noContracts": "Aún no hay contratos",
+      "contractsFailed": "No se pudieron cargar los contratos",
+      "id": "ID"
     },
     "delete": {
       "confirmMessage": "¿Está seguro de que desea eliminar {{name}}? Esta acción no se puede deshacer.",
@@ -796,7 +792,7 @@
       "loading": "Cargando organigrama...",
       "emptyTitle": "No se Encontró Organigrama",
       "emptyDescription": "Este empleado no tiene gerente ni subordinados",
-      "viewHierarchy": "Ver Organigrama",
+      "viewHierarchy": "Ver organigrama",
       "managers": "Gerentes",
       "subordinates": "Subordinados",
       "manager": "Gerente",
@@ -843,8 +839,6 @@
         "namePlaceholder": "Ingrese nombre del departamento",
         "code": "Código del Departamento",
         "codePlaceholder": "Ingrese código (ej. DEPT-001)",
-        "level": "Nivel",
-        "levelPlaceholder": "Ingrese nivel jerárquico",
         "parentDepartment": "Departamento Padre",
         "parentDepartmentPlaceholder": "Seleccione departamento padre (opcional)",
         "description": "Descripción",
@@ -900,7 +894,37 @@
       "allLevels": "Todos los niveles"
     },
     "levelNumber": "Nivel {{level}}",
-    "topLevel": "Nivel superior"
+    "topLevel": "Nivel superior",
+    "detail": {
+      "title": {
+        "edit": "Editar departamento"
+      },
+      "sections": {
+        "details": "Detalles",
+        "subDepartments": "Subdepartamentos"
+      },
+      "buttons": {
+        "saveChanges": "Guardar cambios"
+      },
+      "parentOptional": "Departamento padre (opcional)",
+      "descriptionOptional": "Descripción (opcional)",
+      "noParent": "Sin padre (nivel superior)",
+      "levelTop": "Nivel 1, el nivel superior.",
+      "levelHint": "Nivel {{level}}, según el departamento padre.",
+      "created": "Creado",
+      "viewAll": "Ver los {{count}}",
+      "noEmployees": "Sin empleados",
+      "employeeCount": "{{count}} empleados",
+      "oneEmployee": "{{count}} empleado",
+      "errors": {
+        "nameRequired": "Introduce un nombre",
+        "nameTooLong": "Usa como máximo 100 caracteres",
+        "codeRequired": "Introduce un código",
+        "codeTooLong": "Usa como máximo 20 caracteres",
+        "codeInvalid": "Usa solo mayúsculas, dígitos, - y _"
+      }
+    },
+    "moreActions": "Más acciones"
   },
   "contracts": {
     "title": "Contratos",

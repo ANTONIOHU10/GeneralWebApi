@@ -30,6 +30,7 @@ export class DepartmentService extends BaseHttpService {
       parentDepartmentName: backendDepartment.parentDepartmentName || null,
       level: backendDepartment.level || 1,
       path: backendDepartment.path || '',
+      employeeCount: backendDepartment.employeeCount ?? null,
       createdAt: backendDepartment.createdAt || undefined,
       updatedAt: backendDepartment.updatedAt || null,
     };
@@ -111,8 +112,6 @@ export class DepartmentService extends BaseHttpService {
       Code: department.code || '',
       Description: department.description || '',
       ParentDepartmentId: department.parentDepartmentId ?? null,
-      Level: department.level || 1,
-      Path: department.path || '',
     };
   }
 

@@ -1,153 +1,177 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/departments/department-detail/department-detail.component.ts
 import {
   Component,
-  Input,
-  Output,
-  EventEmitter,
-  OnInit,
-  OnChanges,
   OnDestroy,
-  SimpleChanges,
+  OnInit,
+  computed,
+  effect,
   inject,
+  input,
+  output,
   signal,
-  ChangeDetectorRef,
+  untracked,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Department } from 'app/contracts/departments/department.model';
+import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+import { Subject, Subscription, forkJoin, of } from 'rxjs';
 import {
-  BaseModalComponent,
-  BaseFormComponent,
-  FormConfig,
+  catchError,
+  distinctUntilChanged,
+  filter,
+  map,
+  pairwise,
+  takeUntil,
+  withLatestFrom,
+} from 'rxjs/operators';
+import {
+  BaseAvatarComponent,
+  BaseButtonComponent,
+  BaseDrawerComponent,
+  BaseDropdownComponent,
+  BaseErrorComponent,
+  BaseInputComponent,
+  BaseLoadingComponent,
+  BaseSelectComponent,
+  BaseTextareaComponent,
+  DropdownItem,
   SelectOption,
 } from '../../../Shared/components/base';
+import { OperationNotificationService } from '../../../Shared/services';
+import { loadFilterOptions } from '../../../Shared/utils/filter-options';
+import { getInitials } from '../../../Shared/utils/initials';
+import { AuthService } from '@core/services/auth.service';
+import { DepartmentService } from '@core/services/department.service';
+import { EmployeeService } from '@core/services/employee.service';
+import { LocaleService } from '@core/services/locale.service';
 import { TranslationService } from '@core/services/translation.service';
+import { TranslatePipe } from '@core/pipes/translate.pipe';
+import { asUtc } from '@core/utils/date.util';
 import { DepartmentFacade } from '@store/department/department.facade';
-import {
-  DialogService,
-  OperationNotificationService,
-} from '../../../Shared/services';
-import { Observable, combineLatest, Subject } from 'rxjs';
-import {
-  filter,
-  first,
-  pairwise,
-  debounceTime,
-  startWith,
-  distinctUntilChanged,
-  takeUntil,
-} from 'rxjs/operators';
+import { Department } from 'app/contracts/departments/department.model';
+import { Employee } from 'app/contracts/employees/employee.model';
+
+interface DepartmentForm {
+  name: string;
+  code: string;
+  parentDepartmentId: number | null;
+  description: string;
+}
+
+const EMPTY_FORM: DepartmentForm = {
+  name: '',
+  code: '',
+  parentDepartmentId: null,
+  description: '',
+};
 
 /**
- * DepartmentDetailComponent - Modal component for displaying detailed department information
+ * Panel of one department beside the list: its details, or the form to edit it
  */
 @Component({
   selector: 'app-department-detail',
   standalone: true,
-  imports: [CommonModule, BaseModalComponent, BaseFormComponent],
+  imports: [
+    FormsModule,
+    RouterModule,
+    BaseAvatarComponent,
+    BaseButtonComponent,
+    BaseDrawerComponent,
+    BaseDropdownComponent,
+    BaseErrorComponent,
+    BaseInputComponent,
+    BaseLoadingComponent,
+    BaseSelectComponent,
+    BaseTextareaComponent,
+    TranslatePipe,
+  ],
   templateUrl: './department-detail.component.html',
   styleUrls: ['./department-detail.component.scss'],
 })
-export class DepartmentDetailComponent implements OnInit, OnChanges, OnDestroy {
+export class DepartmentDetailComponent implements OnInit, OnDestroy {
   private departmentFacade = inject(DepartmentFacade);
-  private dialogService = inject(DialogService);
+  private departmentService = inject(DepartmentService);
+  private employeeService = inject(EmployeeService);
   private operationNotification = inject(OperationNotificationService);
+  private localeService = inject(LocaleService);
   private translationService = inject(TranslationService);
-  private cdr = inject(ChangeDetectorRef);
-
-  @Input() department: Department | null = null;
-  @Input() isOpen = false;
-  @Input() mode: 'edit' | 'view' = 'edit';
-
-  @Output() closeEvent = new EventEmitter<void>();
-  @Output() departmentUpdated = new EventEmitter<Department>();
-
-  // Loading state for form (using signal for reactive updates)
-  loading = signal(false);
-
-  // Form data
-  formData: Record<string, unknown> = {};
-
-  // Destroy subject for cleanup
   private destroy$ = new Subject<void>();
+  private loadRequest?: Subscription;
+  private language = signal(''); // Texts and dates follow the language
 
-  // Form configuration - will be initialized with translations
-  formConfig: FormConfig = {
-    sections: [
+  /** The panel is open while this is set */
+  departmentId = input<string | null>(null);
+  /** Open the form right away */
+  startWithEdit = input(false);
+
+  closeEvent = output<void>();
+  deleteDepartment = output<Department>();
+
+  readonly getInitials = getInitials;
+  // Same rules as the API
+  private roles = inject(AuthService).getRolesFromToken();
+  readonly canDelete = this.roles.includes('Admin');
+  readonly canEdit = this.canDelete || this.roles.includes('Manager');
+
+  department = signal<Department | null>(null);
+  error = signal<string | null>(null);
+  employees = signal<{ total: number; first: Employee[] } | null>(null);
+  children = signal<Department[]>([]);
+
+  editing = signal(false);
+  saving = signal(false);
+  form = signal<DepartmentForm>(EMPTY_FORM);
+  changed = signal(false);
+  errors = signal<{ name?: string; code?: string }>({});
+
+  parentSearch$ = new Subject<string>();
+  parentOptions = signal<SelectOption[]>([]);
+  private levels = new Map<number, number>(); // Of the departments in the options
+
+  menuItems = computed<DropdownItem[]>(() => {
+    this.language();
+    return [
       {
-        title: 'Department Information',
-        description: 'Department details',
-        order: 0,
+        label: this.translationService.translate('common.delete'),
+        icon: 'delete',
+        danger: true,
+        onClick: () => this.deleteDepartment.emit(this.department()!),
       },
-    ],
-    layout: {
-      columns: 2,
-      gap: '1.5rem',
-      sectionGap: '2rem',
-      labelPosition: 'top',
-      showSectionDividers: true,
-    },
-    fields: [
-      {
-        key: 'name',
-        type: 'input',
-        label: 'Department Name',
-        placeholder: 'Enter department name',
-        required: true,
-        section: 'Department Information',
-        order: 0,
-        colSpan: 2,
-      },
-      {
-        key: 'code',
-        type: 'input',
-        label: 'Department Code',
-        placeholder: 'Enter department code',
-        required: true,
-        section: 'Department Information',
-        order: 1,
-        colSpan: 1,
-      },
-      {
-        key: 'level',
-        type: 'number',
-        label: 'Level',
-        placeholder: 'Enter level',
-        required: true,
-        section: 'Department Information',
-        order: 2,
-        colSpan: 1,
-        min: 1,
-      },
-      {
-        key: 'parentDepartmentId',
-        type: 'select',
-        label: 'Parent Department',
-        placeholder: 'Select parent department (optional)',
-        section: 'Department Information',
-        order: 3,
-        colSpan: 2,
-        searchable: true,
-        options: [] as SelectOption[],
-      },
-      {
-        key: 'description',
-        type: 'textarea',
-        label: 'Description',
-        placeholder: 'Enter department description',
-        section: 'Department Information',
-        order: 4,
-        colSpan: 2,
-        rows: 4,
-      },
-    ],
-    submitButtonText: 'Save Changes',
-    cancelButtonText: 'Cancel',
-    submitButtonVariant: 'primary',
-    cancelButtonVariant: 'secondary',
-  };
+    ];
+  });
+
+  /** Where the department is: Technology / R&D */
+  place = computed(() => {
+    const department = this.department();
+    return department?.parentDepartmentName
+      ? `${department.parentDepartmentName} / ${department.name}`
+      : '';
+  });
+
+  createdOn = computed(() => {
+    this.language();
+    const createdAt = this.department()?.createdAt;
+    return createdAt ? this.localeService.formatLongDay(asUtc(createdAt)) : '—';
+  });
+
+  levelHint = computed(() => {
+    this.language();
+    const parentId = this.form().parentDepartmentId;
+    return parentId === null
+      ? this.translationService.translate('departments.detail.levelTop')
+      : this.translationService.translate('departments.detail.levelHint', {
+          level: (this.levels.get(parentId) ?? 0) + 1,
+        });
+  });
+
+  constructor() {
+    effect(() => {
+      this.departmentId();
+      untracked(() => this.open());
+    });
+  }
 
   ngOnInit(): void {
-    // Wait for translations to load before initializing form config
+    // Wait for translations to load before initializing the texts
     this.translationService
       .getTranslationsLoaded$()
       .pipe(
@@ -155,292 +179,236 @@ export class DepartmentDetailComponent implements OnInit, OnChanges, OnDestroy {
         filter(loaded => loaded),
         takeUntil(this.destroy$)
       )
-      .subscribe(() => {
-        this.initializeFormConfig();
-        // Initialize form config for current mode (edit/view)
-        this.updateFormConfigForMode();
-      });
-
-    // Subscribe to operation progress to update loading state
-    // Simplified: Direct subscription without effect wrapper
-    this.departmentFacade.operationInProgress$.subscribe(operationState => {
-      this.loading.set(
-        operationState.loading && operationState.operation === 'update'
+      .subscribe(() =>
+        this.language.set(this.localeService.getCurrentLanguage())
       );
-    });
 
-    // Listen for successful update operation completion
-    combineLatest([
-      this.departmentFacade.operationInProgress$.pipe(
-        startWith({ loading: false, operation: null })
-      ),
-      this.departmentFacade.error$.pipe(startWith(null)),
-    ])
-      .pipe(
-        pairwise(),
-        filter(([prev, curr]) => {
-          const wasUpdating =
-            prev[0].loading === true && prev[0].operation === 'update';
-          const isCompleted =
-            curr[0].loading === false && curr[0].operation === null;
-          const hasNoError = curr[1] === null;
-          return wasUpdating && isCompleted && hasNoError;
-        }),
-        debounceTime(150)
-      )
-      .subscribe(() => {
-        if (this.department) {
-          this.departmentUpdated.emit(this.department);
-          this.onClose();
-        }
-      });
-  }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['department'] && this.department) {
-      this.initializeFormData();
-      this.loadParentDepartmentOptions();
-    }
-    if (changes['mode'] || (changes['department'] && this.department)) {
-      setTimeout(() => {
-        this.updateFormConfigForMode();
-      }, 0);
-    }
-  }
-
-  onClose(): void {
-    this.closeEvent.emit();
-  }
-
-  onBackdropClick(): void {
-    this.onClose();
-  }
-
-  /**
-   * Get modal title based on mode
-   */
-  getModalTitle(): string {
-    if (this.mode === 'edit') {
-      return this.translationService.translate('departments.detail.title.edit');
-    }
-    return this.translationService.translate('departments.detail.title.view');
-  }
-
-  /**
-   * Initialize form config with translations
-   */
-  private initializeFormConfig(): void {
-    const t = (key: string) => this.translationService.translate(key);
-
-    // Get section title
-    const departmentInfoSection = t(
-      'departments.detail.sections.departmentInformation'
-    );
-
-    this.formConfig = {
-      sections: [
-        {
-          title: departmentInfoSection,
-          description: t(
-            'departments.detail.sections.departmentInformationDescription'
-          ),
-          order: 0,
-        },
-      ],
-      layout: {
-        columns: 2,
-        gap: '1.5rem',
-        sectionGap: '2rem',
-        labelPosition: 'top',
-        showSectionDividers: true,
-      },
-      fields: [
-        {
-          key: 'name',
-          type: 'input',
-          label: t('departments.detail.fields.name'),
-          placeholder: t('departments.detail.fields.namePlaceholder'),
-          required: true,
-          section: departmentInfoSection,
-          order: 0,
-          colSpan: 2,
-        },
-        {
-          key: 'code',
-          type: 'input',
-          label: t('departments.detail.fields.code'),
-          placeholder: t('departments.detail.fields.codePlaceholder'),
-          required: true,
-          section: departmentInfoSection,
-          order: 1,
-          colSpan: 1,
-        },
-        {
-          key: 'level',
-          type: 'number',
-          label: t('departments.detail.fields.level'),
-          placeholder: t('departments.detail.fields.levelPlaceholder'),
-          required: true,
-          section: departmentInfoSection,
-          order: 2,
-          colSpan: 1,
-          min: 1,
-        },
-        {
-          key: 'parentDepartmentId',
-          type: 'select',
-          label: t('departments.detail.fields.parentDepartment'),
-          placeholder: t(
-            'departments.detail.fields.parentDepartmentPlaceholder'
-          ),
-          section: departmentInfoSection,
-          order: 3,
-          colSpan: 2,
-          searchable: true,
-          options: [] as SelectOption[],
-        },
-        {
-          key: 'description',
-          type: 'textarea',
-          label: t('departments.detail.fields.description'),
-          placeholder: t('departments.detail.fields.descriptionPlaceholder'),
-          section: departmentInfoSection,
-          order: 4,
-          colSpan: 2,
-          rows: 4,
-        },
-      ],
-      submitButtonText: t('departments.detail.buttons.saveChanges'),
-      cancelButtonText: t('departments.detail.buttons.cancel'),
-      submitButtonVariant: 'primary',
-      cancelButtonVariant: 'secondary',
-    };
-    this.cdr.markForCheck();
-  }
-
-  private initializeFormData(): void {
-    if (!this.department) return;
-
-    this.formData = {
-      name: this.department.name || '',
-      code: this.department.code || '',
-      description: this.department.description || '',
-      level: this.department.level || 1,
-      parentDepartmentId: this.department.parentDepartmentId || null,
-    };
-  }
-
-  private updateFormConfigForMode(): void {
-    if (!this.formConfig.fields || this.formConfig.fields.length === 0) {
-      return;
-    }
-
-    const isReadOnly = this.mode === 'view';
-
-    const updatedFields = this.formConfig.fields.map(field => ({
-      ...field,
-      readonly: isReadOnly,
-      disabled: isReadOnly,
-    }));
-
-    this.formConfig = {
-      ...this.formConfig,
-      fields: updatedFields,
-      showButtons: isReadOnly ? false : true,
-      buttons: isReadOnly
-        ? [
-            {
-              label: this.translationService.translate(
-                'departments.detail.buttons.close'
-              ),
-              type: 'reset',
-              variant: 'secondary',
-              icon: 'close',
-            },
-          ]
-        : undefined,
-    };
-  }
-
-  private loadParentDepartmentOptions(): void {
-    this.departmentFacade.departments$
-      .pipe(
-        first() // Simplified - only take first emission
-      )
-      .subscribe(departments => {
-        const parentOptions: SelectOption[] = departments
-          .filter(dept => dept.id !== this.department?.id)
-          .map(dept => ({
-            value: parseInt(dept.id),
-            label: `${dept.name} (${dept.code})`,
-          }));
-
-        const parentField = this.formConfig.fields.find(
-          f => f.key === 'parentDepartmentId'
-        );
-        if (parentField) {
-          parentField.options = parentOptions;
-        }
-      });
-  }
-
-  onFormSubmit(data: Record<string, unknown>): void {
-    if (!this.department) return;
-
-    const departmentName = (data['name'] as string)?.trim() || '';
-
-    const confirm$: Observable<boolean> = this.dialogService.confirm({
-      title: this.translationService.translate(
-        'departments.detail.confirm.title'
-      ),
-      message: this.translationService.translate(
-        'departments.detail.confirm.message',
-        { name: departmentName }
-      ),
-      confirmText: this.translationService.translate(
-        'departments.detail.confirm.confirmText'
-      ),
-      cancelText: this.translationService.translate(
-        'departments.detail.confirm.cancelText'
-      ),
-      confirmVariant: 'primary',
-      icon: 'save',
-    });
-
-    confirm$
-      .pipe(
-        first(), // Simplified - only take first emission
-        filter((confirmed: boolean) => confirmed)
-      )
-      .subscribe(() => {
-        this.operationNotification.trackOperation({
-          type: 'update',
-          employeeName: departmentName,
-        });
-
-        const updateData: Partial<Department> = {
-          name: (data['name'] as string)?.trim() || '',
-          code: (data['code'] as string)?.trim() || '',
-          description: (data['description'] as string)?.trim() || '',
-          level: (data['level'] as number) || 1,
-          parentDepartmentId: (data['parentDepartmentId'] as number) || null,
-        };
-
-        if (this.department) {
-          this.departmentFacade.updateDepartment(
-            this.department.id,
-            updateData
-          );
-        }
-      });
-  }
-
-  onFormCancel(): void {
-    this.onClose();
+    this.setupParentOptions();
+    this.listenToSaved();
   }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  private open(): void {
+    this.department.set(null);
+    this.employees.set(null);
+    this.children.set([]);
+    this.leaveForm();
+    this.editing.set(this.startWithEdit() && this.canEdit);
+    this.load();
+  }
+
+  load(): void {
+    this.loadRequest?.unsubscribe();
+    this.error.set(null);
+    const id = this.departmentId();
+    if (id === null) return;
+
+    this.loadRequest = new Subscription();
+    this.loadRequest.add(
+      this.departmentService.getDepartmentById(id).subscribe({
+        next: department => {
+          this.department.set(department);
+          if (this.editing()) this.fillForm(department);
+        },
+        error: error =>
+          this.error.set(error.message || 'Failed to load department'),
+      })
+    );
+    // Without these the details are still useful
+    this.loadRequest.add(
+      forkJoin({
+        employees: this.employeeService.getEmployees({
+          departmentId: Number(id),
+          pageNumber: 1,
+          pageSize: 3,
+        }),
+        children: this.departmentService.getDepartmentsByParent(Number(id)),
+      })
+        .pipe(catchError(() => of(null)))
+        .subscribe(found => {
+          if (!found) return;
+          const { data, pagination } =
+            found.employees as typeof found.employees & {
+              pagination?: { totalItems: number };
+            };
+          const first = data ?? [];
+          this.employees.set({
+            total: pagination?.totalItems ?? first.length,
+            first,
+          });
+          this.children.set(found.children);
+        })
+    );
+  }
+
+  edit(): void {
+    this.fillForm(this.department()!);
+    this.editing.set(true);
+  }
+
+  cancel(): void {
+    this.leaveForm();
+  }
+
+  change(values: Partial<DepartmentForm>): void {
+    this.form.update(form => ({ ...form, ...values }));
+    this.changed.set(true);
+    this.errors.set({});
+  }
+
+  save(): void {
+    const department = this.department();
+    if (!department || this.saving()) return;
+
+    const form = this.form();
+    const name = form.name.trim();
+    const code = form.code.trim();
+    const errors = {
+      name: this.checkName(name),
+      code: this.checkCode(code),
+    };
+    this.errors.set(errors);
+    if (errors.name || errors.code) {
+      document
+        .getElementById(errors.name ? 'department-name' : 'department-code')
+        ?.focus();
+      return;
+    }
+
+    this.saving.set(true);
+    this.operationNotification.trackOperation({
+      type: 'update',
+      employeeName: name,
+    });
+    this.departmentFacade.updateDepartment(department.id, {
+      name,
+      code,
+      description: form.description.trim(),
+      parentDepartmentId: form.parentDepartmentId,
+    });
+  }
+
+  getFullName(employee: Employee): string {
+    return `${employee.firstName} ${employee.lastName}`;
+  }
+
+  getChildFacts(child: Department): string {
+    this.language();
+    return `${child.code} · ${this.translationService.translate(
+      child.employeeCount === 1
+        ? 'departments.detail.oneEmployee'
+        : 'departments.detail.employeeCount',
+      { count: child.employeeCount ?? 0 }
+    )}`;
+  }
+
+  private checkName(name: string): string | undefined {
+    if (!name) return 'departments.detail.errors.nameRequired';
+    return name.length > 100
+      ? 'departments.detail.errors.nameTooLong'
+      : undefined;
+  }
+
+  private checkCode(code: string): string | undefined {
+    if (!code) return 'departments.detail.errors.codeRequired';
+    if (code.length > 20) return 'departments.detail.errors.codeTooLong';
+    return /^[A-Z0-9_-]+$/.test(code)
+      ? undefined
+      : 'departments.detail.errors.codeInvalid';
+  }
+
+  private fillForm(department: Department): void {
+    const parentId = department.parentDepartmentId ?? null;
+    const noParent = { value: null, label: this.noParentLabel() };
+    if (parentId === null) {
+      this.parentOptions.set([noParent]);
+    } else {
+      this.levels.set(parentId, department.level - 1);
+      this.parentOptions.set([
+        noParent,
+        { value: parentId, label: department.parentDepartmentName ?? '' },
+      ]);
+    }
+    this.form.set({
+      name: department.name,
+      code: department.code,
+      parentDepartmentId: parentId,
+      description: department.description,
+    });
+    this.changed.set(false);
+    this.errors.set({});
+  }
+
+  private leaveForm(): void {
+    this.editing.set(false);
+    this.saving.set(false);
+    this.changed.set(false);
+    this.errors.set({});
+  }
+
+  private noParentLabel(): string {
+    return this.translationService.translate('departments.detail.noParent');
+  }
+
+  private setupParentOptions(): void {
+    loadFilterOptions({
+      search$: this.parentSearch$,
+      find: searchTerm =>
+        this.departmentService
+          .getDepartments({ searchTerm, pageNumber: 1, pageSize: 100 })
+          .pipe(
+            map(({ data }) => {
+              const found = (data ?? []).filter(d => !this.isInside(d));
+              found.forEach(d => this.levels.set(Number(d.id), d.level));
+              return found.map(d => ({
+                value: Number(d.id),
+                label: `${d.name} (${d.code})`,
+              }));
+            })
+          ),
+      allLabel: () => this.noParentLabel(),
+      options: this.parentOptions,
+      selectedId: () => this.form().parentDepartmentId,
+      destroy$: this.destroy$,
+    });
+  }
+
+  /** The department itself and those below it can not be its parent */
+  private isInside(other: Department): boolean {
+    const department = this.department();
+    return (
+      !!department &&
+      (other.id === department.id ||
+        (!!department.path && other.path.startsWith(`${department.path}/`)))
+    );
+  }
+
+  private listenToSaved(): void {
+    this.departmentFacade.operationInProgress$
+      .pipe(
+        pairwise(),
+        filter(
+          ([before, now]) =>
+            before.loading && before.operation === 'update' && !now.loading
+        ),
+        withLatestFrom(this.departmentFacade.error$),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(([, error]) => {
+        this.saving.set(false);
+        if (error) {
+          // Already shown as a notification. The list behind is still right.
+          this.departmentFacade.clearError();
+          return;
+        }
+        this.leaveForm();
+        this.load();
+        // The departments below may have moved too
+        this.departmentFacade.loadDepartments();
+      });
   }
 }

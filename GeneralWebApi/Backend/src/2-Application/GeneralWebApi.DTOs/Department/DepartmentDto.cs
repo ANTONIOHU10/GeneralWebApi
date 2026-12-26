@@ -10,6 +10,8 @@ public class DepartmentDto
     public string? ParentDepartmentName { get; set; }
     public int Level { get; set; }
     public string Path { get; set; } = string.Empty;
+    // Only filled for the children of a department
+    public int? EmployeeCount { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
 }

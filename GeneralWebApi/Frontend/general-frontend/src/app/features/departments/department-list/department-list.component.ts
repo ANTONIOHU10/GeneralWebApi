@@ -2,6 +2,7 @@
 import { Component, signal, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, Observable } from 'rxjs';
 import {
   takeUntil,
@@ -65,6 +66,8 @@ export class DepartmentListComponent implements OnInit, OnDestroy {
   private dialogService = inject(DialogService);
   private operationNotification = inject(OperationNotificationService);
   private translationService = inject(TranslationService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private destroy$ = new Subject<void>();
 
   // Observable streams from NgRx store
@@ -80,9 +83,9 @@ export class DepartmentListComponent implements OnInit, OnDestroy {
 
   // Local state
   activeTab = signal<'list' | 'add'>('list');
-  selectedDepartmentForDetail: Department | null = null;
-  isDetailModalOpen = false;
-  detailMode: 'edit' | 'view' = 'view';
+  // From the URL (?departmentId=16), so links and the back button work
+  openDepartmentId = signal<string | null>(null);
+  startWithEdit = false;
 
   // Filters
   searchConfig: SearchConfig = {};
@@ -135,6 +138,17 @@ export class DepartmentListComponent implements OnInit, OnDestroy {
     this.departmentFacade.resetState(); // The filters of the last visit are gone
     this.loadDepartments();
     this.setupOperationListeners();
+
+    this.route.queryParamMap
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(params => {
+        // The back button restores the state too, but should open the view
+        const navigation = this.router.getCurrentNavigation();
+        this.startWithEdit =
+          navigation?.trigger === 'imperative' &&
+          !!navigation.extras.state?.['edit'];
+        this.openDepartmentId.set(params.get('departmentId'));
+      });
   }
 
   /**
@@ -313,10 +327,7 @@ export class DepartmentListComponent implements OnInit, OnDestroy {
   }
 
   onEditDepartment(department: Department) {
-    this.departmentFacade.selectDepartment(department);
-    this.selectedDepartmentForDetail = department;
-    this.detailMode = 'edit';
-    this.isDetailModalOpen = true;
+    this.openPanel(department, true);
   }
 
   onDeleteDepartment(department: Department) {
@@ -341,6 +352,7 @@ export class DepartmentListComponent implements OnInit, OnDestroy {
         filter((confirmed: boolean) => confirmed)
       )
       .subscribe(() => {
+        this.closePanel();
         this.operationNotification.trackOperation({
           type: 'delete',
           employeeName: departmentName,
@@ -351,20 +363,21 @@ export class DepartmentListComponent implements OnInit, OnDestroy {
   }
 
   onViewDepartment(department: Department) {
-    this.departmentFacade.selectDepartment(department);
-    this.selectedDepartmentForDetail = department;
-    this.detailMode = 'view';
-    this.isDetailModalOpen = true;
+    this.openPanel(department, false);
   }
 
-  onCloseDetailModal() {
-    this.isDetailModalOpen = false;
-    this.selectedDepartmentForDetail = null;
-    this.detailMode = 'view';
+  private openPanel(department: Department, edit: boolean): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { departmentId: department.id },
+      state: { edit },
+    });
   }
 
-  onDepartmentUpdated() {
-    // Effect will handle reload automatically
+  closePanel(): void {
+    if (this.openDepartmentId() !== null) {
+      this.router.navigate([], { relativeTo: this.route, replaceUrl: true });
+    }
   }
 
   onDepartmentCreated() {

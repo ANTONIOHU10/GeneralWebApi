@@ -12,8 +12,6 @@ public sealed class UpdateDepartmentDtoBuilder
     private string _code = "ENG";
     private string _description = "Engineering department";
     private int? _parentDepartmentId = null;
-    private int _level = 1;
-    private string _path = "/1";
 
     public UpdateDepartmentDtoBuilder WithId(int id)
     {
@@ -44,9 +42,7 @@ public sealed class UpdateDepartmentDtoBuilder
             Name = _name,
             Code = _code,
             Description = _description,
-            ParentDepartmentId = _parentDepartmentId,
-            Level = _level,
-            Path = _path
+            ParentDepartmentId = _parentDepartmentId
         };
     }
 }

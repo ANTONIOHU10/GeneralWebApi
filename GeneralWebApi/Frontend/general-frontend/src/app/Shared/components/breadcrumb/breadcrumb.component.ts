@@ -9,12 +9,14 @@ import {
 } from '@angular/router';
 import { filter, map, distinctUntilChanged, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
+import { BreadcrumbService } from '@core/services/breadcrumb.service';
 import { TranslationService } from '@core/services/translation.service';
 
 export interface BreadcrumbItem {
   label: string;
   route?: string;
   icon?: string;
+  isPage?: boolean; // The page may replace the label with a name
 }
 
 @Component({
@@ -34,6 +36,8 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
   private activatedRoute = inject(ActivatedRoute);
   private translationService = inject(TranslationService);
   private destroy$ = new Subject<void>();
+
+  readonly pageName = inject(BreadcrumbService).pageName;
 
   // Route to breadcrumb mapping (using translation keys)
   private getRouteMap(): Record<string, { labelKey: string; icon: string }[]> {
@@ -173,7 +177,7 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
     // Detail pages show their list and the number of the item
     const [, listUrl, id] =
       url.match(
-        /^(\/private\/(?:approvals|contract-approvals|notifications))\/(\d+)$/
+        /^(\/private\/(?:employees|approvals|contract-approvals|notifications))\/(\d+)$/
       ) ?? [];
 
     const routeConfig = routeMap[listUrl ?? url] || [
@@ -196,6 +200,7 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
             )
           : `#${id}`,
         icon: this.breadcrumbs[0].icon,
+        isPage: true,
       });
     }
   }

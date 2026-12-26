@@ -42,7 +42,7 @@ public class CertificationService : ICertificationService
             throw new KeyNotFoundException($"Certification with ID {id} not found");
         }
 
-        await _certificationRepository.DeleteAsync(certification, cancellationToken);
+        await _certificationRepository.DeleteAsync(id, cancellationToken);
 
         _logger.LogInformation("Successfully deleted certification with ID: {CertificationId}", id);
         return _mapper.Map<CertificationDto>(certification);

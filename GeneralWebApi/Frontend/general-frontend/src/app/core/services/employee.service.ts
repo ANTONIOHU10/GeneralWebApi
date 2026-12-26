@@ -15,6 +15,13 @@ import {
 import { ApiResponse } from 'app/contracts/common/api-response';
 
 /**
+ * 2022-03-04T00:00:00 -> 2022-03-04. A Date would move the day to UTC.
+ */
+function toDay(date?: string | null): string | undefined {
+  return date?.split('T')[0] || undefined;
+}
+
+/**
  * Common options interface for employee action convenience methods
  */
 export interface EmployeeActionOptions<TResult = void> {
@@ -86,12 +93,8 @@ export class EmployeeService extends BaseHttpService {
         ? backendEmployee.managerId.toString()
         : null,
       managerName: backendEmployee.managerName || undefined,
-      hireDate: backendEmployee.hireDate
-        ? new Date(backendEmployee.hireDate).toISOString().split('T')[0]
-        : undefined,
-      terminationDate: backendEmployee.terminationDate
-        ? new Date(backendEmployee.terminationDate).toISOString().split('T')[0]
-        : undefined,
+      hireDate: toDay(backendEmployee.hireDate),
+      terminationDate: toDay(backendEmployee.terminationDate),
       status:
         backendEmployee.employmentStatus === 'Active'
           ? 'Active'
@@ -105,19 +108,9 @@ export class EmployeeService extends BaseHttpService {
       workingHoursPerWeek: backendEmployee.workingHoursPerWeek || null,
       salary: backendEmployee.currentSalary || undefined,
       salaryCurrency: backendEmployee.salaryCurrency || undefined,
-      lastSalaryIncreaseDate: backendEmployee.lastSalaryIncreaseDate
-        ? new Date(backendEmployee.lastSalaryIncreaseDate)
-            .toISOString()
-            .split('T')[0]
-        : undefined,
-      nextSalaryIncreaseDate: backendEmployee.nextSalaryIncreaseDate
-        ? new Date(backendEmployee.nextSalaryIncreaseDate)
-            .toISOString()
-            .split('T')[0]
-        : undefined,
-      contractEndDate: backendEmployee.contractEndDate
-        ? new Date(backendEmployee.contractEndDate).toISOString().split('T')[0]
-        : undefined,
+      lastSalaryIncreaseDate: toDay(backendEmployee.lastSalaryIncreaseDate),
+      nextSalaryIncreaseDate: toDay(backendEmployee.nextSalaryIncreaseDate),
+      contractEndDate: toDay(backendEmployee.contractEndDate),
       contractType: backendEmployee.contractType || undefined,
       avatar: backendEmployee.avatar || undefined,
       address,

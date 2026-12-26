@@ -552,35 +552,21 @@
     },
     "detail": {
       "title": {
-        "edit": "Modifica Dipendente",
-        "view": "Dettagli Dipendente",
-        "userProfile": "Profilo Utente"
+        "edit": "Modifica dipendente"
       },
       "sections": {
-        "userInformation": "Informazioni Utente",
-        "userInformationDescription": "Dettagli account utente",
         "personalInformation": "Informazioni Personali",
         "personalInformationDescription": "Dettagli personali del dipendente",
         "workInformation": "Informazioni di Lavoro",
         "workInformationDescription": "Dettagli impiego e lavoro",
         "addressInformation": "Informazioni Indirizzo",
         "addressInformationDescription": "Dettagli indirizzo",
-        "emergencyContact": "Contatto di Emergenza",
-        "emergencyContactDescription": "Informazioni contatto di emergenza"
+        "emergencyContact": "Contatto di emergenza",
+        "emergencyContactDescription": "Informazioni contatto di emergenza",
+        "work": "Lavoro",
+        "contact": "Contatti"
       },
       "fields": {
-        "username": "Nome Utente",
-        "usernamePlaceholder": "Nome utente",
-        "userEmail": "Email Utente",
-        "userEmailPlaceholder": "Email utente",
-        "role": "Ruolo",
-        "rolePlaceholder": "Ruolo utente",
-        "accountCreated": "Account Creato",
-        "accountCreatedPlaceholder": "Data creazione account",
-        "lastLogin": "Ultimo Accesso",
-        "lastLoginPlaceholder": "Data ultimo accesso",
-        "accountStatus": "Stato Account",
-        "accountStatusPlaceholder": "Stato account",
         "firstName": "Nome",
         "firstNamePlaceholder": "Inserisci nome",
         "lastName": "Cognome",
@@ -627,15 +613,6 @@
         "contactRelationPlaceholder": "es. Coniuge, Genitore"
       },
       "options": {
-        "role": {
-          "admin": "Amministratore",
-          "manager": "Responsabile",
-          "user": "Utente"
-        },
-        "accountStatus": {
-          "active": "Attivo",
-          "inactive": "Inattivo"
-        },
         "employmentStatus": {
           "active": "Attivo",
           "inactive": "Inattivo",
@@ -647,12 +624,16 @@
           "partTime": "Tempo Parziale",
           "contract": "Contratto",
           "intern": "Stagista"
+        },
+        "role": {
+          "admin": "Amministratore",
+          "manager": "Responsabile",
+          "user": "Utente"
         }
       },
       "buttons": {
-        "saveChanges": "Salva Modifiche",
-        "cancel": "Annulla",
-        "close": "Chiudi"
+        "saveChanges": "Salva modifiche",
+        "cancel": "Annulla"
       },
       "errors": {
         "avatarUploadFailed": "Caricamento Avatar Fallito",
@@ -668,7 +649,18 @@
         "confirmText": "Aggiorna",
         "cancelText": "Annulla"
       },
-      "id": "ID"
+      "id": "ID",
+      "number": "Matricola {{number}}",
+      "hireDate": "Data di assunzione",
+      "terminationDate": "Data di cessazione",
+      "employmentType": "Tipo di impiego",
+      "salary": "Stipendio",
+      "address": "Indirizzo",
+      "relation": "Relazione",
+      "period": "Periodo",
+      "addContract": "Aggiungi contratto",
+      "noContracts": "Ancora nessun contratto",
+      "contractsFailed": "Impossibile caricare i contratti"
     },
     "delete": {
       "confirmMessage": "Sei sicuro di voler eliminare {{name}}? Questa azione non può essere annullata.",
@@ -793,7 +785,7 @@
       "loading": "Caricamento organigramma...",
       "emptyTitle": "Nessun Organigramma Trovato",
       "emptyDescription": "Questo dipendente non ha manager o subordinati",
-      "viewHierarchy": "Visualizza Organigramma",
+      "viewHierarchy": "Visualizza organigramma",
       "managers": "Manager",
       "subordinates": "Subordinati",
       "manager": "Manager",
@@ -1546,8 +1538,6 @@
         "namePlaceholder": "Inserisci nome dipartimento",
         "code": "Codice Dipartimento",
         "codePlaceholder": "Inserisci codice dipartimento",
-        "level": "Livello",
-        "levelPlaceholder": "Inserisci livello",
         "parentDepartment": "Dipartimento Padre",
         "parentDepartmentPlaceholder": "Seleziona dipartimento padre (opzionale)",
         "description": "Descrizione",
@@ -1561,42 +1551,39 @@
     },
     "detail": {
       "title": {
-        "edit": "Modifica Dipartimento",
-        "view": "Dettagli Dipartimento"
+        "edit": "Modifica dipartimento"
       },
       "sections": {
-        "departmentInformation": "Informazioni Dipartimento",
-        "departmentInformationDescription": "Dettagli dipartimento"
-      },
-      "fields": {
-        "name": "Nome Dipartimento",
-        "namePlaceholder": "Inserisci nome dipartimento",
-        "code": "Codice Dipartimento",
-        "codePlaceholder": "Inserisci codice dipartimento",
-        "level": "Livello",
-        "levelPlaceholder": "Inserisci livello",
-        "parentDepartment": "Dipartimento Padre",
-        "parentDepartmentPlaceholder": "Seleziona dipartimento padre (opzionale)",
-        "description": "Descrizione",
-        "descriptionPlaceholder": "Inserisci descrizione dipartimento"
+        "details": "Dettagli",
+        "subDepartments": "Sottodipartimenti"
       },
       "buttons": {
-        "saveChanges": "Salva Modifiche",
-        "cancel": "Annulla",
-        "close": "Chiudi"
+        "saveChanges": "Salva modifiche"
       },
-      "confirm": {
-        "title": "Conferma Aggiornamento",
-        "message": "Sei sicuro di voler aggiornare il dipartimento {{name}}?",
-        "confirmText": "Aggiorna",
-        "cancelText": "Annulla"
+      "parentOptional": "Dipartimento padre (opzionale)",
+      "descriptionOptional": "Descrizione (opzionale)",
+      "noParent": "Nessun padre (primo livello)",
+      "levelTop": "Livello 1, il primo livello.",
+      "levelHint": "Livello {{level}}, determinato dal dipartimento padre.",
+      "created": "Creato",
+      "viewAll": "Vedi tutti ({{count}})",
+      "noEmployees": "Nessun dipendente",
+      "employeeCount": "{{count}} dipendenti",
+      "oneEmployee": "{{count}} dipendente",
+      "errors": {
+        "nameRequired": "Inserisci un nome",
+        "nameTooLong": "Usa al massimo 100 caratteri",
+        "codeRequired": "Inserisci un codice",
+        "codeTooLong": "Usa al massimo 20 caratteri",
+        "codeInvalid": "Usa solo lettere maiuscole, cifre, - e _"
       }
     },
     "filters": {
       "allLevels": "Tutti i livelli"
     },
     "levelNumber": "Livello {{level}}",
-    "topLevel": "Primo livello"
+    "topLevel": "Primo livello",
+    "moreActions": "Altre azioni"
   },
   "positions": {
     "title": "Posizioni",

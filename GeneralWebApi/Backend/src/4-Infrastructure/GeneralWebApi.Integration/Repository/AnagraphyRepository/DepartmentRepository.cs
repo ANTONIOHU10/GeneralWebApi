@@ -19,6 +19,21 @@ public class DepartmentRepository : BaseRepository<Department>, IDepartmentRepos
             .AnyAsync(d => d.Code == code, cancellationToken);
     }
 
+    public override async Task<Department> GetByIdAsync(object id, CancellationToken cancellationToken = default)
+    {
+        var department = await GetActiveAndEnabledEntities()
+            .Include(d => d.ParentDepartment)
+            .FirstOrDefaultAsync(d => d.Id.Equals(id), cancellationToken);
+
+        if (department == null)
+        {
+            _logger.LogWarning("Department with ID {DepartmentId} not found", id);
+            throw new KeyNotFoundException($"Department with ID {id} not found");
+        }
+
+        return department;
+    }
+
     public async Task<PagedResult<Department>> GetPagedAsync(int pageNumber, int pageSize, string? searchTerm = null, int? parentDepartmentId = null, int? level = null, string? name = null, string? code = null, string? description = null, string? sortBy = null, bool sortDescending = false, CancellationToken cancellationToken = default)
     {
         // Count without Include to avoid unnecessary JOIN and reduce query cost
@@ -56,6 +71,37 @@ public class DepartmentRepository : BaseRepository<Department>, IDepartmentRepos
             .Where(d => d.ParentDepartmentId == parentId)
             .OrderBy(d => d.Name)
             .ToListAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Get all departments below a department, parents before their children
+    /// </summary>
+    public async Task<List<Department>> GetDescendantsAsync(int departmentId, CancellationToken cancellationToken = default)
+    {
+        var descendants = new List<Department>();
+        var visited = new HashSet<int> { departmentId }; // Prevent circular references
+        var parentIds = new List<int> { departmentId };
+
+        while (parentIds.Count > 0)
+        {
+            var children = await GetActiveAndEnabledEntities()
+                .Where(d => d.ParentDepartmentId.HasValue && parentIds.Contains(d.ParentDepartmentId.Value))
+                .ToListAsync(cancellationToken);
+            var newChildren = children.Where(d => visited.Add(d.Id)).ToList();
+            descendants.AddRange(newChildren);
+            parentIds = newChildren.Select(d => d.Id).ToList();
+        }
+
+        return descendants;
+    }
+
+    public async Task<Dictionary<int, int>> GetEmployeeCountsAsync(List<int> departmentIds, CancellationToken cancellationToken = default)
+    {
+        return await _context.Employees
+            .Where(e => !e.IsDeleted && e.IsActive && e.DepartmentId.HasValue && departmentIds.Contains(e.DepartmentId.Value))
+            .GroupBy(e => e.DepartmentId!.Value)
+            .Select(g => new { DepartmentId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(g => g.DepartmentId, g => g.Count, cancellationToken);
     }
 
     #region Private Helper Methods

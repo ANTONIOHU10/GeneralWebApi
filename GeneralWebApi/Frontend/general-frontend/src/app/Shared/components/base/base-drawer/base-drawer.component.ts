@@ -4,18 +4,23 @@ import {
   Input,
   Output,
   EventEmitter,
-  OnInit,
+  OnChanges,
   OnDestroy,
+  SimpleChanges,
   ElementRef,
   ViewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { A11yModule } from '@angular/cdk/a11y';
+import { TranslatePipe } from '@core/pipes/translate.pipe';
 
 export interface DrawerConfig {
-  placement?: 'left' | 'right' | 'top' | 'bottom';
+  placement?: 'left' | 'right';
   size?: 'small' | 'medium' | 'large' | 'full';
   closable?: boolean;
+  /** 'static': a click outside does not close the drawer */
   backdrop?: boolean | 'static';
+  /** Close with the Escape key */
   keyboard?: boolean;
   animation?: boolean;
 }
@@ -23,13 +28,14 @@ export interface DrawerConfig {
 @Component({
   selector: 'app-base-drawer',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, A11yModule, TranslatePipe],
   templateUrl: './base-drawer.component.html',
   styleUrls: ['./base-drawer.component.scss'],
 })
-export class BaseDrawerComponent implements OnInit, OnDestroy {
+export class BaseDrawerComponent implements OnChanges, OnDestroy {
   @Input() isOpen = false;
   @Input() title = '';
+  @Input() subtitle = '';
   @Input() icon = '';
   @Input() showHeader = true;
   @Input() showFooter = false;
@@ -44,78 +50,57 @@ export class BaseDrawerComponent implements OnInit, OnDestroy {
   @Input() customClass = '';
   @Input() bodyClass = '';
 
-  @Output() open = new EventEmitter<void>();
   @Output() closeEvent = new EventEmitter<void>();
-  @Output() backdropClick = new EventEmitter<void>();
 
-  @ViewChild('drawerElement') drawerElement!: ElementRef;
+  @ViewChild('drawerElement') drawerElement?: ElementRef<HTMLElement>;
+
+  @ViewChild('titleElement') titleElement?: ElementRef<HTMLElement>;
 
   titleId = `drawer-title-${Math.random().toString(36).slice(2, 11)}`;
-  contentId = `drawer-content-${Math.random().toString(36).slice(2, 11)}`;
 
   get drawerClass(): string {
-    const classes = [
+    return [
       'drawer',
       this.config.placement || 'right',
       this.config.size || 'medium',
+      this.config.animation ? 'slide' : '',
       this.customClass,
-    ].filter(Boolean);
-
-    return classes.join(' ');
+    ]
+      .filter(Boolean)
+      .join(' ');
   }
 
-  ngOnInit(): void {
-    if (this.isOpen) {
-      this.openDrawer();
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['isOpen']) this.lockPageScroll(this.isOpen);
+    // The content changed: do not leave the focus on an element that is gone
+    if (changes['title'] && this.isOpen) {
+      setTimeout(() => this.titleElement?.nativeElement.focus());
     }
   }
 
   ngOnDestroy(): void {
-    this.closeDrawer();
-  }
-
-  openDrawer(): void {
-    this.isOpen = true;
-    document.body.style.overflow = 'hidden';
-    this.open.emit();
-  }
-
-  closeDrawer(): void {
-    this.isOpen = false;
-    document.body.style.overflow = '';
-    this.closeEvent.emit();
+    if (this.isOpen) this.lockPageScroll(false);
   }
 
   close(): void {
-    this.closeDrawer();
+    this.isOpen = false;
+    this.lockPageScroll(false);
+    this.closeEvent.emit();
   }
 
   onBackdropClick(): void {
-    if (this.config.backdrop === true) {
-      this.backdropClick.emit();
-      this.closeDrawer();
-    }
+    if (this.config.backdrop === true) this.close();
   }
 
-  onKeydown(event: KeyboardEvent): void {
-    if (this.config.keyboard && event.key === 'Escape') {
-      this.closeDrawer();
-    }
+  onEscape(): void {
+    // An open menu or select in the drawer closes first
+    const openMenu = this.drawerElement?.nativeElement.querySelector(
+      '[aria-expanded="true"]'
+    );
+    if (this.config.keyboard && !openMenu) this.close();
   }
 
-  show(): void {
-    this.openDrawer();
-  }
-
-  hide(): void {
-    this.closeDrawer();
-  }
-
-  toggle(): void {
-    if (this.isOpen) {
-      this.hide();
-    } else {
-      this.show();
-    }
+  private lockPageScroll(locked: boolean): void {
+    document.body.style.overflow = locked ? 'hidden' : '';
   }
 }

@@ -225,9 +225,7 @@ public class DepartmentsPerformanceTests : IClassFixture<CustomWebApplicationFac
         {
             Name = $"Perf Dept {guidForName}",
             Code = $"PERF_{guidForCode}",
-            Description = "Performance test department",
-            Level = 1,
-            Path = "/Perf"
+            Description = "Performance test department"
         };
 
         var json = JsonSerializer.Serialize(newDepartment);

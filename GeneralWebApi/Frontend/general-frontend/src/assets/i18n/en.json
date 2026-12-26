@@ -552,35 +552,21 @@
     },
     "detail": {
       "title": {
-        "edit": "Edit Employee",
-        "view": "Employee Details",
-        "userProfile": "User Profile"
+        "edit": "Edit employee"
       },
       "sections": {
-        "userInformation": "User Information",
-        "userInformationDescription": "User account details",
         "personalInformation": "Personal Information",
         "personalInformationDescription": "Employee personal details",
         "workInformation": "Work Information",
         "workInformationDescription": "Employment and work details",
         "addressInformation": "Address Information",
         "addressInformationDescription": "Address details",
-        "emergencyContact": "Emergency Contact",
-        "emergencyContactDescription": "Emergency contact information"
+        "emergencyContact": "Emergency contact",
+        "emergencyContactDescription": "Emergency contact information",
+        "work": "Work",
+        "contact": "Contact"
       },
       "fields": {
-        "username": "Username",
-        "usernamePlaceholder": "Username",
-        "userEmail": "User Email",
-        "userEmailPlaceholder": "User email",
-        "role": "Role",
-        "rolePlaceholder": "User role",
-        "accountCreated": "Account Created",
-        "accountCreatedPlaceholder": "Account creation date",
-        "lastLogin": "Last Login",
-        "lastLoginPlaceholder": "Last login date",
-        "accountStatus": "Account Status",
-        "accountStatusPlaceholder": "Account status",
         "firstName": "First Name",
         "firstNamePlaceholder": "Enter first name",
         "lastName": "Last Name",
@@ -627,15 +613,6 @@
         "contactRelationPlaceholder": "e.g., Spouse, Parent"
       },
       "options": {
-        "role": {
-          "admin": "Admin",
-          "manager": "Manager",
-          "user": "User"
-        },
-        "accountStatus": {
-          "active": "Active",
-          "inactive": "Inactive"
-        },
         "employmentStatus": {
           "active": "Active",
           "inactive": "Inactive",
@@ -647,12 +624,16 @@
           "partTime": "Part time",
           "contract": "Contract",
           "intern": "Intern"
+        },
+        "role": {
+          "admin": "Admin",
+          "manager": "Manager",
+          "user": "User"
         }
       },
       "buttons": {
-        "saveChanges": "Save Changes",
-        "cancel": "Cancel",
-        "close": "Close"
+        "saveChanges": "Save changes",
+        "cancel": "Cancel"
       },
       "errors": {
         "avatarUploadFailed": "Avatar Upload Failed",
@@ -668,7 +649,18 @@
         "confirmText": "Update",
         "cancelText": "Cancel"
       },
-      "id": "ID"
+      "id": "ID",
+      "number": "Employee {{number}}",
+      "hireDate": "Hire date",
+      "terminationDate": "Termination date",
+      "employmentType": "Employment type",
+      "salary": "Salary",
+      "address": "Address",
+      "relation": "Relation",
+      "period": "Period",
+      "addContract": "Add contract",
+      "noContracts": "No contracts yet",
+      "contractsFailed": "The contracts could not be loaded"
     },
     "delete": {
       "confirmMessage": "Are you sure you want to delete {{name}}? This action cannot be undone.",
@@ -793,7 +785,7 @@
       "loading": "Loading organization chart...",
       "emptyTitle": "No Hierarchy Found",
       "emptyDescription": "This employee has no manager or subordinates",
-      "viewHierarchy": "View Organization Chart",
+      "viewHierarchy": "View hierarchy",
       "managers": "Managers",
       "subordinates": "Subordinates",
       "manager": "Manager",
@@ -1600,8 +1592,6 @@
         "namePlaceholder": "Enter department name",
         "code": "Department Code",
         "codePlaceholder": "Enter department code",
-        "level": "Level",
-        "levelPlaceholder": "Enter level",
         "parentDepartment": "Parent Department",
         "parentDepartmentPlaceholder": "Select parent department (optional)",
         "description": "Description",
@@ -1615,42 +1605,39 @@
     },
     "detail": {
       "title": {
-        "edit": "Edit Department",
-        "view": "Department Details"
+        "edit": "Edit department"
       },
       "sections": {
-        "departmentInformation": "Department Information",
-        "departmentInformationDescription": "Department details"
-      },
-      "fields": {
-        "name": "Department Name",
-        "namePlaceholder": "Enter department name",
-        "code": "Department Code",
-        "codePlaceholder": "Enter department code",
-        "level": "Level",
-        "levelPlaceholder": "Enter level",
-        "parentDepartment": "Parent Department",
-        "parentDepartmentPlaceholder": "Select parent department (optional)",
-        "description": "Description",
-        "descriptionPlaceholder": "Enter department description"
+        "details": "Details",
+        "subDepartments": "Sub-departments"
       },
       "buttons": {
-        "saveChanges": "Save Changes",
-        "cancel": "Cancel",
-        "close": "Close"
+        "saveChanges": "Save changes"
       },
-      "confirm": {
-        "title": "Confirm Update",
-        "message": "Are you sure you want to update department {{name}}?",
-        "confirmText": "Update",
-        "cancelText": "Cancel"
+      "parentOptional": "Parent department (optional)",
+      "descriptionOptional": "Description (optional)",
+      "noParent": "No parent (top level)",
+      "levelTop": "Level 1, the top level.",
+      "levelHint": "Level {{level}}, set from the parent department.",
+      "created": "Created",
+      "viewAll": "View all {{count}}",
+      "noEmployees": "No employees",
+      "employeeCount": "{{count}} employees",
+      "oneEmployee": "{{count}} employee",
+      "errors": {
+        "nameRequired": "Enter a name",
+        "nameTooLong": "Use at most 100 characters",
+        "codeRequired": "Enter a code",
+        "codeTooLong": "Use at most 20 characters",
+        "codeInvalid": "Use only capital letters, digits, - and _"
       }
     },
     "filters": {
       "allLevels": "All levels"
     },
     "levelNumber": "Level {{level}}",
-    "topLevel": "Top level"
+    "topLevel": "Top level",
+    "moreActions": "More actions"
   },
   "positions": {
     "title": "Positions",

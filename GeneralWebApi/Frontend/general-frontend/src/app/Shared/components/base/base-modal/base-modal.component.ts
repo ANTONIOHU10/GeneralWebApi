@@ -108,7 +108,12 @@ export class BaseModalComponent implements OnInit, OnDestroy {
   }
 
   onKeydown(event: KeyboardEvent): void {
-    if (this.config.keyboard && event.key === 'Escape') {
+    event.stopPropagation();
+    // An open menu or select in the modal closes first
+    const openMenu = this.modalElement.nativeElement.querySelector(
+      '[aria-expanded="true"]'
+    );
+    if (this.config.keyboard && event.key === 'Escape' && !openMenu) {
       this.closeModal();
     }
   }

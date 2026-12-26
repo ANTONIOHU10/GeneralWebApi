@@ -11,8 +11,6 @@ public sealed class CreateDepartmentDtoBuilder
     private string _code = "ENG";
     private string _description = "Engineering department";
     private int? _parentDepartmentId = null;
-    private int _level = 1;
-    private string _path = "/1";
 
     public CreateDepartmentDtoBuilder WithName(string name)
     {
@@ -32,12 +30,6 @@ public sealed class CreateDepartmentDtoBuilder
         return this;
     }
 
-    public CreateDepartmentDtoBuilder WithLevel(int level)
-    {
-        _level = level;
-        return this;
-    }
-
     /// <summary>
     /// Builds a <see cref="CreateDepartmentDto"/> with the configured values.
     /// </summary>
@@ -48,9 +40,7 @@ public sealed class CreateDepartmentDtoBuilder
             Name = _name,
             Code = _code,
             Description = _description,
-            ParentDepartmentId = _parentDepartmentId,
-            Level = _level,
-            Path = _path
+            ParentDepartmentId = _parentDepartmentId
         };
     }
 }

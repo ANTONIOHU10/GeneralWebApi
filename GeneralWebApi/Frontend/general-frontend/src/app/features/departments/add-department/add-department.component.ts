@@ -55,7 +55,6 @@ export class AddDepartmentComponent implements OnInit, OnDestroy {
     name: '',
     code: '',
     description: '',
-    level: 1,
     parentDepartmentId: null,
   };
 
@@ -104,7 +103,7 @@ export class AddDepartmentComponent implements OnInit, OnDestroy {
           required: true,
           section: sectionKey,
           order: 0,
-          colSpan: 2,
+          colSpan: 1,
         },
         {
           key: 'code',
@@ -119,21 +118,6 @@ export class AddDepartmentComponent implements OnInit, OnDestroy {
           section: sectionKey,
           order: 1,
           colSpan: 1,
-        },
-        {
-          key: 'level',
-          type: 'number',
-          label: this.translationService.translate(
-            'departments.add.fields.level'
-          ),
-          placeholder: this.translationService.translate(
-            'departments.add.fields.levelPlaceholder'
-          ),
-          required: true,
-          section: sectionKey,
-          order: 2,
-          colSpan: 1,
-          min: 1,
         },
         {
           key: 'parentDepartmentId',
@@ -278,7 +262,7 @@ export class AddDepartmentComponent implements OnInit, OnDestroy {
           name: (data['name'] as string)?.trim() || '',
           code: (data['code'] as string)?.trim() || '',
           description: (data['description'] as string)?.trim() || '',
-          level: (data['level'] as number) || 1,
+          level: 1, // Level and path are set from the parent by the server
           parentDepartmentId: (data['parentDepartmentId'] as number) || null,
           path: '',
         };
@@ -296,7 +280,6 @@ export class AddDepartmentComponent implements OnInit, OnDestroy {
       name: '',
       code: '',
       description: '',
-      level: 1,
       parentDepartmentId: null,
     };
   }

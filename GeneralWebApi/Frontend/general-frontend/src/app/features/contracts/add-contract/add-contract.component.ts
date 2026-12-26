@@ -4,6 +4,7 @@ import {
   inject,
   OnDestroy,
   OnInit,
+  Input,
   Output,
   EventEmitter,
   signal,
@@ -56,6 +57,9 @@ export class AddContractComponent implements OnInit, OnDestroy {
   private translationService = inject(TranslationService);
   private cdr = inject(ChangeDetectorRef);
   private destroy$ = new Subject<void>();
+
+  /** The employee to select first, when the form is opened from one */
+  @Input() employeeId: number | null = null;
 
   @Output() contractCreated = new EventEmitter<void>();
 
@@ -111,6 +115,7 @@ export class AddContractComponent implements OnInit, OnDestroy {
         this.initializeFormConfig();
       });
 
+    this.formData = { ...this.formData, employeeId: this.employeeId };
     // Load employees for contract employee selection
     this.loadEmployees();
     // Load users for approver selection
@@ -363,8 +368,10 @@ export class AddContractComponent implements OnInit, OnDestroy {
           if (response?.data) {
             this.employeeOptions = response.data.map((employee: Employee) => ({
               value: parseInt(employee.id, 10),
-              label: `${employee.firstName} ${employee.lastName} (ID: ${employee.id})${employee.employeeNumber ? ` - ${employee.employeeNumber}` : ''}`,
+              label: this.getEmployeeLabel(employee),
             }));
+
+            this.addSelectedEmployee();
 
             // Update form config with loaded employee options
             const employeeField = this.formConfig.fields.find(
@@ -388,6 +395,35 @@ export class AddContractComponent implements OnInit, OnDestroy {
             this.loadingEmployees.set(false);
           }
         },
+      });
+  }
+
+  private getEmployeeLabel(employee: Employee): string {
+    return `${employee.firstName} ${employee.lastName} (ID: ${employee.id})${employee.employeeNumber ? ` - ${employee.employeeNumber}` : ''}`;
+  }
+
+  /**
+   * The employee of a link is usually not one of the first 100
+   */
+  private addSelectedEmployee(): void {
+    const id = this.employeeId;
+    if (!id || this.employeeOptions.some(({ value }) => value === id)) return;
+
+    this.employeeService
+      .getEmployeeById(String(id))
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(() => of(null))
+      )
+      .subscribe(employee => {
+        const field = this.formConfig.fields.find(f => f.key === 'employeeId');
+        if (!employee || !field) return;
+        this.employeeOptions = [
+          { value: id, label: this.getEmployeeLabel(employee) },
+          ...this.employeeOptions,
+        ];
+        field.options = this.employeeOptions;
+        this.cdr.markForCheck();
       });
   }
 
@@ -624,7 +660,7 @@ export class AddContractComponent implements OnInit, OnDestroy {
 
   private resetForm(): void {
     this.formData = {
-      employeeId: null,
+      employeeId: this.employeeId,
       contractType: 'Indefinite',
       startDate: new Date().toISOString().split('T')[0],
       endDate: null,

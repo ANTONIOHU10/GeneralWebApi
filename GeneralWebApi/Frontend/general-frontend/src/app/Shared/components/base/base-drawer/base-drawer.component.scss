@@ -4,61 +4,50 @@
 
 .drawer-backdrop {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   background: var(--bg-overlay);
   z-index: 1050;
-  opacity: 0;
-  visibility: hidden;
-  transition: all $duration-300 $ease-in-out;
 
-  &.show {
-    opacity: 1;
-    visibility: visible;
+  &.fade {
+    animation: drawer-fade $duration-200 $ease-in-out;
   }
 }
 
 .drawer {
   position: fixed;
   top: 0;
-  height: 100%;
+  bottom: 0;
+  max-width: 100%;
   background: var(--bg-surface);
-  border: 1px solid var(--border-primary);
   box-shadow: var(--shadow-xl);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transition: transform $duration-300 $ease-in-out;
+  outline: none;
   z-index: 1051;
 
   &.right {
     right: 0;
-    transform: translateX(100%);
-
-    .drawer-backdrop.show & {
-      transform: translateX(0);
-    }
+    --drawer-start: 100%;
   }
 
   &.left {
     left: 0;
-    transform: translateX(-100%);
+    --drawer-start: -100%;
+  }
 
-    .drawer-backdrop.show & {
-      transform: translateX(0);
-    }
+  &.slide {
+    animation: drawer-slide $duration-200 $ease-in-out;
   }
 
   &.small {
-    width: 300px;
+    width: 320px;
   }
   &.medium {
-    width: 450px;
+    width: 520px;
   }
   &.large {
-    width: 600px;
+    width: 720px;
   }
   &.full {
     width: 100%;
@@ -67,46 +56,70 @@
 
 .drawer-header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: $spacing-6;
+  align-items: flex-start;
+  gap: $spacing-3;
+  padding: $spacing-5 $spacing-5 $spacing-5 $spacing-6;
   border-bottom: 1px solid var(--border-primary);
   flex-shrink: 0;
+}
 
-  .drawer-title {
-    display: flex;
-    align-items: center;
-    gap: $spacing-3;
+.drawer-icon {
+  font-size: var(--font-size-2xl);
+  color: var(--color-primary-500);
+}
 
-    .drawer-icon {
-      font-size: var(--font-size-2xl);
-      color: var(--color-primary-500);
-    }
+.drawer-title {
+  flex: 1;
+  min-width: 0;
+}
 
-    .drawer-title-text {
-      margin: 0;
-      font-size: $font-size-xl;
-      font-weight: $font-weight-semibold;
-      color: var(--text-primary);
-    }
+.drawer-title-text {
+  margin: 0;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  line-height: 1.4;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+  outline: none;
+}
+
+.drawer-subtitle {
+  margin-top: $spacing-1;
+  color: var(--text-tertiary);
+  overflow-wrap: anywhere;
+}
+
+.drawer-actions {
+  display: flex;
+  align-items: center;
+  gap: $spacing-1;
+}
+
+.drawer-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  background: none;
+  border-radius: $border-radius-lg;
+  cursor: pointer;
+  color: var(--text-secondary);
+
+  .material-icons {
+    font-size: var(--font-size-xl);
   }
 
-  .drawer-close {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    border: none;
-    background: none;
-    border-radius: 50%;
-    cursor: pointer;
-    color: var(--text-tertiary);
+  &:hover {
+    background: var(--background-tertiary);
+    color: var(--text-primary);
+  }
 
-    &:hover {
-      background: var(--bg-secondary);
-      color: var(--text-primary);
-    }
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
   }
 }
 
@@ -124,10 +137,9 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: $spacing-3;
+  gap: $spacing-2;
   padding: $spacing-4 $spacing-6;
   border-top: 1px solid var(--border-primary);
-  background: var(--bg-secondary);
   flex-shrink: 0;
 }
 
@@ -136,5 +148,24 @@
   .drawer.medium,
   .drawer.large {
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer.slide,
+  .drawer-backdrop.fade {
+    animation: none;
+  }
+}
+
+@keyframes drawer-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes drawer-slide {
+  from {
+    transform: translateX(var(--drawer-start));
   }
 }

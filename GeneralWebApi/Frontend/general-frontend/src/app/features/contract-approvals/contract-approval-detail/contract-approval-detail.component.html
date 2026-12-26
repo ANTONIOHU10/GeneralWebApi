@@ -113,7 +113,11 @@
           </div>
           <div>
             <dt>{{ 'contractApprovals.columns.employee' | translate }}</dt>
-            <dd>{{ getEmployeeName(item) }}</dd>
+            <dd>
+              <a [routerLink]="['/private/employees', item.employeeId]">{{
+                getEmployeeName(item)
+              }}</a>
+            </dd>
           </div>
           @if (item.contractType) {
             <div>

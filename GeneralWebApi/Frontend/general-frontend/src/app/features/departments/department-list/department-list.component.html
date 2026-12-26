@@ -109,11 +109,10 @@
   </div>
 </app-base-private-page-container>
 
-<!-- Department Detail Modal -->
+<!-- Department Detail Panel -->
 <app-department-detail
-  [department]="selectedDepartmentForDetail"
-  [isOpen]="isDetailModalOpen"
-  [mode]="detailMode"
-  (closeEvent)="onCloseDetailModal()"
-  (departmentUpdated)="onDepartmentUpdated()"
+  [departmentId]="openDepartmentId()"
+  [startWithEdit]="startWithEdit"
+  (closeEvent)="closePanel()"
+  (deleteDepartment)="onDeleteDepartment($event)"
 ></app-department-detail>

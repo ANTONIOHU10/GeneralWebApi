@@ -230,14 +230,17 @@ export class LocaleService {
    * Format the day of a date, e.g. 18 Dec 2026. The time zone setting is not
    * applied: it could move dates without a time, such as a contract start, by a day.
    */
-  formatDay(date: Date | string | number): string {
+  formatDay(
+    date: Date | string | number,
+    month: 'short' | 'long' = 'short'
+  ): string {
     const dateObj = new Date(date);
     if (isNaN(dateObj.getTime())) {
       return '';
     }
     return dateObj.toLocaleDateString(this.getDateLocale(), {
       day: 'numeric',
-      month: 'short',
+      month,
       year: 'numeric',
     });
   }

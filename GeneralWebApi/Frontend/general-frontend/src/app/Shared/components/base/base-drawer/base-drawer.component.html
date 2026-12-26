@@ -1,46 +1,56 @@
 <!-- src/app/Shared/components/base/base-drawer/base-drawer.component.html -->
-<div
-  class="drawer-backdrop"
-  [class.show]="isOpen"
-  [class.fade]="config.animation"
-  (click)="onBackdropClick()"
-  (keydown.escape)="onBackdropClick()"
-  tabindex="0"
-  role="button"
-  [attr.aria-label]="'Close drawer'"
-  *ngIf="isOpen"
->
+<ng-container *ngIf="isOpen">
+  <div
+    class="drawer-backdrop"
+    [class.fade]="config.animation"
+    aria-hidden="true"
+    (click)="onBackdropClick()"
+  ></div>
+
   <aside
     #drawerElement
-    class="drawer"
     [class]="drawerClass"
     role="dialog"
-    [attr.aria-modal]="true"
+    aria-modal="true"
+    tabindex="-1"
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
     [attr.aria-labelledby]="titleId"
-    [attr.aria-describedby]="contentId"
-    (click)="$event.stopPropagation()"
-    (keydown)="$event.stopPropagation()"
+    (keydown.escape)="onEscape()"
   >
     <!-- Drawer Header -->
     <div class="drawer-header" *ngIf="showHeader">
+      <span *ngIf="icon" class="drawer-icon material-icons">{{ icon }}</span>
       <div class="drawer-title">
-        <span *ngIf="icon" class="drawer-icon material-icons">{{ icon }}</span>
-        <h4 [id]="titleId" class="drawer-title-text">{{ title }}</h4>
+        <h2
+          #titleElement
+          [id]="titleId"
+          class="drawer-title-text"
+          tabindex="-1"
+          cdkFocusInitial
+        >
+          {{ title }}
+        </h2>
+        <div *ngIf="subtitle" class="drawer-subtitle">{{ subtitle }}</div>
       </div>
 
-      <button
-        *ngIf="config.closable"
-        type="button"
-        class="drawer-close"
-        (click)="close()"
-        [attr.aria-label]="'Close drawer'"
-      >
-        <span class="material-icons">close</span>
-      </button>
+      <div class="drawer-actions">
+        <ng-content select="[slot=header-actions]"></ng-content>
+
+        <button
+          *ngIf="config.closable !== false"
+          type="button"
+          class="drawer-close"
+          (click)="close()"
+          [attr.aria-label]="'common.close' | translate"
+        >
+          <span class="material-icons">close</span>
+        </button>
+      </div>
     </div>
 
     <!-- Drawer Body -->
-    <div class="drawer-body" [id]="contentId" [class]="bodyClass">
+    <div class="drawer-body" [class]="bodyClass">
       <ng-content></ng-content>
     </div>
 
@@ -49,4 +59,4 @@
       <ng-content select="[slot=footer]"></ng-content>
     </div>
   </aside>
-</div>
+</ng-container>

@@ -48,7 +48,7 @@ public class PositionService : IPositionService
             throw new KeyNotFoundException($"Position with ID {id} not found");
         }
 
-        await _positionRepository.DeleteAsync(position, cancellationToken);
+        await _positionRepository.DeleteAsync(id, cancellationToken);
 
         _logger.LogInformation("Successfully deleted position with ID: {PositionId}", id);
         return _mapper.Map<PositionDto>(position);

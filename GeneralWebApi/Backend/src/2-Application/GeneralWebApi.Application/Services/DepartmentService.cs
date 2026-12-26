@@ -32,6 +32,7 @@ public class DepartmentService : IDepartmentService
         }
 
         var department = _mapper.Map<Department>(createDto);
+        SetPlaceInTree(department, await GetParentAsync(createDto.ParentDepartmentId, cancellationToken));
         var createdDepartment = await _departmentRepository.AddAsync(department, cancellationToken);
 
         _logger.LogInformation("Successfully created department with ID: {DepartmentId}", createdDepartment.Id);
@@ -49,7 +50,7 @@ public class DepartmentService : IDepartmentService
             throw new KeyNotFoundException($"Department with ID {id} not found");
         }
 
-        await _departmentRepository.DeleteAsync(department, cancellationToken);
+        await _departmentRepository.DeleteAsync(id, cancellationToken);
 
         _logger.LogInformation("Successfully deleted department with ID: {DepartmentId}", id);
         return _mapper.Map<DepartmentDto>(department);
@@ -109,11 +110,34 @@ public class DepartmentService : IDepartmentService
             throw new InvalidOperationException($"Department with code {updateDto.Code} already exists");
         }
 
+        var parent = updateDto.ParentDepartmentId == department.ParentDepartmentId
+            ? department.ParentDepartment
+            : await GetParentAsync(updateDto.ParentDepartmentId, cancellationToken);
+        var descendants = await _departmentRepository.GetDescendantsAsync(id, cancellationToken);
+        if (parent != null && (parent.Id == id || descendants.Any(d => d.Id == parent.Id)))
+        {
+            _logger.LogWarning("Department {DepartmentId} cannot be moved below department {ParentId}", id, parent.Id);
+            throw new InvalidOperationException($"Department {department.Name} cannot be moved below itself");
+        }
+
         _mapper.Map(updateDto, department);
-        var updatedDepartment = await _departmentRepository.UpdateAsync(department, cancellationToken);
+        department.ParentDepartment = parent;
+        SetPlaceInTree(department, parent);
+
+        // The departments below move along
+        var changedDepartments = new List<Department> { department };
+        var departmentsById = descendants.Append(department).ToDictionary(d => d.Id);
+        foreach (var descendant in descendants)
+        {
+            if (SetPlaceInTree(descendant, departmentsById[descendant.ParentDepartmentId!.Value]))
+            {
+                changedDepartments.Add(descendant);
+            }
+        }
+        await _departmentRepository.UpdateRangeAsync(changedDepartments, cancellationToken);
 
         _logger.LogInformation("Successfully updated department with ID: {DepartmentId}", id);
-        return _mapper.Map<DepartmentDto>(updatedDepartment);
+        return _mapper.Map<DepartmentDto>(department);
     }
 
     public async Task<List<DepartmentDto>> GetHierarchyAsync(CancellationToken cancellationToken = default)
@@ -129,7 +153,39 @@ public class DepartmentService : IDepartmentService
         _logger.LogInformation("Getting departments by parent ID: {ParentId}", parentId);
 
         var departments = await _departmentRepository.GetByParentIdAsync(parentId, cancellationToken);
-        return _mapper.Map<List<DepartmentDto>>(departments);
+        var employeeCounts = await _departmentRepository.GetEmployeeCountsAsync(
+            departments.Select(d => d.Id).ToList(), cancellationToken);
+
+        var departmentDtos = _mapper.Map<List<DepartmentDto>>(departments);
+        foreach (var departmentDto in departmentDtos)
+        {
+            departmentDto.EmployeeCount = employeeCounts.GetValueOrDefault(departmentDto.Id);
+        }
+        return departmentDtos;
+    }
+
+    private async Task<Department?> GetParentAsync(int? parentId, CancellationToken cancellationToken)
+    {
+        return parentId.HasValue
+            ? await _departmentRepository.GetByIdAsync(parentId.Value, cancellationToken)
+            : null;
+    }
+
+    /// <summary>
+    /// Set level and path from the parent, such as 2 and /TECH/RD. Returns whether they changed.
+    /// </summary>
+    private static bool SetPlaceInTree(Department department, Department? parent)
+    {
+        var level = (parent?.Level ?? 0) + 1;
+        var path = $"{parent?.Path}/{department.Code}";
+        if (department.Level == level && department.Path == path)
+        {
+            return false;
+        }
+
+        department.Level = level;
+        department.Path = path;
+        return true;
     }
 }
 

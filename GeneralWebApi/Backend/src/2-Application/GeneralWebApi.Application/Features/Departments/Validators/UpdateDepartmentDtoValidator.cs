@@ -21,12 +21,6 @@ public class UpdateDepartmentDtoValidator : AbstractValidator<UpdateDepartmentDt
 
         RuleFor(x => x.Description)
             .MaximumLength(500).WithMessage("Description cannot exceed 500 characters");
-
-        RuleFor(x => x.Level)
-            .GreaterThan(0).WithMessage("Level must be greater than 0");
-
-        RuleFor(x => x.Path)
-            .MaximumLength(500).WithMessage("Path cannot exceed 500 characters");
     }
 }
 

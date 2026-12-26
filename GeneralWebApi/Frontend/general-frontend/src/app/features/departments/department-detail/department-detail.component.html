@@ -1,29 +1,211 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/departments/department-detail/department-detail.component.html -->
-<app-base-modal
-  [isOpen]="isOpen && department !== null"
-  [title]="getModalTitle()"
-  [icon]="mode === 'edit' ? 'edit' : 'business'"
+<app-base-drawer
+  [isOpen]="departmentId() !== null"
+  [title]="
+    editing()
+      ? ('departments.detail.title.edit' | translate)
+      : (department()?.name ?? '')
+  "
+  [subtitle]="editing() ? (department()?.name ?? '') : place()"
+  [showFooter]="editing()"
   [config]="{
-    size: 'large',
+    placement: 'right',
+    size: 'medium',
     closable: true,
-    backdrop: true,
-    keyboard: true,
+    backdrop: changed() ? 'static' : true,
+    keyboard: !changed(),
     animation: true,
-    centered: true,
-    scrollable: true,
   }"
-  (closeEvent)="onClose()"
-  (backdropClick)="onBackdropClick()"
+  (closeEvent)="closeEvent.emit()"
 >
-  <div class="department-detail-content" *ngIf="department">
-    <div class="department-form-container">
-      <app-base-form
-        [config]="formConfig"
-        [formData]="formData"
-        [loading]="loading()"
-        (formSubmit)="onFormSubmit($event)"
-        (formCancel)="onFormCancel()"
-      ></app-base-form>
+  @if (!editing() && department(); as item) {
+    <div slot="header-actions" class="header-actions">
+      @if (canEdit) {
+        <app-base-button
+          [text]="'common.edit' | translate"
+          variant="outline"
+          (buttonClick)="edit()"
+        ></app-base-button>
+      }
+      @if (canDelete) {
+        <app-base-dropdown
+          [items]="menuItems()"
+          [ariaLabel]="'departments.moreActions' | translate"
+          triggerIcon="more_horiz"
+          placement="bottom-end"
+        ></app-base-dropdown>
+      }
     </div>
-  </div>
-</app-base-modal>
+  }
+
+  @if (department(); as item) {
+    @if (editing()) {
+      <form class="fields" id="department-form" (ngSubmit)="save()">
+        <app-base-input
+          [label]="'departments.columns.name' | translate"
+          inputId="department-name"
+          [error]="errors().name ? (errors().name! | translate) : ''"
+          name="name"
+          [ngModel]="form().name"
+          (ngModelChange)="change({ name: $event })"
+        ></app-base-input>
+        <app-base-input
+          [label]="'departments.columns.code' | translate"
+          inputId="department-code"
+          [error]="errors().code ? (errors().code! | translate) : ''"
+          name="code"
+          [ngModel]="form().code"
+          (ngModelChange)="change({ code: $event })"
+        ></app-base-input>
+        <app-base-select
+          [label]="'departments.detail.parentOptional' | translate"
+          selectId="department-parent"
+          [placeholder]="'departments.detail.noParent' | translate"
+          [searchable]="true"
+          [options]="parentOptions()"
+          [hint]="levelHint()"
+          name="parent"
+          [ngModel]="form().parentDepartmentId"
+          (ngModelChange)="change({ parentDepartmentId: $event })"
+          (dropdownOpen)="parentSearch$.next('')"
+          (searchChange)="parentSearch$.next($event)"
+        ></app-base-select>
+        <app-base-textarea
+          [label]="'departments.detail.descriptionOptional' | translate"
+          textareaId="department-description"
+          [maxLength]="500"
+          name="description"
+          [ngModel]="form().description"
+          (ngModelChange)="change({ description: $event })"
+        ></app-base-textarea>
+      </form>
+    } @else {
+      <div class="detail-page">
+        <section>
+          <h3>{{ 'departments.detail.sections.details' | translate }}</h3>
+          <dl>
+            <div>
+              <dt>{{ 'departments.columns.code' | translate }}</dt>
+              <dd class="code">{{ item.code }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'departments.columns.level' | translate }}</dt>
+              <dd>{{ item.level }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'departments.columns.parentDepartment' | translate }}</dt>
+              <dd>
+                @if (item.parentDepartmentId) {
+                  <a
+                    [routerLink]="[]"
+                    [queryParams]="{ departmentId: item.parentDepartmentId }"
+                    >{{
+                      item.parentDepartmentName || '#' + item.parentDepartmentId
+                    }}</a
+                  >
+                } @else {
+                  {{ 'departments.topLevel' | translate }}
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'departments.columns.description' | translate }}</dt>
+              <dd>{{ item.description || '—' }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'departments.detail.created' | translate }}</dt>
+              <dd>{{ createdOn() }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section>
+          <div class="section-title">
+            <h3>{{ 'employees.title' | translate }}</h3>
+            @if (employees()?.total) {
+              <a
+                routerLink="/private/employees"
+                [queryParams]="{ departmentId: item.id }"
+                >{{
+                  'departments.detail.viewAll'
+                    | translate: { count: employees()!.total }
+                }}</a
+              >
+            }
+          </div>
+          @if (employees(); as found) {
+            <ul>
+              @for (employee of found.first; track employee.id) {
+                <li>
+                  <app-base-avatar
+                    [src]="employee.avatar || ''"
+                    [fallbackText]="getInitials(getFullName(employee))"
+                    [alt]="getFullName(employee)"
+                    size="small"
+                    shape="circle"
+                  ></app-base-avatar>
+                  <div class="person">
+                    <a [routerLink]="['/private/employees', employee.id]">{{
+                      getFullName(employee)
+                    }}</a>
+                    <div class="muted">{{ employee.position }}</div>
+                  </div>
+                </li>
+              } @empty {
+                <li class="muted">
+                  {{ 'departments.detail.noEmployees' | translate }}
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        @if (children().length) {
+          <section>
+            <h3>
+              {{ 'departments.detail.sections.subDepartments' | translate }}
+            </h3>
+            <ul>
+              @for (child of children(); track child.id) {
+                <li class="child">
+                  <a
+                    [routerLink]="[]"
+                    [queryParams]="{ departmentId: child.id }"
+                    >{{ child.name }}</a
+                  >
+                  <span class="muted">{{ getChildFacts(child) }}</span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    }
+  } @else if (error()) {
+    <app-base-error [message]="error()!" (retry)="load()"></app-base-error>
+  } @else {
+    <app-base-loading
+      [config]="{
+        centered: true,
+        message: ('common.loading' | translate),
+      }"
+    ></app-base-loading>
+  }
+
+  @if (editing()) {
+    <div slot="footer" class="header-actions">
+      <app-base-button
+        [text]="'common.cancel' | translate"
+        variant="outline"
+        [disabled]="saving()"
+        (buttonClick)="cancel()"
+      ></app-base-button>
+      <app-base-button
+        [text]="'departments.detail.buttons.saveChanges' | translate"
+        [loading]="saving()"
+        [disabled]="saving() || !department()"
+        (buttonClick)="save()"
+      ></app-base-button>
+    </div>
+  }
+</app-base-drawer>

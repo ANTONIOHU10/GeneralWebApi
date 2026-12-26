@@ -1,8 +1,74 @@
 /* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/departments/department-detail/department-detail.component.scss */
 @use '../../../../styles/core/variable' as *;
+@use '../../../../styles/core/mixin' as *;
 
-.department-detail-content {
-  .department-form-container {
-    padding: $spacing-4 0;
+@include detail-page;
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-5;
+}
+
+.code {
+  font-family: $font-family-mono;
+}
+
+.section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $spacing-4;
+}
+
+.section-title a,
+.person a,
+.child a {
+  font-weight: $font-weight-medium;
+  color: $primary-600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
   }
+}
+
+.person a,
+.child a {
+  color: var(--text-primary);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border-secondary);
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  padding: $spacing-3 0;
+  border-bottom: 1px solid var(--border-secondary);
+}
+
+.child {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.person {
+  min-width: 0;
+}
+
+.muted {
+  font-size: $font-size-sm;
+  color: var(--text-tertiary);
 }

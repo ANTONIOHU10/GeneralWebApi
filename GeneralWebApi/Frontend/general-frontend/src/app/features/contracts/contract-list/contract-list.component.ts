@@ -108,6 +108,7 @@ export class ContractListComponent implements OnInit, OnDestroy {
 
   // Local state
   activeTab = signal<'list' | 'add' | 'submit-approval'>('list');
+  addForEmployeeId: number | null = null;
   selectedContractForDetail: Contract | null = null;
   isDetailModalOpen = false;
   detailMode: 'edit' | 'view' = 'view';
@@ -163,6 +164,14 @@ export class ContractListComponent implements OnInit, OnDestroy {
 
     this.loadContracts();
     this.openLinkedContract();
+
+    // Employees link to the add view
+    const params = this.route.snapshot.queryParamMap;
+    if (params.get('view') === 'add') {
+      this.addForEmployeeId = Number(params.get('employeeId')) || null;
+      this.setActiveTab('add');
+      this.router.navigate([], { relativeTo: this.route, replaceUrl: true });
+    }
   }
 
   /**
@@ -539,6 +548,7 @@ export class ContractListComponent implements OnInit, OnDestroy {
   }
 
   setActiveTab(tab: 'list' | 'add' | 'submit-approval'): void {
+    if (tab === 'list') this.addForEmployeeId = null;
     this.activeTab.set(tab);
   }
 

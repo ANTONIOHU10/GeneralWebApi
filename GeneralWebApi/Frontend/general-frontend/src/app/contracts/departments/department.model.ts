@@ -8,6 +8,7 @@ export interface BackendDepartment {
   parentDepartmentName?: string | null;
   level: number;
   path: string;
+  employeeCount?: number | null; // Only for the children of a department
   createdAt: string;
   updatedAt?: string | null;
 }
@@ -22,6 +23,7 @@ export interface Department {
   parentDepartmentName?: string | null;
   level: number;
   path: string;
+  employeeCount?: number | null;
   createdAt?: string;
   updatedAt?: string | null;
 }
@@ -32,8 +34,6 @@ export interface CreateDepartmentRequest {
   Code: string;
   Description: string;
   ParentDepartmentId?: number | null;
-  Level?: number;
-  Path?: string;
 }
 
 // Request DTO for updating department - matches backend UpdateDepartmentDto
@@ -43,8 +43,6 @@ export interface UpdateDepartmentRequest {
   Code: string;
   Description: string;
   ParentDepartmentId?: number | null;
-  Level?: number;
-  Path?: string;
 }
 
 // Search DTO for department list - matches backend DepartmentSearchDto

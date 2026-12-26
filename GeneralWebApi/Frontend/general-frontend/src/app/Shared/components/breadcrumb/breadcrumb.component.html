@@ -17,7 +17,7 @@
       </ng-container>
 
       <span *ngIf="last" class="breadcrumb-current" aria-current="page">{{
-        item.label
+        (item.isPage && pageName()) || item.label
       }}</span>
     </li>
   </ol>

@@ -15,11 +15,12 @@
     class="modal"
     [class]="modalClass"
     role="dialog"
+    tabindex="-1"
     [attr.aria-modal]="true"
     [attr.aria-labelledby]="titleId"
     [attr.aria-describedby]="contentId"
     (click)="$event.stopPropagation()"
-    (keydown)="$event.stopPropagation()"
+    (keydown)="onKeydown($event)"
   >
     <!-- Modal Header -->
     <div class="modal-header" *ngIf="showHeader">
