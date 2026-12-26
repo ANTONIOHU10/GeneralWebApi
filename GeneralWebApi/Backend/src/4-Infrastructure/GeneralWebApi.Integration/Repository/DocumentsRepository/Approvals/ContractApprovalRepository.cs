@@ -53,6 +53,7 @@ public class ContractApprovalRepository : BaseRepository<ContractApproval>, ICon
             .Include(a => a.Contract)
                 .ThenInclude(c => c.Employee)
             .Where(a => a.Status == "Pending" &&
+                !a.Contract.IsDeleted && a.Contract.IsActive &&
                 a.ApprovalSteps.Any(s => s.Status == "Pending" &&
                     (s.ApproverUserId == approverUserId ||
                      (string.IsNullOrEmpty(s.ApproverUserId) && !string.IsNullOrEmpty(s.ApproverRole)))))
@@ -75,6 +76,7 @@ public class ContractApprovalRepository : BaseRepository<ContractApproval>, ICon
             .Include(a => a.Contract)
                 .ThenInclude(c => c.Employee)
             .Where(a => a.Status == "Pending" &&
+                !a.Contract.IsDeleted && a.Contract.IsActive &&
                 a.ApprovalSteps.Any(s => s.Status == "Pending" &&
                     (s.ApproverUserId == approverUserId ||
                      (string.IsNullOrEmpty(s.ApproverUserId) && !string.IsNullOrEmpty(s.ApproverRole) && approverRoles.Contains(s.ApproverRole)))))
