@@ -33,6 +33,12 @@ public static class LogTemplates
     public const string ServiceCompleted = "Service completed: {Service} with response: {Response}";
     public const string ServiceFailed = "Service failed: {Service} with error: {Error}";
 
+    // MediatR requests
+    public const string RequestCompleted = "{Request} completed in {ElapsedMs} ms";
+    public const string RequestSlow = "{Request} is slow: {ElapsedMs} ms";
+    public const string RequestCancelled = "{Request} cancelled after {ElapsedMs} ms";
+    public const string RequestFailed = "{Request} failed after {ElapsedMs} ms: {ExceptionType}";
+
     public static class CSVExport
     {
         public const string ExportStarted = "CSV export started for {EntityType}";

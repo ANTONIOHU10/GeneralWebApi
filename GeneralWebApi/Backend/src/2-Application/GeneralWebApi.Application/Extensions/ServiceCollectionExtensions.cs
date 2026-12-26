@@ -1,4 +1,5 @@
 using FluentValidation;
+using GeneralWebApi.Application.Behaviors;
 using GeneralWebApi.Application.Features.Employees.Handlers;
 using GeneralWebApi.Application.Features.Employees.Validators;
 using GeneralWebApi.Application.Features.Education.Validators;
@@ -37,8 +38,12 @@ public static class ServiceCollectionExtensions
         // because all the handlers belong to the same assembly ( same project )
         // but to hold a cleaner structure, we can it as a separate extension methods
 
-        // All handlers
-        services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(CreateEmployeeCommandHandler).Assembly));
+        // All handlers, with the behaviors that run around each of them
+        services.AddMediatR(cfg =>
+        {
+            cfg.RegisterServicesFromAssembly(typeof(CreateEmployeeCommandHandler).Assembly);
+            cfg.AddOpenBehavior(typeof(RequestLoggingBehavior<,>));
+        });
 
         // CSV export
         services.AddAutoMapper(cfg => cfg.AddMaps(typeof(ExportMappingProfile).Assembly));

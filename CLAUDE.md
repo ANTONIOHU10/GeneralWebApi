@@ -52,6 +52,7 @@ Things to know:
 - Role policies: `AdminOnly`, `ManagerOrAdmin`, `UserOrAdmin` (excludes Manager), `AllRoles`.
 - Controllers require login by default (`MapControllers().RequireAuthorization()`); public endpoints need `[AllowAnonymous]`, test-only ones `[DevelopmentOnly]`.
 - Responses are wrapped in `ApiResponse<T>`.
+- `RequestLoggingBehavior` logs the duration of every MediatR request (Debug, or Warning from 1 s) and never its content.
 
 ## Frontend layout (`GeneralWebApi/Frontend/general-frontend/src/app`)
 
