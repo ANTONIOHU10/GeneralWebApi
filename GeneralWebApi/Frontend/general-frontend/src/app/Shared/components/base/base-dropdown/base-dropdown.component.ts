@@ -9,8 +9,14 @@ import {
   HostListener,
   ElementRef,
   ViewChild,
+  inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import {
+  ConnectedPosition,
+  OverlayModule,
+  ScrollStrategyOptions,
+} from '@angular/cdk/overlay';
 
 export interface DropdownItem {
   label?: string;
@@ -18,6 +24,7 @@ export interface DropdownItem {
   icon?: string;
   disabled?: boolean;
   divider?: boolean;
+  danger?: boolean;
   onClick?: () => void;
   children?: DropdownItem[];
 }
@@ -36,7 +43,7 @@ export type DropdownTrigger = 'click' | 'hover' | 'manual';
 @Component({
   selector: 'app-base-dropdown',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, OverlayModule],
   templateUrl: './base-dropdown.component.html',
   styleUrls: ['./base-dropdown.component.scss'],
 })
@@ -47,6 +54,7 @@ export class BaseDropdownComponent implements OnInit, OnDestroy {
   @Input() disabled = false;
   @Input() triggerText = '';
   @Input() triggerIcon = '';
+  @Input() ariaLabel = '';
   @Input() size: 'small' | 'medium' | 'large' = 'medium';
   @Input() customClass = '';
   @Input() offset = 8;
@@ -60,7 +68,9 @@ export class BaseDropdownComponent implements OnInit, OnDestroy {
   isOpen = false;
   dropdownId = `dropdown-${Math.random().toString(36).slice(2, 11)}`;
 
-  private clickListener?: () => void;
+  /** Reposition the menu on scroll; it is rendered outside the page flow */
+  scrollStrategy = inject(ScrollStrategyOptions).reposition();
+
   private hoverTimeout?: number;
 
   ngOnInit(): void {
@@ -71,24 +81,15 @@ export class BaseDropdownComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.removeEventListeners();
     if (this.hoverTimeout) {
       clearTimeout(this.hoverTimeout);
     }
   }
 
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    if (this.isOpen && this.trigger === 'click') {
-      const target = event.target as Node;
-      if (
-        this.triggerElement &&
-        !this.triggerElement.nativeElement.contains(target) &&
-        this.dropdownMenu &&
-        !this.dropdownMenu.nativeElement.contains(target)
-      ) {
-        this.close();
-      }
+  onOutsideClick(event: MouseEvent): void {
+    // A click on the trigger is handled by toggle()
+    if (!this.triggerElement.nativeElement.contains(event.target as Node)) {
+      this.close();
     }
   }
 
@@ -96,6 +97,7 @@ export class BaseDropdownComponent implements OnInit, OnDestroy {
   onEscapeKey(): void {
     if (this.isOpen) {
       this.close();
+      this.triggerElement.nativeElement.focus();
     }
   }
 
@@ -112,7 +114,6 @@ export class BaseDropdownComponent implements OnInit, OnDestroy {
     if (this.disabled || this.isOpen) return;
     this.isOpen = true;
     this.openChange.emit(true);
-    this.updatePosition();
   }
 
   close(): void {
@@ -124,6 +125,24 @@ export class BaseDropdownComponent implements OnInit, OnDestroy {
   onTriggerClick(): void {
     if (this.trigger === 'click') {
       this.toggle();
+    }
+  }
+
+  /** Open with the keyboard and move the focus into the menu */
+  onTriggerKeydown(event: Event): void {
+    if (event.target !== event.currentTarget) return;
+    event.preventDefault();
+    this.onTriggerClick();
+    setTimeout(() => this.moveFocus(1));
+  }
+
+  onMenuKeydown(event: KeyboardEvent): void {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      this.moveFocus(event.key === 'ArrowDown' ? 1 : -1);
+    } else if (event.key === 'Tab') {
+      this.close();
+      this.triggerElement.nativeElement.focus();
     }
   }
 
@@ -173,7 +192,6 @@ export class BaseDropdownComponent implements OnInit, OnDestroy {
   get dropdownClass(): string {
     const classes = [
       'dropdown-menu',
-      `placement-${this.placement}`,
       this.size !== 'medium' ? this.size : '',
       this.customClass,
     ].filter(Boolean);
@@ -183,6 +201,7 @@ export class BaseDropdownComponent implements OnInit, OnDestroy {
   get triggerClass(): string {
     const classes = [
       'dropdown-trigger',
+      this.triggerIcon && !this.triggerText ? 'icon-only' : '',
       this.size !== 'medium' ? this.size : '',
       this.isOpen ? 'open' : '',
       this.disabled ? 'disabled' : '',
@@ -190,20 +209,52 @@ export class BaseDropdownComponent implements OnInit, OnDestroy {
     return classes.join(' ');
   }
 
-  private updatePosition(): void {
-    // Position calculation would be implemented here
-    // For now, CSS handles positioning via placement classes
-    setTimeout(() => {
-      if (this.triggerElement && this.dropdownMenu) {
-        // Future: dynamic positioning logic
-      }
-    }, 0);
+  /** Preferred position first, then the opposite side if there is no room */
+  get positions(): ConnectedPosition[] {
+    const [side, align = 'center'] = this.placement.split('-');
+    if (side === 'left' || side === 'right') {
+      const opposite = side === 'left' ? 'right' : 'left';
+      return [this.sidePosition(side), this.sidePosition(opposite)];
+    }
+    const x = (align === 'center' ? 'center' : align) as
+      | 'start'
+      | 'center'
+      | 'end';
+    const below: ConnectedPosition = {
+      originX: x,
+      originY: 'bottom',
+      overlayX: x,
+      overlayY: 'top',
+      offsetY: 4,
+    };
+    const above: ConnectedPosition = {
+      originX: x,
+      originY: 'top',
+      overlayX: x,
+      overlayY: 'bottom',
+      offsetY: -4,
+    };
+    return side === 'top' ? [above, below] : [below, above];
   }
 
-  private removeEventListeners(): void {
-    if (this.clickListener) {
-      document.removeEventListener('click', this.clickListener);
-      this.clickListener = undefined;
-    }
+  private sidePosition(side: 'left' | 'right'): ConnectedPosition {
+    const left = side === 'left';
+    return {
+      originX: left ? 'start' : 'end',
+      originY: 'top',
+      overlayX: left ? 'end' : 'start',
+      overlayY: 'top',
+      offsetX: left ? -4 : 4,
+    };
+  }
+
+  private moveFocus(step: 1 | -1): void {
+    const items = Array.from(
+      this.dropdownMenu?.nativeElement.querySelectorAll(
+        '[role=menuitem][tabindex="0"]'
+      ) ?? []
+    ) as HTMLElement[];
+    const index = items.indexOf(document.activeElement as HTMLElement);
+    items[(index + step + items.length) % items.length]?.focus();
   }
 }

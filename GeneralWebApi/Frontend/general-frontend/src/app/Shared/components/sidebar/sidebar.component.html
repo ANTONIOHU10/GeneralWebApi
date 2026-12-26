@@ -1,5 +1,11 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/shared/components/sidebar/sidebar.component.html -->
 <aside class="app-sidebar" [class.mobile-open]="isOpen">
+  <!-- Brand Section -->
+  <app-header-brand
+    class="sidebar-brand"
+    [brandTitle]="brandTitle"
+  ></app-header-brand>
+
   <div class="sidebar-content">
     <!-- Search Section -->
     <div class="sidebar-search">
@@ -35,7 +41,7 @@
       >
         <span class="nav-title-text">{{ section.title | translate }}</span>
         <span class="nav-arrow material-icons" *ngIf="section.expandable">
-          expand_more
+          chevron_right
         </span>
       </div>
       <ul
@@ -48,9 +54,15 @@
             [routerLink]="item.route"
             routerLinkActive="active"
             class="nav-link"
+            (click)="onCloseSidebar()"
           >
             <span class="nav-icon material-icons">{{ item.icon }}</span>
             <span class="nav-text">{{ item.label | translate }}</span>
+            @if (
+              item.route === '/private/notifications' && notificationCount > 0
+            ) {
+              <span class="nav-count">{{ notificationCount }}</span>
+            }
           </a>
         </li>
       </ul>

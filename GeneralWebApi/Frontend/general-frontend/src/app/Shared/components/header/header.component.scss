@@ -2,169 +2,64 @@
 @use '../../../../styles/core/variable' as *;
 @use '../../../../styles/core/mixin' as *;
 
-// Modern Header Component Styles
-// Default header tokens
-$header-action-size: 40px;
-$header-action-size-mobile: 38px;
-$header-action-size-xs: 36px;
-
-.app-header {
-  // CSS variable allows runtime overrides from parent layouts
-  --app-header-height: #{$header-height};
-  --header-action-size: #{$header-action-size};
-  --header-action-size-mobile: #{$header-action-size-mobile};
-  --header-action-size-xs: #{$header-action-size-xs};
-
-  background: var(--background-primary);
-  border-bottom: 1px solid var(--border-secondary);
-  // Use CSS variable for fixed vertical height, padding only horizontal
-  height: var(--app-header-height);
-  min-height: var(--app-header-height);
-  padding: 0 $spacing-6;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+// Stays at the top while the page scrolls
+:host {
+  display: block;
   position: sticky;
   top: 0;
-  z-index: $z-index-header; // Use header z-index variable to ensure dropdowns appear above content
-  // Removed backdrop-filter to avoid creating stacking context
-  // backdrop-filter creates a new stacking context which can interfere with z-index
-  transition: all $duration-300 $ease-out;
+  z-index: $z-index-header; // Dropdowns of the header appear above the content
+}
 
-  // Subtle shadow on scroll
-  &.scrolled {
-    box-shadow: 0 4px 12px
-      color-mix(in srgb, var(--shadow-color) 8%, transparent);
-    border-bottom-color: transparent;
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: $spacing-4;
+  height: $header-height;
+  padding: 0 $spacing-8;
+  background: var(--page-bg);
+  border-bottom: 1px solid var(--border-secondary);
+  transition: background $duration-300 $ease-out;
+
+  .header-start {
+    flex: 1;
+    min-width: 0;
   }
 
-  // Brand Section - moved to HeaderBrandComponent
-
-  // Actions Section
   .header-actions {
     display: flex;
     align-items: center;
-    gap: $spacing-2;
+    gap: $spacing-1;
+    flex-shrink: 0;
+  }
 
-    // Header Divider
-    .header-divider {
-      width: 1px;
-      height: 32px;
-      background: var(--border-secondary);
-      margin: 0 $spacing-2;
-    }
+  .mobile-menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: $border-radius-lg;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
 
-    // Header icon buttons (including mobile menu toggle)
-    .action-button {
-      position: relative;
-      width: var(--header-action-size);
-      height: var(--header-action-size);
-      background: transparent;
-      border: none;
-      border-radius: $border-radius-lg;
-      cursor: pointer;
-      transition: all $duration-200 $ease-out;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      &:hover {
-        background: var(--background-tertiary);
-        color: $primary-500;
-        transform: lift(2px);
-      }
-
-      &:active {
-        transform: translateY(0);
-      }
-
-      .action-icon {
-        font-size: 1.375rem;
-        transition: all $duration-200 $ease-out;
-      }
-
-      &.mobile-menu-toggle {
-        display: none;
-      }
-    }
-
-    // Login Button
-    .login-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: $spacing-2;
-      padding: $spacing-3 $spacing-5;
-      border-radius: $border-radius-lg;
-      font-weight: $font-weight-semibold;
-      font-size: $font-size-sm;
-      text-decoration: none;
-      transition: all $duration-200 $ease-out;
-      background: linear-gradient(135deg, $primary-500 0%, $primary-600 100%);
-      color: var(--palette-white);
-      box-shadow: 0 4px 12px decor($primary-500, 0.3);
-
-      .material-icons {
-        font-size: var(--font-size-lg);
-      }
-
-      &:hover {
-        transform: lift(2px);
-        box-shadow: 0 6px 16px decor($primary-500, 0.4);
-      }
+    &:hover {
+      background: var(--background-tertiary);
+      color: $primary-500;
     }
   }
 }
-
-// Animations moved to child components
 
 // Mobile Responsive
 @media (max-width: 768px) {
   .app-header {
-    padding: $spacing-3 $spacing-4;
-    min-height: var(--app-header-height);
+    gap: $spacing-2;
+    padding: 0 $spacing-4;
 
-    .header-actions {
-      gap: $spacing-2;
-
-      .header-divider {
-        display: none;
-      }
-
-      .action-button.mobile-menu-toggle {
-        display: flex;
-        width: var(--header-action-size-mobile);
-        height: var(--header-action-size-mobile);
-      }
-    }
-  }
-}
-
-// Extra small screens
-@media (max-width: 480px) {
-  .app-header {
-    .header-actions {
-      .action-button.mobile-menu-toggle {
-        width: var(--header-action-size-xs);
-        height: var(--header-action-size-xs);
-
-        .action-icon {
-          font-size: var(--font-size-xl);
-        }
-      }
-    }
-  }
-}
-
-// Dark mode
-:host-context(.dark-theme) {
-  .app-header {
-    background: rgba(var(--background-primary-rgb), 0.9);
-
-    .notification-wrapper .notification-dropdown {
-      box-shadow:
-        0 12px 40px color-mix(in srgb, var(--shadow-color) 40%, transparent),
-        0 4px 16px color-mix(in srgb, var(--shadow-color) 30%, transparent);
+    .mobile-menu-toggle {
+      display: flex;
     }
   }
 }

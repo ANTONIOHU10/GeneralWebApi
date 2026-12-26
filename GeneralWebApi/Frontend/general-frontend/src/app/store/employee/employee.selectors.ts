@@ -43,63 +43,6 @@ export const selectOperationInProgress = createSelector(
 );
 
 // 复合选择器
-export const selectFilteredEmployees = createSelector(
-  selectAllEmployees,
-  selectEmployeeFilters,
-  (employees, filters) => {
-    let filtered = [...employees];
-
-    // 按搜索词过滤
-    if (filters.searchTerm) {
-      const searchTerm = filters.searchTerm.toLowerCase();
-      filtered = filtered.filter(
-        employee =>
-          employee.firstName.toLowerCase().includes(searchTerm) ||
-          employee.lastName.toLowerCase().includes(searchTerm) ||
-          employee.email.toLowerCase().includes(searchTerm) ||
-          employee.department?.toLowerCase().includes(searchTerm) ||
-          employee.position?.toLowerCase().includes(searchTerm)
-      );
-    }
-
-    // 按部门过滤
-    if (filters.department) {
-      filtered = filtered.filter(
-        employee => employee.department === filters.department
-      );
-    }
-
-    // 按状态过滤
-    if (filters.employmentStatus) {
-      filtered = filtered.filter(
-        employee => employee.status === filters.employmentStatus
-      );
-    }
-
-    // 排序
-    filtered.sort((a, b) => {
-      const aValue = getNestedValue(
-        a as unknown as Record<string, unknown>,
-        filters.sortBy
-      );
-      const bValue = getNestedValue(
-        b as unknown as Record<string, unknown>,
-        filters.sortBy
-      );
-
-      const aStr = String(aValue ?? '');
-      const bStr = String(bValue ?? '');
-
-      // sortDescending: false = ascending, true = descending
-      if (aStr < bStr) return filters.sortDescending ? 1 : -1;
-      if (aStr > bStr) return filters.sortDescending ? -1 : 1;
-      return 0;
-    });
-
-    return filtered;
-  }
-);
-
 export const selectEmployeeById = (id: string) =>
   createSelector(selectAllEmployees, employees =>
     employees.find(employee => employee.id === id)
@@ -151,15 +94,3 @@ export const selectIsEmployeeOperationInProgress = createSelector(
   selectOperationInProgress,
   operationState => operationState.loading
 );
-
-// 辅助函数
-function getNestedValue(obj: Record<string, unknown>, path: string): unknown {
-  return (
-    path
-      .split('.')
-      .reduce<unknown>(
-        (current, key) => (current as Record<string, unknown>)?.[key],
-        obj
-      ) ?? ''
-  );
-}

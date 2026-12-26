@@ -205,6 +205,7 @@
     "changePasswordDescription": "Aggiorna la password del tuo account"
   },
   "header": {
+    "menu": "Apri menu",
     "notifications": "Notifiche",
     "viewAll": "Visualizza Tutte le Notifiche",
     "newNotifications": "{{count}} nuove",
@@ -257,7 +258,7 @@
     "approvalDetail": "Dettagli Approvazione",
     "approvalId": "Approvazione #{{id}}",
     "hrManagement": "Gestione Risorse Umane",
-    "employeeList": "Elenco Dipendenti",
+    "employeeList": "Dipendenti",
     "departments": "Dipartimenti",
     "positions": "Posizioni",
     "onboarding": "Onboarding",
@@ -363,6 +364,10 @@
     "refresh": "Aggiorna"
   },
   "pagination": {
+    "range": "{{start}}–{{end}} di {{total}}",
+    "perPage": "{{count}} per pagina",
+    "previous": "Precedente",
+    "next": "Successiva",
     "page": "Pagina",
     "of": "di",
     "itemsPerPage": "Elementi per pagina",
@@ -471,9 +476,15 @@
     }
   },
   "employees": {
-    "title": "Gestione Dipendenti",
-    "subtitle": "Gestisci e visualizza tutti i dipendenti nel sistema",
-    "searchPlaceholder": "Cerca dipendenti...",
+    "title": "Dipendenti",
+    "advancedSearch": "Ricerca avanzata",
+    "moreActions": "Altre azioni",
+    "filters": {
+      "searchPlaceholder": "Cerca per nome, email o numero",
+      "allDepartments": "Tutti i reparti",
+      "allPositions": "Tutte le posizioni",
+      "anyStatus": "Qualsiasi stato"
+    },
     "loading": "Caricamento dipendenti...",
     "emptyTitle": "Nessun dipendente trovato",
     "emptyDescription": "Non ci sono dipendenti da visualizzare al momento",
@@ -1804,6 +1815,8 @@
     }
   },
   "view": {
+    "table": "Tabella",
+    "cards": "Schede",
     "switchToCard": "Passa alla vista a schede",
     "switchToTable": "Passa alla vista tabella",
     "cardView": "Vista a Schede",

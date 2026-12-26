@@ -102,6 +102,7 @@ export type { ModalConfig } from './base-modal/base-modal.component';
 export type { ContainerConfig } from './base-container/base-container.component';
 export type { GridConfig } from './base-grid/base-grid.component';
 export type { SearchConfig } from './base-search/base-search.component';
+export type { PaginationConfig } from './base-pagination/base-pagination.component';
 export type { TabItem } from './base-tabs/base-tabs.component';
 export type { CheckboxConfig } from './base-checkbox/base-checkbox.component';
 export type {

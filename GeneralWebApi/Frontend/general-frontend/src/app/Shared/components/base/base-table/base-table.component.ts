@@ -18,6 +18,10 @@ import { BaseSearchComponent } from '../base-search/base-search.component';
 import { BaseLoadingComponent } from '../base-loading/base-loading.component';
 import { BaseEmptyComponent } from '../base-empty/base-empty.component';
 import { BasePaginationComponent } from '../base-pagination/base-pagination.component';
+import {
+  BaseDropdownComponent,
+  DropdownItem,
+} from '../base-dropdown/base-dropdown.component';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 
 export interface TableColumn {
@@ -61,6 +65,7 @@ export interface TableConfig {
   loading?: boolean;
   emptyMessage?: string;
   serverSidePagination?: boolean;
+  actionsMenu?: boolean; // Show the row actions in a menu instead of icons
 }
 
 @Component({
@@ -73,6 +78,7 @@ export interface TableConfig {
     BaseLoadingComponent,
     BaseEmptyComponent,
     BasePaginationComponent,
+    BaseDropdownComponent,
     TranslatePipe,
   ],
   templateUrl: './base-table.component.html',
@@ -102,9 +108,12 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
   @Input() customClass = '';
   @Input() currentPage = 1;
   @Input() totalPages = 1;
+  @Input() sortColumn = '';
+  @Input() sortDirection: 'asc' | 'desc' = 'asc';
 
   // Use ContentChild to get template references from parent component
   // Template reference names should match the templateKey in TableColumn
+  @ContentChild('nameTemplate') nameTemplate?: TemplateRef<unknown>;
   @ContentChild('avatarTemplate') avatarTemplate?: TemplateRef<unknown>;
   @ContentChild('statusTemplate') statusTemplate?: TemplateRef<unknown>;
   @ContentChild('levelTemplate') levelTemplate?: TemplateRef<unknown>;
@@ -125,10 +134,11 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
   @Output() pageSizeChange = new EventEmitter<number>();
 
   searchQuery = '';
-  sortColumn = '';
-  sortDirection: 'asc' | 'desc' = 'asc';
   filteredData: unknown[] = [];
   paginatedData: unknown[] = [];
+
+  // Menu entries of the row whose actions menu is open
+  menuItems: DropdownItem[] = [];
 
   // Configuration objects for child components
   searchConfig = {
@@ -251,6 +261,9 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
   ngAfterContentInit(): void {
     // Register all ContentChild templates in the registry
     // This allows dynamic lookup by templateKey
+    if (this.nameTemplate) {
+      this.templateRegistry.set('name', this.nameTemplate);
+    }
     if (this.avatarTemplate) {
       this.templateRegistry.set('avatar', this.avatarTemplate);
     }
@@ -335,6 +348,17 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
     return this.actions.filter(action => action.visible?.(item) !== false);
   }
 
+  onMenuOpenChange(item: unknown, isOpen: boolean): void {
+    if (!isOpen) return;
+    this.menuItems = this.getVisibleActions(item).map(action => ({
+      label: action.label,
+      icon: action.icon,
+      danger: action.variant === 'danger',
+      disabled: action.disabled?.(item),
+      onClick: () => action.onClick(item),
+    }));
+  }
+
   getActionClass(action: TableAction): string {
     const classes = ['action-btn'];
     if (action.variant) classes.push(action.variant);
@@ -393,6 +417,8 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
   }
 
   get actionsWidth(): string {
+    if (this.config.actionsMenu) return '60px';
+
     // Calculate width based on icon-only buttons (more compact)
     const iconButtonWidth = 40; // Width per icon button
     const padding = 16; // Cell padding

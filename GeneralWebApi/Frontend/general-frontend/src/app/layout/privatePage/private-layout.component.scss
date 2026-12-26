@@ -2,89 +2,37 @@
 @use '../../../styles/core/variable' as *;
 @use '../../../styles/core/mixin' as *;
 
-// Modern Private Layout Styles
+// Sidebar on the left with its full height, header, page and footer on the right.
+// The window scrolls; the sidebar and the header stay in place (position: sticky).
 .app-private-layout {
   display: flex;
-  flex-direction: column;
   min-height: 100vh;
   background: var(--page-bg);
   color: var(--text-primary);
   transition: background $duration-300 $ease-out;
-  overflow: hidden;
 
-  // Main Content Area - Enhanced Layout
   &__main {
-    display: flex;
-    flex: 1;
-    min-height: 0;
-    overflow: hidden;
-    position: relative;
-  }
-
-  // Content Section - Modern Design
-  &__content {
     flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+  }
+
+  &__content {
+    flex: 1;
+    min-width: 0;
     background: var(--page-bg);
-    position: relative;
-    padding: $spacing-4 $spacing-6 $spacing-5;
+    padding: $spacing-6 $spacing-8;
 
-    // Subtle pattern overlay for depth
-    &::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 300px;
-      background: linear-gradient(
-        180deg,
-        decor($primary-500, 0.02) 0%,
-        transparent 100%
-      );
-      pointer-events: none;
-      z-index: -1; // Use negative z-index to ensure it stays behind content without creating stacking context
-    }
-
-    // Page Content Container
     .page-content {
-      flex: 1;
-      padding: 0;
-      overflow-y: auto;
-      overflow-x: hidden;
-      position: relative;
-      // Removed z-index to prevent stacking context that blocks dropdowns
-
-      // Custom scrollbar for content
-      &::-webkit-scrollbar {
-        width: 8px;
-      }
-
-      &::-webkit-scrollbar-track {
-        background: transparent;
-      }
-
-      &::-webkit-scrollbar-thumb {
-        background: var(--border-secondary);
-        border-radius: var(--border-radius-base);
-
-        &:hover {
-          background: var(--border-primary);
-        }
-      }
+      // clip does not create a scroll area, so sticky parts keep working
+      overflow-x: clip;
 
       // Content wrapper with max-width
       > * {
         max-width: 1600px;
         margin-left: auto;
         margin-right: auto;
-      }
-
-      @include mobile-only {
-        padding: $spacing-4;
       }
     }
   }
@@ -118,7 +66,7 @@
 @media (min-width: $breakpoint-md) and (max-width: #{$breakpoint-lg - 1px}) {
   .app-private-layout {
     &__content {
-      padding: $spacing-3 $spacing-5 $spacing-4;
+      padding: $spacing-5;
     }
   }
 }
@@ -127,7 +75,7 @@
 @include mobile-only {
   .app-private-layout {
     &__content {
-      padding: $spacing-2 $spacing-3 $spacing-3;
+      padding: $spacing-4;
     }
   }
 }

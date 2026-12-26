@@ -205,6 +205,7 @@
     "changePasswordDescription": "Update your account password"
   },
   "header": {
+    "menu": "Open menu",
     "notifications": "Notifications",
     "viewAll": "View All Notifications",
     "newNotifications": "{{count}} new",
@@ -257,7 +258,7 @@
     "approvalDetail": "Approval Details",
     "approvalId": "Approval #{{id}}",
     "hrManagement": "HR Management",
-    "employeeList": "Employee List",
+    "employeeList": "Employees",
     "departments": "Departments",
     "positions": "Positions",
     "onboarding": "Onboarding",
@@ -363,6 +364,10 @@
     "refresh": "Refresh"
   },
   "pagination": {
+    "range": "{{start}}–{{end}} of {{total}}",
+    "perPage": "{{count}} per page",
+    "previous": "Previous",
+    "next": "Next",
     "page": "Page",
     "of": "of",
     "itemsPerPage": "Items per page",
@@ -471,9 +476,15 @@
     }
   },
   "employees": {
-    "title": "Employee Management",
-    "subtitle": "Manage and view all employees in the system",
-    "searchPlaceholder": "Search employees...",
+    "title": "Employees",
+    "advancedSearch": "Advanced search",
+    "moreActions": "More actions",
+    "filters": {
+      "searchPlaceholder": "Search by name, email or number",
+      "allDepartments": "All departments",
+      "allPositions": "All positions",
+      "anyStatus": "Any status"
+    },
     "loading": "Loading employees...",
     "emptyTitle": "No employees found",
     "emptyDescription": "There are no employees to display at the moment",
@@ -1872,6 +1883,8 @@
     }
   },
   "view": {
+    "table": "Table",
+    "cards": "Cards",
     "switchToCard": "Switch to card view",
     "switchToTable": "Switch to table view",
     "cardView": "Card View",

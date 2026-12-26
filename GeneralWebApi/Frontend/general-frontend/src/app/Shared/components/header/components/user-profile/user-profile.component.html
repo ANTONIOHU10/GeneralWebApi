@@ -3,14 +3,10 @@
   class="user-profile"
   (click)="onProfileClick()"
   [attr.aria-label]="'header.userProfileMenu' | translate"
-  [title]="'header.profile' | translate"
+  [title]="userName + ' (' + userRole + ')'"
 >
-  <div class="user-avatar">
-    <span class="material-icons">person</span>
-  </div>
-  <div class="user-info">
-    <span class="user-name">{{ userName }}</span>
-    <span class="user-role">{{ userRole }}</span>
-  </div>
-  <span class="profile-arrow material-icons">expand_more</span>
+  <span class="user-avatar" aria-hidden="true">{{
+    userName.charAt(0).toUpperCase()
+  }}</span>
+  <span class="user-name">{{ userName }}</span>
 </button>

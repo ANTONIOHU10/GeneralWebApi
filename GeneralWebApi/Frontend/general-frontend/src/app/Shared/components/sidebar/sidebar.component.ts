@@ -9,12 +9,18 @@ import {
   inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import {
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+} from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslationService } from '@core/services/translation.service';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
+import { HeaderBrandComponent } from '../header/components/header-brand/header-brand.component';
 
 export interface NavItem {
   label: string;
@@ -40,14 +46,18 @@ export interface NavSection {
     RouterLinkActive,
     FormsModule,
     TranslatePipe,
+    HeaderBrandComponent,
   ],
 })
 export class SidebarComponent implements OnInit, OnDestroy {
   @Input() isOpen = false;
+  @Input() brandTitle = 'GeneralWebApi';
+  @Input() notificationCount = 0;
   searchQuery = '';
   filteredSections: NavSection[] = [];
 
   private translationService = inject(TranslationService);
+  private router = inject(Router);
   private destroy$ = new Subject<void>();
 
   @Input() navSections: NavSection[] = [
@@ -72,7 +82,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
         },
       ],
       expandable: true,
-      expanded: false,
+      expanded: true,
     },
     {
       title: 'sidebar.hrManagement',
@@ -94,7 +104,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
         },
       ],
       expandable: true,
-      expanded: false,
+      expanded: true,
     },
     {
       title: 'sidebar.contractManagement',
@@ -165,6 +175,15 @@ export class SidebarComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.applyTranslations();
 
+    // Keep the section of the current page open
+    this.expandCurrentSection();
+    this.router.events
+      .pipe(
+        filter(event => event instanceof NavigationEnd),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => this.expandCurrentSection());
+
     // Listen to language changes
     this.translationService
       .getTranslationsLoaded$()
@@ -213,6 +232,21 @@ export class SidebarComponent implements OnInit, OnDestroy {
    */
   onCloseSidebar(): void {
     this.closeSidebar.emit();
+  }
+
+  /**
+   * Expand the section that contains the current page
+   */
+  private expandCurrentSection(): void {
+    const path = this.router.url.split('?')[0];
+    const section = this.navSections.find(({ items }) =>
+      items.some(
+        item => path === item.route || path.startsWith(item.route + '/')
+      )
+    );
+    if (section) {
+      section.expanded = true;
+    }
   }
 
   /**

@@ -12,6 +12,7 @@ import {
   BaseLoadingComponent,
   BaseEmptyComponent,
 } from '../../../Shared/components/base';
+import { getStatusLabelKey, getStatusVariant } from '../employee-status';
 
 @Component({
   selector: 'app-employee-hierarchy',
@@ -31,6 +32,9 @@ import {
 export class EmployeeHierarchyComponent implements OnInit {
   @Input() employeeId!: string;
   @Input() employeeName?: string;
+
+  readonly getStatusVariant = getStatusVariant;
+  readonly getStatusLabelKey = getStatusLabelKey;
 
   private employeeService = inject(EmployeeService);
   private notificationService = inject(NotificationService);
@@ -123,24 +127,6 @@ export class EmployeeHierarchyComponent implements OnInit {
       ids.push(...this.getAllNodeIds(sub));
     });
     return ids;
-  }
-
-  /**
-   * Get status badge variant
-   */
-  getStatusVariant(
-    status: string
-  ): 'success' | 'warning' | 'danger' | 'secondary' {
-    switch (status.toLowerCase()) {
-      case 'active':
-        return 'success';
-      case 'inactive':
-        return 'warning';
-      case 'terminated':
-        return 'danger';
-      default:
-        return 'secondary';
-    }
   }
 
   /**

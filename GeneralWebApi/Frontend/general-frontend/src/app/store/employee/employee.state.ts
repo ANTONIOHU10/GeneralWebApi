@@ -25,7 +25,8 @@ export interface EmployeeState {
   // 搜索和过滤 - 使用后端格式
   filters: {
     searchTerm: string;
-    department: string;
+    departmentId: number | null;
+    positionId: number | null;
     employmentStatus: string; // Changed from status to match backend
     sortBy: string;
     sortDescending: boolean; // Changed from sortDirection to match backend
@@ -46,13 +47,14 @@ export const initialEmployeeState: EmployeeState = {
   error: null,
   pagination: {
     currentPage: 1,
-    pageSize: 5,
+    pageSize: 10,
     totalItems: 0,
     totalPages: 0,
   },
   filters: {
     searchTerm: '',
-    department: '',
+    departmentId: null,
+    positionId: null,
     employmentStatus: '',
     sortBy: 'firstName',
     sortDescending: false, // false = ascending, true = descending

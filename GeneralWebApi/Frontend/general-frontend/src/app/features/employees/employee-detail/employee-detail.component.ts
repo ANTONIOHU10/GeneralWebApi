@@ -23,11 +23,11 @@ import {
   BaseAvatarComponent,
   BaseBadgeComponent,
   BaseButtonComponent,
-  BadgeVariant,
   BaseFormComponent,
   FormConfig,
   SelectOption,
 } from '../../../Shared/components/base';
+import { getStatusLabelKey, getStatusVariant } from '../employee-status';
 import { EmployeeHierarchyComponent } from '../employee-hierarchy/employee-hierarchy.component';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { TranslationService } from '@core/services/translation.service';
@@ -96,6 +96,9 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
   @Input() user: User | null = null; // Optional user information
   @Input() isOpen = false;
   @Input() mode: 'edit' | 'view' = 'edit'; // Mode: 'edit' for editing, 'view' for read-only
+
+  readonly getStatusVariant = getStatusVariant;
+  readonly getStatusLabelKey = getStatusLabelKey;
 
   @Output() closeEvent = new EventEmitter<void>();
   // send here the employee data to the parent component (list employee) to update the employee
@@ -612,20 +615,6 @@ export class EmployeeDetailComponent implements OnInit, OnChanges, OnDestroy {
   getInitials(): string {
     if (!this.employee) return '';
     return `${this.employee.firstName.charAt(0)}${this.employee.lastName.charAt(0)}`.toUpperCase();
-  }
-
-  getStatusVariant(): BadgeVariant {
-    if (!this.employee) return 'primary';
-    switch (this.employee.status?.toLowerCase()) {
-      case 'active':
-        return 'success';
-      case 'inactive':
-        return 'warning';
-      case 'terminated':
-        return 'danger';
-      default:
-        return 'primary';
-    }
   }
 
   /**

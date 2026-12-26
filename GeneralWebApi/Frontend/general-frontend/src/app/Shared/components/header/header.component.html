@@ -1,7 +1,20 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/shared/components/header/header.component.html -->
 <header class="app-header">
-  <!-- Brand Section -->
-  <app-header-brand [brandTitle]="brandTitle"></app-header-brand>
+  <!-- Mobile Menu Toggle -->
+  @if (showSidebarToggle) {
+    <button
+      class="mobile-menu-toggle"
+      (click)="onSidebarToggle()"
+      [attr.aria-label]="'header.menu' | translate"
+    >
+      <span class="material-icons">menu</span>
+    </button>
+  }
+
+  <!-- Start Section (breadcrumb) -->
+  <div class="header-start">
+    <ng-content></ng-content>
+  </div>
 
   <!-- Actions Section -->
   <div class="header-actions">
@@ -20,26 +33,12 @@
         (notificationItemClick)="onNotificationItemClick()"
       ></app-notification-dropdown>
 
-      <!-- Divider -->
-      <div class="header-divider"></div>
-
       <!-- User Profile (only show if authenticated) -->
       <app-user-profile
         [userName]="userProfile.name"
         [userRole]="userProfile.role"
         (profileClick)="onProfileClick()"
       ></app-user-profile>
-    }
-
-    <!-- Mobile Menu Toggle -->
-    @if (showSidebarToggle) {
-      <button
-        class="action-button mobile-menu-toggle"
-        (click)="onSidebarToggle()"
-        [attr.aria-label]="'common.actions' | translate"
-      >
-        <span class="action-icon material-icons">menu</span>
-      </button>
     }
   </div>
 </header>

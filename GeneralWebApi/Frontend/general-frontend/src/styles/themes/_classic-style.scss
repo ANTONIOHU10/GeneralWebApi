@@ -155,9 +155,10 @@
   --decoration: 1;
 
   // Layout
-  --header-height: 50px;
+  --header-height: 56px;
   --sidebar-width: 280px;
   --page-bg: var(--background-secondary);
+  --page-title-size: var(--font-size-2xl);
   --sidebar-bg: var(--background-primary);
 
   // Controls (buttons, inputs, selects)
@@ -183,6 +184,9 @@
   --table-header-spacing: 0.05em;
   --table-header-line: 2px;
   --table-stripe-bg: var(--bg-secondary);
+  --table-border: 1px solid var(--border-secondary);
+  --table-radius: var(--border-radius-xl);
+  --table-cell-padding: var(--spacing-3) var(--spacing-4);
 
   // Navigation
   --nav-item-padding: var(--spacing-3) var(--spacing-4);

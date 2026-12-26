@@ -70,6 +70,10 @@ export const employeeReducer = createReducer(
   on(EmployeeActions.createEmployeeSuccess, (state, { employee }) => ({
     ...state,
     employees: [...state.employees, employee],
+    pagination: {
+      ...state.pagination,
+      totalItems: state.pagination.totalItems + 1,
+    },
     operationInProgress: {
       loading: false,
       operation: null,
@@ -190,7 +194,8 @@ export const employeeReducer = createReducer(
     ...state,
     filters: {
       searchTerm: '',
-      department: '',
+      departmentId: null,
+      positionId: null,
       employmentStatus: '',
       sortBy: 'firstName',
       sortDescending: false, // false = ascending

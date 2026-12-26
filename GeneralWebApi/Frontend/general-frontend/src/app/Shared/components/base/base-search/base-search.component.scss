@@ -29,8 +29,9 @@
   display: flex;
   align-items: center;
   background: var(--bg-surface);
-  border: 1px solid var(--border-primary);
-  border-radius: var(--border-radius-base);
+  min-height: $control-height-base;
+  border: 1px solid $control-border;
+  border-radius: $border-radius-lg;
   transition: all $duration-200 $ease-in-out;
   overflow: hidden;
 
@@ -41,12 +42,12 @@
 
 .search-input {
   flex: 1;
-  padding: $spacing-3 $spacing-4;
-  padding-right: var(--spacing-20); // Space for icons
+  min-width: 0;
+  padding: $control-padding-y-sm $spacing-10; // Space for the icons
   border: none;
   background: transparent;
   color: var(--text-primary);
-  font-size: $font-size-base;
+  font-size: $font-size-sm;
   font-family: inherit;
   outline: none;
   transition: all $duration-200 $ease-in-out;
@@ -63,7 +64,6 @@
 .search-icon,
 .clear-icon {
   position: absolute;
-  right: $spacing-3;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -97,8 +97,12 @@
   }
 }
 
+.search-icon {
+  left: $spacing-2;
+}
+
 .clear-icon {
-  right: 40px; // Position left of search icon
+  right: $spacing-2;
 
   .material-icons {
     font-size: var(--font-size-base);

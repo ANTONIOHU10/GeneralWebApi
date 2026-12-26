@@ -10,7 +10,8 @@ export type BadgeVariant =
   | 'danger'
   | 'info';
 export type BadgeSize = 'small' | 'medium' | 'large';
-export type BadgeShape = 'pill' | 'square' | 'dot';
+// 'status' is plain text with a colored dot in front of it
+export type BadgeShape = 'pill' | 'square' | 'dot' | 'status';
 
 @Component({
   selector: 'app-base-badge',

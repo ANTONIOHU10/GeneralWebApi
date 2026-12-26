@@ -16,20 +16,21 @@
 .layout-page-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  padding: var(--spacing-6) var(--spacing-8) var(--spacing-4) var(--spacing-8);
-  border-bottom: 1px solid var(--border-primary);
-  background: var(--bg-surface);
+  align-items: center;
+  padding: 0;
+  border-bottom: none;
+  background: transparent;
   gap: var(--spacing-8);
-  margin: 0 0 $spacing-4 0;
+  margin: 0 0 $spacing-5 0;
 
   .header-content {
     flex: 1;
 
     h2 {
-      margin: 0 0 var(--spacing-2) 0;
+      margin: 0;
       color: var(--text-primary);
-      font-size: var(--font-size-2xl);
+      font-size: var(--page-title-size);
+      letter-spacing: -0.02em;
       display: flex;
       align-items: center;
       gap: var(--spacing-2);
@@ -38,10 +39,40 @@
         font-size: var(--font-size-2xl);
         color: var(--color-primary-500);
       }
+
+      .title-count {
+        font-size: $font-size-base;
+        font-weight: $font-weight-normal;
+        letter-spacing: 0;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-tertiary);
+      }
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: $spacing-1;
+      margin-bottom: $spacing-2;
+      padding: 0;
+      border: none;
+      background: none;
+      font: inherit;
+      font-size: $font-size-sm;
+      color: var(--text-tertiary);
+      cursor: pointer;
+
+      &:hover {
+        color: $primary-500;
+      }
+
+      .material-icons {
+        font-size: var(--font-size-lg);
+      }
     }
 
     p {
-      margin: 0;
+      margin: $spacing-1 0 0;
       color: var(--text-secondary);
       font-size: $font-size-base;
     }
@@ -68,7 +99,7 @@
 // Tab Navigation - use global layout class
 .layout-tab-navigation {
   display: flex;
-  background: var(--bg-surface);
+  background: transparent;
   border-bottom: 1px solid var(--border-primary);
   padding: 0 0rem;
   gap: var(--spacing-2);
@@ -98,7 +129,6 @@
     flex-direction: column;
     align-items: stretch;
     gap: var(--spacing-4);
-    padding: var(--spacing-4);
 
     .header-actions {
       justify-content: space-between;
@@ -118,7 +148,6 @@
   }
 
   .layout-tab-navigation {
-    padding: 0 var(--spacing-4);
     overflow-x: auto;
   }
 

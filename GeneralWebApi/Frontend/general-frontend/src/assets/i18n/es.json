@@ -205,6 +205,7 @@
     "changePasswordDescription": "Actualizar la contraseña de tu cuenta"
   },
   "header": {
+    "menu": "Abrir menú",
     "notifications": "Notificaciones",
     "viewAll": "Ver todas las notificaciones",
     "newNotifications": "{{count}} nuevas",
@@ -257,7 +258,7 @@
     "approvalDetail": "Detalles de Aprobación",
     "approvalId": "Aprobación #{{id}}",
     "hrManagement": "Gestión de RRHH",
-    "employeeList": "Lista de Empleados",
+    "employeeList": "Empleados",
     "departments": "Departamentos",
     "positions": "Posiciones",
     "onboarding": "Incorporación",
@@ -340,6 +341,10 @@
     "refresh": "Actualizar"
   },
   "pagination": {
+    "range": "{{start}}–{{end}} de {{total}}",
+    "perPage": "{{count}} por página",
+    "previous": "Anterior",
+    "next": "Siguiente",
     "page": "Página",
     "of": "de",
     "itemsPerPage": "Elementos por página",
@@ -448,9 +453,15 @@
     }
   },
   "employees": {
-    "title": "Gestión de Empleados",
-    "subtitle": "Gestionar y ver todos los empleados del sistema",
-    "searchPlaceholder": "Buscar empleados...",
+    "title": "Empleados",
+    "advancedSearch": "Búsqueda avanzada",
+    "moreActions": "Más acciones",
+    "filters": {
+      "searchPlaceholder": "Buscar por nombre, correo o número",
+      "allDepartments": "Todos los departamentos",
+      "allPositions": "Todos los puestos",
+      "anyStatus": "Cualquier estado"
+    },
     "loading": "Cargando empleados...",
     "emptyTitle": "No se encontraron empleados",
     "emptyDescription": "No hay empleados para mostrar en este momento",
@@ -1626,6 +1637,8 @@
     }
   },
   "view": {
+    "table": "Tabla",
+    "cards": "Tarjetas",
     "switchToCard": "Cambiar a vista de tarjetas",
     "switchToTable": "Cambiar a vista de tabla",
     "cardView": "Vista de Tarjetas",

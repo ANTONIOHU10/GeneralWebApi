@@ -117,6 +117,48 @@
       height: 12px;
     }
   }
+
+  &.status {
+    gap: $spacing-2;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-primary);
+    font-size: $font-size-sm;
+    font-weight: $font-weight-normal;
+
+    &::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: $border-radius-full;
+      background: $primary-500;
+    }
+
+    &.success::before {
+      background: $success-500;
+    }
+
+    &.warning::before {
+      background: $warning-500;
+    }
+
+    &.danger::before {
+      background: $error-500;
+    }
+
+    &.info::before {
+      background: $info-500;
+    }
+
+    // Hollow dot
+    &.secondary::before {
+      background: transparent;
+      box-shadow: inset 0 0 0 1.5px var(--text-tertiary);
+    }
+  }
 }
 
 .material-icons {

@@ -3,9 +3,21 @@
   <!-- Page Header -->
   <div class="layout-page-header">
     <div class="header-content">
+      <button
+        *ngIf="backLabel"
+        type="button"
+        class="back-link"
+        (click)="backClick.emit()"
+      >
+        <span class="material-icons">arrow_back</span>
+        {{ backLabel }}
+      </button>
       <h2 *ngIf="title">
         <span *ngIf="icon" class="material-icons">{{ icon }}</span>
         {{ title }}
+        <span *ngIf="count !== null" class="title-count">{{
+          count | number
+        }}</span>
       </h2>
       <p *ngIf="subtitle">{{ subtitle }}</p>
     </div>

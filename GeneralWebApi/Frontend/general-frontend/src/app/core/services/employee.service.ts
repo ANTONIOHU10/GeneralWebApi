@@ -97,7 +97,9 @@ export class EmployeeService extends BaseHttpService {
           ? 'Active'
           : backendEmployee.employmentStatus === 'Inactive'
             ? 'Inactive'
-            : 'Terminated',
+            : backendEmployee.employmentStatus === 'OnLeave'
+              ? 'OnLeave'
+              : 'Terminated',
       employmentType: backendEmployee.employmentType || undefined,
       isManager: backendEmployee.isManager || false,
       workingHoursPerWeek: backendEmployee.workingHoursPerWeek || null,
@@ -141,7 +143,8 @@ export class EmployeeService extends BaseHttpService {
     pageNumber?: number;
     pageSize?: number;
     searchTerm?: string;
-    department?: string;
+    departmentId?: number | null;
+    positionId?: number | null;
     employmentStatus?: string;
     sortBy?: string;
     sortDescending?: boolean;

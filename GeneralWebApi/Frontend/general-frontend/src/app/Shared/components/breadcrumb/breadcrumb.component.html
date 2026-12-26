@@ -10,30 +10,15 @@
           *ngIf="isClickable(item)"
           [routerLink]="item.route"
           class="breadcrumb-link"
-          [attr.aria-label]="'Navigate to ' + item.label"
+          >{{ item.label }}</a
         >
-          <span class="breadcrumb-icon material-icons" *ngIf="item.icon">{{
-            item.icon
-          }}</span>
-          <span class="breadcrumb-text">{{ item.label }}</span>
-        </a>
-        <span *ngIf="!isClickable(item)" class="breadcrumb-text">
-          <span class="breadcrumb-icon material-icons" *ngIf="item.icon">{{
-            item.icon
-          }}</span>
-          {{ item.label }}
-        </span>
-        <span class="breadcrumb-separator" aria-hidden="true">›</span>
+        <span *ngIf="!isClickable(item)">{{ item.label }}</span>
+        <span class="breadcrumb-separator" aria-hidden="true">/</span>
       </ng-container>
 
-      <ng-container *ngIf="last">
-        <span class="breadcrumb-current">
-          <span class="breadcrumb-icon material-icons" *ngIf="item.icon">{{
-            item.icon
-          }}</span>
-          <span class="breadcrumb-text">{{ item.label }}</span>
-        </span>
-      </ng-container>
+      <span *ngIf="last" class="breadcrumb-current" aria-current="page">{{
+        item.label
+      }}</span>
     </li>
   </ol>
 </nav>

@@ -321,9 +321,13 @@ export class MyComponent {
 }
 ```
 
+- `actionsMenu: true`：操作收进每行末尾的 `•••` 菜单，不再显示一排图标。
+- `#nameTemplate`：自定义 `templateKey: 'name'` 的列，例如把姓名和邮箱合成一列。
+- `sortColumn` / `sortDirection`：由父组件指定当前排序，适合后端排序。
+
 #### BasePaginationComponent
 
-分页组件，支持多种配置选项。
+分页组件，支持多种配置选项。`compact: true` 只显示范围、每页条数和上一页/下一页，适合数据量大的列表。
 
 ```typescript
 import {

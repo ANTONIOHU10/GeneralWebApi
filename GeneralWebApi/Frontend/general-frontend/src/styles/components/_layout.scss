@@ -5,52 +5,7 @@
 @use '../core/variable' as *;
 @use '../core/mixin' as *;
 
-// Private Layout Styles
-.app-private-layout {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  transition:
-    background-color $duration-300 $ease-in-out,
-    color $duration-300 $ease-in-out;
-
-  // NOTE: Removed &__header and all nested styles - unused, project uses app-header component with its own styles
-
-  // Main Content Area
-  &__main {
-    display: flex;
-    flex: 1;
-    min-height: 0;
-
-    @include mobile-only {
-      flex-direction: column;
-    }
-  }
-
-  // NOTE: Removed &__sidebar and all nested styles - unused, project uses app-sidebar component with its own styles
-
-  // Content Section
-  &__content {
-    flex: 1;
-    min-width: 0;
-    padding: $spacing-6;
-    overflow-y: auto;
-    background-color: var(--bg-primary);
-
-    @include mobile-only {
-      padding: $spacing-4;
-    }
-
-    // Removed unused styles:
-    // - .content-header, .page-title, .page-description (unused, project uses base-private-page-container component)
-    // - .content-body (unused, project uses base-private-page-container component)
-    // - .page-actions (unused, and .btn class reference removed - global .btn class no longer exists)
-  }
-
-  // NOTE: Removed &__footer and all nested styles - unused, project uses app-footer component with its own styles
-}
+// The private layout is styled in layout/privatePage/private-layout.component.scss
 
 // Public Layout Styles
 .app-public-layout {
@@ -106,15 +61,6 @@
   }
 }
 
-// Responsive Adjustments
-@include mobile-only {
-  .app-private-layout {
-    &__content {
-      padding: $spacing-4;
-    }
-  }
-}
-
 @include tablet-up {
   .mobile-sidebar-overlay {
     display: none;
@@ -123,12 +69,6 @@
 
 // Print Styles
 @media print {
-  .app-private-layout {
-    &__content {
-      padding: 0;
-    }
-  }
-
   .app-public-layout {
     &__content {
       .public-main {

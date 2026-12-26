@@ -74,6 +74,8 @@ export class BaseSelectComponent
   @Output() selectionChange = new EventEmitter<SelectOption | SelectOption[]>();
   @Output() dropdownOpen = new EventEmitter<void>();
   @Output() dropdownClose = new EventEmitter<void>();
+  /** Search text, for options that are loaded page by page from the server */
+  @Output() searchChange = new EventEmitter<string>();
 
   isOpen = false;
   selectedOption: SelectOption | null = null; // For single select
@@ -162,6 +164,8 @@ export class BaseSelectComponent
 
     this.isOpen = !this.isOpen;
     if (this.isOpen) {
+      this.searchQuery = '';
+      this.updateFilteredOptions();
       this.dropdownOpen.emit();
     } else {
       this.dropdownClose.emit();
@@ -216,6 +220,7 @@ export class BaseSelectComponent
 
   onSearchChange(): void {
     this.updateFilteredOptions();
+    this.searchChange.emit(this.searchQuery);
   }
 
   private updateFilteredOptions(): void {

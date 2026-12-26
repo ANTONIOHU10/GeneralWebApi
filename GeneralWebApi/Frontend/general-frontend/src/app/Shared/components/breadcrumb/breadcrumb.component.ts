@@ -177,7 +177,7 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const url = this.router.url;
+    const url = this.router.url.split('?')[0];
     const routeMap = this.getRouteMap();
 
     // Check if URL matches approval detail route pattern

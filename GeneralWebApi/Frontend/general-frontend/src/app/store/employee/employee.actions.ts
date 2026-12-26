@@ -9,7 +9,8 @@ export const loadEmployees = createAction(
     pageNumber?: number;
     pageSize?: number;
     searchTerm?: string;
-    department?: string;
+    departmentId?: number | null;
+    positionId?: number | null;
     employmentStatus?: string;
     sortBy?: string;
     sortDescending?: boolean;
@@ -111,7 +112,8 @@ export const setFilters = createAction(
   '[Employee] Set Filters',
   props<{
     searchTerm?: string;
-    department?: string;
+    departmentId?: number | null;
+    positionId?: number | null;
     employmentStatus?: string;
     sortBy?: string;
     sortDescending?: boolean;

@@ -1,7 +1,9 @@
 // src/app/features/employees/employee-list/employee-list.component.ts
 import { Component, signal, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Subject, from, Observable, combineLatest } from 'rxjs';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { Subject, from, of, Observable } from 'rxjs';
 import {
   takeUntil,
   filter,
@@ -11,6 +13,8 @@ import {
   delay,
   map,
   distinctUntilChanged,
+  debounceTime,
+  catchError,
 } from 'rxjs/operators';
 import { AddEmployeeComponent } from '../add-employee/add-employee.component';
 import { EmployeeCardComponent } from '../employee-card/employee-card.component';
@@ -28,14 +32,21 @@ import {
   BaseBadgeComponent,
   BaseButtonComponent,
   BaseModalComponent,
-  TabItem,
+  BaseSelectComponent,
+  BaseDropdownComponent,
+  BasePaginationComponent,
+  DropdownItem,
+  PaginationConfig,
+  SelectOption,
   TableColumn,
   TableAction,
   TableConfig,
-  BadgeVariant,
+  SearchConfig,
 } from '../../../Shared/components/base';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { TranslationService } from '@core/services/translation.service';
+import { DepartmentService } from '@core/services/department.service';
+import { PositionService } from '@core/services/position.service';
 import { EmployeeFacade } from '@store/employee/employee.facade';
 import { Employee } from 'app/contracts/employees/employee.model';
 import {
@@ -44,12 +55,14 @@ import {
   LoadingService,
   OperationNotificationService,
 } from '../../../Shared/services';
+import { getStatusLabelKey, getStatusVariant } from '../employee-status';
 
 @Component({
   selector: 'app-employee-list',
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     AddEmployeeComponent,
     EmployeeCardComponent,
     EmployeeReportsComponent,
@@ -65,6 +78,9 @@ import {
     BaseAvatarComponent,
     BaseBadgeComponent,
     BaseButtonComponent,
+    BaseSelectComponent,
+    BaseDropdownComponent,
+    BasePaginationComponent,
     TranslatePipe,
   ],
   templateUrl: './employee-list.component.html',
@@ -77,14 +93,17 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   private loadingService = inject(LoadingService);
   private operationNotification = inject(OperationNotificationService);
   private translationService = inject(TranslationService);
+  private departmentService = inject(DepartmentService);
+  private positionService = inject(PositionService);
   private destroy$ = new Subject<void>();
 
   // Observable streams from NgRx store
-  employees$ = this.employeeFacade.filteredEmployees$;
+  employees$ = this.employeeFacade.employees$;
   loading$ = this.employeeFacade.loading$;
   error$ = this.employeeFacade.error$;
   pagination$ = this.employeeFacade.pagination$;
   filters$ = this.employeeFacade.filters$;
+  private filters = toSignal(this.filters$, { requireSync: true });
   operationInProgress$ = this.employeeFacade.operationInProgress$;
   // Local state
   activeTab = signal<'list' | 'add' | 'reports' | 'settings' | 'byDepartment'>(
@@ -94,18 +113,34 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   isDetailModalOpen = false;
   detailMode: 'edit' | 'view' = 'view'; // Default to view mode
 
-  // pagination state
-  totalPages$: Observable<number> = this.employeeFacade.pagination$.pipe(
-    map(pagination => pagination.totalPages)
+  totalItems$: Observable<number> = this.pagination$.pipe(
+    map(pagination => pagination.totalItems)
   );
-  currentPage$: Observable<number> = this.employeeFacade.pagination$.pipe(
+  currentPage$: Observable<number> = this.pagination$.pipe(
     map(pagination => pagination.currentPage)
   );
-  pageSize$: Observable<number> = this.employeeFacade.pagination$.pipe(
-    map(pagination => pagination.pageSize)
-  );
 
-  // if currentPage is changed, we need to update the employeesArray$ observable
+  // Filter options. Departments and positions are searched on the server,
+  // which returns at most 100 of them at a time.
+  departmentOptions = signal<SelectOption[]>([]);
+  positionOptions = signal<SelectOption[]>([]);
+  statusOptions: SelectOption[] = [];
+
+  readonly getStatusVariant = getStatusVariant;
+  readonly getStatusLabelKey = getStatusLabelKey;
+  departmentSearch$ = new Subject<string>();
+  positionSearch$ = new Subject<string>();
+
+  // Current sort, as shown in the table header
+  sortColumn = signal('fullName');
+  sortDirection = signal<'asc' | 'desc'>('asc');
+
+  searchConfig: SearchConfig = {};
+  paginationConfig: PaginationConfig = {
+    compact: true,
+    pageSizeOptions: [10, 20, 50],
+  };
+
   // View mode: 'table' or 'card'
   viewMode = signal<'table' | 'card'>('table');
 
@@ -118,9 +153,9 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   tableActions: TableAction[] = [];
   tableConfig: TableConfig = {
     showHeader: true,
-    showFooter: true,
-    showPagination: true,
-    showSearch: false, // We use the header search instead
+    showFooter: false, // The page has its own pagination, shared with the cards
+    showPagination: false,
+    showSearch: false, // The filter bar has the search
     showActions: true,
     striped: true,
     hoverable: true,
@@ -129,33 +164,21 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     loading: false,
     emptyMessage: 'No employees found',
     serverSidePagination: true,
+    actionsMenu: true,
   };
 
-  // Convert employees$ to array for table with fullName field
-  // if currentPage is changed, we need to update the employeesArray$ observable
-  // we can do this by subscribing to the currentPage$ observable and updating the employeesArray$ observable when the page changes
-  // we can do this by subscribing to the currentPage$ observable and updating the employeesArray$ observable when the page changes
-  employeesArray$ = combineLatest([
-    this.employees$,
-    this.currentPage$, // 只用于触发刷新
-  ]).pipe(
-    map(([employees, page]) => {
-      console.log('🔄 employeesArray$', employees, page);
-
-      if (!employees) return [];
-
-      return employees.map(e => ({
-        ...e,
-        fullName: `${e.firstName} ${e.lastName}`,
-      }));
-    })
+  // Employees with the fullName field used by the table
+  employeesArray$ = this.employees$.pipe(
+    map(employees =>
+      employees.map(e => ({ ...e, fullName: `${e.firstName} ${e.lastName}` }))
+    )
   );
 
-  // Tab configuration - will be initialized in ngOnInit after translations are loaded
-  tabs: TabItem[] = [];
+  // Less used pages of this feature, behind the "more" button
+  moreItems: DropdownItem[] = [];
 
   ngOnInit() {
-    // Wait for translations to load before initializing tabs and table
+    // Wait for translations to load before initializing the texts
     this.translationService
       .getTranslationsLoaded$()
       .pipe(
@@ -164,56 +187,113 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$)
       )
       .subscribe(() => {
-        this.initializeTabs();
+        this.initializeTexts();
         this.initializeTable();
       });
 
-    this.currentPage$.pipe(take(1)).subscribe(page => {
-      this.loadEmployees(page);
-    });
+    this.setupOptions();
+    this.employeeFacade.clearFilters(); // Also loads the first page
     this.setupOperationListeners();
-    // this.getPaginationState();
   }
 
-  // private getPaginationState(): void {
-  //   this.pagination$.pipe(
-  //     take(1)
-  //   ).subscribe(pagination => {
-  //     this.currentPage$.(pagination.currentPage);
-  //     this.totalPages$.set(pagination.totalPages);
-  //   });
-  // }
   /**
-   * Initialize tabs with translations
+   * Initialize the menus and filters with translations
    */
-  private initializeTabs(): void {
-    this.tabs = [
+  private initializeTexts(): void {
+    const t = (key: string) => this.translationService.translate(key);
+
+    this.moreItems = [
       {
-        id: 'list',
-        label: this.translationService.translate('employees.tabs.list'),
-        icon: 'list',
+        label: t('employees.advancedSearch'),
+        icon: 'manage_search',
+        onClick: () => this.onTabChange('byDepartment'),
       },
       {
-        id: 'add',
-        label: this.translationService.translate('employees.tabs.add'),
-        icon: 'person_add',
-      },
-      {
-        id: 'byDepartment',
-        label: this.translationService.translate('employees.tabs.search'),
-        icon: 'search',
-      },
-      {
-        id: 'reports',
-        label: this.translationService.translate('employees.tabs.reports'),
-        icon: 'assessment',
-      },
-      {
-        id: 'settings',
-        label: this.translationService.translate('employees.tabs.settings'),
+        label: t('employees.tabs.settings'),
         icon: 'settings',
+        onClick: () => this.onTabChange('settings'),
       },
     ];
+
+    this.searchConfig = {
+      placeholder: t('employees.filters.searchPlaceholder'),
+      debounceTime: 300,
+      minLength: 1,
+      showClearButton: true,
+      showSearchButton: true,
+    };
+
+    this.statusOptions = [
+      { value: '', label: t('employees.filters.anyStatus') },
+      ...['Active', 'Inactive', 'OnLeave', 'Terminated'].map(value => ({
+        value,
+        label: t(this.getStatusLabelKey(value)),
+      })),
+    ];
+  }
+
+  /**
+   * Load the department and position options for the text typed in the filter
+   */
+  private setupOptions(): void {
+    const load = (
+      search$: Observable<string>,
+      find: (searchTerm: string) => Observable<SelectOption[]>,
+      allKey: string,
+      options: typeof this.departmentOptions,
+      selectedId: () => number | null
+    ) =>
+      search$
+        .pipe(
+          debounceTime(200),
+          switchMap(searchTerm =>
+            find(searchTerm).pipe(catchError(() => of([] as SelectOption[])))
+          ),
+          takeUntil(this.destroy$)
+        )
+        .subscribe(found => {
+          // Keep the selected option, so that its name can still be shown
+          const selected = options().filter(
+            ({ value }) =>
+              value !== null &&
+              value === selectedId() &&
+              !found.some(option => option.value === value)
+          );
+          options.set([
+            { value: null, label: this.translationService.translate(allKey) },
+            ...selected,
+            ...found,
+          ]);
+        });
+
+    load(
+      this.departmentSearch$,
+      searchTerm =>
+        this.departmentService
+          .getDepartments({ searchTerm, pageNumber: 1, pageSize: 100 })
+          .pipe(
+            map(({ data }) =>
+              (data ?? []).map(d => ({ value: Number(d.id), label: d.name }))
+            )
+          ),
+      'employees.filters.allDepartments',
+      this.departmentOptions,
+      () => this.filters().departmentId
+    );
+    load(
+      this.positionSearch$,
+      searchTerm =>
+        this.positionService
+          .getPositions({ searchTerm, pageNumber: 1, pageSize: 100 })
+          .pipe(
+            map(({ data }) =>
+              (data ?? []).map(p => ({ value: Number(p.id), label: p.title }))
+            )
+          ),
+      'employees.filters.allPositions',
+      this.positionOptions,
+      () => this.filters().positionId
+    );
   }
 
   // Removed ngAfterViewInit - templates are now accessed via ContentChild in base-table component
@@ -225,27 +305,17 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     // Configure table columns with templateKey for ContentChild lookup
     this.tableColumns = [
       {
-        key: 'avatar',
-        label: '',
-        width: '60px',
-        align: 'center',
-        type: 'custom',
-        templateKey: 'avatar', // Matches ContentChild reference name
-        sortable: false,
-      },
-      {
         key: 'fullName',
         label: this.translationService.translate('employees.columns.name'),
-        width: '250px', // Increased width to prevent text truncation
-        align: 'left',
-        type: 'text',
+        width: '34%',
+        type: 'custom',
+        templateKey: 'name', // Matches ContentChild reference name
         sortable: true, // Will be mapped to 'firstname' in onTableSortChange
       },
       {
         key: 'position',
         label: this.translationService.translate('employees.columns.position'),
-        width: '150px',
-        align: 'left',
+        width: '20%',
         type: 'text',
         sortable: true,
       },
@@ -254,33 +324,22 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         label: this.translationService.translate(
           'employees.columns.department'
         ),
-        width: '150px',
-        align: 'left',
+        width: '20%',
         type: 'text',
         sortable: true,
       },
       {
         key: 'status',
         label: this.translationService.translate('employees.columns.status'),
-        width: '120px',
-        align: 'center',
+        width: '12%',
         type: 'custom',
         templateKey: 'status', // Matches ContentChild reference name
         sortable: true, // Will be mapped to 'employmentsstatus' in onTableSortChange
       },
       {
-        key: 'email',
-        label: this.translationService.translate('employees.columns.email'),
-        width: '200px',
-        align: 'left',
-        type: 'text',
-        sortable: true,
-      },
-      {
         key: 'phone',
         label: this.translationService.translate('employees.columns.phone'),
-        width: '140px',
-        align: 'left',
+        width: '14%',
         type: 'text',
         sortable: false,
       },
@@ -344,18 +403,20 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Get status variant for badge
+   * Translation key of the page title
    */
-  getStatusVariant(status: string): BadgeVariant {
-    switch (status?.toLowerCase()) {
-      case 'active':
-        return 'success';
-      case 'inactive':
-        return 'warning';
-      case 'terminated':
-        return 'danger';
+  viewTitle(): string {
+    switch (this.activeTab()) {
+      case 'add':
+        return 'employees.tabs.add';
+      case 'byDepartment':
+        return 'employees.advancedSearch';
+      case 'reports':
+        return 'employees.tabs.reports';
+      case 'settings':
+        return 'employees.tabs.settings';
       default:
-        return 'primary';
+        return 'employees.title';
     }
   }
 
@@ -382,7 +443,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
 
   // set the pagination state to the current page
   loadEmployees(page: number) {
-    console.log('🔄 Loading employees...');
     this.employeeFacade.loadEmployees({ pageNumber: page });
   }
 
@@ -666,45 +726,20 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       status: 'employmentsstatus', // Map status to employmentsstatus (note: backend has typo)
       position: 'position',
       department: 'department',
-      email: 'email',
     };
 
+    this.sortColumn.set(event.column);
+    this.sortDirection.set(event.direction);
     const backendSortField = sortFieldMap[event.column] || event.column;
     this.onSortChange(backendSortField, event.direction);
   }
 
-  /**
-   * Handle table page change
-   */
-  // why does this method call loadEmployees() and where?
-
-  onTablePageChange(page: number): void {
-    this.onPageChange(page);
+  onDepartmentFilterChange(departmentId: number | null) {
+    this.employeeFacade.setFilters({ departmentId });
   }
 
-  /**
-   * Toggle between table and card view
-   */
-  toggleViewMode(): void {
-    this.viewMode.set(this.viewMode() === 'table' ? 'card' : 'table');
-  }
-
-  /**
-   * Get view mode icon
-   */
-  getViewModeIcon(): string {
-    return this.viewMode() === 'table' ? 'view_module' : 'table_view';
-  }
-
-  /**
-   * Get view mode label
-   */
-  getViewModeLabel(): string {
-    return this.viewMode() === 'table' ? 'Card View' : 'Table View';
-  }
-
-  onDepartmentFilterChange(department: string) {
-    this.employeeFacade.setFilters({ department });
+  onPositionFilterChange(positionId: number | null) {
+    this.employeeFacade.setFilters({ positionId });
   }
 
   onStatusFilterChange(status: string) {

@@ -1,47 +1,90 @@
 <!-- src/app/features/employees/employee-list/employee-list.component.html -->
 <app-base-private-page-container
-  [title]="'employees.title' | translate"
-  [subtitle]="'employees.subtitle' | translate"
-  icon="people"
-  [showTabs]="true"
-  [showSearch]="activeTab() === 'list'"
-  [tabs]="tabs"
-  [activeTabId]="activeTab()"
-  (tabChange)="onTabChange($event)"
+  [title]="viewTitle() | translate"
+  [count]="activeTab() === 'list' ? (totalItems$ | async) : null"
+  [backLabel]="activeTab() === 'list' ? '' : ('employees.title' | translate)"
+  (backClick)="onTabChange('list')"
 >
-  <!-- Search and View Toggle in header - only shown when list tab is active -->
-  <div *ngIf="activeTab() === 'list'" slot="search" class="header-actions">
-    <app-base-search
-      [config]="{
-        placeholder: ('employees.searchPlaceholder' | translate),
-        debounceTime: 300,
-        minLength: 1,
-        showClearButton: true,
-        showSearchButton: true,
-      }"
-      (searchChange)="onSearchChange($event)"
-      inputId="employee-search"
-      class="search-input"
-    ></app-base-search>
-
-    <!-- View Toggle Button -->
+  <div *ngIf="activeTab() === 'list'" slot="actions" class="page-actions">
+    <app-base-dropdown
+      [items]="moreItems"
+      [ariaLabel]="'employees.moreActions' | translate"
+      triggerIcon="more_horiz"
+      placement="bottom-end"
+    ></app-base-dropdown>
     <app-base-button
-      [icon]="getViewModeIcon()"
-      [text]="getViewModeLabel()"
+      [text]="'employees.tabs.reports' | translate"
       variant="outline"
-      size="small"
-      (buttonClick)="toggleViewMode()"
-      [title]="
-        viewMode() === 'table'
-          ? ('view.switchToCard' | translate)
-          : ('view.switchToTable' | translate)
-      "
-      customClass="view-toggle-btn"
+      (buttonClick)="onTabChange('reports')"
+    ></app-base-button>
+    <app-base-button
+      [text]="'employees.tabs.add' | translate"
+      icon="add"
+      (buttonClick)="onAddEmployee()"
     ></app-base-button>
   </div>
 
-  <!-- Employee List Tab Content -->
-  <div *ngIf="activeTab() === 'list'">
+  <!-- Employee List View -->
+  <div *ngIf="activeTab() === 'list'" class="list-view">
+    <div class="filter-bar" *ngIf="filters$ | async as filters">
+      <app-base-search
+        [config]="searchConfig"
+        [value]="filters.searchTerm"
+        (searchChange)="onSearchChange($event)"
+        inputId="employee-search"
+        class="filter-search"
+      ></app-base-search>
+      <app-base-select
+        class="filter-select"
+        selectId="employee-department"
+        [searchable]="true"
+        [options]="departmentOptions()"
+        [placeholder]="'employees.filters.allDepartments' | translate"
+        [ngModel]="filters.departmentId"
+        (ngModelChange)="onDepartmentFilterChange($event)"
+        (dropdownOpen)="departmentSearch$.next('')"
+        (searchChange)="departmentSearch$.next($event)"
+      ></app-base-select>
+      <app-base-select
+        class="filter-select"
+        selectId="employee-position"
+        [searchable]="true"
+        [options]="positionOptions()"
+        [placeholder]="'employees.filters.allPositions' | translate"
+        [ngModel]="filters.positionId"
+        (ngModelChange)="onPositionFilterChange($event)"
+        (dropdownOpen)="positionSearch$.next('')"
+        (searchChange)="positionSearch$.next($event)"
+      ></app-base-select>
+      <app-base-select
+        class="filter-select"
+        selectId="employee-status"
+        [options]="statusOptions"
+        [placeholder]="'employees.filters.anyStatus' | translate"
+        [ngModel]="filters.employmentStatus"
+        (ngModelChange)="onStatusFilterChange($event)"
+      ></app-base-select>
+
+      <div class="view-switch" role="group">
+        <button
+          type="button"
+          [class.active]="viewMode() === 'table'"
+          [attr.aria-pressed]="viewMode() === 'table'"
+          (click)="viewMode.set('table')"
+        >
+          {{ 'view.table' | translate }}
+        </button>
+        <button
+          type="button"
+          [class.active]="viewMode() === 'card'"
+          [attr.aria-pressed]="viewMode() === 'card'"
+          (click)="viewMode.set('card')"
+        >
+          {{ 'view.cards' | translate }}
+        </button>
+      </div>
+    </div>
+
     <app-base-async-state
       [loading$]="loading$"
       [error$]="error$"
@@ -60,32 +103,35 @@
         [columns]="tableColumns"
         [actions]="tableActions"
         [config]="tableConfig"
-        [pageSize]="(pageSize$ | async) || 20"
-        [currentPage]="(currentPage$ | async) || 1"
-        [totalPages]="(totalPages$ | async) || 1"
+        [sortColumn]="sortColumn()"
+        [sortDirection]="sortDirection()"
         (rowClick)="onTableRowClick($event)"
         (sortChange)="onTableSortChange($event)"
-        (pageChange)="onTablePageChange($event)"
-        (pageSizeChange)="onPageSizeChange($event)"
         class="employee-table"
       >
-        <!-- Avatar Template -->
-        <ng-template #avatarTemplate let-employee="$implicit">
-          <app-base-avatar
-            [src]="employee.avatar || ''"
-            [fallbackText]="getInitials(employee)"
-            [alt]="getFullName(employee)"
-            size="small"
-            shape="circle"
-          ></app-base-avatar>
+        <!-- Name Template: avatar, name and email -->
+        <ng-template #nameTemplate let-employee="$implicit">
+          <div class="employee-cell">
+            <app-base-avatar
+              [src]="employee.avatar || ''"
+              [fallbackText]="getInitials(employee)"
+              [alt]="getFullName(employee)"
+              size="small"
+              shape="circle"
+            ></app-base-avatar>
+            <div class="employee-text">
+              <div class="employee-name">{{ employee.fullName }}</div>
+              <div class="employee-email">{{ employee.email }}</div>
+            </div>
+          </div>
         </ng-template>
 
         <!-- Status Template -->
         <ng-template #statusTemplate let-employee="$implicit">
           <app-base-badge
-            [text]="employee.status | titlecase"
+            [text]="getStatusLabelKey(employee.status) | translate"
             [variant]="getStatusVariant(employee.status)"
-            size="small"
+            shape="status"
           ></app-base-badge>
         </ng-template>
       </app-base-table>
@@ -103,26 +149,41 @@
         </app-employee-card>
       </div>
     </app-base-async-state>
+
+    <!-- Pagination of both views -->
+    <ng-container *ngIf="pagination$ | async as pagination">
+      <app-base-pagination
+        *ngIf="pagination.totalItems > 0"
+        [currentPage]="pagination.currentPage"
+        [totalPages]="pagination.totalPages"
+        [totalItems]="pagination.totalItems"
+        [pageSize]="pagination.pageSize"
+        [config]="paginationConfig"
+        [showQuickJump]="false"
+        (pageChange)="onPageChange($event)"
+        (pageSizeChange)="onPageSizeChange($event)"
+      ></app-base-pagination>
+    </ng-container>
   </div>
 
-  <!-- Add Employee Tab Content -->
+  <!-- Add Employee View -->
   <div *ngIf="activeTab() === 'add'">
     <app-add-employee
       (employeeCreated)="onEmployeeCreated()"
     ></app-add-employee>
   </div>
 
-  <!-- Search Employee Tab Content -->
+  <!-- Search Employee View -->
   <div *ngIf="activeTab() === 'byDepartment'">
     <app-search-employee></app-search-employee>
   </div>
 
-  <!-- Reports Tab Content -->
+  <!-- Reports View -->
   <div *ngIf="activeTab() === 'reports'">
     <app-employee-reports></app-employee-reports>
   </div>
 
-  <!-- Settings Tab Content -->
+  <!-- Settings View -->
   <div *ngIf="activeTab() === 'settings'">
     <app-employee-settings></app-employee-settings>
   </div>

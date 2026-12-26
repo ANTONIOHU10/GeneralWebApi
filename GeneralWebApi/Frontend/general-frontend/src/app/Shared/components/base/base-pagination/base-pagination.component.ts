@@ -20,6 +20,7 @@ export interface PaginationConfig {
   showPageSize?: boolean;
   pageSizeOptions?: number[];
   size?: 'small' | 'medium' | 'large';
+  compact?: boolean; // Range, page size and previous / next in one plain line
 }
 
 @Component({
@@ -57,6 +58,7 @@ export class BasePaginationComponent implements OnChanges {
     const classes = [
       'base-pagination',
       this.config.size !== 'medium' ? this.config.size : '',
+      this.config.compact ? 'compact' : '',
       this.customClass,
     ].filter(Boolean);
 

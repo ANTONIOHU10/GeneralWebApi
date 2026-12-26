@@ -7,8 +7,9 @@ import {
   BaseAvatarComponent,
   BaseBadgeComponent,
   BaseButtonComponent,
-  BadgeVariant,
 } from '../../../Shared/components/base';
+import { TranslatePipe } from '@core/pipes/translate.pipe';
+import { getStatusLabelKey, getStatusVariant } from '../employee-status';
 
 /**
  * EmployeeCardComponent - Display component for employee information
@@ -29,6 +30,7 @@ import {
     BaseAvatarComponent,
     BaseBadgeComponent,
     BaseButtonComponent,
+    TranslatePipe,
   ],
   templateUrl: './employee-card.component.html',
   styleUrls: ['./employee-card.component.scss'],
@@ -36,6 +38,9 @@ import {
 export class EmployeeCardComponent {
   @Input() employee!: Employee;
   @Input() showActions = true;
+
+  readonly getStatusVariant = getStatusVariant;
+  readonly getStatusLabelKey = getStatusLabelKey;
 
   @Output() edit = new EventEmitter<Employee>();
   @Output() delete = new EventEmitter<Employee>();
@@ -65,23 +70,11 @@ export class EmployeeCardComponent {
     return `status-${this.employee.status}`;
   }
 
-  getStatusVariant(): BadgeVariant {
-    switch (this.employee.status?.toLowerCase()) {
-      case 'active':
-        return 'success';
-      case 'inactive':
-        return 'warning';
-      case 'terminated':
-        return 'danger';
-      default:
-        return 'primary';
-    }
-  }
-
   getStatusBorderStyle(): string {
     const statusColors: Record<string, string> = {
       active: 'var(--color-success-500)',
-      inactive: 'var(--color-warning-500)',
+      inactive: 'var(--text-tertiary)',
+      onleave: 'var(--color-warning-500)',
       terminated: 'var(--color-error-500)',
     };
 

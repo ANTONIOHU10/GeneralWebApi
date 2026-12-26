@@ -15,7 +15,6 @@ import { NotificationCenterService } from '@core/services/notification-center.se
 import { TokenService } from '@core/services/token.service';
 import { catchError, of, interval, Subject } from 'rxjs';
 import { takeUntil, startWith, switchMap, filter } from 'rxjs/operators';
-import { HeaderBrandComponent } from './components/header-brand/header-brand.component';
 import { NotificationDropdownComponent } from './components/notification-dropdown/notification-dropdown.component';
 import { QuickActionsComponent } from './components/quick-actions/quick-actions.component';
 import { UserProfileComponent } from './components/user-profile/user-profile.component';
@@ -28,7 +27,6 @@ import { TranslatePipe } from '@core/pipes/translate.pipe';
   styleUrls: ['./header.component.scss'],
   imports: [
     CommonModule,
-    HeaderBrandComponent,
     NotificationDropdownComponent,
     QuickActionsComponent,
     UserProfileComponent,
@@ -38,7 +36,6 @@ import { TranslatePipe } from '@core/pipes/translate.pipe';
 export class HeaderComponent implements OnInit, OnDestroy {
   @Input() isDarkMode = false;
   @Input() showSidebarToggle = false;
-  @Input() brandTitle = 'GeneralWebApi';
   @Input() showLoginButton = false;
 
   @Output() themeToggle = new EventEmitter<void>();

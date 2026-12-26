@@ -59,7 +59,7 @@ export interface Employee {
   managerName?: string | null;
   hireDate?: string;
   terminationDate?: string | null;
-  status: 'Active' | 'Inactive' | 'Terminated';
+  status: 'Active' | 'Inactive' | 'Terminated' | 'OnLeave';
   employmentType?: string;
   isManager?: boolean;
   workingHoursPerWeek?: number | null;

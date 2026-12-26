@@ -2,127 +2,53 @@
 @use '../../../../styles/core/variable' as *;
 @use '../../../../styles/core/mixin' as *;
 
-// Modern Breadcrumb Component Styles
-.breadcrumb-nav {
-  padding: $spacing-1 0;
-  margin-bottom: $spacing-3;
-  background: transparent;
-  border-bottom: none;
+.breadcrumb-list {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: $font-size-sm;
+  white-space: nowrap;
+}
 
-  .breadcrumb-list {
-    display: flex;
-    align-items: center;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    gap: $spacing-1;
-    flex-wrap: wrap;
+.breadcrumb-item {
+  min-width: 0;
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: $line-height-normal;
 
-    .breadcrumb-item {
-      display: flex;
-      align-items: center;
-      font-size: $font-size-sm;
+  // Only the current page may be shortened
+  &:not(:last-child) {
+    flex-shrink: 0;
+  }
 
-      .breadcrumb-link {
-        display: flex;
-        align-items: center;
-        gap: $spacing-2;
-        padding: $spacing-2 $spacing-3;
-        border-radius: $border-radius-lg;
-        color: var(--text-secondary);
-        text-decoration: none;
-        transition: all $duration-200 $ease-out;
-        font-weight: $font-weight-medium;
-
-        &:hover {
-          background: var(--background-tertiary);
-          color: $primary-500;
-        }
-
-        .breadcrumb-icon {
-          font-size: var(--font-size-lg);
-          opacity: 0.8;
-        }
-
-        .breadcrumb-text {
-          font-weight: $font-weight-medium;
-        }
-      }
-
-      .breadcrumb-text {
-        display: flex;
-        align-items: center;
-        gap: $spacing-2;
-        padding: $spacing-2 $spacing-3;
-        color: var(--text-tertiary);
-        font-weight: $font-weight-medium;
-
-        .breadcrumb-icon {
-          font-size: var(--font-size-lg);
-          opacity: 0.7;
-        }
-      }
-
-      .breadcrumb-current {
-        display: flex;
-        align-items: center;
-        gap: $spacing-2;
-        padding: $spacing-2 $spacing-3;
-        color: $primary-600;
-        font-weight: $font-weight-semibold;
-        background: linear-gradient(
-          135deg,
-          with-alpha($primary-500, 0.1) 0%,
-          with-alpha($primary-500, 0.05) 100%
-        );
-        border-radius: $border-radius-lg;
-
-        .breadcrumb-icon {
-          font-size: var(--font-size-lg);
-          color: $primary-500;
-        }
-
-        .breadcrumb-text {
-          color: $primary-600;
-        }
-      }
-
-      .breadcrumb-separator {
-        color: var(--text-tertiary);
-        font-size: var(--font-size-lg);
-        margin: 0 $spacing-1;
-        user-select: none;
-        opacity: 0.5;
-      }
-    }
+  &:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
-// Mobile responsive
+.breadcrumb-link {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    color: $primary-500;
+  }
+}
+
+.breadcrumb-separator {
+  margin: 0 $spacing-2;
+}
+
+.breadcrumb-current {
+  color: var(--text-primary);
+}
+
+// Mobile: only the current page
 @include mobile-only {
-  .breadcrumb-nav {
-    padding: $spacing-1 0;
-
-    .breadcrumb-list {
-      .breadcrumb-item {
-        font-size: $font-size-xs;
-
-        .breadcrumb-link,
-        .breadcrumb-text,
-        .breadcrumb-current {
-          padding: $spacing-1 $spacing-2;
-          gap: $spacing-1;
-        }
-
-        .breadcrumb-separator {
-          margin: 0 2px;
-          font-size: var(--font-size-base);
-        }
-
-        .breadcrumb-icon {
-          font-size: 1rem !important;
-        }
-      }
-    }
+  .breadcrumb-item:not(:last-child) {
+    display: none;
   }
 }

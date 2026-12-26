@@ -195,6 +195,45 @@
   }
 }
 
+/* Compact: one plain line below the content */
+.base-pagination.compact {
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: $font-size-sm;
+  color: var(--text-tertiary);
+
+  .pagination-range {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pagination-controls {
+    gap: $spacing-2;
+  }
+
+  .page-size-select,
+  .page-btn {
+    height: auto;
+    min-height: 36px;
+    padding: 0 $spacing-3;
+    border: 1px solid $control-border;
+    border-radius: $border-radius-lg;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: $font-size-sm;
+  }
+
+  .page-btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    border-color: $control-border;
+    box-shadow: none;
+    transform: none;
+  }
+}
+
 /* Pagination sizes */
 .base-pagination.small {
   padding: $spacing-3;

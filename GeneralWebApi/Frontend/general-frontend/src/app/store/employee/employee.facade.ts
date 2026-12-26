@@ -15,9 +15,6 @@ export class EmployeeFacade {
 
   // 状态选择器
   employees$ = this.store.select(EmployeeSelectors.selectAllEmployees);
-  filteredEmployees$ = this.store.select(
-    EmployeeSelectors.selectFilteredEmployees
-  );
   selectedEmployee$ = this.store.select(
     EmployeeSelectors.selectSelectedEmployee
   );
@@ -35,7 +32,8 @@ export class EmployeeFacade {
     pageNumber?: number;
     pageSize?: number;
     searchTerm?: string;
-    department?: string;
+    departmentId?: number | null;
+    positionId?: number | null;
     employmentStatus?: string;
     sortBy?: string;
     sortDescending?: boolean;
@@ -69,7 +67,8 @@ export class EmployeeFacade {
 
   setFilters(filters: {
     searchTerm?: string;
-    department?: string;
+    departmentId?: number | null;
+    positionId?: number | null;
     employmentStatus?: string;
     sortBy?: string;
     sortDescending?: boolean;

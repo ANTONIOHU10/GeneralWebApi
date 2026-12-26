@@ -67,8 +67,8 @@
         <h2 class="employee-name">{{ getFullName() }}</h2>
         <div class="employee-badges">
           <app-base-badge
-            [text]="employee.status | titlecase"
-            [variant]="getStatusVariant()"
+            [text]="getStatusLabelKey(employee.status) | translate"
+            [variant]="getStatusVariant(employee.status)"
             size="small"
           ></app-base-badge>
           <span class="employee-id" *ngIf="employee.employeeNumber">

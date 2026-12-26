@@ -86,7 +86,9 @@
             </div>
             <div class="node-badges">
               <app-base-badge
-                [text]="hierarchy()!.employmentStatus"
+                [text]="
+                  getStatusLabelKey(hierarchy()!.employmentStatus) | translate
+                "
                 [variant]="getStatusVariant(hierarchy()!.employmentStatus)"
                 size="small"
               ></app-base-badge>
@@ -194,7 +196,7 @@
           </div>
           <div class="node-badges">
             <app-base-badge
-              [text]="node.employmentStatus"
+              [text]="getStatusLabelKey(node.employmentStatus) | translate"
               [variant]="getStatusVariant(node.employmentStatus)"
               size="small"
             ></app-base-badge>

@@ -14,6 +14,8 @@ export class BasePrivatePageContainerComponent {
   @Input() title = '';
   @Input() subtitle = '';
   @Input() icon = '';
+  @Input() count: number | null = null; // Total shown beside the title
+  @Input() backLabel = ''; // Shows a link above the title
   @Input() tabs: TabItem[] = [];
   @Input() activeTabId = '';
   @Input() showTabs = false;
@@ -24,6 +26,7 @@ export class BasePrivatePageContainerComponent {
 
   @Output() tabChange = new EventEmitter<string>();
   @Output() searchChange = new EventEmitter<string>();
+  @Output() backClick = new EventEmitter<void>();
 
   onTabChange(tabId: string): void {
     this.tabChange.emit(tabId);
