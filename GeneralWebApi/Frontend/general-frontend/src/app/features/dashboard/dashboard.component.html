@@ -114,8 +114,7 @@
               </ng-template>
               <ng-template #actionsTemplate let-contract="$implicit">
                 <a
-                  routerLink="/private/contracts"
-                  [queryParams]="{ contractId: contract.id }"
+                  [routerLink]="['/private/contracts', contract.id]"
                   (click)="$event.stopPropagation()"
                   >{{ 'table.actions.view' | translate }}</a
                 >

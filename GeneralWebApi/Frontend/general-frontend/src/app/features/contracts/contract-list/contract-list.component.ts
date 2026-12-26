@@ -10,12 +10,9 @@ import {
   take,
   catchError,
   distinctUntilChanged,
-  map,
-  switchMap,
 } from 'rxjs/operators';
 import { ContractCardComponent } from '../contract-card/contract-card.component';
-import { AddContractComponent } from '../add-contract/add-contract.component';
-import { ContractDetailComponent } from '../contract-detail/contract-detail.component';
+import { ContractFormComponent } from '../contract-form/contract-form.component';
 import { SubmitContractApprovalComponent } from '../submit-contract-approval/submit-contract-approval.component';
 import {
   BasePrivatePageContainerComponent,
@@ -59,8 +56,7 @@ import {
     CommonModule,
     FormsModule,
     ContractCardComponent,
-    AddContractComponent,
-    ContractDetailComponent,
+    ContractFormComponent,
     SubmitContractApprovalComponent,
     BasePrivatePageContainerComponent,
     BaseSearchComponent,
@@ -108,10 +104,9 @@ export class ContractListComponent implements OnInit, OnDestroy {
 
   // Local state
   activeTab = signal<'list' | 'add' | 'submit-approval'>('list');
-  addForEmployeeId: number | null = null;
-  selectedContractForDetail: Contract | null = null;
-  isDetailModalOpen = false;
-  detailMode: 'edit' | 'view' = 'view';
+  // From links to the add view and to the approval view
+  linkedEmployeeId: number | null = null;
+  linkedContractId: number | null = null;
 
   // Filters
   searchTerm = signal<string>('');
@@ -163,52 +158,21 @@ export class ContractListComponent implements OnInit, OnDestroy {
       });
 
     this.loadContracts();
-    this.openLinkedContract();
-
-    // Employees link to the add view
-    const params = this.route.snapshot.queryParamMap;
-    if (params.get('view') === 'add') {
-      this.addForEmployeeId = Number(params.get('employeeId')) || null;
-      this.setActiveTab('add');
-      this.router.navigate([], { relativeTo: this.route, replaceUrl: true });
-    }
+    this.openLinkedView();
   }
 
   /**
-   * Open the contract of a link such as ?contractId=16, used by notifications
+   * Employees link to the add view, and contracts to the approval view
    */
-  private openLinkedContract(): void {
-    this.route.queryParamMap
-      .pipe(
-        map(params => params.get('contractId')),
-        filter(id => !!id),
-        switchMap(id =>
-          this.contractService.getContractById(id!).pipe(
-            catchError(error => {
-              this.notificationService.error(
-                this.translationService.translate('contracts.openFailed', {
-                  id: id!,
-                }),
-                error.message,
-                { duration: 5000 }
-              );
-              this.removeContractLink();
-              return of(null);
-            })
-          )
-        ),
-        takeUntil(this.destroy$)
-      )
-      .subscribe(contract => {
-        if (contract) this.onViewContract(contract);
-      });
-  }
+  private openLinkedView(): void {
+    const params = this.route.snapshot.queryParamMap;
+    const view = params.get('view');
+    if (view !== 'add' && view !== 'submit') return;
 
-  // The same link must work again after the contract was closed
-  private removeContractLink(): void {
-    if (this.route.snapshot.queryParamMap.has('contractId')) {
-      this.router.navigate([], { relativeTo: this.route, replaceUrl: true });
-    }
+    this.linkedEmployeeId = Number(params.get('employeeId')) || null;
+    this.linkedContractId = Number(params.get('contractId')) || null;
+    this.setActiveTab(view === 'add' ? 'add' : 'submit-approval');
+    this.router.navigate([], { relativeTo: this.route, replaceUrl: true });
   }
 
   /**
@@ -461,13 +425,13 @@ export class ContractListComponent implements OnInit, OnDestroy {
   }
 
   onEditContract(contract: Contract) {
-    this.selectedContractForDetail = contract;
-    this.detailMode = 'edit';
-    this.isDetailModalOpen = true;
+    this.router.navigate(['/private/contracts', contract.id], {
+      state: { edit: true },
+    });
   }
 
   onDeleteContract(contract: Contract) {
-    const employeeName = contract.employeeName || 'Unknown';
+    const employeeName = contract.employeeName || `#${contract.id}`;
 
     const confirm$: Observable<boolean> = this.dialogService.confirm({
       title: this.translationService.translate('common.deleteConfirm.title'),
@@ -497,8 +461,8 @@ export class ContractListComponent implements OnInit, OnDestroy {
             catchError(error => {
               this.loading$.next(false);
               this.notificationService.error(
-                'Delete Failed',
-                error.message || 'Failed to delete contract',
+                this.translationService.translate('common.deleteFailed'),
+                error.message || employeeName,
                 { duration: 5000, persistent: false, autoClose: true }
               );
               return of(null);
@@ -509,8 +473,8 @@ export class ContractListComponent implements OnInit, OnDestroy {
               // Reload contracts after successful deletion
               this.loadContracts();
               this.notificationService.success(
-                'Contract Deleted',
-                `Contract for ${employeeName} has been deleted successfully`,
+                this.translationService.translate('common.deleted'),
+                employeeName,
                 { duration: 3000, autoClose: true }
               );
             },
@@ -519,44 +483,19 @@ export class ContractListComponent implements OnInit, OnDestroy {
   }
 
   onViewContract(contract: Contract) {
-    this.selectedContractForDetail = contract;
-    this.detailMode = 'view';
-    this.isDetailModalOpen = true;
+    this.openContract(contract.id);
   }
 
-  onCloseDetailModal() {
-    this.isDetailModalOpen = false;
-    this.selectedContractForDetail = null;
-    this.detailMode = 'view';
-    this.removeContractLink();
-  }
-
-  onContractUpdated(contract: Contract) {
-    // Update contract in local state
-    const currentContracts = this.contracts$.value;
-    const updatedContracts = currentContracts.map(c =>
-      c.id === contract.id ? contract : c
-    );
-    this.contracts$.next(updatedContracts);
-  }
-
-  onContractCreated() {
-    // Reload contracts
-    this.loadContracts();
-    // Switch to list tab
-    this.setActiveTab('list');
+  openContract(id: string | number) {
+    this.router.navigate(['/private/contracts', id]);
   }
 
   setActiveTab(tab: 'list' | 'add' | 'submit-approval'): void {
-    if (tab === 'list') this.addForEmployeeId = null;
+    if (tab === 'list') {
+      this.linkedEmployeeId = null;
+      this.linkedContractId = null;
+    }
     this.activeTab.set(tab);
-  }
-
-  onApprovalSubmitted(): void {
-    // Reload contracts to reflect status changes
-    this.loadContracts();
-    // Switch to list tab
-    this.setActiveTab('list');
   }
 
   clearError() {

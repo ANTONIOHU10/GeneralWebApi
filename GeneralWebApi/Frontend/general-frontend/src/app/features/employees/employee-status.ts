@@ -28,7 +28,14 @@ export function getStatusLabelKey(status?: string): string {
   return `employees.detail.options.employmentStatus.${key}`;
 }
 
-const EMPLOYMENT_TYPES = ['FullTime', 'PartTime', 'Contract', 'Intern'];
+export const EMPLOYMENT_STATUSES = [
+  'Active',
+  'Inactive',
+  'OnLeave',
+  'Terminated',
+];
+
+export const EMPLOYMENT_TYPES = ['FullTime', 'PartTime', 'Contract', 'Intern'];
 
 /**
  * Translation key of an employment type. Unknown values are shown as they are.

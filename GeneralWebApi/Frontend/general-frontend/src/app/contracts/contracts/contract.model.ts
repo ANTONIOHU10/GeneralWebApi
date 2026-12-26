@@ -3,6 +3,7 @@ export interface BackendContract {
   id: number;
   employeeId: number;
   employeeName?: string | null;
+  departmentName?: string | null; // Only sent for ending contracts
   contractType: string;
   startDate: string;
   endDate?: string | null;
@@ -19,6 +20,7 @@ export interface Contract {
   id: string;
   employeeId: number;
   employeeName?: string | null;
+  departmentName?: string | null; // Only sent for ending contracts
   contractType: string;
   startDate: string;
   endDate?: string | null;

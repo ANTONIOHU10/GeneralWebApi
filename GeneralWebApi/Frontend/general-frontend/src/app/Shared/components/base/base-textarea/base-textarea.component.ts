@@ -12,11 +12,12 @@ import {
   NG_VALUE_ACCESSOR,
   FormsModule,
 } from '@angular/forms';
+import { TranslatePipe } from '@core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-base-textarea',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './base-textarea.component.html',
   styleUrls: ['./base-textarea.component.scss'],
   providers: [
@@ -37,6 +38,8 @@ export class BaseTextareaComponent implements ControlValueAccessor {
   @Input() disabled = false;
   @Input() readonly = false;
   @Input() required = false;
+  /** Say after the label that the field can stay empty */
+  @Input() optional = false;
   @Input() showCounter = false;
   @Input() hint = '';
   @Input() error = '';

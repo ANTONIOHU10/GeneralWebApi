@@ -22,6 +22,16 @@ public class ContractApprovalRepository : BaseRepository<ContractApproval>, ICon
             .FirstOrDefaultAsync(a => a.ContractId == contractId && a.Status == "Pending", cancellationToken);
     }
 
+    public async Task<ContractApproval?> GetLatestByContractIdAsync(int contractId, CancellationToken cancellationToken = default)
+    {
+        return await GetActiveAndEnabledEntities()
+            .Include(a => a.ApprovalSteps)
+            .Where(a => a.ContractId == contractId)
+            .OrderByDescending(a => a.RequestedAt)
+            .ThenByDescending(a => a.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
     public async Task<ContractApproval?> GetByIdWithStepsAsync(int approvalId, CancellationToken cancellationToken = default)
     {
         return await GetActiveAndEnabledEntities()

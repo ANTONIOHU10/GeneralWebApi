@@ -5,179 +5,89 @@
 .radio-group {
   display: flex;
   flex-direction: column;
-  gap: $spacing-3;
+  gap: $spacing-2;
   width: 100%;
 }
 
 .radio-group-label {
   font-size: $font-size-sm;
-  font-weight: $font-weight-semibold;
+  font-weight: $font-weight-medium;
   color: var(--text-primary);
-  margin-bottom: $spacing-2;
 }
 
 .radio-options {
   display: flex;
   flex-direction: column;
   gap: $spacing-3;
+
+  &.horizontal {
+    flex-flow: row wrap;
+    gap: $spacing-3 $spacing-6;
+  }
 }
 
-.radio-wrapper {
-  display: inline-flex;
-  align-items: center;
-  gap: $spacing-2;
+.radio-option {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-3;
   cursor: pointer;
-  user-select: none;
-  position: relative;
+
+  input {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0.125rem 0 0;
+    accent-color: $primary-600;
+    cursor: inherit;
+  }
+
+  &.boxed {
+    padding: $spacing-4;
+    border: 1px solid $control-border;
+    border-radius: $border-radius-lg;
+    transition: border-color $duration-200 $ease-out;
+
+    &:hover {
+      border-color: $primary-500;
+    }
+
+    &.selected {
+      border-color: $primary-600;
+      background: with-alpha($primary-500, 0.06);
+    }
+  }
 
   &.disabled {
     cursor: not-allowed;
     opacity: 0.6;
   }
-
-  &.size-sm {
-    gap: $spacing-1;
-
-    .radio-dot {
-      width: 16px;
-      height: 16px;
-    }
-
-    .radio-label {
-      font-size: $font-size-sm;
-    }
-  }
-
-  &.size-md {
-    gap: $spacing-2;
-
-    .radio-dot {
-      width: 20px;
-      height: 20px;
-    }
-  }
-
-  &.size-lg {
-    gap: $spacing-3;
-
-    .radio-dot {
-      width: 24px;
-      height: 24px;
-    }
-
-    .radio-label {
-      font-size: $font-size-lg;
-    }
-  }
-
-  &.layout-vertical {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  &.layout-horizontal {
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-}
-
-.radio-input {
-  position: absolute;
-  opacity: 0;
-  cursor: pointer;
-  height: 0;
-  width: 0;
-
-  &:focus-visible + .radio-dot {
-    outline: 2px solid $primary-500;
-    outline-offset: 2px;
-  }
-
-  &:checked + .radio-dot {
-    border-color: $primary-500;
-    box-shadow: 0 0 0 4px with-alpha($primary-500, 0.2);
-
-    .radio-inner-dot {
-      transform: scale(1);
-    }
-  }
-}
-
-.radio-dot {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--border-primary);
-  border-radius: 50%;
-  background: var(--bg-surface);
-  transition: all $duration-200 $ease-out;
-  flex-shrink: 0;
-  box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow-color) 10%, transparent);
-
-  &:hover:not(.disabled) {
-    border-color: $primary-500;
-    background: with-alpha($primary-500, 0.08);
-    transform: scale(1.1);
-  }
-}
-
-.radio-inner-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: $primary-500;
-  transition: all $duration-200 $ease-out;
-  transform: scale(0);
 }
 
 .radio-label {
-  color: var(--text-primary);
+  display: block;
   font-weight: $font-weight-medium;
-  line-height: 1.4;
-  cursor: pointer;
-  transition: color $duration-200 $ease-out;
+  color: var(--text-primary);
 }
 
-.radio-wrapper.disabled .radio-label {
+.radio-description {
+  display: block;
   color: var(--text-tertiary);
-  cursor: not-allowed;
 }
 
 .radio-hint {
   font-size: $font-size-xs;
   color: var(--text-tertiary);
-  transition: color $duration-200 $ease-out;
 }
 
 .radio-error {
-  font-size: $font-size-xs;
-  color: $error-600;
   display: flex;
   align-items: center;
   gap: $spacing-1;
+  font-size: $font-size-xs;
   font-weight: $font-weight-medium;
-  transition: color $duration-200 $ease-out;
+  color: $error-600;
 
   .material-icons {
     font-size: var(--font-size-base);
-  }
-}
-
-// Responsive design
-@include mobile-only {
-  .radio-wrapper {
-    gap: $spacing-1;
-
-    .radio-dot {
-      width: 18px;
-      height: 18px;
-    }
-
-    .radio-label {
-      font-size: $font-size-sm;
-    }
   }
 }

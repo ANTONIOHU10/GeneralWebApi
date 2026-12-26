@@ -20,7 +20,6 @@ import {
   distinctUntilChanged,
   map,
 } from 'rxjs/operators';
-import { EmployeeEditComponent } from '../employee-edit/employee-edit.component';
 import {
   BaseCardComponent,
   BaseAsyncStateComponent,
@@ -39,6 +38,7 @@ import { NotificationService } from '../../../Shared/services/notification.servi
 import { DialogService } from '../../../Shared/services/dialog.service';
 import { TranslationService } from '@core/services/translation.service';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
+import { EMPLOYMENT_STATUSES, getStatusLabelKey } from '../employee-status';
 import { Employee } from 'app/contracts/employees/employee.model';
 import { Department } from 'app/contracts/departments/department.model';
 import { Position } from 'app/contracts/positions/position.model';
@@ -49,7 +49,6 @@ import { Position } from 'app/contracts/positions/position.model';
   imports: [
     CommonModule,
     FormsModule,
-    EmployeeEditComponent,
     BaseCardComponent,
     BaseAsyncStateComponent,
     BaseFormComponent,
@@ -112,8 +111,6 @@ export class SearchEmployeeComponent implements OnInit {
   loading$ = new BehaviorSubject<boolean>(false);
   employees$ = new BehaviorSubject<Employee[] | null>(null);
 
-  employeeToEdit: Employee | null = null;
-
   // Table configuration - will be initialized in ngOnInit
   tableColumns: TableColumn[] = [];
   tableActions: TableAction[] = [];
@@ -130,16 +127,10 @@ export class SearchEmployeeComponent implements OnInit {
     sections: [],
     layout: {
       columns: 3,
-      gap: '1rem',
-      sectionGap: '1.5rem',
-      labelPosition: 'top',
-      showSectionDividers: false,
     },
     fields: [],
     submitButtonText: '',
     cancelButtonText: '',
-    submitButtonVariant: 'primary',
-    cancelButtonVariant: 'secondary',
   };
 
   /**
@@ -242,10 +233,6 @@ export class SearchEmployeeComponent implements OnInit {
       sections: [], // No sections - card already has title
       layout: {
         columns: 3,
-        gap: '1rem',
-        sectionGap: '1.5rem',
-        labelPosition: 'top',
-        showSectionDividers: false,
       },
       fields: [
         {
@@ -351,24 +338,12 @@ export class SearchEmployeeComponent implements OnInit {
                 'employees.search.fields.allStatuses'
               ),
             },
-            {
-              value: 'Active',
+            ...EMPLOYMENT_STATUSES.map(value => ({
+              value,
               label: this.translationService.translate(
-                'employees.status.active'
+                getStatusLabelKey(value)
               ),
-            },
-            {
-              value: 'Inactive',
-              label: this.translationService.translate(
-                'employees.status.inactive'
-              ),
-            },
-            {
-              value: 'Terminated',
-              label: this.translationService.translate(
-                'employees.status.terminated'
-              ),
-            },
+            })),
           ] as SelectOption[],
         },
         {
@@ -400,8 +375,6 @@ export class SearchEmployeeComponent implements OnInit {
         'employees.search.loadEmployees'
       ),
       cancelButtonText: this.translationService.translate('common.clear'),
-      submitButtonVariant: 'primary',
-      cancelButtonVariant: 'secondary',
     };
   }
 
@@ -741,7 +714,9 @@ export class SearchEmployeeComponent implements OnInit {
   }
 
   onEditEmployee(employee: Employee): void {
-    this.employeeToEdit = employee;
+    this.router.navigate(['/private/employees', employee.id], {
+      state: { edit: true },
+    });
   }
 
   /**
@@ -801,13 +776,6 @@ export class SearchEmployeeComponent implements OnInit {
    */
   onRowClick(item: unknown): void {
     this.onViewEmployee(item as Employee);
-  }
-
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  onEmployeeUpdated(employee: Employee): void {
-    // Reload employees with current search filters
-    // employee parameter kept for interface compatibility
-    this.searchEmployeesWithBackend(this.searchFilters());
   }
 
   onRetryLoad = (): void => {

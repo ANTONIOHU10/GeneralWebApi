@@ -22,12 +22,11 @@ import {
   map,
   distinctUntilChanged,
 } from 'rxjs/operators';
-import { AddEmployeeComponent } from '../add-employee/add-employee.component';
+import { EmployeeFormComponent } from '../employee-form/employee-form.component';
 import { EmployeeCardComponent } from '../employee-card/employee-card.component';
 import { EmployeeReportsComponent } from '../employee-reports/employee-reports.component';
 import { EmployeeSettingsComponent } from '../employee-settings/employee-settings.component';
 import { SearchEmployeeComponent } from '../search-employee/search-employee.component';
-import { EmployeeEditComponent } from '../employee-edit/employee-edit.component';
 import { EmployeeHierarchyComponent } from '../employee-hierarchy/employee-hierarchy.component';
 import {
   BasePrivatePageContainerComponent,
@@ -63,7 +62,11 @@ import {
   OperationNotificationService,
 } from '../../../Shared/services';
 import { loadFilterOptions } from '../../../Shared/utils/filter-options';
-import { getStatusLabelKey, getStatusVariant } from '../employee-status';
+import {
+  EMPLOYMENT_STATUSES,
+  getStatusLabelKey,
+  getStatusVariant,
+} from '../employee-status';
 
 // Backend sort field of each table column
 const SORT_FIELDS: Record<string, string> = {
@@ -79,12 +82,11 @@ const SORT_FIELDS: Record<string, string> = {
   imports: [
     CommonModule,
     FormsModule,
-    AddEmployeeComponent,
+    EmployeeFormComponent,
     EmployeeCardComponent,
     EmployeeReportsComponent,
     EmployeeSettingsComponent,
     SearchEmployeeComponent,
-    EmployeeEditComponent,
     EmployeeHierarchyComponent,
     BaseModalComponent,
     BasePrivatePageContainerComponent,
@@ -133,7 +135,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   activeTab = signal<'list' | 'add' | 'reports' | 'settings' | 'byDepartment'>(
     'list'
   );
-  employeeToEdit: Employee | null = null;
 
   totalItems$: Observable<number> = this.pagination$.pipe(
     map(pagination => pagination.totalItems)
@@ -313,7 +314,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
 
     this.statusOptions = [
       { value: '', label: t('employees.filters.anyStatus') },
-      ...['Active', 'Inactive', 'OnLeave', 'Terminated'].map(value => ({
+      ...EMPLOYMENT_STATUSES.map(value => ({
         value,
         label: t(this.getStatusLabelKey(value)),
       })),
@@ -510,11 +511,12 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
 
   /**
    * Handle edit employee action
-   * Opens the edit modal
+   * Opens the page of the employee with the form
    */
   onEditEmployee(employee: Employee) {
-    this.employeeFacade.selectEmployee(employee);
-    this.employeeToEdit = employee;
+    this.router.navigate(['/private/employees', employee.id], {
+      state: { edit: true },
+    });
   }
 
   /**
@@ -562,18 +564,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
    */
   onViewEmployee(employee: Employee) {
     this.router.navigate(['/private/employees', employee.id]);
-  }
-
-  /**
-   * Handle employee updated event
-   * Reload employees to reflect changes
-   */
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  onEmployeeUpdated(employee: Employee) {
-    // Reload employees to get updated data
-    this.currentPage$.pipe(take(1)).subscribe(page => {
-      this.loadEmployees(page);
-    });
   }
 
   /**
@@ -687,12 +677,12 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Handle employee created event from AddEmployeeComponent
+   * Handle employee created event from the add form
    * Don't reload or switch tabs - let the store handle state updates automatically
    */
   onEmployeeCreated() {
-    // Don't reload - the store automatically adds the new employee to the list
-    // No need for extra GET request
+    this.onTabChange('list');
+    this.currentPage$.pipe(take(1)).subscribe(page => this.loadEmployees(page));
   }
 
   /**

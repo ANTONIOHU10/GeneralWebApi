@@ -7,6 +7,7 @@ namespace GeneralWebApi.Integration.Repository.DocumentsRepository.Approvals;
 public interface IContractApprovalRepository : IBaseRepository<ContractApproval>
 {
     Task<ContractApproval?> GetPendingByContractIdAsync(int contractId, CancellationToken cancellationToken = default);
+    Task<ContractApproval?> GetLatestByContractIdAsync(int contractId, CancellationToken cancellationToken = default);
     Task<ContractApproval?> GetByIdWithStepsAsync(int approvalId, CancellationToken cancellationToken = default);
     Task<List<ContractApprovalStep>> GetApprovalStepsAsync(int approvalId, CancellationToken cancellationToken = default);
     Task<List<ContractApproval>> GetByContractIdAsync(int contractId, CancellationToken cancellationToken = default);

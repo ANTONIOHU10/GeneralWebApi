@@ -121,7 +121,25 @@ export class ContractTemplateService extends BaseHttpService {
   createContractTemplate(
     request: CreateContractTemplateRequest
   ): Observable<ContractTemplate> {
-    const body = {
+    return this.post<BackendContractTemplateDto>(
+      this.endpoint,
+      this.toBody(request)
+    ).pipe(map(dto => this.mapFullToTemplate(dto)));
+  }
+
+  /** Change a contract template. New content is a new version of it. */
+  updateContractTemplate(
+    id: number,
+    request: CreateContractTemplateRequest
+  ): Observable<ContractTemplate> {
+    return this.put<BackendContractTemplateDto>(
+      `${this.endpoint}/${id}`,
+      this.toBody(request)
+    ).pipe(map(dto => this.mapFullToTemplate(dto)));
+  }
+
+  private toBody(request: CreateContractTemplateRequest) {
+    return {
       name: request.name,
       description: request.description ?? '',
       contractType: request.contractType,
@@ -135,8 +153,5 @@ export class ContractTemplateService extends BaseHttpService {
       approvalWorkflow: request.approvalWorkflow ?? null,
       parentTemplateId: request.parentTemplateId ?? null,
     };
-    return this.post<BackendContractTemplateDto>(this.endpoint, body).pipe(
-      map(dto => this.mapFullToTemplate(dto))
-    );
   }
 }

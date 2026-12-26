@@ -41,7 +41,9 @@ import {
   DialogService,
   OperationNotificationService,
 } from '../../../Shared/services';
+import { DetailPanel } from '../../../Shared/utils/detail-panel';
 import { loadFilterOptions } from '../../../Shared/utils/filter-options';
+import { getRoleTypeLabelKey, getSalaryRange } from '../position-text';
 
 @Component({
   selector: 'app-position-list',
@@ -88,9 +90,8 @@ export class PositionListComponent implements OnInit, OnDestroy {
 
   // Local state
   activeTab = signal<'list' | 'add'>('list');
-  selectedPositionForDetail: Position | null = null;
-  isDetailModalOpen = false;
-  detailMode: 'edit' | 'view' = 'view';
+  // From the URL (?positionId=5), so links and the back button work
+  readonly panel = new DetailPanel('positionId');
 
   // Filters
   searchConfig: SearchConfig = {};
@@ -268,17 +269,10 @@ export class PositionListComponent implements OnInit, OnDestroy {
     ];
   }
 
-  getRoleTypeLabelKey(isManagement: boolean): string {
-    return isManagement
-      ? 'positions.roleTypes.management'
-      : 'positions.roleTypes.individual';
-  }
+  readonly getRoleTypeLabelKey = getRoleTypeLabelKey;
 
-  getSalaryRange({ minSalary, maxSalary }: Position): string {
-    if (!minSalary && !maxSalary) return '—';
-    if (!maxSalary) return `≥ ${this.localeService.formatAmount(minSalary!)}`;
-    if (!minSalary) return `≤ ${this.localeService.formatAmount(maxSalary)}`;
-    return `${this.localeService.formatAmount(minSalary)} – ${this.localeService.formatNumber(maxSalary, { maximumFractionDigits: 0 })}`;
+  getSalaryRange(position: Position): string {
+    return getSalaryRange(position, this.localeService);
   }
 
   onDepartmentFilterChange(departmentId: number | null) {
@@ -345,10 +339,7 @@ export class PositionListComponent implements OnInit, OnDestroy {
   }
 
   onEditPosition(position: Position) {
-    this.positionFacade.selectPosition(position);
-    this.selectedPositionForDetail = position;
-    this.detailMode = 'edit';
-    this.isDetailModalOpen = true;
+    this.panel.open(position.id, true);
   }
 
   onDeletePosition(position: Position) {
@@ -378,29 +369,13 @@ export class PositionListComponent implements OnInit, OnDestroy {
           employeeName: positionTitle,
         });
 
+        this.panel.close();
         this.positionFacade.deletePosition(position.id);
       });
   }
 
   onViewPosition(position: Position) {
-    this.positionFacade.selectPosition(position);
-    this.selectedPositionForDetail = position;
-    this.detailMode = 'view';
-    this.isDetailModalOpen = true;
-  }
-
-  onCloseDetailModal() {
-    this.isDetailModalOpen = false;
-    this.selectedPositionForDetail = null;
-    this.detailMode = 'view';
-  }
-
-  onPositionUpdated() {
-    // Effect will handle reload automatically
-  }
-
-  onPositionCreated() {
-    // Don't reload - the store automatically adds the new position to the list
+    this.panel.open(position.id);
   }
 
   setActiveTab(tab: 'list' | 'add'): void {

@@ -1,0 +1,19 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/contract-approvals/approval-timeline/approval-timeline.component.html -->
+<ol>
+  @for (step of steps(); track step.id) {
+    <li>
+      <div class="marker">
+        <span class="look material-icons" [class]="step.look">{{
+          step.icon
+        }}</span>
+      </div>
+      <div class="step">
+        <div class="step-name">{{ step.name }}</div>
+        <div class="step-text">{{ step.text }}</div>
+        @if (step.comment) {
+          <p class="message">{{ step.comment }}</p>
+        }
+      </div>
+    </li>
+  }
+</ol>

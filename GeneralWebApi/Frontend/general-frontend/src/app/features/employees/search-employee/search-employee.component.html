@@ -76,11 +76,3 @@
     </div>
   </div>
 </div>
-
-<!-- Employee Edit Modal -->
-<app-employee-edit
-  [employee]="employeeToEdit"
-  [isOpen]="employeeToEdit !== null"
-  (closeEvent)="employeeToEdit = null"
-  (employeeUpdated)="onEmployeeUpdated($event)"
-></app-employee-edit>

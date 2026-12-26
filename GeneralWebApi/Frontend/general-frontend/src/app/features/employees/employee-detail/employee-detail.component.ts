@@ -1,22 +1,16 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/employees/employee-detail/employee-detail.component.ts
 import {
   Component,
-  OnDestroy,
-  OnInit,
+  DestroyRef,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { Subject, Subscription } from 'rxjs';
-import {
-  distinctUntilChanged,
-  filter,
-  pairwise,
-  take,
-  takeUntil,
-  withLatestFrom,
-} from 'rxjs/operators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router, RouterModule } from '@angular/router';
+import { Subject } from 'rxjs';
+import { filter, take } from 'rxjs/operators';
 import {
   BaseBadgeComponent,
   BaseButtonComponent,
@@ -30,12 +24,15 @@ import {
   DialogService,
   OperationNotificationService,
 } from '../../../Shared/services';
+import { DetailState } from '../../../Shared/utils/detail-state';
+import { operationDone } from '../../../Shared/utils/operation-done';
+import { createRouteId } from '../../../Shared/utils/route-id';
+import { createTranslator } from '../../../Shared/utils/translator';
 import { AuthService } from '@core/services/auth.service';
 import { BreadcrumbService } from '@core/services/breadcrumb.service';
 import { ContractService } from '@core/services/contract.service';
 import { EmployeeService } from '@core/services/employee.service';
 import { LocaleService } from '@core/services/locale.service';
-import { TranslationService } from '@core/services/translation.service';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { EmployeeFacade } from '@store/employee/employee.facade';
 import { Contract } from 'app/contracts/contracts/contract.model';
@@ -45,7 +42,7 @@ import {
   getContractStatusVariant,
   getContractTypeLabelKey,
 } from '../../contracts/contract-status';
-import { EmployeeEditComponent } from '../employee-edit/employee-edit.component';
+import { EmployeeFormComponent } from '../employee-form/employee-form.component';
 import { EmployeeHierarchyComponent } from '../employee-hierarchy/employee-hierarchy.component';
 import {
   getEmploymentTypeLabelKey,
@@ -53,6 +50,9 @@ import {
   getStatusVariant,
 } from '../employee-status';
 
+/**
+ * Page of one employee: the details, or the form to edit them
+ */
 @Component({
   selector: 'app-employee-detail',
   standalone: true,
@@ -64,15 +64,14 @@ import {
     BaseErrorComponent,
     BaseLoadingComponent,
     BaseModalComponent,
-    EmployeeEditComponent,
+    EmployeeFormComponent,
     EmployeeHierarchyComponent,
     TranslatePipe,
   ],
   templateUrl: './employee-detail.component.html',
   styleUrls: ['./employee-detail.component.scss'],
 })
-export class EmployeeDetailComponent implements OnInit, OnDestroy {
-  private route = inject(ActivatedRoute);
+export class EmployeeDetailComponent {
   private router = inject(Router);
   private employeeFacade = inject(EmployeeFacade);
   private employeeService = inject(EmployeeService);
@@ -81,10 +80,7 @@ export class EmployeeDetailComponent implements OnInit, OnDestroy {
   private operationNotification = inject(OperationNotificationService);
   private breadcrumbService = inject(BreadcrumbService);
   private localeService = inject(LocaleService);
-  private translationService = inject(TranslationService);
-  private destroy$ = new Subject<void>();
-  private loadRequest?: Subscription;
-  private language = signal(''); // Texts and dates follow the language
+  private t = createTranslator();
 
   readonly getStatusVariant = getStatusVariant;
   readonly getStatusLabelKey = getStatusLabelKey;
@@ -98,26 +94,30 @@ export class EmployeeDetailComponent implements OnInit, OnDestroy {
   readonly canDelete = this.roles.includes('Admin');
   readonly canEdit = this.canDelete || this.roles.includes('Manager');
 
-  employee = signal<Employee | null>(null);
-  error = signal<string | null>(null);
+  private route = createRouteId();
+  readonly state = new DetailState<Employee>({
+    ...this.route,
+    find: id => this.employeeService.getEmployeeById(id),
+    canEdit: () => this.canEdit,
+  });
+
   contracts = signal<Contract[] | null>(null);
   contractsFailed = signal(false);
-  editing = signal(false);
   showHierarchy = signal(false);
 
   fullName = computed(() => {
-    const employee = this.employee();
+    const employee = this.state.item();
     return employee ? `${employee.firstName} ${employee.lastName}` : '';
   });
 
   job = computed(() =>
-    [this.employee()?.position, this.employee()?.department]
+    [this.state.item()?.position, this.state.item()?.department]
       .filter(Boolean)
       .join(' · ')
   );
 
   address = computed(() => {
-    const address = this.employee()?.address;
+    const address = this.state.item()?.address;
     return [
       address?.street,
       [address?.zipCode, address?.city].filter(Boolean).join(' '),
@@ -127,90 +127,66 @@ export class EmployeeDetailComponent implements OnInit, OnDestroy {
       .join(', ');
   });
 
-  menuItems = computed<DropdownItem[]>(() => {
-    this.language();
-    return [
-      {
-        label: this.translationService.translate('common.delete'),
-        icon: 'delete',
-        danger: true,
-        onClick: () => this.delete(),
-      },
-    ];
-  });
+  menuItems = computed<DropdownItem[]>(() => [
+    {
+      label: this.t('common.delete'),
+      icon: 'delete',
+      danger: true,
+      onClick: () => this.delete(),
+    },
+  ]);
 
-  ngOnInit(): void {
-    // Wait for translations to load before initializing the texts
-    this.translationService
-      .getTranslationsLoaded$()
-      .pipe(
-        distinctUntilChanged(),
-        filter(loaded => loaded),
-        takeUntil(this.destroy$)
-      )
-      .subscribe(() =>
-        this.language.set(this.localeService.getCurrentLanguage())
-      );
+  constructor() {
+    const destroy$ = new Subject<void>();
+    inject(DestroyRef).onDestroy(() => {
+      this.breadcrumbService.pageName.set('');
+      destroy$.next();
+    });
 
     this.employeeFacade.clearError(); // An error of the list is not one of this page
     this.operationNotification.setup({
       error$: this.employeeFacade.error$,
       operationInProgress$: this.employeeFacade.operationInProgress$,
-      destroy$: this.destroy$,
+      destroy$,
       autoShowLoading: true,
     });
-    this.leaveAfterDelete();
+    operationDone(this.employeeFacade, 'delete')
+      .pipe(
+        filter(error => !error),
+        takeUntilDestroyed()
+      )
+      .subscribe(() =>
+        this.router.navigate(['/private/employees'], { replaceUrl: true })
+      );
 
-    this.route.params.pipe(takeUntil(this.destroy$)).subscribe(() => {
-      this.employee.set(null);
-      this.editing.set(false);
+    effect(() => this.breadcrumbService.pageName.set(this.fullName()));
+    effect(onCleanup => {
+      const id = this.route.id();
       this.showHierarchy.set(false);
-      this.breadcrumbService.pageName.set('');
-      this.load();
+      this.contracts.set(null);
+      this.contractsFailed.set(false);
+      if (!id) return;
+      const request = this.contractService
+        .getContractsByEmployee(Number(id))
+        .subscribe({
+          next: contracts =>
+            this.contracts.set(
+              [...contracts].sort((a, b) =>
+                b.startDate.localeCompare(a.startDate)
+              )
+            ),
+          error: () => this.contractsFailed.set(true),
+        });
+      onCleanup(() => request.unsubscribe());
     });
   }
 
-  ngOnDestroy(): void {
-    this.breadcrumbService.pageName.set('');
-    this.destroy$.next();
-    this.destroy$.complete();
-    this.loadRequest?.unsubscribe();
-  }
-
-  load(): void {
-    const id: string = this.route.snapshot.params['id'];
-    this.error.set(null);
-    this.contracts.set(null);
-    this.contractsFailed.set(false);
-    this.loadRequest?.unsubscribe();
-    this.loadRequest = new Subscription();
-    this.loadRequest.add(
-      this.employeeService.getEmployeeById(id).subscribe({
-        next: employee => {
-          this.employee.set(employee);
-          this.breadcrumbService.pageName.set(this.fullName());
-        },
-        error: error => {
-          this.employee.set(null);
-          this.error.set(error.message || 'Failed to load employee');
-        },
-      })
-    );
-    this.loadRequest.add(
-      this.contractService.getContractsByEmployee(Number(id)).subscribe({
-        next: contracts =>
-          this.contracts.set(
-            [...contracts].sort((a, b) =>
-              b.startDate.localeCompare(a.startDate)
-            )
-          ),
-        error: () => this.contractsFailed.set(true),
-      })
-    );
+  onSaved(): void {
+    this.state.editing.set(false);
+    this.state.load();
   }
 
   formatDay(day?: string | null, month?: 'short' | 'long'): string {
-    this.language();
     return day ? this.localeService.formatDay(day, month) : '';
   }
 
@@ -229,20 +205,19 @@ export class EmployeeDetailComponent implements OnInit, OnDestroy {
   }
 
   private delete(): void {
-    const employee = this.employee()!;
+    const employee = this.state.item()!;
     this.dialogService
       .confirm({
-        title: this.translationService.translate('common.deleteConfirm.title'),
-        message: this.translationService.translate(
-          'employees.delete.confirmMessage',
-          { name: this.fullName() }
-        ),
-        confirmText: this.translationService.translate('common.delete'),
-        cancelText: this.translationService.translate('common.cancel'),
+        title: this.t('common.deleteConfirm.title'),
+        message: this.t('employees.delete.confirmMessage', {
+          name: this.fullName(),
+        }),
+        confirmText: this.t('common.delete'),
+        cancelText: this.t('common.cancel'),
         confirmVariant: 'danger',
         icon: 'warning',
       })
-      .pipe(take(1), filter(Boolean), takeUntil(this.destroy$))
+      .pipe(take(1), filter(Boolean))
       .subscribe(() => {
         this.operationNotification.trackOperation({
           type: 'delete',
@@ -250,22 +225,5 @@ export class EmployeeDetailComponent implements OnInit, OnDestroy {
         });
         this.employeeFacade.deleteEmployee(employee.id);
       });
-  }
-
-  private leaveAfterDelete(): void {
-    this.employeeFacade.operationInProgress$
-      .pipe(
-        pairwise(),
-        filter(
-          ([before, now]) =>
-            before.loading && before.operation === 'delete' && !now.loading
-        ),
-        withLatestFrom(this.employeeFacade.error$),
-        filter(([, error]) => !error),
-        takeUntil(this.destroy$)
-      )
-      .subscribe(() =>
-        this.router.navigate(['/private/employees'], { replaceUrl: true })
-      );
   }
 }

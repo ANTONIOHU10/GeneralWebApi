@@ -151,9 +151,10 @@
 
   <!-- Add Employee View -->
   <div *ngIf="activeTab() === 'add'">
-    <app-add-employee
-      (employeeCreated)="onEmployeeCreated()"
-    ></app-add-employee>
+    <app-employee-form
+      (saved)="onEmployeeCreated()"
+      (cancelled)="onTabChange('list')"
+    ></app-employee-form>
   </div>
 
   <!-- Search Employee View -->
@@ -171,14 +172,6 @@
     <app-employee-settings></app-employee-settings>
   </div>
 </app-base-private-page-container>
-
-<!-- Employee Edit Modal -->
-<app-employee-edit
-  [employee]="employeeToEdit"
-  [isOpen]="employeeToEdit !== null"
-  (closeEvent)="employeeToEdit = null"
-  (employeeUpdated)="onEmployeeUpdated($event)"
-></app-employee-edit>
 
 <!-- Employee Hierarchy Modal -->
 @if (showHierarchyModal() && selectedEmployeeForHierarchy()) {

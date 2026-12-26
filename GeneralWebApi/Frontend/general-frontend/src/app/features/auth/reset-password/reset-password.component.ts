@@ -1,6 +1,5 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/auth/reset-password/reset-password.component.ts
 import { Component, inject, signal, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import {
   ReactiveFormsModule,
   FormBuilder,
@@ -9,24 +8,28 @@ import {
   AbstractControl,
   ValidationErrors,
 } from '@angular/forms';
-import { Router, ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/services/auth.service';
 import { NotificationService } from '../../../Shared/services/notification.service';
 import { TranslationService } from '@core/services/translation.service';
 import {
   BaseInputComponent,
   BaseButtonComponent,
+  BaseLoadingComponent,
 } from '../../../Shared/components/base';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
+import { HeaderBrandComponent } from '../../../Shared/components/header/components/header-brand/header-brand.component';
 
 @Component({
   selector: 'app-reset-password',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
+    RouterLink,
+    HeaderBrandComponent,
     BaseInputComponent,
     BaseButtonComponent,
+    BaseLoadingComponent,
     TranslatePipe,
   ],
   templateUrl: './reset-password.component.html',
@@ -141,15 +144,7 @@ export class ResetPasswordComponent implements OnInit {
    */
   onSubmit(): void {
     if (this.resetPasswordForm.invalid) {
-      Object.keys(this.resetPasswordForm.controls).forEach(key => {
-        this.resetPasswordForm.get(key)?.markAsTouched();
-      });
-      this.notificationService.error(
-        this.translationService.translate('auth.resetPassword.validationError'),
-        this.translationService.translate(
-          'auth.resetPassword.pleaseFillAllFields'
-        )
-      );
+      this.resetPasswordForm.markAllAsTouched();
       return;
     }
 
@@ -168,7 +163,6 @@ export class ResetPasswordComponent implements OnInit {
 
     this.auth.resetPassword({ token: this.token, newPassword }).subscribe({
       next: data => {
-        console.log('✅ Password reset successful!', data);
         this.notificationService.success(
           this.translationService.translate('auth.resetPassword.success'),
           data.message ||
@@ -205,9 +199,7 @@ export class ResetPasswordComponent implements OnInit {
   getFieldError(fieldName: string): string {
     const field = this.resetPasswordForm.get(fieldName);
     if (field?.hasError('required') && field?.touched) {
-      return this.translationService.translate(
-        'auth.resetPassword.fieldRequired'
-      );
+      return this.translationService.translate('form.errors.required');
     }
     if (field?.hasError('minlength') && field?.touched) {
       return this.translationService.translate(
@@ -220,20 +212,5 @@ export class ResetPasswordComponent implements OnInit {
       );
     }
     return '';
-  }
-
-  /**
-   * Check if field has error
-   */
-  hasFieldError(fieldName: string): boolean {
-    const field = this.resetPasswordForm.get(fieldName);
-    return !!(field?.invalid && field?.touched);
-  }
-
-  /**
-   * Navigate to login
-   */
-  goToLogin(): void {
-    this.router.navigate(['/login']);
   }
 }

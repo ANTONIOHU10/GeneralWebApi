@@ -1,6 +1,5 @@
 {
   "common": {
-    "appName": "GeneralWebApi",
     "loading": "Caricamento...",
     "error": "Errore",
     "success": "Successo",
@@ -9,9 +8,7 @@
     "save": "Salva",
     "delete": "Elimina",
     "edit": "Modifica",
-    "add": "Aggiungi",
     "search": "Cerca",
-    "filter": "Filtra",
     "clear": "Pulisci",
     "refresh": "Aggiorna",
     "close": "Chiudi",
@@ -19,7 +16,6 @@
     "next": "Avanti",
     "previous": "Precedente",
     "submit": "Invia",
-    "reset": "Reimposta",
     "actions": "Azioni",
     "status": "Stato",
     "type": "Tipo",
@@ -28,22 +24,26 @@
     "time": "Ora",
     "name": "Nome",
     "description": "Descrizione",
-    "createdAt": "Creato il",
-    "updatedAt": "Aggiornato il",
     "noData": "Nessun dato disponibile",
     "noResults": "Nessun risultato trovato",
     "retry": "Riprova",
     "dismiss": "Ignora",
-    "view": "Visualizza",
-    "notAvailable": "N/D",
-    "create": "Crea",
-    "validationError": "Errore di Validazione",
     "yes": "Sì",
     "no": "No",
     "deleteConfirm": {
       "title": "Conferma Eliminazione",
       "message": "Sei sicuro di voler eliminare questo elemento? Questa azione non può essere annullata."
-    }
+    },
+    "optional": "facoltativo",
+    "saveChanges": "Salva modifiche",
+    "moreActions": "Altre azioni",
+    "saved": "Salvato",
+    "saveFailed": "Impossibile salvare",
+    "deleted": "Eliminato",
+    "deleteFailed": "Impossibile eliminare",
+    "details": "Dettagli",
+    "created": "Creato",
+    "updated": "Aggiornato"
   },
   "serviceUnavailable": {
     "title": "Servizio non disponibile",
@@ -51,13 +51,12 @@
     "stillUnavailable": "Il server non risponde ancora. Riprova più tardi.",
     "retry": "Riprova",
     "backToHome": "Torna alla home",
-    "requestFailed": "Impossibile raggiungere il server. Riprova più tardi."
+    "requestFailed": "Impossibile raggiungere il server. Riprova più tardi.",
+    "stillSignedIn": "Hai ancora effettuato l'accesso."
   },
   "auth": {
     "login": "Accedi",
     "logout": "Esci",
-    "username": "Nome utente",
-    "password": "Password",
     "email": "Email",
     "forgotPassword": {
       "title": "Password dimenticata",
@@ -66,10 +65,8 @@
       "backToLogin": "Torna al login",
       "emailSent": "Email inviata",
       "checkEmail": "Se l'email esiste, ti abbiamo inviato un link per reimpostare la password. Controlla la tua email.",
-      "checkEmailMessage": "Controlla la tua email e clicca sul link di reset per reimpostare la tua password.",
       "success": "Richiesta riuscita",
       "error": "Richiesta fallita",
-      "validationError": "Errore di validazione",
       "pleaseEnterEmail": "Inserisci un indirizzo email valido"
     },
     "rememberMe": "Ricordami",
@@ -84,7 +81,6 @@
       "networkError": "Errore di rete. Controlla la tua connessione e riprova.",
       "serverError": "Errore del server. Riprova più tardi.",
       "validationError": "Inserisci sia il nome utente che la password.",
-      "pleaseEnterCredentials": "Inserisci sia il nome utente che la password.",
       "navigationError": "Navigazione fallita. Aggiorna la pagina.",
       "default": "Accesso fallito. Controlla le tue credenziali e riprova."
     },
@@ -140,7 +136,6 @@
     },
     "resetPassword": {
       "title": "Reimposta password",
-      "description": "Inserisci la tua nuova password.",
       "newPassword": "Nuova password",
       "confirmPassword": "Conferma password",
       "resetPassword": "Reimposta password",
@@ -153,8 +148,6 @@
       "invalidOrExpiredToken": "Il token di reset non è valido o è scaduto. Richiedi un nuovo reset della password.",
       "tokenExpiredOrInvalid": "Il token di reset è scaduto o non è valido. Richiedi un nuovo reset della password.",
       "verifyingToken": "Verifica del token in corso...",
-      "validationError": "Errore di validazione",
-      "pleaseFillAllFields": "Compila tutti i campi",
       "passwordTooShort": "La password deve contenere almeno 6 caratteri",
       "passwordsDoNotMatch": "Le password non corrispondono"
     },
@@ -164,13 +157,8 @@
       "email": "Email",
       "phone": "Telefono",
       "officeHours": "Orari d'ufficio",
-      "support": "Supporto tecnico",
       "officeHoursValue": "Lunedì al Venerdì: 9:00 - 18:00 (Ora di Pechino)",
-      "phoneNote": "Orari lavorativi: Lunedì al Venerdì 9:00-18:00",
-      "supportDescription": "Il nostro team di supporto tecnico è pronto ad assisterti. Contattaci durante gli orari lavorativi e risponderemo alla tua email entro 24 ore.",
-      "backToLogin": "Torna al login",
-      "copyEmail": "Copia indirizzo email",
-      "copyPhone": "Copia numero di telefono"
+      "backToLogin": "Torna al login"
     }
   },
   "settings": {
@@ -263,7 +251,7 @@
     "contracts": "Contratti",
     "contractApprovals": "Approvazioni Contratti",
     "contractTemplates": "Modelli Contratti",
-    "expiryReminders": "Promemoria Scadenze",
+    "expiryReminders": "Promemoria Contratti",
     "documentCenter": "Centro Documenti",
     "identityDocuments": "Documenti di Identità",
     "education": "Formazione",
@@ -380,21 +368,23 @@
     "yearsAgo_plural": "{{count}} anni fa"
   },
   "login": {
-    "welcomeBack": "Bentornato",
-    "signInToContinue": "Accedi per continuare al tuo account",
     "username": "Nome utente",
     "password": "Password",
     "rememberMe": "Ricordami",
     "forgotPassword": "Password dimenticata?",
     "signIn": "Accedi",
     "dontHaveAccount": "Non hai un account?",
-    "contactAdministrator": "Contatta l'Amministratore",
-    "enterpriseManagementSystem": "Sistema di Gestione Aziendale",
-    "employeeManagement": "Gestione Dipendenti",
-    "analyticsDashboard": "Dashboard Analitica",
-    "secureAccess": "Accesso Sicuro",
+    "contactAdministrator": "Contatta l'amministratore",
     "switchToLightMode": "Passa alla modalità chiara",
-    "switchToDarkMode": "Passa alla modalità scura"
+    "switchToDarkMode": "Passa alla modalità scura",
+    "title": "Accedi al tuo account",
+    "headline": "Tutti i dipendenti e tutti i contratti, in un unico posto.",
+    "example": {
+      "contract": "Contratto a tempo determinato",
+      "approved": "Approvato",
+      "manager": "Approvazione del manager",
+      "admin": "Approvazione dell'amministratore"
+    }
   },
   "workspace": {
     "title": "Area di Lavoro",
@@ -422,12 +412,7 @@
   "profile": {
     "title": "Profilo Utente",
     "sections": {
-      "userInformation": "Informazioni Utente",
-      "basicInformation": "Informazioni di Base",
-      "contactInformation": "Informazioni di Contatto",
-      "compensation": "Compenso",
-      "emergencyContact": "Contatto di Emergenza",
-      "additionalInformation": "Informazioni Aggiuntive"
+      "userInformation": "Informazioni Utente"
     },
     "fields": {
       "username": "Nome utente",
@@ -501,116 +486,19 @@
     },
     "add": {
       "title": "Aggiungi Nuovo Dipendente",
-      "subtitle": "Crea un nuovo record dipendente nel sistema",
-      "cardTitle": "Informazioni Dipendente",
-      "sections": {
-        "personalInformation": "Informazioni Personali",
-        "personalInformationDescription": "Inserisci i dettagli personali del dipendente",
-        "workInformation": "Informazioni di Lavoro",
-        "workInformationDescription": "Inserisci i dettagli dell'impiego",
-        "addressInformation": "Informazioni Indirizzo",
-        "addressInformationDescription": "Dettagli indirizzo opzionali",
-        "emergencyContact": "Contatto di Emergenza",
-        "emergencyContactDescription": "Informazioni contatto di emergenza opzionali"
-      },
-      "fields": {
-        "firstName": "Nome",
-        "firstNamePlaceholder": "Inserisci nome",
-        "lastName": "Cognome",
-        "lastNamePlaceholder": "Inserisci cognome",
-        "email": "Email",
-        "emailPlaceholder": "Inserisci indirizzo email",
-        "phoneNumber": "Numero di Telefono",
-        "phoneNumberPlaceholder": "Inserisci numero di telefono",
-        "employeeNumber": "Numero Dipendente",
-        "employeeNumberPlaceholder": "Generato automaticamente se vuoto",
-        "hireDate": "Data di Assunzione",
-        "employmentStatus": "Stato di Impiego",
-        "employmentType": "Tipo di Impiego",
-        "department": "Dipartimento",
-        "position": "Posizione",
-        "manager": "Manager",
-        "currentSalary": "Stipendio Attuale",
-        "salaryCurrency": "Valuta Stipendio",
-        "address": "Indirizzo",
-        "addressPlaceholder": "Inserisci indirizzo",
-        "city": "Città",
-        "cityPlaceholder": "Inserisci città",
-        "postalCode": "Codice Postale",
-        "postalCodePlaceholder": "Inserisci codice postale",
-        "country": "Paese",
-        "countryPlaceholder": "Inserisci paese",
-        "emergencyContactName": "Nome Contatto di Emergenza",
-        "emergencyContactNamePlaceholder": "Inserisci nome contatto di emergenza",
-        "emergencyContactPhone": "Telefono Contatto di Emergenza",
-        "emergencyContactPhonePlaceholder": "Inserisci telefono contatto di emergenza",
-        "emergencyContactRelation": "Relazione",
-        "emergencyContactRelationPlaceholder": "Inserisci relazione",
-        "taxCode": "Codice Fiscale",
-        "taxCodePlaceholder": "Inserisci codice fiscale"
-      }
+      "subtitle": "Crea un nuovo record dipendente nel sistema"
     },
     "detail": {
       "title": {
         "edit": "Modifica dipendente"
       },
       "sections": {
-        "personalInformation": "Informazioni Personali",
-        "personalInformationDescription": "Dettagli personali del dipendente",
-        "workInformation": "Informazioni di Lavoro",
-        "workInformationDescription": "Dettagli impiego e lavoro",
-        "addressInformation": "Informazioni Indirizzo",
-        "addressInformationDescription": "Dettagli indirizzo",
         "emergencyContact": "Contatto di emergenza",
-        "emergencyContactDescription": "Informazioni contatto di emergenza",
         "work": "Lavoro",
         "contact": "Contatti"
       },
       "fields": {
-        "firstName": "Nome",
-        "firstNamePlaceholder": "Inserisci nome",
-        "lastName": "Cognome",
-        "lastNamePlaceholder": "Inserisci cognome",
-        "email": "Email",
-        "emailPlaceholder": "Inserisci indirizzo email",
-        "phoneNumber": "Numero di Telefono",
-        "phoneNumberPlaceholder": "Inserisci numero di telefono",
-        "employeeNumber": "Numero Dipendente",
-        "employeeNumberPlaceholder": "Numero dipendente",
-        "employmentStatus": "Stato Occupazionale",
-        "employmentStatusPlaceholder": "Seleziona stato occupazionale",
-        "employmentType": "Tipo di Impiego",
-        "employmentTypePlaceholder": "Seleziona tipo di impiego",
-        "hireDate": "Data Assunzione",
-        "hireDatePlaceholder": "Seleziona data assunzione",
-        "terminationDate": "Data di Cessazione",
-        "terminationDatePlaceholder": "Seleziona data di cessazione (opzionale)",
-        "department": "Dipartimento",
-        "departmentPlaceholder": "Seleziona dipartimento",
-        "position": "Posizione",
-        "positionPlaceholder": "Seleziona posizione",
-        "manager": "Responsabile",
-        "managerPlaceholder": "Seleziona responsabile",
-        "isManager": "È un Responsabile",
-        "isManagerPlaceholder": "Questo dipendente è un responsabile?",
-        "currentSalary": "Salario Attuale",
-        "currentSalaryPlaceholder": "Inserisci importo salario",
-        "salaryCurrency": "Valuta Salario",
-        "salaryCurrencyPlaceholder": "es. USD, EUR",
-        "streetAddress": "Indirizzo",
-        "streetAddressPlaceholder": "Inserisci indirizzo",
-        "city": "Città",
-        "cityPlaceholder": "Inserisci città",
-        "postalCode": "Codice Postale",
-        "postalCodePlaceholder": "Inserisci codice postale",
-        "country": "Paese",
-        "countryPlaceholder": "Inserisci paese",
-        "contactName": "Nome Contatto",
-        "contactNamePlaceholder": "Inserisci nome contatto di emergenza",
-        "contactPhone": "Telefono Contatto",
-        "contactPhonePlaceholder": "Inserisci telefono contatto di emergenza",
-        "contactRelation": "Relazione Contatto",
-        "contactRelationPlaceholder": "es. Coniuge, Genitore"
+        "manager": "Responsabile"
       },
       "options": {
         "employmentStatus": {
@@ -631,10 +519,6 @@
           "user": "Utente"
         }
       },
-      "buttons": {
-        "saveChanges": "Salva modifiche",
-        "cancel": "Annulla"
-      },
       "errors": {
         "avatarUploadFailed": "Caricamento Avatar Fallito",
         "avatarUploadFailedMessage": "Si è verificato un errore durante il caricamento dell'avatar. Riprova.",
@@ -643,13 +527,6 @@
         "imageTooLarge": "File Immagine Troppo Grande",
         "imageTooLargeMessage": "La dimensione del file immagine non deve superare 5MB"
       },
-      "confirm": {
-        "title": "Conferma Aggiornamento",
-        "message": "Sei sicuro di voler aggiornare il dipendente {{name}}?",
-        "confirmText": "Aggiorna",
-        "cancelText": "Annulla"
-      },
-      "id": "ID",
       "number": "Matricola {{number}}",
       "hireDate": "Data di assunzione",
       "terminationDate": "Data di cessazione",
@@ -711,11 +588,6 @@
         "selectStartDate": "Seleziona data di inizio",
         "selectEndDate": "Seleziona data di fine"
       }
-    },
-    "status": {
-      "active": "Attivo",
-      "inactive": "Inattivo",
-      "terminated": "Terminato"
     },
     "reports": {
       "title": "Statistiche e Report Dipendenti",
@@ -790,7 +662,38 @@
       "subordinates": "Subordinati",
       "manager": "Manager",
       "expandAll": "Espandi Tutto",
-      "collapseAll": "Comprimi Tutto"
+      "collapseAll": "Comprimi Tutto",
+      "expandNode": "Espandi"
+    },
+    "form": {
+      "changePhoto": "Cambia foto",
+      "none": "Nessuno",
+      "personal": "Dati personali",
+      "personalDescription": "Nome e recapiti.",
+      "work": "Lavoro",
+      "workDescription": "Dipartimento, posizione e impiego.",
+      "address": "Indirizzo",
+      "addressDescription": "Dove abita.",
+      "emergency": "Contatto di emergenza",
+      "emergencyDescription": "Chi chiamare se succede qualcosa.",
+      "firstName": "Nome",
+      "lastName": "Cognome",
+      "email": "Email",
+      "phone": "Telefono",
+      "taxCode": "Codice fiscale",
+      "employeeNumber": "Numero dipendente",
+      "numberHint": "Assegnato automaticamente se vuoto",
+      "salaryCurrency": "Valuta",
+      "isManager": "Può gestire altri dipendenti",
+      "hireInFuture": "Scegli oggi o un giorno precedente",
+      "endBeforeHire": "Scegli un giorno dopo la data di assunzione",
+      "street": "Via",
+      "city": "Città",
+      "zipCode": "CAP",
+      "country": "Paese",
+      "contactName": "Nome",
+      "contactRelation": "Relazione",
+      "contactPhone": "Telefono"
     }
   },
   "contracts": {
@@ -836,139 +739,29 @@
     },
     "search": {
       "title": "Cerca Contratti",
-      "subtitle": "Cerca e filtra contratti per vari criteri",
-      "cardTitle": "Cerca e Filtra Contratti",
-      "showing": "Mostrando {{count}} contratto/i",
-      "loadingMessage": "Caricamento contratti...",
-      "emptyTitle": "Nessun contratto trovato",
-      "emptyDescription": "Nessun contratto corrisponde ai tuoi criteri di ricerca",
-      "submitButton": "Cerca Contratti",
-      "fields": {
-        "employeeName": "Nome Dipendente",
-        "employeeNamePlaceholder": "Cerca per nome dipendente",
-        "contractType": "Tipo di Contratto",
-        "contractTypePlaceholder": "Filtra per tipo di contratto",
-        "allTypes": "Tutti i Tipi",
-        "status": "Stato",
-        "statusPlaceholder": "Filtra per stato",
-        "allStatuses": "Tutti gli Stati",
-        "startDateFrom": "Data di Inizio Da",
-        "startDateFromPlaceholder": "Seleziona data di inizio da",
-        "startDateTo": "Data di Inizio A",
-        "startDateToPlaceholder": "Seleziona data di inizio a"
-      }
+      "subtitle": "Cerca e filtra contratti per vari criteri"
     },
     "add": {
-      "cardTitle": "Informazioni Contratto",
       "sections": {
         "contractInfo": "Informazioni Contratto",
-        "contractInfoDescription": "Inserisci i dettagli del contratto",
-        "approvalSettings": "Impostazioni Approvazione",
-        "approvalSettingsDescription": "Configura il flusso di approvazione del contratto (opzionale)"
-      },
-      "fields": {
-        "employee": "Dipendente",
-        "employeePlaceholder": "Seleziona dipendente",
-        "contractType": "Tipo di Contratto",
-        "contractTypePlaceholder": "Seleziona tipo di contratto",
-        "status": "Stato",
-        "statusPlaceholder": "Seleziona stato",
-        "startDate": "Data di Inizio",
-        "startDatePlaceholder": "Seleziona data di inizio",
-        "endDate": "Data di Fine",
-        "endDatePlaceholder": "Seleziona data di fine (opzionale)",
-        "salary": "Stipendio",
-        "salaryPlaceholder": "Inserisci stipendio (opzionale)",
-        "renewalReminder": "Data Promemoria Rinnovo",
-        "renewalReminderPlaceholder": "Seleziona data promemoria rinnovo (opzionale)",
-        "notes": "Note",
-        "notesPlaceholder": "Inserisci note aggiuntive (opzionale)",
-        "submitForApproval": "Invia per Approvazione",
-        "submitForApprovalPlaceholder": "Invia automaticamente il contratto per approvazione dopo la creazione",
-        "approvers": "Approvatori",
-        "approversPlaceholder": "Seleziona utenti specifici come approvatori (lascia vuoto per usare il flusso predefinito basato sui ruoli)",
-        "approversHint": "Seleziona utenti specifici che approveranno questo contratto. Se non vengono selezionati utenti, il sistema userà il flusso di approvazione predefinito basato sui ruoli.",
-        "approvalComments": "Commenti Approvazione",
-        "approvalCommentsPlaceholder": "Inserisci commenti per la richiesta di approvazione (opzionale)"
-      },
-      "submitButton": "Crea Contratto"
+        "contractInfoDescription": "Inserisci i dettagli del contratto"
+      }
     },
     "submitApproval": {
-      "cardTitle": "Invia per Approvazione",
-      "sections": {
-        "contractSelection": "Selezione Contratto",
-        "approvalSettings": "Impostazioni Approvazione"
-      },
-      "fields": {
-        "contract": "Contratto",
-        "contractPlaceholder": "Seleziona un contratto",
-        "approvers": "Approvatori",
-        "approversPlaceholder": "Seleziona approvatori (multipli)",
-        "comments": "Commenti Approvazione",
-        "commentsPlaceholder": "Inserisci commenti per la richiesta di approvazione (opzionale)"
-      },
-      "submitButton": "Invia per Approvazione"
+      "contract": "Contratto",
+      "contractDescription": "Contratti in attesa di approvazione."
     },
     "detail": {
       "title": {
-        "edit": "Modifica Contratto",
-        "view": "Dettagli Contratto"
-      },
-      "sections": {
-        "contractInformation": "Informazioni Contratto",
-        "contractInformationDescription": "Dettagli contratto"
+        "edit": "Modifica contratto"
       },
       "fields": {
-        "employee": "Dipendente",
-        "employeePlaceholder": "Seleziona dipendente",
-        "employeeName": "Nome dipendente",
-        "contractType": "Tipo di Contratto",
-        "contractTypePlaceholder": "Seleziona tipo di contratto",
-        "status": "Stato",
-        "statusPlaceholder": "Seleziona stato",
-        "startDate": "Data di Inizio",
-        "startDatePlaceholder": "Seleziona data di inizio",
-        "endDate": "Data di Fine",
-        "endDatePlaceholder": "Seleziona data di fine (opzionale)",
-        "salary": "Stipendio",
-        "salaryPlaceholder": "Inserisci stipendio (opzionale)",
-        "renewalReminderDate": "Data Promemoria Rinnovo",
-        "renewalReminderDatePlaceholder": "Seleziona data promemoria rinnovo (opzionale)",
-        "notes": "Note",
-        "notesPlaceholder": "Inserisci note aggiuntive (opzionale)"
+        "renewalReminderDate": "Data Promemoria Rinnovo"
       },
-      "buttons": {
-        "saveChanges": "Salva Modifiche",
-        "cancel": "Annulla",
-        "close": "Chiudi"
-      },
-      "confirm": {
-        "title": "Conferma Aggiornamento",
-        "message": "Sei sicuro di voler aggiornare il contratto per {{name}}?",
-        "confirmText": "Aggiorna",
-        "cancelText": "Annulla"
-      },
-      "notifications": {
-        "updateSuccess": "Contratto Aggiornato",
-        "updateSuccessMessage": "Il contratto per {{name}} è stato aggiornato con successo",
-        "updateFailed": "Aggiornamento Fallito",
-        "updateFailedMessage": "Impossibile aggiornare il contratto",
-        "loadFailed": "Caricamento Fallito",
-        "loadFailedMessage": "Impossibile caricare le informazioni di approvazione"
-      },
-      "approval": {
-        "title": "Informazioni Approvazione",
-        "loading": "Caricamento informazioni approvazione...",
-        "empty": "Nessuna informazione di approvazione disponibile per questo contratto.",
-        "approver": "Approvatore",
-        "approverRole": "Ruolo Approvatore",
-        "approverNotAssigned": "Approvatore non assegnato",
-        "processedBy": "Elaborato da",
-        "processedAt": "Elaborato il",
-        "comments": "Commenti",
-        "notes": "Note",
-        "dueDate": "Data di Scadenza"
-      }
+      "heading": "Contratto {{type}}",
+      "viewApproval": "Vedi approvazione",
+      "noApproval": "Non inviato per l'approvazione.",
+      "reminder": "Promemoria di rinnovo"
     },
     "delete": {
       "confirmMessage": "Sei sicuro di voler eliminare il contratto per {{name}}? Questa azione non può essere annullata."
@@ -979,7 +772,52 @@
       "anyStatus": "Qualsiasi stato"
     },
     "noEndDate": "Senza scadenza",
-    "openFailed": "Impossibile aprire il contratto #{{id}}"
+    "form": {
+      "employeeDescription": "Per chi è il contratto.",
+      "terms": "Condizioni",
+      "termsDescription": "Tipo, date e retribuzione.",
+      "approval": "Approvazione",
+      "approvalDescription": "Chi deve approvarlo prima che diventi attivo.",
+      "summary": "Riepilogo",
+      "next": "Cosa succede dopo",
+      "startInFuture": "Scegli oggi o un giorno precedente",
+      "endBeforeStart": "Scegli un giorno dopo la data di inizio",
+      "sixMonths": "6 mesi",
+      "oneYear": "1 anno",
+      "twoYears": "2 anni",
+      "reminder": "Promemoria di rinnovo",
+      "reminderDays": "{{count}} giorni prima della fine",
+      "reminderNever": "Nessun promemoria",
+      "reminderBeforeStart": "Sarebbe prima dell'inizio del contratto",
+      "notes": "Note"
+    },
+    "approvalForm": {
+      "standard": {
+        "label": "Standard",
+        "description": "Prima un manager, poi un amministratore."
+      },
+      "custom": {
+        "label": "Scegli chi approva",
+        "description": "Una o due persone, una dopo l'altra."
+      },
+      "none": {
+        "label": "Nessuna approvazione",
+        "description": "Il contratto è subito attivo."
+      },
+      "firstApprover": "Primo approvatore",
+      "secondApprover": "Secondo approvatore",
+      "sameApprover": "Scegli una persona diversa dal primo approvatore",
+      "comments": "Messaggio per chi approva",
+      "stepName": "Approvazione di {{name}}",
+      "next": {
+        "manager": "Un manager deve approvare.",
+        "admin": "Poi deve approvare un amministratore.",
+        "active": "Il contratto diventa attivo.",
+        "first": "Il primo approvatore deve approvare.",
+        "second": "Poi deve approvare il secondo approvatore.",
+        "immediately": "Il contratto è attivo appena lo aggiungi."
+      }
+    }
   },
   "contractApprovals": {
     "title": "Approvazioni contratti",
@@ -1050,29 +888,17 @@
     }
   },
   "contractTemplates": {
-    "title": "Modelli Contratto",
-    "subtitle": "Gestisci modelli contratto per creazione rapida contratti",
-    "searchPlaceholder": "Cerca modelli...",
+    "title": "Modelli di contratto",
+    "searchPlaceholder": "Cerca modelli",
     "loading": "Caricamento modelli...",
-    "emptyTitle": "Nessun Modello",
-    "emptyDescription": "Nessun modello contratto corrisponde al filtro selezionato",
+    "emptyTitle": "Nessun modello trovato",
+    "emptyDescription": "Nessun modello corrisponde alla ricerca e ai filtri",
     "tabs": {
-      "list": "Elenco Modelli",
-      "add": "Aggiungi Modello"
+      "add": "Aggiungi modello"
     },
     "columns": {
-      "name": "Nome",
-      "description": "Descrizione",
-      "contractType": "Tipo",
       "category": "Categoria",
       "usageCount": "Utilizzi",
-      "status": "Stato",
-      "default": "Predefinito",
-      "version": "Versione"
-    },
-    "stats": {
-      "active": "Attivo",
-      "inactive": "Inattivo",
       "default": "Predefinito"
     },
     "status": {
@@ -1080,16 +906,7 @@
       "inactive": "Inattivo",
       "default": "Predefinito"
     },
-    "filterOptions": {
-      "all": "Tutti",
-      "active": "Attivo",
-      "inactive": "Inattivo",
-      "default": "Predefinito"
-    },
     "actions": {
-      "view": "Visualizza",
-      "edit": "Modifica",
-      "delete": "Elimina",
       "duplicate": "Duplica"
     },
     "delete": {
@@ -1100,84 +917,64 @@
     },
     "detail": {
       "title": {
-        "edit": "Modifica Modello",
-        "view": "Dettagli Modello"
-      },
-      "sections": {
-        "templateInformation": "Informazioni Modello",
-        "templateInformationDescription": "Informazioni base del modello",
-        "templateContent": "Contenuto Modello",
-        "templateContentDescription": "Contenuto e variabili del modello",
-        "settings": "Impostazioni",
-        "settingsDescription": "Impostazioni del modello"
-      },
-      "fields": {
-        "name": "Nome Modello",
-        "namePlaceholder": "Inserisci nome modello",
-        "description": "Descrizione",
-        "descriptionPlaceholder": "Inserisci descrizione modello",
-        "contractType": "Tipo Contratto",
-        "contractTypePlaceholder": "Seleziona tipo contratto",
-        "category": "Categoria",
-        "categoryPlaceholder": "Seleziona categoria",
-        "templateContent": "Contenuto Modello",
-        "templateContentPlaceholder": "Inserisci contenuto modello (supporta variabili come {{employeeName}})",
-        "variables": "Variabili (JSON)",
-        "legalRequirements": "Requisiti Legali",
-        "legalRequirementsPlaceholder": "Inserisci requisiti legali o note di conformità",
-        "tags": "Tag (array JSON)",
-        "isActive": "Attivo",
-        "isDefault": "Imposta come Predefinito"
-      },
-      "buttons": {
-        "updateTemplate": "Aggiorna Modello",
-        "cancel": "Annulla"
+        "edit": "Modifica modello"
       }
+    },
+    "version": "Versione {{version}}",
+    "usedTimes": "{{count}} volte",
+    "categories": {
+      "Employment": "Impiego",
+      "Consulting": "Consulenza",
+      "Service": "Servizio",
+      "NDA": "Riservatezza",
+      "Other": "Altro"
+    },
+    "form": {
+      "template": "Modello",
+      "templateDescription": "Come si chiama e a cosa serve.",
+      "content": "Contenuto",
+      "contentDescription": "Il testo del contratto, con nomi tra doppie graffe per ciò che cambia.",
+      "settings": "Impostazioni",
+      "settingsDescription": "Come si trova e si usa.",
+      "noCategory": "Nessuna categoria",
+      "text": "Testo",
+      "variables": "Variabili",
+      "variablesInvalid": "Scrivilo in JSON, per esempio {\"employeeName\":\"string\"}",
+      "legalRequirements": "Requisiti legali",
+      "tags": "Tag",
+      "tagsHint": "Separati da virgole",
+      "isActive": "Utilizzabile per nuovi contratti",
+      "isDefault": "Modello predefinito per questo tipo"
     }
   },
   "contractReminders": {
-    "title": "Promemoria Scadenze Contratti",
-    "subtitle": "Monitora contratti in scadenza",
-    "loading": "Caricamento promemoria...",
-    "loadingFailed": "Caricamento promemoria fallito",
-    "emptyTitle": "Nessun Promemoria",
-    "emptyDescription": "Nessun contratto in scadenza nel periodo selezionato",
-    "filterLabel": "Mostra contratti in scadenza entro:",
-    "filterOptions": {
-      "7days": "7 giorni",
-      "30days": "30 giorni",
-      "60days": "60 giorni",
-      "90days": "90 giorni"
-    },
-    "stats": {
-      "expired": "Scaduto",
-      "urgent": "Urgente (≤7 giorni)",
-      "warning": "Avviso (8-30 giorni)",
-      "info": "Info (>30 giorni)"
-    },
+    "title": "Contratti in scadenza",
+    "loading": "Caricamento contratti...",
+    "loadingFailed": "Impossibile caricare i contratti",
+    "emptyTitle": "Nessun contratto",
+    "emptyDescription": "Nessun contratto scade in questo periodo",
     "columns": {
-      "employee": "Dipendente",
-      "type": "Tipo",
-      "endDate": "Data di Fine",
-      "daysLeft": "Giorni Rimanenti",
       "status": "Stato"
     },
     "status": {
-      "expired": "Scaduto",
       "today": "Oggi",
       "tomorrow": "Domani",
-      "daysLeft": "{{count}} Giorni"
+      "yesterday": "Ieri",
+      "daysAgo": "{{count}} giorni fa"
     },
     "actions": {
       "view": "Visualizza",
       "renew": "Rinnova"
     },
     "renew": {
-      "confirmTitle": "Rinnova Contratto",
-      "confirmMessage": "Rinnovare il contratto per {{name}}?",
-      "successTitle": "Rinnovo Contratto",
-      "successMessage": "Rinnovo avviato per {{name}}"
-    }
+      "confirmTitle": "Rinnova contratto",
+      "confirmMessage": "Rinnovare il contratto di {{name}} per un altro anno?",
+      "successTitle": "Contratto rinnovato",
+      "failed": "Impossibile rinnovare il contratto"
+    },
+    "expiredTab": "Scaduti",
+    "days": "{{count}} giorni",
+    "remaining": "Tempo rimasto"
   },
   "users": {
     "title": "Utenti",
@@ -1195,96 +992,19 @@
       "inactive": "Inattivo"
     },
     "add": {
-      "cardTitle": "Informazioni Utente",
       "sections": {
-        "userInfo": "Informazioni Utente",
-        "userInfoDescription": "Inserisci informazioni di base dell'utente",
-        "accountSettings": "Impostazioni Account",
-        "accountSettingsDescription": "Configura impostazioni account"
+        "userInfo": "Informazioni Utente"
       },
-      "fields": {
-        "username": "Nome utente",
-        "usernamePlaceholder": "Inserisci nome utente",
-        "email": "Email",
-        "emailPlaceholder": "Inserisci email",
-        "firstName": "Nome",
-        "firstNamePlaceholder": "Inserisci nome",
-        "lastName": "Cognome",
-        "lastNamePlaceholder": "Inserisci cognome",
-        "phone": "Numero di Telefono",
-        "phonePlaceholder": "Inserisci numero di telefono",
-        "password": "Password",
-        "passwordPlaceholder": "Inserisci password",
-        "confirmPassword": "Conferma Password",
-        "confirmPasswordPlaceholder": "Conferma password",
-        "roles": "Ruoli",
-        "rolesPlaceholder": "Seleziona ruoli",
-        "isActive": "Attivo"
-      },
-      "submitButton": "Crea Utente",
       "confirmTitle": "Conferma Creazione",
       "confirmMessage": "Sei sicuro di voler creare l'utente {{name}}?"
     },
     "detail": {
       "title": {
-        "edit": "Modifica Utente",
-        "view": "Dettagli Utente"
+        "edit": "Modifica utente"
       },
-      "sections": {
-        "userInformation": "Informazioni Utente",
-        "accountSettings": "Impostazioni Account"
-      },
-      "fields": {
-        "username": "Nome utente",
-        "usernamePlaceholder": "Inserisci nome utente",
-        "email": "Email",
-        "emailPlaceholder": "Inserisci email",
-        "firstName": "Nome",
-        "firstNamePlaceholder": "Inserisci nome",
-        "lastName": "Cognome",
-        "lastNamePlaceholder": "Inserisci cognome",
-        "phoneNumber": "Numero di Telefono",
-        "phoneNumberPlaceholder": "Inserisci numero di telefono",
-        "roles": "Ruoli",
-        "rolesPlaceholder": "Seleziona ruoli",
-        "active": "Attivo"
-      },
-      "viewFields": {
-        "username": "Nome utente",
-        "email": "Email",
-        "firstName": "Nome",
-        "lastName": "Cognome",
-        "phoneNumber": "Numero di Telefono",
-        "status": "Stato",
-        "emailConfirmed": "Email Confermata",
-        "roles": "Ruoli",
-        "createdAt": "Creato il",
-        "updatedAt": "Aggiornato il",
-        "lastLogin": "Ultimo Accesso",
-        "lockoutEnd": "Fine Blocco"
-      },
-      "options": {
-        "yes": "Sì",
-        "no": "No",
-        "active": "Attivo",
-        "inactive": "Inattivo"
-      },
-      "buttons": {
-        "updateUser": "Aggiorna Utente",
-        "cancel": "Annulla"
-      },
-      "confirm": {
-        "title": "Conferma Aggiornamento",
-        "message": "Aggiornare l'utente \"{{name}}\"?",
-        "confirmText": "Aggiorna",
-        "cancelText": "Annulla"
-      },
-      "notifications": {
-        "updateSuccess": "Utente Aggiornato",
-        "updateSuccessMessage": "Utente \"{{name}}\" aggiornato con successo!",
-        "updateFailed": "Aggiornamento Utente Fallito",
-        "updateFailedMessage": "Impossibile aggiornare l'utente."
-      }
+      "employeeNumber": "Numero dipendente",
+      "position": "Posizione",
+      "noEmployee": "Nessun dipendente è collegato a questo utente."
     },
     "filters": {
       "allRoles": "Tutti i ruoli"
@@ -1298,6 +1018,21 @@
     },
     "delete": {
       "confirmMessage": "Eliminare l'utente {{name}}? Questa azione non può essere annullata."
+    },
+    "form": {
+      "account": "Account",
+      "employee": "Dipendente",
+      "employeeDescription": "Con un nome, insieme all'utente viene aggiunto un dipendente.",
+      "password": "Password",
+      "username": "Nome utente",
+      "email": "Email",
+      "phone": "Telefono",
+      "role": "Ruolo",
+      "roleHint": "Solo un amministratore può cambiare il ruolo.",
+      "firstName": "Nome",
+      "lastName": "Cognome",
+      "confirmPassword": "Ripeti la password",
+      "passwordsDiffer": "Le password non coincidono"
     }
   },
   "roles": {
@@ -1306,8 +1041,7 @@
     "list": "Elenco Ruoli",
     "add": {
       "title": "Aggiungi Nuovo Ruolo",
-      "subtitle": "Crea un nuovo ruolo e assegna permessi",
-      "cardTitle": "Informazioni Ruolo"
+      "subtitle": "Crea un nuovo ruolo e assegna permessi"
     },
     "edit": "Modifica Ruolo",
     "details": "Dettagli Ruolo",
@@ -1325,17 +1059,13 @@
     },
     "form": {
       "roleInformation": "Informazioni Ruolo",
-      "roleInformationDescription": "Inserisci informazioni di base del ruolo",
       "permissions": "Permessi",
-      "permissionsDescription": "Seleziona permessi per questo ruolo",
-      "name": "Nome Ruolo",
-      "namePlaceholder": "Inserisci nome ruolo",
-      "description": "Descrizione",
-      "descriptionPlaceholder": "Inserisci descrizione ruolo",
-      "permissionsPlaceholder": "Seleziona permessi",
-      "submitButton": "Crea Ruolo",
+      "permissionsDescription": "Cosa può fare chi ha questo ruolo.",
+      "name": "Nome",
       "confirmTitle": "Conferma Creazione",
-      "confirmMessage": "Sei sicuro di voler creare il ruolo {{name}}?"
+      "confirmMessage": "Sei sicuro di voler creare il ruolo {{name}}?",
+      "role": "Ruolo",
+      "nameInvalid": "Usa almeno 2 tra lettere, cifre, spazi, - o _"
     },
     "actions": {
       "view": "Visualizza",
@@ -1347,56 +1077,14 @@
       "list": "Elenco Ruoli",
       "add": "Aggiungi ruolo"
     },
-    "type": {
-      "system": "Sistema",
-      "custom": "Personalizzato"
-    },
     "delete": {
       "confirmMessage": "Eliminare il ruolo \"{{name}}\"? Questa azione non può essere annullata."
     },
     "detail": {
       "title": {
-        "edit": "Modifica Ruolo",
-        "view": "Dettagli Ruolo"
+        "edit": "Modifica ruolo"
       },
-      "sections": {
-        "roleInformation": "Informazioni Ruolo",
-        "permissions": "Permessi"
-      },
-      "fields": {
-        "name": "Nome Ruolo",
-        "namePlaceholder": "Inserisci nome ruolo",
-        "description": "Descrizione",
-        "descriptionPlaceholder": "Inserisci descrizione ruolo",
-        "permissions": "Permessi",
-        "permissionsPlaceholder": "Seleziona permessi"
-      },
-      "viewFields": {
-        "roleName": "Nome Ruolo",
-        "type": "Tipo",
-        "users": "Utenti",
-        "createdAt": "Creato il",
-        "updatedAt": "Aggiornato il",
-        "permissions": "Permessi"
-      },
-      "buttons": {
-        "updateRole": "Aggiorna Ruolo",
-        "cancel": "Annulla"
-      },
-      "confirm": {
-        "title": "Conferma Aggiornamento",
-        "message": "Aggiornare il ruolo \"{{name}}\"?",
-        "confirmText": "Aggiorna",
-        "cancelText": "Annulla"
-      },
-      "notifications": {
-        "updateSuccess": "Ruolo Aggiornato",
-        "updateSuccessMessage": "Ruolo \"{{name}}\" aggiornato con successo!",
-        "updateFailed": "Aggiornamento Ruolo Fallito",
-        "updateFailedMessage": "Impossibile aggiornare il ruolo.",
-        "loadFailed": "Caricamento Fallito",
-        "loadFailedMessage": "Impossibile caricare i dettagli del ruolo"
-      }
+      "noPermissions": "Nessun permesso"
     }
   },
   "permissions": {
@@ -1419,9 +1107,13 @@
       "roles": "Ruoli"
     },
     "form": {
-      "resource": "Risorsa",
+      "resource": "Modulo",
       "action": "Azione",
-      "category": "Categoria"
+      "category": "Categoria",
+      "permission": "Permesso",
+      "permissionDescription": "Il nome è formato dal modulo e dall'azione.",
+      "approvals": "Approvazioni",
+      "summary": "Riepilogo"
     },
     "actions": {
       "create": "Crea",
@@ -1453,28 +1145,9 @@
     "add": {
       "title": "Aggiungi Nuovo Permesso",
       "subtitle": "Crea un nuovo permesso di sistema",
-      "cardTitle": "Informazioni Permesso",
       "sections": {
         "permissionInfo": "Informazioni Permesso",
         "permissionInfoDescription": "Inserisci informazioni di base del permesso"
-      },
-      "fields": {
-        "name": "Nome Permesso",
-        "namePlaceholder": "Generato automaticamente da Risorsa e Azione",
-        "nameHint": "Generato automaticamente come Risorsa.Azione (es., Employees.View)",
-        "description": "Descrizione",
-        "descriptionPlaceholder": "Inserisci descrizione permesso",
-        "resource": "Risorsa",
-        "resourcePlaceholder": "Seleziona risorsa",
-        "action": "Azione",
-        "actionPlaceholder": "Seleziona azione",
-        "category": "Categoria",
-        "categoryPlaceholder": "Seleziona categoria"
-      },
-      "confirmTitle": "Conferma Aggiunta",
-      "confirmMessage": "Aggiungere il permesso \"{{name}}\"?",
-      "messages": {
-        "selectResourceAction": "Seleziona Risorsa e Azione per generare il nome del permesso"
       }
     },
     "filters": {
@@ -1507,47 +1180,11 @@
     },
     "search": {
       "title": "Cerca Dipartimento",
-      "subtitle": "Cerca e filtra dipartimenti per vari criteri",
-      "cardTitle": "Cerca e Filtra Dipartimenti",
-      "showing": "Mostrando {{count}} dipartimento/i",
-      "loadingMessage": "Caricamento dipartimenti...",
-      "emptyTitle": "Nessun dipartimento trovato",
-      "emptyDescription": "Nessun dipartimento corrisponde ai tuoi criteri di ricerca",
-      "submitButton": "Cerca Dipartimenti",
-      "fields": {
-        "name": "Nome Dipartimento",
-        "namePlaceholder": "Cerca per nome",
-        "code": "Codice Dipartimento",
-        "codePlaceholder": "Cerca per codice",
-        "description": "Descrizione",
-        "descriptionPlaceholder": "Cerca per descrizione",
-        "parentDepartment": "Dipartimento Padre",
-        "parentDepartmentPlaceholder": "Filtra per dipartimento padre",
-        "allDepartments": "Tutti i Dipartimenti",
-        "level": "Livello",
-        "levelPlaceholder": "Filtra per livello",
-        "allLevels": "Tutti i Livelli"
-      }
+      "subtitle": "Cerca e filtra dipartimenti per vari criteri"
     },
     "add": {
-      "cardTitle": "Informazioni Dipartimento",
       "sectionTitle": "Informazioni Dipartimento",
-      "sectionDescription": "Inserisci i dettagli del dipartimento",
-      "fields": {
-        "name": "Nome Dipartimento",
-        "namePlaceholder": "Inserisci nome dipartimento",
-        "code": "Codice Dipartimento",
-        "codePlaceholder": "Inserisci codice dipartimento",
-        "parentDepartment": "Dipartimento Padre",
-        "parentDepartmentPlaceholder": "Seleziona dipartimento padre (opzionale)",
-        "description": "Descrizione",
-        "descriptionPlaceholder": "Inserisci descrizione dipartimento"
-      },
-      "submitButton": "Crea Dipartimento",
-      "cancelButton": "Annulla",
-      "confirmTitle": "Conferma Creazione",
-      "confirmMessage": "Sei sicuro di voler creare il dipartimento {{name}}?",
-      "confirmButton": "Crea"
+      "sectionDescription": "Inserisci i dettagli del dipartimento"
     },
     "detail": {
       "title": {
@@ -1583,7 +1220,11 @@
     },
     "levelNumber": "Livello {{level}}",
     "topLevel": "Primo livello",
-    "moreActions": "Altre azioni"
+    "moreActions": "Altre azioni",
+    "form": {
+      "department": "Dipartimento",
+      "departmentDescription": "Come si chiama e a quale dipartimento appartiene."
+    }
   },
   "positions": {
     "title": "Posizioni",
@@ -1614,104 +1255,20 @@
     },
     "search": {
       "title": "Cerca Posizione",
-      "subtitle": "Cerca e filtra posizioni per vari criteri",
-      "cardTitle": "Cerca e Filtra Posizioni",
-      "showing": "Mostrando {{count}} posizione/i",
-      "loadingMessage": "Caricamento posizioni...",
-      "emptyTitle": "Nessuna posizione trovata",
-      "emptyDescription": "Nessuna posizione corrisponde ai tuoi criteri di ricerca",
-      "submitButton": "Cerca Posizioni",
-      "fields": {
-        "title": "Titolo Posizione",
-        "titlePlaceholder": "Cerca per titolo",
-        "code": "Codice Posizione",
-        "codePlaceholder": "Cerca per codice",
-        "description": "Descrizione",
-        "descriptionPlaceholder": "Cerca per descrizione",
-        "department": "Dipartimento",
-        "departmentPlaceholder": "Filtra per dipartimento",
-        "allDepartments": "Tutti i Dipartimenti",
-        "level": "Livello",
-        "levelPlaceholder": "Filtra per livello",
-        "allLevels": "Tutti i Livelli",
-        "isManagement": "Posizione di Gestione",
-        "isManagementPlaceholder": "Filtra per stato di gestione",
-        "allPositions": "Tutte le Posizioni",
-        "management": "Gestione",
-        "nonManagement": "Non Gestione"
-      }
+      "subtitle": "Cerca e filtra posizioni per vari criteri"
     },
     "add": {
-      "cardTitle": "Informazioni Posizione",
       "sections": {
         "positionInfo": "Informazioni Posizione",
-        "positionInfoDescription": "Inserisci i dettagli della posizione",
-        "salaryInfo": "Informazioni Stipendio",
-        "salaryInfoDescription": "Dettagli fascia stipendio opzionali"
+        "positionInfoDescription": "Inserisci i dettagli della posizione"
       },
       "fields": {
-        "title": "Titolo Posizione",
-        "titlePlaceholder": "Inserisci titolo posizione",
-        "code": "Codice Posizione",
-        "codePlaceholder": "Inserisci codice posizione",
-        "level": "Livello",
-        "levelPlaceholder": "Inserisci livello",
-        "department": "Dipartimento",
-        "departmentPlaceholder": "Seleziona dipartimento",
-        "parentPosition": "Posizione Padre",
-        "parentPositionPlaceholder": "Seleziona posizione padre (opzionale)",
-        "isManagement": "È Posizione di Gestione",
-        "description": "Descrizione",
-        "descriptionPlaceholder": "Inserisci descrizione posizione",
-        "minSalary": "Stipendio Minimo",
-        "minSalaryPlaceholder": "Inserisci stipendio minimo",
-        "maxSalary": "Stipendio Massimo",
-        "maxSalaryPlaceholder": "Inserisci stipendio massimo"
-      },
-      "submitButton": "Crea Posizione",
-      "confirmTitle": "Conferma Creazione",
-      "confirmMessage": "Sei sicuro di voler creare la posizione {{name}}?"
+        "parentPosition": "Posizione Padre"
+      }
     },
     "detail": {
       "title": {
-        "edit": "Modifica Posizione",
-        "view": "Dettagli Posizione"
-      },
-      "sections": {
-        "positionInformation": "Informazioni Posizione",
-        "positionInformationDescription": "Dettagli posizione",
-        "salaryInformation": "Informazioni Stipendio",
-        "salaryInformationDescription": "Dettagli fascia stipendio"
-      },
-      "fields": {
-        "title": "Titolo Posizione",
-        "titlePlaceholder": "Inserisci titolo posizione",
-        "code": "Codice Posizione",
-        "codePlaceholder": "Inserisci codice posizione",
-        "level": "Livello",
-        "levelPlaceholder": "Inserisci livello",
-        "department": "Dipartimento",
-        "departmentPlaceholder": "Seleziona dipartimento",
-        "parentPosition": "Posizione Padre",
-        "parentPositionPlaceholder": "Seleziona posizione padre (opzionale)",
-        "isManagement": "È Posizione di Gestione",
-        "description": "Descrizione",
-        "descriptionPlaceholder": "Inserisci descrizione posizione",
-        "minSalary": "Stipendio Minimo",
-        "minSalaryPlaceholder": "Inserisci stipendio minimo",
-        "maxSalary": "Stipendio Massimo",
-        "maxSalaryPlaceholder": "Inserisci stipendio massimo"
-      },
-      "buttons": {
-        "saveChanges": "Salva Modifiche",
-        "cancel": "Annulla",
-        "close": "Chiudi"
-      },
-      "confirm": {
-        "title": "Conferma Aggiornamento",
-        "message": "Sei sicuro di voler aggiornare la posizione {{name}}?",
-        "confirmText": "Aggiorna",
-        "cancelText": "Annulla"
+        "edit": "Modifica Posizione"
       }
     },
     "filters": {
@@ -1721,15 +1278,31 @@
     "roleTypes": {
       "management": "Manageriale",
       "individual": "Individuale"
+    },
+    "form": {
+      "position": "Posizione",
+      "positionDescription": "Come si chiama e a quale dipartimento appartiene.",
+      "salary": "Fascia salariale",
+      "salaryDescription": "Quanto si può guadagnare in questa posizione.",
+      "title": "Titolo",
+      "code": "Codice",
+      "level": "Livello",
+      "department": "Dipartimento",
+      "parentPosition": "Riporta a",
+      "noParent": "Nessuno",
+      "isManagement": "Posizione dirigenziale",
+      "minSalary": "Minimo",
+      "maxSalary": "Massimo",
+      "maxSalaryTooLow": "Inserisci più del minimo"
     }
   },
   "auditLogs": {
-    "title": "Log di Audit",
+    "title": "Registro attività",
     "subtitle": "Traccia e revisiona tutte le attività e modifiche del sistema",
-    "searchPlaceholder": "Cerca log di audit...",
+    "searchPlaceholder": "Cerca per utente o descrizione",
     "loading": "Caricamento log di audit...",
-    "emptyTitle": "Nessun Log di Audit",
-    "emptyDescription": "Nessun log di audit trovato",
+    "emptyTitle": "Nessuna voce trovata",
+    "emptyDescription": "Nessuna voce corrisponde alla ricerca e ai filtri",
     "stats": {
       "totalLogs": "Totale Log",
       "info": "Info",
@@ -1748,6 +1321,57 @@
       "emptyDescription": "Nessun log di audit corrisponde ai tuoi criteri di ricerca",
       "filtersSection": "Filtri di Ricerca",
       "filtersDescription": "Filtra i log di audit per vari criteri"
+    },
+    "anySeverity": "Qualsiasi gravità",
+    "allModules": "Tutti i moduli",
+    "lastDays": "Ultimi {{count}} giorni",
+    "anyTime": "Qualsiasi periodo",
+    "customPeriod": "Scegli i giorni",
+    "from": "Dal",
+    "to": "Al",
+    "event": "Evento",
+    "user": "Utente",
+    "module": "Modulo",
+    "severity": "Gravità",
+    "ipAddress": "Indirizzo IP",
+    "failed": "Non riuscito: {{error}}",
+    "request": "Richiesta",
+    "path": "Indirizzo",
+    "duration": "Durata",
+    "browser": "Browser",
+    "data": "Dati",
+    "oldValues": "Prima",
+    "newValues": "Dopo",
+    "severities": {
+      "Info": "Info",
+      "Warning": "Avviso",
+      "Error": "Errore",
+      "Critical": "Critico"
+    },
+    "modules": {
+      "Employees": "Dipendenti",
+      "Contracts": "Contratti",
+      "ContractTemplates": "Modelli di contratto",
+      "Departments": "Dipartimenti",
+      "Positions": "Posizioni",
+      "Tasks": "Attività",
+      "Users": "Utenti",
+      "Roles": "Ruoli",
+      "Permissions": "Permessi",
+      "Document": "File",
+      "Notifications": "Notifiche",
+      "Auth": "Accesso"
+    },
+    "events": {
+      "refresh": "Sessione rinnovata",
+      "register": "Utente registrato",
+      "forgot-password": "Richiesta reimpostazione password",
+      "verify-reset-token": "Aperto il link di reimpostazione password",
+      "reset-password": "Reimpostazione password",
+      "update-password": "Modifica password",
+      "create": "{{module}}: aggiunta",
+      "update": "{{module}}: modifica",
+      "delete": "{{module}}: eliminazione"
     }
   },
   "systemMonitor": {
@@ -1895,9 +1519,7 @@
       "none": "Nessuna scadenza"
     },
     "titleLabel": "Titolo",
-    "titlePlaceholder": "Inserisci il titolo",
     "descriptionLabel": "Descrizione",
-    "descriptionPlaceholder": "Inserisci la descrizione (facoltativa)",
     "dueDateLabel": "Scadenza",
     "status": "Stato",
     "priority": "Priorità",
@@ -1915,6 +1537,12 @@
     "deleteFailed": "Impossibile eliminare l'attività",
     "delete": {
       "confirmMessage": "Sei sicuro di voler eliminare l'attività \"{{title}}\"? Questa azione non può essere annullata."
+    },
+    "form": {
+      "task": "Attività",
+      "taskDescription": "Cosa bisogna fare.",
+      "planning": "Pianificazione",
+      "planningDescription": "Quanto è urgente e quando scade."
     }
   },
   "approvals": {
@@ -1948,6 +1576,23 @@
       "today": "Oggi",
       "oneDayLate": "1 giorno di ritardo",
       "daysLate": "{{count}} giorni di ritardo"
+    }
+  },
+  "select": {
+    "search": "Cerca",
+    "placeholder": "Seleziona",
+    "selected": "{{count}} selezionati"
+  },
+  "form": {
+    "change": "Cambia",
+    "errors": {
+      "required": "Compila questo campo",
+      "email": "Inserisci un indirizzo email valido",
+      "minLength": "Usa almeno {{count}} caratteri",
+      "maxLength": "Usa al massimo {{count}} caratteri",
+      "min": "Inserisci almeno {{value}}",
+      "max": "Inserisci al massimo {{value}}",
+      "invalid": "Controlla questo valore"
     }
   }
 }

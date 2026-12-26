@@ -45,23 +45,15 @@ export class BaseFormDemoComponent {
         title: 'Address Information',
         description: 'Optional address details',
         order: 2,
-        collapsible: true,
-        collapsed: false,
       },
       {
         title: 'Emergency Contact',
         description: 'Optional emergency contact information',
         order: 3,
-        collapsible: true,
-        collapsed: true,
       },
     ],
     layout: {
       columns: 2,
-      gap: '1.5rem',
-      sectionGap: '2rem',
-      labelPosition: 'top',
-      showSectionDividers: true,
     },
     fields: [
       // Personal Information Section
@@ -297,15 +289,12 @@ export class BaseFormDemoComponent {
     ],
     submitButtonText: 'Create Employee',
     cancelButtonText: 'Cancel',
-    submitButtonVariant: 'primary',
-    cancelButtonVariant: 'secondary',
   };
 
   // Simple form configuration example
   simpleFormConfig: FormConfig = {
     layout: {
       columns: 1,
-      gap: '1rem',
     },
     fields: [
       {
@@ -357,7 +346,6 @@ export class BaseFormDemoComponent {
     ],
     layout: {
       columns: 2,
-      gap: '1.5rem',
     },
     fields: [
       {

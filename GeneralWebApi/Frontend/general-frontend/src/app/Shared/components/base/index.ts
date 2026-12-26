@@ -70,10 +70,7 @@ export type {
   TableConfig,
 } from './base-table/base-table.component';
 export type { SelectOption } from './base-select/base-select.component';
-export type {
-  RadioOption,
-  RadioConfig,
-} from './base-radio/base-radio.component';
+export type { RadioOption } from './base-radio/base-radio.component';
 export type { FileData } from './base-file-upload/base-file-upload.component';
 export type {
   BadgeVariant,
@@ -145,8 +142,9 @@ export type {
   FormFieldType,
   FormSection,
   FormLayoutConfig,
-  FormButton,
   FormConfig,
+  FormSummary,
+  FormValues,
 } from './base-form/base-form.component';
 export type {
   DetailField,

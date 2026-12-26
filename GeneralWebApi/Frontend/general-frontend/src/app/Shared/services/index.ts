@@ -28,3 +28,4 @@ export type {
   CurrentOperation,
   OperationNotificationConfig,
 } from './operation-notification.service';
+export * from './form-options.service';

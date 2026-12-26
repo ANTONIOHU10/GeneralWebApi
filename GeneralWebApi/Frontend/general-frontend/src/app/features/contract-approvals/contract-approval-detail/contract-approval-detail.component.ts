@@ -24,33 +24,15 @@ import { LocaleService } from '@core/services/locale.service';
 import { TranslationService } from '@core/services/translation.service';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { asUtc } from '@core/utils/date.util';
-import {
-  ContractApproval,
-  ContractApprovalStep,
-} from 'app/contracts/contract-approvals/contract-approval.model';
+import { ContractApproval } from 'app/contracts/contract-approvals/contract-approval.model';
 import { toApproval } from '../../approvals/approval';
 import { ApprovalDueComponent } from '../../approvals/approval-due/approval-due.component';
 import { getContractTypeLabelKey } from '../../contracts/contract-status';
+import { ApprovalTimelineComponent } from '../approval-timeline/approval-timeline.component';
 import {
   getApprovalStatusLabelKey,
   getApprovalStatusVariant,
 } from '../approval-status';
-
-interface StepView {
-  id: number;
-  name: string;
-  look: 'approved' | 'rejected' | 'current' | 'open';
-  icon: string;
-  text: string;
-  comment: string | null;
-}
-
-const STEP_ICONS: Record<StepView['look'], string> = {
-  approved: 'check',
-  rejected: 'close',
-  current: 'schedule',
-  open: 'more_horiz',
-};
 
 @Component({
   selector: 'app-contract-approval-detail',
@@ -59,6 +41,7 @@ const STEP_ICONS: Record<StepView['look'], string> = {
     FormsModule,
     RouterModule,
     ApprovalDueComponent,
+    ApprovalTimelineComponent,
     BaseBadgeComponent,
     BaseButtonComponent,
     BaseErrorComponent,
@@ -95,22 +78,6 @@ export class ContractApprovalDetailComponent implements OnInit, OnDestroy {
     const approval = this.approval();
     const late = approval?.status === 'Pending' && toApproval(approval);
     return late && (late.daysLate ?? 0) > 0 ? late : null;
-  });
-
-  steps = computed<StepView[]>(() => {
-    this.language();
-    const approval = this.approval();
-    return (approval?.approvalSteps ?? []).map(step => {
-      const look = this.getStepLook(step, approval!);
-      return {
-        id: step.id,
-        name: step.stepName,
-        look,
-        icon: STEP_ICONS[look],
-        text: this.getStepText(step, look, approval!),
-        comment: step.comments,
-      };
-    });
   });
 
   ngOnInit(): void {
@@ -227,57 +194,5 @@ export class ContractApprovalDetailComponent implements OnInit, OnDestroy {
 
   formatLongDay(time: string): string {
     return this.localeService.formatLongDay(asUtc(time));
-  }
-
-  private getStepLook(
-    step: ContractApprovalStep,
-    approval: ContractApproval
-  ): StepView['look'] {
-    if (step.status === 'Approved') return 'approved';
-    if (step.status === 'Rejected') return 'rejected';
-    return approval.status === 'Pending' &&
-      step.stepOrder === approval.currentApprovalLevel
-      ? 'current'
-      : 'open';
-  }
-
-  private getStepText(
-    step: ContractApprovalStep,
-    look: StepView['look'],
-    approval: ContractApproval
-  ): string {
-    const t = (key: string, params?: Record<string, string>) =>
-      this.translationService.translate(
-        `contractApprovals.detail.${key}`,
-        params
-      );
-
-    if (look === 'approved' || look === 'rejected') {
-      const name = step.processedByName || `#${step.processedBy}`;
-      const text = t(look === 'approved' ? 'approvedBy' : 'rejectedBy', {
-        name,
-      });
-      return step.processedAt
-        ? `${text} · ${this.localeService.formatDateTime(asUtc(step.processedAt))}`
-        : text;
-    }
-
-    // DepartmentManager -> Department Manager. Only admins may do steps of nobody.
-    const approver =
-      step.approverUserName ||
-      step.approverRole.replace(/([a-z])([A-Z])/g, '$1 $2') ||
-      'Admin';
-    if (look === 'open') {
-      return approval.status === 'Pending'
-        ? t('next', { name: approver })
-        : t('notNeeded');
-    }
-
-    const text = approval.canReject
-      ? t('waitingForYou')
-      : t('waitingFor', { name: approver });
-    return step.dueDate
-      ? `${text} · ${t('due', { date: this.formatLongDay(step.dueDate) })}`
-      : text;
   }
 }

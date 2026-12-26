@@ -28,20 +28,19 @@ import {
   TableAction,
   TableConfig,
 } from '../../../Shared/components/base';
+import { DetailPanel } from '../../../Shared/utils/detail-panel';
 import { LocalList } from '../../../Shared/utils/local-list';
 import { getInitials } from '../../../Shared/utils/initials';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { TranslationService } from '@core/services/translation.service';
 import { NotificationService, DialogService } from '../../../Shared/services';
-import { User } from '../../../users/user.model';
+import { AuthService } from '@core/services/auth.service';
 import { UserDetailComponent } from '../user-detail/user-detail.component';
 import { AddUserComponent } from '../add-user/add-user.component';
-import {
-  UserService,
-  UserWithEmployee,
-} from '../../../core/services/user.service';
+import { UserService, UserWithEmployee } from '@core/services/user.service';
+import { USER_ROLES } from '../user-form';
 
-type UserRow = User & { fullName: string; departmentName: string | null };
+type UserRow = UserWithEmployee & { fullName: string };
 
 @Component({
   selector: 'app-user-list',
@@ -75,8 +74,8 @@ export class UserListComponent implements OnInit, OnDestroy {
   // The backend returns all users at once
   role = signal('');
   list = new LocalList<UserRow>(
-    user => `${user.fullName} ${user.userName} ${user.email}`,
-    user => !this.role() || user.roles.includes(this.role())
+    user => `${user.fullName} ${user.username} ${user.email}`,
+    user => !this.role() || user.role === this.role()
   );
   page$ = toObservable(this.list.page);
   loading$ = new BehaviorSubject<boolean>(false);
@@ -92,9 +91,11 @@ export class UserListComponent implements OnInit, OnDestroy {
 
   readonly getInitials = getInitials;
 
-  selectedUser: User | null = null;
-  isDetailModalOpen = false;
-  detailMode: 'edit' | 'view' = 'view';
+  // From the URL (?userId=5), so links and the back button work
+  readonly panel = new DetailPanel('userId');
+  private authService = inject(AuthService);
+  private isAdmin = this.authService.getRolesFromToken().includes('Admin');
+  private ownId = this.authService.getUserFromToken()?.id;
 
   tableColumns: TableColumn[] = [];
   tableActions: TableAction[] = [];
@@ -149,9 +150,9 @@ export class UserListComponent implements OnInit, OnDestroy {
     };
     this.roleOptions = [
       { value: '', label: t('users.filters.allRoles') },
-      ...['Admin', 'Manager', 'User'].map(role => ({
+      ...USER_ROLES.map(role => ({
         value: role,
-        label: role,
+        label: t(`employees.detail.options.role.${role.toLowerCase()}`),
       })),
     ];
   }
@@ -170,14 +171,14 @@ export class UserListComponent implements OnInit, OnDestroy {
         sortable: true,
       },
       {
-        key: 'userName',
+        key: 'username',
         label: this.translationService.translate('users.columns.username'),
         width: '18%',
         type: 'text',
         sortable: true,
       },
       {
-        key: 'roles',
+        key: 'role',
         label: this.translationService.translate('users.columns.role'),
         width: '14%',
         type: 'custom',
@@ -206,21 +207,23 @@ export class UserListComponent implements OnInit, OnDestroy {
         icon: 'visibility',
         variant: 'ghost',
         showLabel: false,
-        onClick: item => this.onView(item as User),
+        onClick: item => this.onView(item as UserRow),
       },
       {
         label: this.translationService.translate('table.actions.edit'),
         icon: 'edit',
         variant: 'ghost',
         showLabel: false,
-        onClick: item => this.onEdit(item as User),
+        onClick: item => this.onEdit(item as UserRow),
+        visible: item => this.mayEdit(item as UserRow),
       },
       {
         label: this.translationService.translate('table.actions.delete'),
         icon: 'delete',
         variant: 'danger',
         showLabel: false,
-        onClick: item => this.onDelete(item as User),
+        onClick: item => this.onDelete(item as UserRow),
+        visible: () => this.isAdmin,
       },
     ];
   }
@@ -242,7 +245,12 @@ export class UserListComponent implements OnInit, OnDestroy {
         })
       )
       .subscribe(users => {
-        this.list.all.set(users.map(user => this.transformToUser(user)));
+        this.list.all.set(
+          users.map(user => ({
+            ...user,
+            fullName: user.employeeName || user.username,
+          }))
+        );
         this.loading$.next(false);
       });
   }
@@ -252,62 +260,28 @@ export class UserListComponent implements OnInit, OnDestroy {
     this.list.goToPage(1);
   }
 
-  /**
-   * Transform UserWithEmployee to User format
-   * Maps backend UserWithEmployeeDto to frontend User interface
-   */
-  private transformToUser(userWithEmployee: UserWithEmployee): UserRow {
-    // Split employee name into firstName and lastName if available
-    let firstName = '';
-    let lastName = '';
-    if (userWithEmployee.employeeName) {
-      const nameParts = userWithEmployee.employeeName.trim().split(' ');
-      firstName = nameParts[0] || '';
-      lastName = nameParts.slice(1).join(' ') || '';
-    }
-
-    // Convert role string to roles array
-    const roles = userWithEmployee.role ? [userWithEmployee.role] : [];
-
-    return {
-      id: userWithEmployee.userId.toString(),
-      userName: userWithEmployee.username,
-      email: userWithEmployee.email,
-      firstName: firstName,
-      lastName: lastName,
-      phoneNumber: userWithEmployee.phoneNumber || null,
-      isActive: true, // Default to true as backend doesn't provide this field
-      emailConfirmed: true, // Default to true as backend doesn't provide this field
-      lockoutEnabled: false, // Default to false as backend doesn't provide this field
-      lockoutEnd: null, // Backend doesn't provide this field
-      roles: roles,
-      createdAt: userWithEmployee.createdAt,
-      updatedAt: null, // Backend doesn't provide this field
-      lastLoginAt: null, // Backend doesn't provide this field
-      fullName: userWithEmployee.employeeName || userWithEmployee.username,
-      departmentName: userWithEmployee.departmentName || null,
-    };
+  /** Same rule as the API: a manager edits only users and the own account */
+  private mayEdit(user: UserWithEmployee): boolean {
+    return (
+      this.isAdmin || user.role === 'User' || String(user.userId) === this.ownId
+    );
   }
 
-  onView(user: User): void {
-    this.selectedUser = user;
-    this.detailMode = 'view';
-    this.isDetailModalOpen = true;
+  onView(user: UserRow): void {
+    this.panel.open(user.userId);
   }
 
-  onEdit(user: User): void {
-    this.selectedUser = user;
-    this.detailMode = 'edit';
-    this.isDetailModalOpen = true;
+  onEdit(user: UserRow): void {
+    this.panel.open(user.userId, true);
   }
 
-  onDelete(user: User): void {
+  onDelete(user: UserWithEmployee): void {
     this.dialogService
       .confirm({
         title: this.translationService.translate('common.deleteConfirm.title'),
         message: this.translationService.translate(
           'users.delete.confirmMessage',
-          { name: user.userName }
+          { name: user.username }
         ),
         confirmText: this.translationService.translate('common.delete'),
         cancelText: this.translationService.translate('common.cancel'),
@@ -319,15 +293,14 @@ export class UserListComponent implements OnInit, OnDestroy {
         filter(c => c)
       )
       .subscribe(() => {
-        const userId = parseInt(user.id, 10);
         this.userService
-          .deleteUser(userId)
+          .deleteUser(user.userId)
           .pipe(
             first(),
             catchError(err => {
               this.notificationService.error(
-                'Delete Failed',
-                err.message || 'Failed to delete user',
+                this.translationService.translate('common.deleteFailed'),
+                err.message || user.username,
                 { duration: 5000 }
               );
               return of(false);
@@ -335,12 +308,13 @@ export class UserListComponent implements OnInit, OnDestroy {
           )
           .subscribe(success => {
             if (success) {
+              this.panel.close();
               this.list.all.update(users =>
-                users.filter(u => u.id !== user.id)
+                users.filter(u => u.userId !== user.userId)
               );
               this.notificationService.success(
-                'Deleted',
-                `User "${user.userName}" has been deleted`,
+                this.translationService.translate('common.deleted'),
+                user.username,
                 { duration: 3000 }
               );
             }
@@ -353,16 +327,6 @@ export class UserListComponent implements OnInit, OnDestroy {
     this.activeTab.set('list');
   }
 
-  onUserUpdated(): void {
-    this.loadUsers();
-    this.isDetailModalOpen = false;
-    this.selectedUser = null;
-  }
-
-  onRowClick = (item: unknown) => this.onView(item as User);
+  onRowClick = (item: unknown) => this.onView(item as UserRow);
   onRetryLoad = () => this.loadUsers();
-  onCloseDetailModal = () => {
-    this.isDetailModalOpen = false;
-    this.selectedUser = null;
-  };
 }

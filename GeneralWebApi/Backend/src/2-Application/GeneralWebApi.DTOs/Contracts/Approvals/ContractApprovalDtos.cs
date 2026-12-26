@@ -31,6 +31,7 @@ public class ContractApprovalDto
 public class ContractApprovalStepDto
 {
     public int Id { get; set; }
+    public int ContractApprovalId { get; set; }
     public int StepOrder { get; set; }
     public string StepName { get; set; } = string.Empty;
     public string ApproverRole { get; set; } = string.Empty;

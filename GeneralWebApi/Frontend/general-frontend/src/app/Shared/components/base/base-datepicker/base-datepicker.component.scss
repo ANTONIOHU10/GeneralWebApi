@@ -19,29 +19,31 @@
   transition: color $duration-300 $ease-in-out;
 }
 
-.required-asterisk {
-  color: var(--color-error);
-  font-weight: $font-weight-semibold;
+.label-optional {
+  font-weight: $font-weight-normal;
+  color: var(--text-tertiary);
 }
 
 .datepicker-wrapper {
   position: relative;
   display: flex;
   align-items: center;
+  min-height: $control-height-base;
   background: var(--input-bg);
-  border: 1px solid var(--border-primary);
-  border-radius: var(--border-radius-base);
-  transition: all $duration-300 $ease-in-out;
+  border: 1px solid $control-border;
+  border-radius: $border-radius-lg;
+  transition: all $duration-200 $ease-out;
   overflow: hidden;
 
   &:focus-within {
-    border-color: var(--border-focus);
-    box-shadow: 0 0 0 3px rgba(var(--color-primary-500), 0.1);
+    border-color: $primary-500;
+    box-shadow: 0 0 0 3px with-alpha($primary-500, 0.1);
+    transform: lift(1px);
   }
 
   &.error {
-    border-color: var(--border-error);
-    box-shadow: 0 0 0 3px rgba(var(--color-error), 0.1);
+    border-color: $error-500;
+    box-shadow: 0 0 0 3px with-alpha($error-500, 0.1);
   }
 
   &.disabled {
@@ -81,8 +83,8 @@ input {
   border: none;
   outline: none;
   background: transparent;
-  padding: $spacing-3;
-  padding-right: 60px;
+  padding: $control-padding-y-base $spacing-10 $control-padding-y-base
+    $spacing-4;
   font-size: $font-size-base;
   color: var(--text-primary);
   transition: all $duration-300 $ease-in-out;
@@ -124,7 +126,7 @@ input {
 
 .datepicker-error {
   font-size: $font-size-xs;
-  color: var(--color-error);
+  color: $error-600;
   display: flex;
   align-items: center;
   gap: $spacing-1;
@@ -139,8 +141,8 @@ input {
 .base-datepicker-container.small {
   .datepicker-wrapper {
     input {
-      padding: $spacing-2 $spacing-3;
-      padding-right: 50px;
+      padding: $control-padding-y-sm $spacing-10 $control-padding-y-sm
+        $spacing-3;
       font-size: $font-size-sm;
     }
 
@@ -168,7 +170,7 @@ input {
 
 /* Datepicker variants */
 .base-datepicker-container.outlined .datepicker-wrapper {
-  background: transparent;
+  background: var(--input-bg);
   border: var(--input-outlined-border);
 }
 
@@ -188,9 +190,8 @@ input {
 @include mobile-only {
   .datepicker-wrapper {
     input {
-      padding: $spacing-3;
-      padding-right: 50px;
-      font-size: $font-size-sm;
+      padding: $control-padding-y-base $spacing-10 $control-padding-y-base
+        $spacing-3;
     }
   }
 }

@@ -244,7 +244,37 @@ export class MyComponent {
 }
 ```
 
+#### BaseFormComponent
+
+所有新增和编辑表单都用它：字段写成配置，标题、校验、提交按钮和右侧摘要由它显示。
+
+```typescript
+formConfig: FormConfig = {
+  sections: [{ key: 'terms', title: '条款', description: '类型和日期' }],
+  fields: [
+    { key: 'type', type: 'select', label: '类型', required: true, options, section: 'terms' },
+    {
+      key: 'endDate',
+      type: 'datepicker',
+      label: '结束日期',
+      visibleWhen: values => values['type'] === 'Fixed', // 隐藏时值为 null
+      validator: (value, values) => null, // 返回错误文字，或 null
+      section: 'terms',
+    },
+  ],
+  submitButtonText: '保存',
+};
+```
+
+选项很多时用 `loadOptions` 在服务器上搜索，常用的选项在 `FormOptionsService` 里。例子：`contracts/contract-form`。
+
 ### 数据展示组件 (Data Display Components)
+
+#### BaseDetailComponent
+
+从右侧滑出的详情面板，点“编辑”后在同一个面板里换成 `BaseFormComponent`。内容用 `sections` 配置，打开的条目由网址参数决定（`DetailPanel`），加载由 `DetailState` 负责。例子：`positions/position-detail`。
+
+员工和合同的内容较多，用独立页面，样式来自 `detail-page` mixin。
 
 #### BaseTableComponent
 

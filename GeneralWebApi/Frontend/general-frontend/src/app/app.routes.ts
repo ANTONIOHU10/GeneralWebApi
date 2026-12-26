@@ -17,6 +17,7 @@ import { EmployeeDetailComponent } from './features/employees/employee-detail/em
 import { DepartmentListComponent } from './features/departments/department-list/department-list.component';
 import { PositionListComponent } from './features/positions/position-list/position-list.component';
 import { OnboardingListComponent } from './features/onboarding/onboarding-list/onboarding-list.component';
+import { ContractDetailComponent } from './features/contracts/contract-detail/contract-detail.component';
 import { ContractListComponent } from './features/contracts/contract-list/contract-list.component';
 import { ContractApprovalListComponent } from './features/contract-approvals/contract-approval-list/contract-approval-list.component';
 import { ContractTemplateListComponent } from './features/contract-templates/contract-template-list/contract-template-list.component';
@@ -94,6 +95,7 @@ export const routes: Routes = [
 
       // 📄 Contract Management
       { path: 'contracts', component: ContractListComponent },
+      { path: 'contracts/:id', component: ContractDetailComponent },
       { path: 'contract-approvals', component: ContractApprovalListComponent },
       {
         path: 'contract-approvals/:id',

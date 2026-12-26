@@ -134,16 +134,16 @@
   <!-- Add Position View -->
   <div *ngIf="activeTab() === 'add'">
     <app-add-position
-      (positionCreated)="onPositionCreated()"
+      (positionCreated)="onTabChange('list')"
+      (cancelled)="onTabChange('list')"
     ></app-add-position>
   </div>
 </app-base-private-page-container>
 
-<!-- Position Detail Modal -->
+<!-- Position Detail Panel -->
 <app-position-detail
-  [position]="selectedPositionForDetail"
-  [isOpen]="isDetailModalOpen"
-  [mode]="detailMode"
-  (closeEvent)="onCloseDetailModal()"
-  (positionUpdated)="onPositionUpdated()"
+  [positionId]="panel.openId()"
+  [startWithEdit]="panel.startWithEdit()"
+  (closeEvent)="panel.close()"
+  (deletePosition)="onDeletePosition($event)"
 ></app-position-detail>

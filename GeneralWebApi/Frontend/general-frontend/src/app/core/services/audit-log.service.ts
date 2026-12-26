@@ -39,6 +39,7 @@ export interface PagedResult<T> {
 
 // Search parameters that map to AuditLogSearchDto
 export interface AuditLogSearch {
+  searchTerm?: string;
   userId?: string;
   action?: string;
   entityType?: string;
@@ -69,5 +70,9 @@ export class AuditLogService extends BaseHttpService {
       this.endpoint,
       search as Record<string, unknown> | undefined
     );
+  }
+
+  getAuditLog(id: number): Observable<BackendAuditLog> {
+    return this.get<BackendAuditLog>(`${this.endpoint}/${id}`);
   }
 }

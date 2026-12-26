@@ -145,13 +145,10 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
    * Handle profile click
    */
   onProfileClick(): void {
-    console.log('Profile clicked - Current user:', this.currentUser);
-    console.log('Profile clicked - Current employee:', this.currentEmployee);
     this.isUserProfileModalOpen = true;
 
     // If data is not loaded yet, try to load it
     if (!this.currentUser && !this.currentEmployee) {
-      console.log('No user data found, attempting to load...');
       this.loadCurrentUserData();
     }
   }
@@ -268,8 +265,6 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
             return;
           }
 
-          console.log('Current user info received:', userInfo);
-
           // Handle both getCurrentUser response and getUserWithEmployee response
           let userData: any;
           if ('userId' in userInfo || 'username' in userInfo) {
@@ -313,8 +308,6 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
             lastLoginAt: null,
           };
 
-          console.log('Current user set:', this.currentUser);
-
           // Try to find employee by email
           if (this.currentUser.email) {
             this.findEmployeeByEmail(this.currentUser.email);
@@ -330,8 +323,6 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
    * Find employee by email
    */
   private findEmployeeByEmail(email: string): void {
-    console.log('Searching for employee with email:', email);
-
     this.employeeService
       .getEmployees({
         searchTerm: email,
@@ -346,8 +337,6 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: response => {
-          console.log('Employee search response:', response);
-
           if (
             response.data &&
             Array.isArray(response.data) &&
@@ -360,13 +349,8 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
             );
 
             if (employee) {
-              console.log('Found employee:', employee);
               this.currentEmployee = employee;
-            } else {
-              console.log('No employee found with matching email');
             }
-          } else {
-            console.log('No employees found in search results');
           }
         },
         error: error => {
@@ -379,8 +363,6 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
    * Load employee data by ID
    */
   private loadEmployeeData(employeeId: string): void {
-    console.log('Loading employee data for employeeId:', employeeId);
-
     this.employeeService
       .getEmployeeById(employeeId)
       .pipe(
@@ -391,11 +373,8 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: employee => {
-          console.log('Employee data received:', employee);
-
           if (employee) {
             this.currentEmployee = employee;
-            console.log('Current employee set:', this.currentEmployee);
           } else {
             console.warn('No employee data received from API');
           }

@@ -21,6 +21,7 @@ import {
 } from '@angular/forms';
 // Direct import to avoid circular dependency issues
 import { BaseLoadingComponent } from '../base-loading/base-loading.component';
+import { TranslatePipe } from '@core/pipes/translate.pipe';
 import {
   ConnectedPosition,
   OverlayModule,
@@ -30,6 +31,7 @@ import {
 export interface SelectOption {
   value: unknown;
   label: string;
+  description?: string;
   disabled?: boolean;
   icon?: string;
   group?: string;
@@ -38,7 +40,13 @@ export interface SelectOption {
 @Component({
   selector: 'app-base-select',
   standalone: true,
-  imports: [CommonModule, FormsModule, BaseLoadingComponent, OverlayModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    BaseLoadingComponent,
+    OverlayModule,
+    TranslatePipe,
+  ],
   templateUrl: './base-select.component.html',
   styleUrls: ['./base-select.component.scss'],
   providers: [
@@ -58,12 +66,16 @@ export class BaseSelectComponent
   @ViewChild('selectWrapper') selectWrapper!: ElementRef<HTMLElement>;
 
   @Input() label = '';
-  @Input() placeholder = 'Select an option';
+  @Input() placeholder = '';
   @Input() options: SelectOption[] = [];
   @Input() size: 'small' | 'medium' | 'large' = 'medium';
   @Input() disabled = false;
   @Input() required = false;
+  /** Say after the label that the field can stay empty */
+  @Input() optional = false;
   @Input() searchable = false;
+  /** The options are the result of a search on the server: do not filter them */
+  @Input() remoteSearch = false;
   @Input() multiple = false;
   @Input() hint = '';
   @Input() error = '';
@@ -232,7 +244,7 @@ export class BaseSelectComponent
   private updateFilteredOptions(): void {
     let filtered = this.options;
 
-    if (this.searchQuery) {
+    if (this.searchQuery && !this.remoteSearch) {
       const query = this.searchQuery.toLowerCase();
       filtered = this.options.filter(option =>
         option.label.toLowerCase().includes(query)

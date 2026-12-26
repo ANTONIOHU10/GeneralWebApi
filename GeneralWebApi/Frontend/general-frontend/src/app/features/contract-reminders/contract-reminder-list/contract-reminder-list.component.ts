@@ -1,459 +1,251 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/contract-reminders/contract-reminder-list/contract-reminder-list.component.ts
-import {
-  Component,
-  OnInit,
-  OnDestroy,
-  inject,
-  signal,
-  computed,
-} from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { BehaviorSubject, forkJoin, of, Subject } from 'rxjs';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
+import { BehaviorSubject, forkJoin } from 'rxjs';
+import { filter, first, switchMap, tap } from 'rxjs/operators';
 import {
-  first,
-  catchError,
-  filter,
-  takeUntil,
-  distinctUntilChanged,
-} from 'rxjs/operators';
-import {
-  BasePrivatePageContainerComponent,
   BaseAsyncStateComponent,
+  BaseAvatarComponent,
+  BaseButtonComponent,
+  BasePaginationComponent,
+  BasePrivatePageContainerComponent,
   BaseTableComponent,
-  BaseCardComponent,
-  BaseBadgeComponent,
-  BaseFilterContainerComponent,
-  type BaseFilterField,
+  BaseTabsComponent,
+  PaginationConfig,
+  TabItem,
   TableColumn,
-  TableAction,
-  BadgeVariant,
+  TableConfig,
 } from '../../../Shared/components/base';
-import { NotificationService, DialogService } from '../../../Shared/services';
-import { TranslationService } from '@core/services/translation.service';
+import { DialogService, NotificationService } from '../../../Shared/services';
+import { getInitials } from '../../../Shared/utils/initials';
+import { LocalList } from '../../../Shared/utils/local-list';
+import { createTranslator } from '../../../Shared/utils/translator';
+import { ContractService } from '@core/services/contract.service';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { Contract } from 'app/contracts/contracts/contract.model';
-import { ContractDetailComponent } from '../../contracts/contract-detail/contract-detail.component';
-import { ContractService } from '../../../core/services/contract.service';
-import { TableConfig } from '../../../Shared/components/base';
+import { getDaysBetween, getToday } from '../../contracts/contract-dates';
+import { getContractTypeLabelKey } from '../../contracts/contract-status';
 
-interface ContractReminder extends Contract {
-  daysUntilExpiry: number;
-  isExpired: boolean;
+interface EndingContract extends Contract {
+  /** Negative when the contract has ended */
+  daysLeft: number;
 }
+
+const PERIODS = [30, 60, 90];
+const EXPIRED = 'expired';
 
 @Component({
   selector: 'app-contract-reminder-list',
   standalone: true,
   imports: [
     CommonModule,
-    BasePrivatePageContainerComponent,
     BaseAsyncStateComponent,
+    BaseAvatarComponent,
+    BaseButtonComponent,
+    BasePaginationComponent,
+    BasePrivatePageContainerComponent,
     BaseTableComponent,
-    BaseCardComponent,
-    BaseBadgeComponent,
-    BaseFilterContainerComponent,
-    ContractDetailComponent,
+    BaseTabsComponent,
     TranslatePipe,
   ],
   templateUrl: './contract-reminder-list.component.html',
   styleUrls: ['./contract-reminder-list.component.scss'],
 })
-export class ContractReminderListComponent implements OnInit, OnDestroy {
-  private notificationService = inject(NotificationService);
-  private dialogService = inject(DialogService);
+export class ContractReminderListComponent {
   private contractService = inject(ContractService);
-  private translationService = inject(TranslationService);
-  private destroy$ = new Subject<void>();
+  private dialogService = inject(DialogService);
+  private notificationService = inject(NotificationService);
+  private router = inject(Router);
+  private destroyRef = inject(DestroyRef);
+  private t = createTranslator();
 
-  reminders = signal<ContractReminder[]>([]);
+  readonly getInitials = (name?: string | null) => getInitials(name ?? '');
+  readonly getTypeLabelKey = getContractTypeLabelKey;
+
+  // All contracts of the longest period are loaded at once, so the tabs only
+  // choose what is shown
+  contracts = signal<EndingContract[] | null>(null);
+  period = signal('30');
+  list = new LocalList<EndingContract>(
+    contract => contract.employeeName ?? '',
+    contract => this.isInPeriod(contract, this.period())
+  );
+  page$ = toObservable(this.list.page);
   loading$ = new BehaviorSubject<boolean>(false);
-  remindersData$ = new BehaviorSubject<ContractReminder[] | null>(null);
-  filterDays = signal<number>(30);
   error$ = new BehaviorSubject<string | null>(null);
+  renewing = signal(false);
 
-  // Filter configuration
-  reminderFilterFields: BaseFilterField[] = [];
-  reminderFilterValue: Record<string, unknown> = { days: 30 };
-
-  selectedContract: Contract | null = null;
-  isDetailModalOpen = false;
-
-  // Computed statistics
-  expiredCount = computed(
-    () => this.reminders().filter(r => r.isExpired).length
-  );
-  urgentCount = computed(
-    () =>
-      this.reminders().filter(r => !r.isExpired && r.daysUntilExpiry <= 7)
-        .length
-  );
-  warningCount = computed(
-    () =>
-      this.reminders().filter(
-        r => !r.isExpired && r.daysUntilExpiry > 7 && r.daysUntilExpiry <= 30
-      ).length
-  );
-  infoCount = computed(
-    () =>
-      this.reminders().filter(r => !r.isExpired && r.daysUntilExpiry > 30)
-        .length
+  tabs = computed<TabItem[]>(() =>
+    [...PERIODS.map(String), EXPIRED].map(id => ({
+      id,
+      label:
+        id === EXPIRED
+          ? this.t('contractReminders.expiredTab')
+          : this.t('contractReminders.days', { count: id }),
+      badge: this.contracts()?.filter(contract => this.isInPeriod(contract, id))
+        .length,
+    }))
   );
 
-  tableColumns: TableColumn[] = [];
-  tableActions: TableAction[] = [];
+  paginationConfig: PaginationConfig = {
+    compact: true,
+    pageSizeOptions: [10, 20, 50],
+  };
   tableConfig: TableConfig = {
     showHeader: true,
-    showFooter: true,
-    showPagination: true,
+    showFooter: false, // The page has its own pagination
+    showPagination: false,
     showSearch: false,
-    showActions: true,
+    showActions: false, // Renew is a column of its own
     striped: true,
     hoverable: true,
-    bordered: false,
-    size: 'medium',
-    loading: false,
-    emptyMessage: '',
     serverSidePagination: true,
   };
+  tableColumns = computed<TableColumn[]>(() => [
+    {
+      key: 'employeeName',
+      label: this.t('contracts.columns.employee'),
+      width: '34%',
+      type: 'custom',
+      templateKey: 'name', // Matches ContentChild reference name
+      sortable: true,
+    },
+    {
+      key: 'contractType',
+      label: this.t('common.type'),
+      width: '20%',
+      type: 'custom',
+      templateKey: 'type',
+      sortable: true,
+    },
+    {
+      key: 'endDate',
+      label: this.t('contracts.columns.endDate'),
+      width: '17%',
+      type: 'date',
+      sortable: true,
+    },
+    {
+      key: 'daysLeft',
+      label: this.t('contractReminders.remaining'),
+      width: '15%',
+      type: 'custom',
+      templateKey: 'date',
+      sortable: true,
+    },
+    {
+      key: 'actions',
+      label: '',
+      width: '14%',
+      align: 'right',
+      type: 'custom',
+      templateKey: 'actions',
+    },
+  ]);
 
-  totalPages$ = new BehaviorSubject<number>(1);
-  currentPage$ = new BehaviorSubject<number>(1);
-  pageSize$ = new BehaviorSubject<number>(5);
-
-  /**
-   * Initialize table config with translations
-   */
-  private initializeTableConfig(): void {
-    this.tableColumns = [
-      {
-        key: 'employeeName',
-        label: this.translationService.translate(
-          'contractReminders.columns.employee'
-        ),
-        sortable: true,
-        width: '150px',
-      },
-      {
-        key: 'contractType',
-        label: this.translationService.translate(
-          'contractReminders.columns.type'
-        ),
-        sortable: true,
-        width: '120px',
-      },
-      {
-        key: 'endDate',
-        label: this.translationService.translate(
-          'contractReminders.columns.endDate'
-        ),
-        sortable: true,
-        type: 'date',
-        width: '120px',
-      },
-      {
-        key: 'daysUntilExpiry',
-        label: this.translationService.translate(
-          'contractReminders.columns.daysLeft'
-        ),
-        sortable: true,
-        type: 'number',
-        width: '120px',
-      },
-      {
-        key: 'status',
-        label: this.translationService.translate('common.status'),
-        sortable: true,
-        width: '100px',
-      },
-    ];
-
-    this.tableActions = [
-      {
-        label: this.translationService.translate('common.view'),
-        icon: 'visibility',
-        variant: 'ghost',
-        showLabel: false,
-        onClick: item => this.onView(item as ContractReminder),
-      },
-      {
-        label: this.translationService.translate(
-          'contractReminders.actions.renew'
-        ),
-        icon: 'refresh',
-        variant: 'primary',
-        showLabel: false,
-        onClick: item => this.onRenew(item as ContractReminder),
-      },
-    ];
+  constructor() {
+    this.list.sort({ column: 'daysLeft', direction: 'asc' });
+    this.loadContracts();
   }
 
-  ngOnInit(): void {
-    // Wait for translations to load before initializing table config
-    this.translationService
-      .getTranslationsLoaded$()
-      .pipe(
-        distinctUntilChanged(),
-        filter(loaded => loaded),
-        takeUntil(this.destroy$)
-      )
-      .subscribe(() => {
-        this.initializeTableConfig();
-        this.initializeReminderFilter();
-        this.loadReminders();
-      });
-  }
-
-  /**
-   * Initialize filter field configuration
-   */
-  private initializeReminderFilter(): void {
-    this.reminderFilterFields = [
-      {
-        key: 'days',
-        type: 'select',
-        label: this.translationService.translate(
-          'contractReminders.filterLabel'
-        ),
-        options: [
-          {
-            value: '7',
-            label: this.translationService.translate(
-              'contractReminders.filterOptions.7days'
-            ),
-          },
-          {
-            value: '30',
-            label: this.translationService.translate(
-              'contractReminders.filterOptions.30days'
-            ),
-          },
-          {
-            value: '60',
-            label: this.translationService.translate(
-              'contractReminders.filterOptions.60days'
-            ),
-          },
-          {
-            value: '90',
-            label: this.translationService.translate(
-              'contractReminders.filterOptions.90days'
-            ),
-          },
-        ],
-      },
-    ];
-    this.reminderFilterValue = { days: this.filterDays().toString() };
-  }
-
-  /**
-   * Handle filter change from base filter container
-   */
-  onReminderFilterChange(value: Record<string, unknown>): void {
-    const days = parseInt(String(value['days'] || '30'), 10) || 30;
-    this.reminderFilterValue = { days: days.toString() };
-    this.filterDays.set(days);
-    this.currentPage$.next(1);
-    this.loadReminders();
-  }
-
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
-
-  loadReminders(): void {
+  loadContracts(): void {
     this.loading$.next(true);
     this.error$.next(null);
-
-    // Load both expiring and expired contracts
-    forkJoin({
-      expiring: this.contractService.getExpiringContracts(this.filterDays()),
-      expired: this.contractService.getExpiredContracts(),
-    })
-      .pipe(
-        first(),
-        catchError(err => {
+    forkJoin([
+      this.contractService.getExpiringContracts(Math.max(...PERIODS)),
+      this.contractService.getExpiredContracts(),
+    ])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ([expiring, expired]) => {
+          const today = getToday();
+          // A contract that ended today can be in both lists
+          const unique = new Map(
+            [...expiring, ...expired]
+              .filter(contract => contract.endDate)
+              .map(contract => [
+                contract.id,
+                {
+                  ...contract,
+                  daysLeft: getDaysBetween(today, contract.endDate!),
+                },
+              ])
+          );
+          this.contracts.set([...unique.values()]);
+          this.list.all.set([...unique.values()]);
           this.loading$.next(false);
+        },
+        error: error => {
           this.error$.next(
-            err.message ||
-              this.translationService.translate(
-                'contractReminders.loadingFailed'
-              )
+            error.message || this.t('contractReminders.loadingFailed')
           );
-          this.notificationService.error(
-            this.translationService.translate('common.error'),
-            err.message ||
-              this.translationService.translate(
-                'contractReminders.loadingFailed'
-              ),
-            { duration: 5000 }
-          );
-          return of({ expiring: [], expired: [] });
-        })
-      )
-      .subscribe(({ expiring, expired }) => {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-
-        // Process expiring contracts
-        const processedExpiring = expiring
-          .filter(c => c.endDate)
-          .map(c => {
-            const endDate = new Date(c.endDate!);
-            endDate.setHours(0, 0, 0, 0);
-            const days = Math.ceil(
-              (endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
-            );
-            return { ...c, daysUntilExpiry: days, isExpired: false };
-          });
-
-        // Process expired contracts
-        const processedExpired = expired
-          .filter(c => c.endDate)
-          .map(c => {
-            const endDate = new Date(c.endDate!);
-            endDate.setHours(0, 0, 0, 0);
-            const days = Math.ceil(
-              (endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
-            );
-            return { ...c, daysUntilExpiry: days, isExpired: true };
-          });
-
-        // Combine and sort
-        const allReminders = [...processedExpiring, ...processedExpired].sort(
-          (a, b) => a.daysUntilExpiry - b.daysUntilExpiry
-        );
-
-        this.reminders.set(allReminders);
-        const totalItems = allReminders.length;
-        const pageSize = this.pageSize$.value;
-        const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
-        const currentPage = Math.min(this.currentPage$.value, totalPages);
-        const startIndex = (currentPage - 1) * pageSize;
-        const pageData = allReminders.slice(startIndex, startIndex + pageSize);
-        this.totalPages$.next(totalPages);
-        this.currentPage$.next(currentPage);
-        this.remindersData$.next(pageData);
-        this.loading$.next(false);
+          this.loading$.next(false);
+        },
       });
   }
 
-  onFilterChange(days: number): void {
-    this.filterDays.set(days);
-    this.reminderFilterValue = { days: days.toString() };
-    this.currentPage$.next(1);
-    this.loadReminders();
+  onPeriodChange(period: string): void {
+    this.period.set(period);
+    this.list.goToPage(1);
   }
 
-  getBadgeVariant(reminder: ContractReminder): BadgeVariant {
-    if (reminder.isExpired) return 'danger';
-    if (reminder.daysUntilExpiry <= 7) return 'danger';
-    if (reminder.daysUntilExpiry <= 30) return 'warning';
-    return 'info';
+  getRemaining(days: number): string {
+    if (days === 0) return this.t('contractReminders.status.today');
+    if (days === 1) return this.t('contractReminders.status.tomorrow');
+    if (days === -1) return this.t('contractReminders.status.yesterday');
+    return days > 0
+      ? this.t('contractReminders.days', { count: days })
+      : this.t('contractReminders.status.daysAgo', { count: -days });
   }
 
-  getStatusText(reminder: ContractReminder): string {
-    if (reminder.isExpired)
-      return this.translationService.translate(
-        'contractReminders.status.expired'
-      );
-    if (reminder.daysUntilExpiry === 0)
-      return this.translationService.translate(
-        'contractReminders.status.today'
-      );
-    if (reminder.daysUntilExpiry === 1)
-      return this.translationService.translate(
-        'contractReminders.status.tomorrow'
-      );
-    return this.translationService.translate(
-      'contractReminders.status.daysLeft',
-      { count: reminder.daysUntilExpiry }
-    );
-  }
-
-  onView(reminder: ContractReminder): void {
-    this.selectedContract = reminder;
-    this.isDetailModalOpen = true;
-  }
-
-  onRenew(reminder: ContractReminder): void {
-    const employeeName = reminder.employeeName || 'N/A';
+  onRenew(contract: EndingContract): void {
+    const name = contract.employeeName || `#${contract.employeeId}`;
     this.dialogService
       .confirm({
-        title: this.translationService.translate(
-          'contractReminders.renew.confirmTitle'
-        ),
-        message: this.translationService.translate(
-          'contractReminders.renew.confirmMessage',
-          { name: employeeName }
-        ),
-        confirmText: this.translationService.translate(
-          'contractReminders.actions.renew'
-        ),
-        cancelText: this.translationService.translate('common.cancel'),
+        title: this.t('contractReminders.renew.confirmTitle'),
+        message: this.t('contractReminders.renew.confirmMessage', { name }),
+        confirmText: this.t('contractReminders.actions.renew'),
+        cancelText: this.t('common.cancel'),
         confirmVariant: 'primary',
-        icon: 'refresh',
+        icon: 'autorenew',
       })
       .pipe(
         first(),
-        filter(c => c)
+        filter(Boolean),
+        tap(() => this.renewing.set(true)),
+        switchMap(() => this.contractService.renewContract(contract.id)),
+        takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe(() => {
-        this.loading$.next(true);
-        this.contractService
-          .renewContract(reminder.id)
-          .pipe(
-            first(),
-            catchError(err => {
-              this.loading$.next(false);
-              this.notificationService.error(
-                this.translationService.translate('common.error'),
-                err.message ||
-                  this.translationService.translate(
-                    'contractReminders.renew.failed'
-                  ),
-                { duration: 5000 }
-              );
-              return of(null);
-            })
-          )
-          .subscribe(result => {
-            if (!result) {
-              return;
-            }
-
-            this.notificationService.success(
-              this.translationService.translate(
-                'contractReminders.renew.successTitle'
-              ),
-              this.translationService.translate(
-                'contractReminders.renew.successMessage',
-                { name: employeeName }
-              ),
-              { duration: 3000 }
-            );
-
-            this.loadReminders();
-          });
+      .subscribe({
+        next: () => {
+          this.renewing.set(false);
+          this.notificationService.success(
+            this.t('contractReminders.renew.successTitle'),
+            name,
+            { duration: 3000 }
+          );
+          this.loadContracts();
+        },
+        error: error => {
+          this.renewing.set(false);
+          this.notificationService.error(
+            this.t('contractReminders.renew.failed'),
+            error.message || name,
+            { duration: 5000 }
+          );
+        },
       });
   }
 
-  onRowClick = (item: unknown) => this.onView(item as ContractReminder);
-  onRetryLoad = () => this.loadReminders();
-  onContractUpdated = () => this.loadReminders();
-  onCloseDetailModal = () => {
-    this.isDetailModalOpen = false;
-    this.selectedContract = null;
-  };
+  onRowClick = (item: unknown) =>
+    this.router.navigate(['/private/contracts', (item as Contract).id]);
+  onRetryLoad = () => this.loadContracts();
 
-  onTablePageChange(page: number): void {
-    this.currentPage$.next(page);
-    this.loadReminders();
-  }
-
-  onPageSizeChange(pageSize: number): void {
-    this.pageSize$.next(pageSize);
-    this.currentPage$.next(1);
-    this.loadReminders();
+  private isInPeriod({ daysLeft }: EndingContract, period: string): boolean {
+    return period === EXPIRED
+      ? daysLeft < 0
+      : daysLeft >= 0 && daysLeft <= Number(period);
   }
 }

@@ -1,198 +1,129 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/audit-logs/audit-log-detail/audit-log-detail.component.ts
-import {
-  Component,
-  Input,
-  Output,
-  EventEmitter,
-  AfterViewInit,
-  OnChanges,
-  TemplateRef,
-  ViewChild,
-  signal,
-} from '@angular/core';
-import type { SimpleChanges } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, computed, inject, input, output } from '@angular/core';
 import {
   BaseDetailComponent,
+  DetailField,
   DetailSection,
-  BadgeVariant,
 } from '../../../Shared/components/base';
-import { AuditLog } from '../../../audit-logs/audit-log.model';
+import { DetailState } from '../../../Shared/utils/detail-state';
+import { createTranslator } from '../../../Shared/utils/translator';
+import {
+  AuditLogService,
+  BackendAuditLog,
+} from '@core/services/audit-log.service';
+import { LocaleService } from '@core/services/locale.service';
+import { asUtc } from '@core/utils/date.util';
+import {
+  getEventDetails,
+  getEventText,
+  getIpAddress,
+  getModuleText,
+  getSeverityText,
+  getSeverityVariant,
+} from '../audit-log-text';
 
+/**
+ * Panel of one entry of the audit log beside the list
+ */
 @Component({
   selector: 'app-audit-log-detail',
   standalone: true,
-  imports: [CommonModule, BaseDetailComponent],
-  templateUrl: './audit-log-detail.component.html',
-  styleUrls: ['./audit-log-detail.component.scss'],
+  imports: [BaseDetailComponent],
+  template: `
+    <app-base-detail
+      [isOpen]="logId() !== null"
+      [title]="title()"
+      [subtitle]="subtitle()"
+      [sections]="sections()"
+      [loading]="state.loading()"
+      [error]="state.error()"
+      (retry)="state.load()"
+      (closeEvent)="closeEvent.emit()"
+    ></app-base-detail>
+  `,
 })
-export class AuditLogDetailComponent implements AfterViewInit, OnChanges {
-  @Input() log: AuditLog | null = null;
-  @Input() isOpen = false;
-  @Output() closeEvent = new EventEmitter<void>();
+export class AuditLogDetailComponent {
+  private auditLogService = inject(AuditLogService);
+  private localeService = inject(LocaleService);
+  private t = createTranslator();
 
-  @ViewChild('oldValuesTemplate') oldValuesTemplate!: TemplateRef<any>;
-  @ViewChild('newValuesTemplate') newValuesTemplate!: TemplateRef<any>;
+  /** The panel is open while this is set */
+  logId = input<string | null>(null);
+  closeEvent = output<void>();
 
-  sections = signal<DetailSection[]>([]);
+  readonly state = new DetailState<BackendAuditLog>({
+    id: this.logId,
+    find: id => this.auditLogService.getAuditLog(Number(id)),
+  });
 
-  private updateSections(): void {
-    if (!this.log) {
-      this.sections.set([]);
-      return;
-    }
-    const sections: DetailSection[] = [
+  title = computed(() => {
+    const log = this.state.item();
+    return log ? getEventText(this.t, log) : '';
+  });
+  subtitle = computed(() => {
+    const log = this.state.item();
+    return log ? getEventDetails(this.t, log) : '';
+  });
+
+  sections = computed<DetailSection[]>(() => {
+    const log = this.state.item();
+    if (!log) return [];
+    const text = (key: string) => this.t(`auditLogs.${key}`);
+    const values = (key: string, json?: string | null): DetailField[] =>
+      json
+        ? [{ label: text(key), value: formatJson(json), type: 'code-block' }]
+        : [];
+    const changes = [
+      ...values('oldValues', log.oldValues),
+      ...values('newValues', log.newValues),
+    ];
+    return [
       {
-        title: 'Basic Information',
+        title: this.t('common.details'),
         fields: [
-          { label: 'Timestamp', value: this.log.timestamp, type: 'date' },
-          { label: 'Module', value: this.log.module, type: 'text' },
           {
-            label: 'Action',
-            value: this.log.action,
+            label: this.t('common.time'),
+            value: this.localeService.formatDateTime(asUtc(log.createdAt)),
+          },
+          {
+            label: text('severity'),
+            value: getSeverityText(this.t, log.severity),
             type: 'badge',
-            badgeVariant: this.getActionVariant(this.log.action),
+            badgeVariant: getSeverityVariant(log.severity),
           },
+          { label: text('user'), value: log.userName },
           {
-            label: 'Severity',
-            value: this.log.severity,
-            type: 'badge',
-            badgeVariant: this.getSeverityVariant(this.log.severity),
+            label: text('module'),
+            value: getModuleText(this.t, log.category),
           },
-          { label: 'Entity Type', value: this.log.entityType, type: 'text' },
-          {
-            label: 'Entity ID',
-            value: this.log.entityId > 0 ? this.log.entityId.toString() : 'N/A',
-            type: 'text',
-          },
-          {
-            label: 'User',
-            value: this.formatUserDisplay(this.log.userName, this.log.userId),
-            type: 'text',
-          },
-          {
-            label: 'IP Address',
-            value: this.log.ipAddress || 'N/A',
-            type: 'text',
-          },
-          ...(this.log.userAgent
-            ? [
-                {
-                  label: 'User Agent',
-                  value: this.log.userAgent,
-                  type: 'text' as const,
-                },
-              ]
-            : []),
-          ...(this.log.description
-            ? [
-                {
-                  label: 'Description',
-                  value: this.log.description,
-                  type: 'text' as const,
-                },
-              ]
-            : []),
+          { label: text('ipAddress'), value: getIpAddress(log), type: 'code' },
         ],
       },
+      {
+        title: text('request'),
+        fields: [
+          {
+            label: text('path'),
+            value: `${log.httpMethod} ${log.requestPath}`,
+            type: 'code',
+          },
+          {
+            label: text('duration'),
+            value: log.durationMs == null ? null : `${log.durationMs} ms`,
+          },
+          { label: text('browser'), value: log.userAgent },
+          { label: this.t('common.description'), value: log.details },
+        ],
+      },
+      ...(changes.length ? [{ title: text('data'), fields: changes }] : []),
     ];
+  });
+}
 
-    // Only show Old Values and New Values sections separately
-    // Changes section is removed to avoid duplication
-    if (this.log.oldValues && this.oldValuesTemplate) {
-      sections.push({
-        title: 'Old Values',
-        fields: [
-          {
-            label: 'Old Values',
-            value: null,
-            type: 'custom' as const,
-            customTemplate: this.oldValuesTemplate,
-          },
-        ],
-      });
-    }
-
-    if (this.log.newValues && this.newValuesTemplate) {
-      sections.push({
-        title: 'New Values',
-        fields: [
-          {
-            label: 'New Values',
-            value: null,
-            type: 'custom' as const,
-            customTemplate: this.newValuesTemplate,
-          },
-        ],
-      });
-    }
-
-    this.sections.set(sections);
-  }
-
-  ngAfterViewInit(): void {
-    this.updateSections();
-  }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    // Only check if log data changed - updateSections() will handle template availability
-    // and only add sections for templates that exist and have corresponding data
-    if (changes['log'] && this.log) {
-      // Use setTimeout to ensure ViewChild templates are available after change detection
-      setTimeout(() => {
-        this.updateSections();
-      }, 0);
-    }
-  }
-
-  getSeverityVariant(severity: string): BadgeVariant {
-    return severity === 'Critical'
-      ? 'danger'
-      : severity === 'Error'
-        ? 'danger'
-        : severity === 'Warning'
-          ? 'warning'
-          : 'info';
-  }
-
-  getActionVariant(action: string): BadgeVariant {
-    if (action === 'Delete' || action === 'Reject') return 'danger';
-    if (action === 'Create' || action === 'Approve') return 'success';
-    if (action === 'Update') return 'warning';
-    return 'secondary';
-  }
-
-  onClose(): void {
-    this.closeEvent.emit();
-  }
-
-  formatDate(dateString: string | null | undefined): string {
-    if (!dateString) return 'N/A';
-    return new Date(dateString).toLocaleString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    });
-  }
-
-  formatJson(jsonString: string | null | undefined): string {
-    if (!jsonString) return 'N/A';
-    try {
-      return JSON.stringify(JSON.parse(jsonString), null, 2);
-    } catch {
-      return jsonString;
-    }
-  }
-
-  formatUserDisplay(userName: string, userId: string): string {
-    // If userName and userId are the same, just show one
-    if (userName === userId) {
-      return userName;
-    }
-    // Otherwise show both
-    return `${userName} (${userId})`;
+function formatJson(json: string): string {
+  try {
+    return JSON.stringify(JSON.parse(json), null, 2);
+  } catch {
+    return json; // Long values are stored cut off
   }
 }

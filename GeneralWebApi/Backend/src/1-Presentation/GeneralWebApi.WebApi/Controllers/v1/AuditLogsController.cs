@@ -1,4 +1,5 @@
 using GeneralWebApi.Application.Services;
+using GeneralWebApi.Common.Helpers;
 using GeneralWebApi.Contracts.Common;
 using GeneralWebApi.Controllers.Base;
 using GeneralWebApi.Domain.Entities;
@@ -207,8 +208,9 @@ public class AuditLogsController : BaseController
             HttpMethod = auditLog.HttpMethod,
             RequestId = auditLog.RequestId,
             Details = auditLog.Details,
-            OldValues = auditLog.OldValues,
-            NewValues = auditLog.NewValues,
+            // Entries from before the values were masked when stored
+            OldValues = SensitiveJson.Mask(auditLog.OldValues),
+            NewValues = SensitiveJson.Mask(auditLog.NewValues),
             Severity = auditLog.Severity,
             Category = auditLog.Category,
             IsSuccess = auditLog.IsSuccess,

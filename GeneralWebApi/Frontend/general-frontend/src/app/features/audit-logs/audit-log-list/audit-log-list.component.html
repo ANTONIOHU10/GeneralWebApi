@@ -1,154 +1,121 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/audit-logs/audit-log-list/audit-log-list.component.html -->
-<app-base-private-page-container
-  [title]="'auditLogs.title' | translate"
-  [subtitle]="'auditLogs.subtitle' | translate"
-  icon="history"
-  [showTabs]="true"
-  [showSearch]="activeTab() === 'list'"
-  [tabs]="tabs"
-  [activeTabId]="activeTab()"
-  (tabChange)="onTabChange($event)"
->
-  <!-- Search in header -->
-  <app-base-search
-    *ngIf="activeTab() === 'list'"
-    slot="search"
-    [config]="{
-      placeholder: ('auditLogs.searchPlaceholder' | translate),
-      debounceTime: 300,
-      minLength: 1,
-      showClearButton: true,
-      showSearchButton: true,
-    }"
-    (searchChange)="onSearchChange($event)"
-    inputId="audit-log-search"
-  ></app-base-search>
-
-  <!-- Audit Log List Tab -->
-  <div *ngIf="activeTab() === 'list'">
-    <!-- Statistics -->
-    <div class="statistics-grid" *ngIf="logs().length > 0">
-      <app-base-card [variant]="'elevated'">
-        <div class="stat-card">
-          <div class="stat-icon info">
-            <span class="material-icons">info</span>
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ totalCount() }}</div>
-            <div class="stat-label">
-              {{ 'auditLogs.stats.totalLogs' | translate }}
-            </div>
-          </div>
-        </div>
-      </app-base-card>
-      <app-base-card [variant]="'elevated'">
-        <div class="stat-card">
-          <div class="stat-icon info">
-            <span class="material-icons">check_circle</span>
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ infoCount() }}</div>
-            <div class="stat-label">
-              {{ 'auditLogs.stats.info' | translate }}
-            </div>
-          </div>
-        </div>
-      </app-base-card>
-      <app-base-card [variant]="'elevated'">
-        <div class="stat-card">
-          <div class="stat-icon warning">
-            <span class="material-icons">warning</span>
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ warningCount() }}</div>
-            <div class="stat-label">
-              {{ 'auditLogs.stats.warning' | translate }}
-            </div>
-          </div>
-        </div>
-      </app-base-card>
-      <app-base-card [variant]="'elevated'">
-        <div class="stat-card">
-          <div class="stat-icon error">
-            <span class="material-icons">error</span>
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ errorCount() }}</div>
-            <div class="stat-label">
-              {{ 'auditLogs.stats.error' | translate }}
-            </div>
-          </div>
-        </div>
-      </app-base-card>
-      <app-base-card [variant]="'elevated'">
-        <div class="stat-card">
-          <div class="stat-icon error">
-            <span class="material-icons">dangerous</span>
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ criticalCount() }}</div>
-            <div class="stat-label">
-              {{ 'auditLogs.stats.critical' | translate }}
-            </div>
-          </div>
-        </div>
-      </app-base-card>
+<app-base-private-page-container [title]="'auditLogs.title' | translate">
+  <div class="list-view">
+    <div class="filter-bar">
+      <app-base-search
+        [config]="searchConfig()"
+        [value]="searchTerm()"
+        (searchChange)="filterBy(searchTerm, $event)"
+        inputId="audit-log-search"
+        class="filter-search"
+      ></app-base-search>
+      <app-base-select
+        class="filter-select"
+        selectId="audit-log-severity"
+        [options]="severityOptions()"
+        [placeholder]="'auditLogs.anySeverity' | translate"
+        [ngModel]="severity()"
+        (ngModelChange)="filterBy(severity, $event)"
+      ></app-base-select>
+      <app-base-select
+        class="filter-select"
+        selectId="audit-log-module"
+        [options]="moduleOptions()"
+        [placeholder]="'auditLogs.allModules' | translate"
+        [ngModel]="module()"
+        (ngModelChange)="filterBy(module, $event)"
+      ></app-base-select>
+      <app-base-select
+        class="filter-select"
+        selectId="audit-log-period"
+        [options]="periodOptions()"
+        [ngModel]="period()"
+        (ngModelChange)="filterBy(period, $event)"
+      ></app-base-select>
+      @if (period() === 'custom') {
+        <app-base-datepicker
+          class="filter-day"
+          datepickerId="audit-log-from"
+          [placeholder]="'auditLogs.from' | translate"
+          [maxDate]="to()"
+          [ngModel]="from()"
+          (ngModelChange)="filterBy(from, $event)"
+        ></app-base-datepicker>
+        <app-base-datepicker
+          class="filter-day"
+          datepickerId="audit-log-to"
+          [placeholder]="'auditLogs.to' | translate"
+          [minDate]="from()"
+          [ngModel]="to()"
+          (ngModelChange)="filterBy(to, $event)"
+        ></app-base-datepicker>
+      }
     </div>
 
-    <!-- Table -->
     <app-base-async-state
       [loading$]="loading$"
-      [data$]="logsData$"
+      [error$]="error$"
+      [data$]="logs$"
       [loadingMessage]="'auditLogs.loading' | translate"
       [emptyTitle]="'auditLogs.emptyTitle' | translate"
       [emptyDescription]="'auditLogs.emptyDescription' | translate"
       [onRetry]="onRetryLoad"
     >
       <app-base-table
-        [data]="logs()"
-        [columns]="tableColumns"
-        [actions]="tableActions"
-        [config]="{
-          showHeader: true,
-          showFooter: true,
-          showPagination: true,
-          showSearch: false,
-          showActions: true,
-          striped: true,
-          hoverable: true,
-        }"
-        [pageSize]="20"
+        [data]="(logs$ | async) || []"
+        [columns]="tableColumns()"
+        [config]="tableConfig"
         (rowClick)="onRowClick($event)"
+        class="list-table"
       >
-        <ng-template #cellTemplate let-row="row" let-column="column">
-          <ng-container *ngIf="column.key === 'action'">
-            <app-base-badge
-              [text]="row.action"
-              [variant]="getActionVariant(row.action)"
-              size="small"
-            ></app-base-badge>
-          </ng-container>
-          <ng-container *ngIf="column.key === 'severity'">
-            <app-base-badge
-              [text]="row.severity"
-              [variant]="getSeverityVariant(row.severity)"
-              size="small"
-            ></app-base-badge>
-          </ng-container>
+        <ng-template #dateTemplate let-log="$implicit">
+          <span class="time">{{ formatTime(log) }}</span>
+        </ng-template>
+
+        <!-- Name Template: what happened and to what -->
+        <ng-template #nameTemplate let-log="$implicit">
+          <div class="name-text">
+            <div class="name-main">{{ getEventText(t, log) }}</div>
+            <div class="name-sub">{{ getEventDetails(t, log) }}</div>
+          </div>
+        </ng-template>
+
+        <!-- The table only knows some template names: this is the module -->
+        <ng-template #typeTemplate let-log="$implicit">
+          {{ getModuleText(t, log.category) }}
+        </ng-template>
+
+        <ng-template #statusTemplate let-log="$implicit">
+          <app-base-badge
+            [text]="getSeverityText(t, log.severity)"
+            [variant]="getSeverityVariant(log.severity)"
+            [shape]="log.severity === 'Critical' ? 'pill' : 'status'"
+          ></app-base-badge>
+        </ng-template>
+
+        <!-- And this is the IP address -->
+        <ng-template #levelTemplate let-log="$implicit">
+          <span class="ip-address">{{ getIpAddress(log) }}</span>
         </ng-template>
       </app-base-table>
     </app-base-async-state>
-  </div>
 
-  <!-- Search Tab -->
-  <div *ngIf="activeTab() === 'search'">
-    <app-search-audit-log></app-search-audit-log>
+    <app-base-pagination
+      *ngIf="totalItems() > 0"
+      [currentPage]="currentPage()"
+      [totalPages]="totalPages()"
+      [totalItems]="totalItems()"
+      [pageSize]="pageSize()"
+      [config]="paginationConfig"
+      [showQuickJump]="false"
+      (pageChange)="onPageChange($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
+    ></app-base-pagination>
   </div>
 </app-base-private-page-container>
 
-<!-- Audit Log Detail Modal -->
+<!-- Audit Log Detail Panel -->
 <app-audit-log-detail
-  [log]="selectedLog"
-  [isOpen]="isDetailModalOpen"
-  (closeEvent)="onCloseDetailModal()"
+  [logId]="panel.openId()"
+  (closeEvent)="panel.close()"
 ></app-audit-log-detail>

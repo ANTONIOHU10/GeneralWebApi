@@ -1,56 +1,16 @@
 /* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/contract-reminders/contract-reminder-list/contract-reminder-list.component.scss */
-/* Filter styles are unified in base-filter-container; no local overrides. */
+@use '../../../../styles/core/variable' as *;
+@use '../../../../styles/core/mixin' as *;
 
-.statistics-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--spacing-4);
-  margin: var(--spacing-6) 0;
-}
+@include list-page;
 
-.stat-card {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-4);
-}
-
-.stat-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  .material-icons {
-    color: var(--palette-white);
+.remaining {
+  &.soon {
+    color: $warning-700;
   }
 
-  &.error {
-    background: var(--color-error-500);
-  }
-
-  &.error-light {
-    background: var(--color-error-400);
-  }
-
-  &.warning {
-    background: var(--color-warning-500);
-  }
-
-  &.info {
-    background: var(--color-info-500);
-  }
-}
-
-.stat-content {
-  .stat-value {
-    font-size: var(--font-size-2xl);
-    font-weight: bold;
-  }
-
-  .stat-label {
-    font-size: var(--font-size-sm);
-    color: var(--text-secondary);
+  &.urgent {
+    color: $error-600;
+    font-weight: $font-weight-medium;
   }
 }

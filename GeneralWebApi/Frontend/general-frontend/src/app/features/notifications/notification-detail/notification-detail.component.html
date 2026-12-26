@@ -67,9 +67,7 @@
             <dt>{{ row.labelKey | translate }}</dt>
             <dd>
               @if (row.link) {
-                <a [routerLink]="row.link" [queryParams]="row.queryParams">{{
-                  row.value
-                }}</a>
+                <a [routerLink]="row.link">{{ row.value }}</a>
               } @else {
                 {{ row.value }}
               }

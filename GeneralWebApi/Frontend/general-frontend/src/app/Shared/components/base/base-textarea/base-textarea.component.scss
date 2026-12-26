@@ -11,7 +11,7 @@
 
 .textarea-label {
   font-size: $font-size-sm;
-  font-weight: $font-weight-semibold;
+  font-weight: $font-weight-medium;
   color: var(--text-primary);
   display: flex;
   align-items: center;
@@ -19,9 +19,9 @@
   transition: color $duration-200 $ease-out;
 }
 
-.required-asterisk {
-  color: $error-500;
-  font-weight: $font-weight-bold;
+.label-optional {
+  font-weight: $font-weight-normal;
+  color: var(--text-tertiary);
 }
 
 .textarea-wrapper {

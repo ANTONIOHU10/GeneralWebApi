@@ -23,6 +23,7 @@ export class ContractService extends BaseHttpService {
       id: backendContract.id.toString(),
       employeeId: backendContract.employeeId,
       employeeName: backendContract.employeeName || null,
+      departmentName: backendContract.departmentName,
       contractType: backendContract.contractType,
       startDate: backendContract.startDate,
       endDate: backendContract.endDate || null,

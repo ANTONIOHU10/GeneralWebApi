@@ -1,286 +1,128 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/departments/add-department/add-department.component.ts
+import { Component, computed, inject, output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
-  Component,
-  inject,
-  OnDestroy,
-  OnInit,
-  Output,
-  EventEmitter,
-} from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Subject, Observable, combineLatest } from 'rxjs';
-import {
-  takeUntil,
-  filter,
-  take,
-  pairwise,
-  debounceTime,
-  startWith,
-  distinctUntilChanged,
-} from 'rxjs/operators';
-import {
-  BaseCardComponent,
   BaseFormComponent,
   FormConfig,
-  SelectOption,
+  FormValues,
 } from '../../../Shared/components/base';
 import {
-  DialogService,
+  FormOptionsService,
   OperationNotificationService,
 } from '../../../Shared/services';
+import { operationDone } from '../../../Shared/utils/operation-done';
+import { createTranslator } from '../../../Shared/utils/translator';
 import { DepartmentFacade } from '@store/department/department.facade';
-import { TranslationService } from '@core/services/translation.service';
-import { TranslatePipe } from '@core/pipes/translate.pipe';
-import { Department } from 'app/contracts/departments/department.model';
 
 @Component({
   selector: 'app-add-department',
   standalone: true,
-  imports: [CommonModule, BaseCardComponent, BaseFormComponent, TranslatePipe],
-  templateUrl: './add-department.component.html',
-  styleUrls: ['./add-department.component.scss'],
+  imports: [BaseFormComponent],
+  template: `
+    <app-base-form
+      [config]="formConfig()"
+      [formData]="formData"
+      [loading]="saving()"
+      (formSubmit)="save($event)"
+      (formCancel)="cancelled.emit()"
+    ></app-base-form>
+  `,
 })
-export class AddDepartmentComponent implements OnInit, OnDestroy {
-  private dialogService = inject(DialogService);
+export class AddDepartmentComponent {
   private departmentFacade = inject(DepartmentFacade);
   private operationNotification = inject(OperationNotificationService);
-  private translationService = inject(TranslationService);
-  private destroy$ = new Subject<void>();
+  private formOptions = inject(FormOptionsService);
+  private t = createTranslator();
 
-  @Output() departmentCreated = new EventEmitter<void>();
+  departmentCreated = output<void>();
+  cancelled = output<void>();
 
-  loading = false;
-
-  formData: Record<string, unknown> = {
+  readonly formData: FormValues = {
     name: '',
     code: '',
-    description: '',
     parentDepartmentId: null,
+    description: '',
   };
+  saving = signal(false);
 
-  formConfig: FormConfig = {
-    sections: [],
-    layout: {
-      columns: 2,
-      gap: '1.5rem',
-      sectionGap: '2rem',
-      labelPosition: 'top',
-      showSectionDividers: true,
-    },
-    fields: [],
-    submitButtonText: '',
-    cancelButtonText: '',
-    submitButtonVariant: 'primary',
-    cancelButtonVariant: 'secondary',
-  };
-
-  /**
-   * Initialize form config with translations
-   */
-  private initializeFormConfig(): void {
-    // Section title/description omitted to avoid duplication with card header
-    const sectionKey = '_main';
-
-    this.formConfig = {
-      sections: [{ key: sectionKey, title: '', description: '', order: 0 }],
-      layout: {
-        columns: 2,
-        gap: '1.5rem',
-        sectionGap: '2rem',
-        labelPosition: 'top',
-        showSectionDividers: true,
-      },
+  formConfig = computed<FormConfig>(() => {
+    const section = 'department';
+    const noParent = this.t('departments.detail.noParent');
+    return {
+      sections: [
+        {
+          key: section,
+          title: this.t('departments.form.department'),
+          description: this.t('departments.form.departmentDescription'),
+        },
+      ],
       fields: [
         {
           key: 'name',
           type: 'input',
-          label: this.translationService.translate(
-            'departments.add.fields.name'
-          ),
-          placeholder: this.translationService.translate(
-            'departments.add.fields.namePlaceholder'
-          ),
+          label: this.t('departments.columns.name'),
           required: true,
-          section: sectionKey,
-          order: 0,
-          colSpan: 1,
+          maxLength: 100,
+          section,
         },
         {
           key: 'code',
           type: 'input',
-          label: this.translationService.translate(
-            'departments.add.fields.code'
-          ),
-          placeholder: this.translationService.translate(
-            'departments.add.fields.codePlaceholder'
-          ),
+          label: this.t('departments.columns.code'),
           required: true,
-          section: sectionKey,
-          order: 1,
-          colSpan: 1,
+          maxLength: 20,
+          validator: value =>
+            !value || /^[A-Z0-9_-]+$/.test(String(value).trim())
+              ? null
+              : this.t('departments.detail.errors.codeInvalid'),
+          section,
         },
         {
           key: 'parentDepartmentId',
           type: 'select',
-          label: this.translationService.translate(
-            'departments.add.fields.parentDepartment'
-          ),
-          placeholder: this.translationService.translate(
-            'departments.add.fields.parentDepartmentPlaceholder'
-          ),
-          section: sectionKey,
-          order: 3,
+          label: this.t('departments.columns.parentDepartment'),
+          options: [{ value: null, label: noParent }],
+          loadOptions: this.formOptions.departments(noParent),
+          section,
           colSpan: 2,
-          searchable: true,
-          options: [] as SelectOption[],
         },
         {
           key: 'description',
           type: 'textarea',
-          label: this.translationService.translate(
-            'departments.add.fields.description'
-          ),
-          placeholder: this.translationService.translate(
-            'departments.add.fields.descriptionPlaceholder'
-          ),
-          section: sectionKey,
-          order: 4,
+          label: this.t('common.description'),
+          maxLength: 500,
+          section,
           colSpan: 2,
-          rows: 4,
         },
       ],
-      submitButtonText: this.translationService.translate(
-        'departments.add.submitButton'
-      ),
-      cancelButtonText: this.translationService.translate(
-        'departments.add.cancelButton'
-      ),
-      submitButtonVariant: 'primary',
-      cancelButtonVariant: 'secondary',
+      submitButtonText: this.t('departments.tabs.add'),
     };
-  }
+  });
 
-  ngOnInit(): void {
-    // Wait for translations to load before initializing form config
-    this.translationService
-      .getTranslationsLoaded$()
-      .pipe(
-        distinctUntilChanged(),
-        filter(loaded => loaded),
-        takeUntil(this.destroy$)
-      )
-      .subscribe(() => {
-        this.initializeFormConfig();
-        this.loadParentDepartmentOptions();
-      });
-
-    this.departmentFacade.operationInProgress$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(operationState => {
-        this.loading =
-          operationState.loading && operationState.operation === 'create';
-      });
-
-    combineLatest([
-      this.departmentFacade.operationInProgress$.pipe(
-        startWith({ loading: false, operation: null })
-      ),
-      this.departmentFacade.error$.pipe(startWith(null)),
-    ])
-      .pipe(
-        takeUntil(this.destroy$),
-        pairwise(),
-        filter(([prev, curr]) => {
-          const wasCreating =
-            prev[0].loading === true && prev[0].operation === 'create';
-          const isCompleted =
-            curr[0].loading === false && curr[0].operation === null;
-          const hasNoError = curr[1] === null;
-          return wasCreating && isCompleted && hasNoError;
-        }),
-        debounceTime(150)
-      )
-      .subscribe(() => {
-        this.departmentCreated.emit();
-        this.resetForm();
+  constructor() {
+    operationDone(this.departmentFacade, 'create')
+      .pipe(takeUntilDestroyed())
+      .subscribe(error => {
+        this.saving.set(false);
+        if (error) this.departmentFacade.clearError();
+        else this.departmentCreated.emit();
       });
   }
 
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
-
-  private loadParentDepartmentOptions(): void {
-    this.departmentFacade.departments$
-      .pipe(takeUntil(this.destroy$), take(1))
-      .subscribe(departments => {
-        const parentOptions: SelectOption[] = departments.map(dept => ({
-          value: parseInt(dept.id),
-          label: `${dept.name} (${dept.code})`,
-        }));
-
-        const parentField = this.formConfig.fields.find(
-          f => f.key === 'parentDepartmentId'
-        );
-        if (parentField) {
-          parentField.options = parentOptions;
-        }
-      });
-  }
-
-  onFormSubmit(data: Record<string, unknown>): void {
-    const departmentName = (data['name'] as string)?.trim() || '';
-
-    const confirm$: Observable<boolean> = this.dialogService.confirm({
-      title: this.translationService.translate('departments.add.confirmTitle'),
-      message: this.translationService.translate(
-        'departments.add.confirmMessage',
-        { name: departmentName }
-      ),
-      confirmText: this.translationService.translate(
-        'departments.add.confirmButton'
-      ),
-      cancelText: this.translationService.translate('common.cancel'),
-      confirmVariant: 'primary',
-      icon: 'add',
+  save(values: FormValues): void {
+    const name = String(values['name']);
+    this.saving.set(true);
+    this.operationNotification.trackOperation({
+      type: 'create',
+      employeeName: name,
     });
-
-    confirm$
-      .pipe(
-        take(1),
-        takeUntil(this.destroy$),
-        filter((confirmed: boolean) => confirmed)
-      )
-      .subscribe(() => {
-        this.operationNotification.trackOperation({
-          type: 'create',
-          employeeName: departmentName,
-        });
-
-        const newDepartment: Omit<Department, 'id'> = {
-          name: (data['name'] as string)?.trim() || '',
-          code: (data['code'] as string)?.trim() || '',
-          description: (data['description'] as string)?.trim() || '',
-          level: 1, // Level and path are set from the parent by the server
-          parentDepartmentId: (data['parentDepartmentId'] as number) || null,
-          path: '',
-        };
-
-        this.departmentFacade.createDepartment(newDepartment);
-      });
-  }
-
-  onFormCancel(): void {
-    this.resetForm();
-  }
-
-  private resetForm(): void {
-    this.formData = {
-      name: '',
-      code: '',
-      description: '',
-      parentDepartmentId: null,
-    };
+    this.departmentFacade.createDepartment({
+      name,
+      code: String(values['code']),
+      description: String(values['description'] ?? ''),
+      parentDepartmentId: values['parentDepartmentId'] as number | null,
+      level: 1, // Level and path are set from the parent by the server
+      path: '',
+    });
   }
 }

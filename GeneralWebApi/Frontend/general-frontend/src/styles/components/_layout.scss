@@ -27,11 +27,6 @@
 
     .public-main {
       flex: 1;
-      padding: $spacing-6;
-
-      @include mobile-only {
-        padding: $spacing-4;
-      }
     }
   }
 }
@@ -64,16 +59,5 @@
 @include tablet-up {
   .mobile-sidebar-overlay {
     display: none;
-  }
-}
-
-// Print Styles
-@media print {
-  .app-public-layout {
-    &__content {
-      .public-main {
-        padding: 0;
-      }
-    }
   }
 }

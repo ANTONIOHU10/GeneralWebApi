@@ -104,15 +104,16 @@
   <!-- Add Department View -->
   <div *ngIf="activeTab() === 'add'">
     <app-add-department
-      (departmentCreated)="onDepartmentCreated()"
+      (departmentCreated)="onTabChange('list')"
+      (cancelled)="onTabChange('list')"
     ></app-add-department>
   </div>
 </app-base-private-page-container>
 
 <!-- Department Detail Panel -->
 <app-department-detail
-  [departmentId]="openDepartmentId()"
-  [startWithEdit]="startWithEdit"
-  (closeEvent)="closePanel()"
+  [departmentId]="panel.openId()"
+  [startWithEdit]="panel.startWithEdit()"
+  (closeEvent)="panel.close()"
   (deleteDepartment)="onDeleteDepartment($event)"
 ></app-department-detail>

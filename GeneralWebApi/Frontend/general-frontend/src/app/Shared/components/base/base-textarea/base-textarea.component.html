@@ -2,7 +2,9 @@
 <div class="base-textarea-container" [class]="containerClass">
   <label *ngIf="label" class="textarea-label" [for]="textareaId">
     {{ label }}
-    <span *ngIf="required" class="required-asterisk">*</span>
+    <span *ngIf="optional" class="label-optional"
+      >({{ 'common.optional' | translate }})</span
+    >
   </label>
 
   <div class="textarea-wrapper" [class]="wrapperClass">
@@ -11,6 +13,9 @@
       [placeholder]="placeholder"
       [disabled]="disabled"
       [readonly]="readonly"
+      [attr.aria-required]="required || null"
+      [attr.aria-invalid]="error ? true : null"
+      [attr.aria-describedby]="error || hint ? textareaId + '-note' : null"
       [rows]="rows"
       [maxlength]="maxLength"
       [ngModel]="value"
@@ -26,11 +31,11 @@
     </div>
   </div>
 
-  <div *ngIf="hint && !error" class="textarea-hint">
+  <div *ngIf="hint && !error" class="textarea-hint" [id]="textareaId + '-note'">
     {{ hint }}
   </div>
 
-  <div *ngIf="error" class="textarea-error">
+  <div *ngIf="error" class="textarea-error" [id]="textareaId + '-note'">
     <span class="material-icons">error</span>
     {{ error }}
   </div>

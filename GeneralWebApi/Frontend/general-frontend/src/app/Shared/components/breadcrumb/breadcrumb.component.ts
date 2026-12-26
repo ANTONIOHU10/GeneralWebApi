@@ -177,7 +177,7 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
     // Detail pages show their list and the number of the item
     const [, listUrl, id] =
       url.match(
-        /^(\/private\/(?:employees|approvals|contract-approvals|notifications))\/(\d+)$/
+        /^(\/private\/(?:employees|contracts|approvals|contract-approvals|notifications))\/(\d+)$/
       ) ?? [];
 
     const routeConfig = routeMap[listUrl ?? url] || [

@@ -132,25 +132,19 @@
 
   <!-- Add Contract View -->
   <div *ngIf="activeTab() === 'add'">
-    <app-add-contract
-      [employeeId]="addForEmployeeId"
-      (contractCreated)="onContractCreated()"
-    ></app-add-contract>
+    <app-contract-form
+      [employeeId]="linkedEmployeeId"
+      (saved)="onViewContract($event)"
+      (cancelled)="setActiveTab('list')"
+    ></app-contract-form>
   </div>
 
   <!-- Submit for Approval View -->
   <div *ngIf="activeTab() === 'submit-approval'">
     <app-submit-contract-approval
-      (approvalSubmitted)="onApprovalSubmitted()"
+      [contractId]="linkedContractId"
+      (approvalSubmitted)="openContract($event)"
+      (cancelled)="setActiveTab('list')"
     ></app-submit-contract-approval>
   </div>
 </app-base-private-page-container>
-
-<!-- Contract Detail Modal -->
-<app-contract-detail
-  [contract]="selectedContractForDetail"
-  [isOpen]="isDetailModalOpen"
-  [mode]="detailMode"
-  (closeEvent)="onCloseDetailModal()"
-  (contractUpdated)="onContractUpdated($event)"
-></app-contract-detail>

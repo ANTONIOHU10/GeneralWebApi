@@ -2,7 +2,9 @@
 <div class="base-input-container" [class]="containerClass">
   <label *ngIf="label" class="input-label" [for]="inputId">
     {{ label }}
-    <span *ngIf="required" class="required-asterisk">*</span>
+    <span *ngIf="optional" class="label-optional"
+      >({{ 'common.optional' | translate }})</span
+    >
   </label>
 
   <div class="input-wrapper" [class]="wrapperClass">
@@ -10,12 +12,17 @@
       {{ prefixIcon }}
     </span>
 
+    <span *ngIf="prefixText" class="prefix-text">{{ prefixText }}</span>
+
     <input
       [id]="inputId"
       [type]="actualInputType"
       [placeholder]="placeholder"
       [disabled]="disabled"
       [readonly]="readonly"
+      [attr.aria-required]="required || null"
+      [attr.aria-invalid]="error ? true : null"
+      [attr.aria-describedby]="error || hint ? inputId + '-note' : null"
       [step]="step"
       [autocomplete]="autocompleteValue"
       [ngModel]="value"
@@ -54,11 +61,11 @@
     </button>
   </div>
 
-  <div *ngIf="hint && !error" class="input-hint">
+  <div *ngIf="hint && !error" class="input-hint" [id]="inputId + '-note'">
     {{ hint }}
   </div>
 
-  <div *ngIf="error" class="input-error">
+  <div *ngIf="error" class="input-error" [id]="inputId + '-note'">
     <span class="material-icons">error</span>
     {{ error }}
   </div>

@@ -2,7 +2,7 @@
 import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { toObservable } from '@angular/core/rxjs-interop';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import {
   first,
   catchError,
@@ -23,20 +23,15 @@ import {
   TableAction,
   TableConfig,
 } from '../../../Shared/components/base';
+import { DetailPanel } from '../../../Shared/utils/detail-panel';
 import { LocalList } from '../../../Shared/utils/local-list';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { TranslationService } from '@core/services/translation.service';
 import { NotificationService, DialogService } from '../../../Shared/services';
-import { Role } from '../../../roles/role.model';
 import { RoleDetailComponent } from '../role-detail/role-detail.component';
 import { AddRoleComponent } from '../add-role/add-role.component';
-import {
-  RoleService,
-  RoleList as BackendRoleList,
-} from '../../../core/services/role.service';
-import { of } from 'rxjs';
-
-type RoleRow = Role & { permissionCount: number };
+import { AuthService } from '@core/services/auth.service';
+import { RoleService, RoleList } from '@core/services/role.service';
 
 @Component({
   selector: 'app-role-list',
@@ -64,7 +59,7 @@ export class RoleListComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   // All roles are loaded at once
-  list = new LocalList<RoleRow>(
+  list = new LocalList<RoleList>(
     role => `${role.name} ${role.description ?? ''}`
   );
   page$ = toObservable(this.list.page);
@@ -78,9 +73,10 @@ export class RoleListComponent implements OnInit, OnDestroy {
     pageSizeOptions: [10, 20, 50],
   };
 
-  selectedRole: Role | null = null;
-  isDetailModalOpen = false;
-  detailMode: 'edit' | 'view' = 'view';
+  // From the URL (?roleId=5), so links and the back button work
+  readonly panel = new DetailPanel('roleId');
+  // Same rule as the API
+  readonly canEdit = inject(AuthService).getRolesFromToken().includes('Admin');
 
   tableColumns: TableColumn[] = [];
   tableActions: TableAction[] = [];
@@ -157,7 +153,7 @@ export class RoleListComponent implements OnInit, OnDestroy {
         sortable: true,
       },
       {
-        key: 'userCount',
+        key: 'employeeCount',
         label: this.translationService.translate('roles.columns.users'),
         width: '18%',
         type: 'number',
@@ -179,23 +175,23 @@ export class RoleListComponent implements OnInit, OnDestroy {
         icon: 'visibility',
         variant: 'ghost',
         showLabel: false,
-        onClick: item => this.onView(item as Role),
+        onClick: item => this.onView(item as RoleList),
       },
       {
         label: this.translationService.translate('table.actions.edit'),
         icon: 'edit',
         variant: 'ghost',
         showLabel: false,
-        onClick: item => this.onEdit(item as Role),
-        visible: item => !(item as Role).isSystemRole,
+        onClick: item => this.onEdit(item as RoleList),
+        visible: () => this.canEdit,
       },
       {
         label: this.translationService.translate('table.actions.delete'),
         icon: 'delete',
         variant: 'danger',
         showLabel: false,
-        onClick: item => this.onDelete(item as Role),
-        visible: item => !(item as Role).isSystemRole,
+        onClick: item => this.onDelete(item as RoleList),
+        visible: () => this.canEdit,
       },
     ];
   }
@@ -213,42 +209,24 @@ export class RoleListComponent implements OnInit, OnDestroy {
           this.notificationService.error('Load Failed', message, {
             duration: 5000,
           });
-          return of([] as BackendRoleList[]);
+          return of([] as RoleList[]);
         })
       )
-      .subscribe((backendRoles: BackendRoleList[]) => {
-        // Transform backend roles to frontend Role format
-        this.list.all.set(
-          backendRoles.map(role => ({
-            id: role.id.toString(),
-            name: role.name,
-            normalizedName: role.name.toUpperCase(),
-            description: role.description || null,
-            permissions: [], // Loaded by the detail window
-            permissionCount: role.permissionCount,
-            userCount: role.employeeCount,
-            isSystemRole: false, // Backend doesn't have this field, default to false
-            createdAt: role.createdAt,
-            updatedAt: null,
-          }))
-        );
+      .subscribe(roles => {
+        this.list.all.set(roles);
         this.loading$.next(false);
       });
   }
 
-  onView(role: Role): void {
-    this.selectedRole = role;
-    this.detailMode = 'view';
-    this.isDetailModalOpen = true;
+  onView(role: RoleList): void {
+    this.panel.open(role.id);
   }
 
-  onEdit(role: Role): void {
-    this.selectedRole = role;
-    this.detailMode = 'edit';
-    this.isDetailModalOpen = true;
+  onEdit(role: RoleList): void {
+    this.panel.open(role.id, true);
   }
 
-  onDelete(role: Role): void {
+  onDelete(role: Pick<RoleList, 'id' | 'name'>): void {
     this.dialogService
       .confirm({
         title: this.translationService.translate('common.deleteConfirm.title'),
@@ -266,15 +244,14 @@ export class RoleListComponent implements OnInit, OnDestroy {
         filter(c => c)
       )
       .subscribe(() => {
-        const roleId = parseInt(role.id, 10);
         this.roleService
-          .deleteRole(roleId)
+          .deleteRole(role.id)
           .pipe(
             first(),
             catchError(err => {
               this.notificationService.error(
-                'Delete Failed',
-                err.message || 'Failed to delete role',
+                this.translationService.translate('common.deleteFailed'),
+                err.message || role.name,
                 { duration: 5000 }
               );
               return of(false);
@@ -282,12 +259,13 @@ export class RoleListComponent implements OnInit, OnDestroy {
           )
           .subscribe(success => {
             if (success) {
+              this.panel.close();
               this.list.all.update(roles =>
                 roles.filter(r => r.id !== role.id)
               );
               this.notificationService.success(
-                'Deleted',
-                `Role "${role.name}" has been deleted`,
+                this.translationService.translate('common.deleted'),
+                role.name,
                 { duration: 3000 }
               );
             }
@@ -300,16 +278,6 @@ export class RoleListComponent implements OnInit, OnDestroy {
     this.activeTab.set('list');
   }
 
-  onRoleUpdated(): void {
-    this.loadRoles();
-    this.isDetailModalOpen = false;
-    this.selectedRole = null;
-  }
-
-  onRowClick = (item: unknown) => this.onView(item as Role);
+  onRowClick = (item: unknown) => this.onView(item as RoleList);
   onRetryLoad = () => this.loadRoles();
-  onCloseDetailModal = () => {
-    this.isDetailModalOpen = false;
-    this.selectedRole = null;
-  };
 }

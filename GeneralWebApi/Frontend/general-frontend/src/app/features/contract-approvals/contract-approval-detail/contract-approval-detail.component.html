@@ -49,24 +49,7 @@
       <div class="main-column">
         <section>
           <h3>{{ 'contractApprovals.detail.steps' | translate }}</h3>
-          <ol>
-            @for (step of steps(); track step.id) {
-              <li>
-                <div class="marker">
-                  <span class="look material-icons" [class]="step.look">{{
-                    step.icon
-                  }}</span>
-                </div>
-                <div class="step">
-                  <div class="step-name">{{ step.name }}</div>
-                  <div class="step-text">{{ step.text }}</div>
-                  @if (step.comment) {
-                    <p class="message">{{ step.comment }}</p>
-                  }
-                </div>
-              </li>
-            }
-          </ol>
+          <app-approval-timeline [approval]="item"></app-approval-timeline>
         </section>
 
         @if (item.canReject) {
@@ -104,9 +87,7 @@
           <div>
             <dt>{{ 'contractApprovals.detail.contract' | translate }}</dt>
             <dd>
-              <a
-                routerLink="/private/contracts"
-                [queryParams]="{ contractId: item.contractId }"
+              <a [routerLink]="['/private/contracts', item.contractId]"
                 >#{{ item.contractId }}</a
               >
             </dd>

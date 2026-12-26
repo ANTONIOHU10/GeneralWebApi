@@ -237,7 +237,7 @@ export class NotificationService extends BaseHttpService {
     const path = `/${actionUrl}`.replace(/^\/+(private\/)?/, '');
     const [, page, id] =
       path.match(/^(contracts|contract-approvals)\/(\d+)$/) ?? [];
-    if (page === 'contracts') return `/private/contracts?contractId=${id}`;
+    if (page === 'contracts') return `/private/contracts/${id}`;
     if (page) return `/private/approvals/${id}`;
     return `/private/${path}`;
   }

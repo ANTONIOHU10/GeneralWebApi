@@ -1,75 +1,120 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/Shared/components/base/base-detail/base-detail.component.html -->
-<app-base-modal
-  [isOpen]="isOpen"
-  [title]="title"
-  [config]="modalConfig"
-  (closeEvent)="onClose()"
+<app-base-drawer
+  [isOpen]="isOpen()"
+  [title]="editing() ? editTitle() : title()"
+  [subtitle]="editing() ? title() : subtitle()"
+  [showFooter]="editing()"
+  [config]="{
+    placement: 'right',
+    size: 'medium',
+    closable: true,
+    backdrop: isChanged() ? 'static' : true,
+    keyboard: !isChanged(),
+    animation: true,
+  }"
+  (closeEvent)="closeEvent.emit()"
 >
-  <div *ngIf="mode === 'view'">
-    <!-- Custom View Template -->
-    <ng-container *ngIf="customViewTemplate; else defaultView">
-      <ng-container *ngTemplateOutlet="customViewTemplate"></ng-container>
-    </ng-container>
+  @if (!editing() && !loading() && !error()) {
+    <div slot="header-actions" class="buttons">
+      @if (canEdit()) {
+        <app-base-button
+          [text]="'common.edit' | translate"
+          variant="outline"
+          (buttonClick)="editing.set(true)"
+        ></app-base-button>
+      }
+      @if (menuItems().length) {
+        <app-base-dropdown
+          [items]="menuItems()"
+          [ariaLabel]="'common.moreActions' | translate"
+          triggerIcon="more_horiz"
+          placement="bottom-end"
+        ></app-base-dropdown>
+      }
+    </div>
+  }
 
-    <!-- Default View -->
-    <ng-template #defaultView>
-      <div class="detail-container">
-        <app-base-card
-          *ngFor="let section of sections; let last = last"
-          [title]="section.title"
-          [variant]="'elevated'"
-          [customClass]="last ? '' : 'mb-3'"
-        >
-          <!-- Custom Content -->
-          <ng-container *ngIf="section.customContent">
-            <ng-container
-              *ngTemplateOutlet="section.customContent"
-            ></ng-container>
-          </ng-container>
-
-          <!-- Default Fields -->
-          <ng-container *ngIf="!section.customContent">
-            <div class="info-grid">
-              <div class="info-item" *ngFor="let field of section.fields">
-                <div class="info-label">{{ field.label }}</div>
-                <div
-                  class="info-value"
-                  *ngIf="field.type !== 'badge' && field.type !== 'custom'"
-                >
-                  {{ getFieldValue(field) }}
+  @if (error()) {
+    <app-base-error
+      [message]="error()!"
+      (retry)="retry.emit()"
+    ></app-base-error>
+  } @else if (loading()) {
+    <app-base-loading
+      [config]="{
+        centered: true,
+        message: ('common.loading' | translate),
+      }"
+    ></app-base-loading>
+  } @else if (editing()) {
+    <app-base-form
+      [config]="formConfig()"
+      [formData]="formData()"
+      [loading]="saving()"
+      (formSubmit)="save.emit($event)"
+      (fieldChange)="fieldChange.emit($event)"
+    ></app-base-form>
+  } @else {
+    <div class="detail-page">
+      @for (section of sections(); track section.title) {
+        <section>
+          <h3>{{ section.title }}</h3>
+          @if (section.fields.length) {
+            <dl>
+              @for (field of section.fields; track field.label) {
+                <div [class.block]="field.type?.endsWith('block')">
+                  <dt>{{ field.label }}</dt>
+                  <dd [class]="field.type ?? 'text'">
+                    @if (field.type === 'badge' && field.value) {
+                      <app-base-badge
+                        [text]="field.value.toString()"
+                        [variant]="field.badgeVariant ?? 'secondary'"
+                        shape="status"
+                      ></app-base-badge>
+                    } @else if (field.link && field.value) {
+                      <a
+                        [routerLink]="field.link"
+                        [queryParams]="field.queryParams"
+                        >{{ field.value }}</a
+                      >
+                    } @else {
+                      <span
+                        [textContent]="
+                          field.value === null ||
+                          field.value === undefined ||
+                          field.value === ''
+                            ? '—'
+                            : field.value
+                        "
+                      ></span>
+                    }
+                  </dd>
                 </div>
-                <app-base-badge
-                  *ngIf="field.type === 'badge'"
-                  [text]="getBadgeText(field)"
-                  [variant]="getBadgeVariant(field)"
-                  size="small"
-                ></app-base-badge>
-                <ng-container
-                  *ngIf="field.type === 'custom' && field.customTemplate"
-                >
-                  <ng-container
-                    *ngTemplateOutlet="
-                      field.customTemplate;
-                      context: { $implicit: field }
-                    "
-                  ></ng-container>
-                </ng-container>
-              </div>
-            </div>
-            <div *ngIf="section.showDivider" class="section-divider"></div>
-          </ng-container>
-        </app-base-card>
+              }
+            </dl>
+          } @else {
+            <p class="muted">{{ section.emptyText }}</p>
+          }
+        </section>
+      }
+      <ng-content></ng-content>
+    </div>
+  }
 
-        <!-- Actions -->
-        <div *ngIf="actionsTemplate" class="detail-actions">
-          <ng-container *ngTemplateOutlet="actionsTemplate"></ng-container>
-        </div>
-      </div>
-    </ng-template>
-  </div>
-
-  <!-- Edit Mode -->
-  <div *ngIf="mode === 'edit' && editFormTemplate">
-    <ng-container *ngTemplateOutlet="editFormTemplate"></ng-container>
-  </div>
-</app-base-modal>
+  @if (editing()) {
+    <div slot="footer" class="buttons">
+      <app-base-button
+        [text]="'common.cancel' | translate"
+        variant="outline"
+        [disabled]="saving()"
+        (buttonClick)="editing.set(false)"
+      ></app-base-button>
+      <app-base-button
+        [text]="'common.saveChanges' | translate"
+        [loading]="saving()"
+        [disabled]="saving() || loading() || !!error()"
+        (buttonClick)="submit()"
+      ></app-base-button>
+    </div>
+  }
+</app-base-drawer>

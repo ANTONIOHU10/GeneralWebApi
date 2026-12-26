@@ -74,9 +74,11 @@
         <!-- Role Template -->
         <ng-template #typeTemplate let-user="$implicit">
           <app-base-badge
-            *ngFor="let role of user.roles"
-            [text]="role"
-            [variant]="role === 'Admin' ? 'primary' : 'secondary'"
+            [text]="
+              'employees.detail.options.role.' + user.role.toLowerCase()
+                | translate
+            "
+            [variant]="user.role === 'Admin' ? 'primary' : 'secondary'"
           ></app-base-badge>
         </ng-template>
       </app-base-table>
@@ -97,15 +99,18 @@
 
   <!-- Add User View -->
   <div *ngIf="activeTab() === 'add'">
-    <app-add-user (userCreated)="onUserCreated()"></app-add-user>
+    <app-add-user
+      (userCreated)="onUserCreated()"
+      (cancelled)="activeTab.set('list')"
+    ></app-add-user>
   </div>
 </app-base-private-page-container>
 
-<!-- User Detail Modal -->
+<!-- User Detail Panel -->
 <app-user-detail
-  [user]="selectedUser"
-  [isOpen]="isDetailModalOpen"
-  [mode]="detailMode"
-  (closeEvent)="onCloseDetailModal()"
-  (userUpdated)="onUserUpdated()"
+  [userId]="panel.openId()"
+  [startWithEdit]="panel.startWithEdit()"
+  (closeEvent)="panel.close()"
+  (userUpdated)="loadUsers()"
+  (deleteUser)="onDelete($event)"
 ></app-user-detail>

@@ -1,6 +1,5 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/service-unavailable/service-unavailable.component.ts
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BaseButtonComponent } from '../../Shared/components/base';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
@@ -9,11 +8,13 @@ import { NotificationService } from '../../Shared/services/notification.service'
 
 /**
  * Fixed page shown when the backend cannot be reached
- */
+ */ import { HeaderBrandComponent } from '../../Shared/components/header/components/header-brand/header-brand.component';
+import { TokenService } from '@core/services/token.service';
+
 @Component({
   selector: 'app-service-unavailable',
   standalone: true,
-  imports: [CommonModule, BaseButtonComponent, TranslatePipe],
+  imports: [BaseButtonComponent, HeaderBrandComponent, TranslatePipe],
   templateUrl: './service-unavailable.component.html',
   styleUrl: './service-unavailable.component.scss',
 })
@@ -22,9 +23,13 @@ export class ServiceUnavailableComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private connectionService = inject(ConnectionService);
   private notificationService = inject(NotificationService);
+  private tokenService = inject(TokenService);
 
   private readonly homeUrl = '/private/dashboard';
 
+  readonly stillSignedIn =
+    !!this.tokenService.getRefreshToken() &&
+    !this.tokenService.isRefreshTokenExpired();
   checking = signal(false);
   stillUnavailable = signal(false);
 

@@ -19,7 +19,8 @@ public class ContractTemplateRepository : BaseRepository<ContractTemplate>, ICon
 
     public override async Task<ContractTemplate> GetByIdAsync(object id, CancellationToken cancellationToken = default)
     {
-        var template = await GetActiveAndEnabledEntities()
+        // IsActive is the status shown to the user here: inactive templates can be opened and listed too
+        var template = await GetActiveEntities()
             .Include(t => t.ParentTemplate)
             .FirstOrDefaultAsync(t => t.Id.Equals(id), cancellationToken);
 
@@ -44,7 +45,7 @@ public class ContractTemplateRepository : BaseRepository<ContractTemplate>, ICon
         bool sortDescending = false,
         CancellationToken cancellationToken = default)
     {
-        var query = GetActiveAndEnabledEntities().AsQueryable();
+        var query = GetActiveEntities().AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
@@ -86,6 +87,7 @@ public class ContractTemplateRepository : BaseRepository<ContractTemplate>, ICon
             "contracttype" => sortDescending ? query.OrderByDescending(t => t.ContractType) : query.OrderBy(t => t.ContractType),
             "category" => sortDescending ? query.OrderByDescending(t => t.Category) : query.OrderBy(t => t.Category),
             "usagecount" => sortDescending ? query.OrderByDescending(t => t.UsageCount) : query.OrderBy(t => t.UsageCount),
+            "isactive" => sortDescending ? query.OrderByDescending(t => t.IsActive) : query.OrderBy(t => t.IsActive),
             "isdefault" => sortDescending ? query.OrderByDescending(t => t.IsDefault) : query.OrderBy(t => t.IsDefault),
             "createdat" => sortDescending ? query.OrderByDescending(t => t.CreatedAt) : query.OrderBy(t => t.CreatedAt),
             _ => sortDescending ? query.OrderByDescending(t => t.Id) : query.OrderBy(t => t.Id)

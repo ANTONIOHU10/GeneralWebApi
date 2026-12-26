@@ -1,51 +1,20 @@
 /* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/audit-logs/audit-log-list/audit-log-list.component.scss */
+@use '../../../../styles/core/variable' as *;
+@use '../../../../styles/core/mixin' as *;
 
-.statistics-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: var(--spacing-4);
-  margin: var(--spacing-6) 0;
+@include list-page;
+
+.time {
+  color: var(--text-secondary);
+  white-space: nowrap;
 }
 
-.stat-card {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-4);
+.ip-address {
+  font-family: $font-family-mono;
+  font-size: $font-size-sm;
 }
 
-.stat-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  .material-icons {
-    color: var(--palette-white);
-  }
-
-  &.info {
-    background: var(--color-info-500);
-  }
-
-  &.warning {
-    background: var(--color-warning-500);
-  }
-
-  &.error {
-    background: var(--color-error-500);
-  }
-}
-
-.stat-content {
-  .stat-value {
-    font-size: var(--font-size-2xl);
-    font-weight: bold;
-  }
-
-  .stat-label {
-    font-size: var(--font-size-sm);
-    color: var(--text-secondary);
-  }
+.filter-day {
+  flex: 0 1 180px;
+  min-width: 150px;
 }

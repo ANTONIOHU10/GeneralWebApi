@@ -226,7 +226,7 @@
 }
 
 .base-button.large {
-  padding: $spacing-4 $spacing-8;
+  padding: $control-padding-y-lg $spacing-8;
   font-size: $font-size-lg;
   min-height: $control-height-lg;
   border-radius: $border-radius-xl;
@@ -247,7 +247,7 @@
   }
 
   &.large {
-    padding: $spacing-4;
+    padding: $control-padding-y-lg;
     min-width: $control-height-lg;
   }
 }

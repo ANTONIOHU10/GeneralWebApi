@@ -1,9 +1,15 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/employees/employee-detail/employee-detail.component.html -->
-@if (employee(); as item) {
+@if (state.item(); as item) {
   <article class="detail-page">
     <header>
       <div class="heading">
-        <h2>{{ fullName() }}</h2>
+        <h2>
+          {{
+            state.editing()
+              ? ('employees.detail.title.edit' | translate)
+              : fullName()
+          }}
+        </h2>
         <div class="facts">
           <app-base-badge
             [text]="getStatusLabelKey(item.status) | translate"
@@ -21,218 +27,220 @@
           }
         </div>
       </div>
-      <div class="actions">
-        @if (canDelete) {
-          <app-base-dropdown
-            [items]="menuItems()"
-            [ariaLabel]="'employees.moreActions' | translate"
-            triggerIcon="more_horiz"
-            placement="bottom-end"
-          ></app-base-dropdown>
-        }
-        <app-base-button
-          [text]="'employees.hierarchy.viewHierarchy' | translate"
-          variant="outline"
-          (buttonClick)="showHierarchy.set(true)"
-        ></app-base-button>
-        @if (canEdit) {
+      @if (!state.editing()) {
+        <div class="actions">
+          @if (canDelete) {
+            <app-base-dropdown
+              [items]="menuItems()"
+              [ariaLabel]="'common.moreActions' | translate"
+              triggerIcon="more_horiz"
+              placement="bottom-end"
+            ></app-base-dropdown>
+          }
           <app-base-button
-            [text]="'common.edit' | translate"
-            (buttonClick)="editing.set(true)"
+            [text]="'employees.hierarchy.viewHierarchy' | translate"
+            variant="outline"
+            (buttonClick)="showHierarchy.set(true)"
           ></app-base-button>
-        }
-      </div>
+          @if (canEdit) {
+            <app-base-button
+              [text]="'common.edit' | translate"
+              (buttonClick)="state.editing.set(true)"
+            ></app-base-button>
+          }
+        </div>
+      }
     </header>
 
-    <div class="columns">
-      <div class="main-column">
-        <section>
-          <h3>{{ 'employees.detail.sections.work' | translate }}</h3>
-          <dl>
-            <div>
-              <dt>{{ 'employees.columns.position' | translate }}</dt>
-              <dd>{{ item.position || '—' }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'employees.columns.department' | translate }}</dt>
-              <dd>
-                @if (item.departmentId) {
-                  <a
-                    routerLink="/private/departments"
-                    [queryParams]="{ departmentId: item.departmentId }"
-                    >{{ item.department || '#' + item.departmentId }}</a
-                  >
-                } @else {
-                  —
-                }
-              </dd>
-            </div>
-            <div>
-              <dt>{{ 'employees.detail.fields.manager' | translate }}</dt>
-              <dd>
-                @if (item.managerId) {
-                  <a [routerLink]="['/private/employees', item.managerId]">{{
-                    item.managerName || '#' + item.managerId
-                  }}</a>
-                } @else {
-                  —
-                }
-              </dd>
-            </div>
-            <div>
-              <dt>{{ 'employees.detail.hireDate' | translate }}</dt>
-              <dd>{{ formatDay(item.hireDate, 'long') || '—' }}</dd>
-            </div>
-            @if (item.terminationDate) {
+    @if (state.editing()) {
+      <app-employee-form
+        [employee]="item"
+        (saved)="onSaved()"
+        (cancelled)="state.editing.set(false)"
+      ></app-employee-form>
+    } @else {
+      <div class="columns">
+        <div class="main-column">
+          <section>
+            <h3>{{ 'employees.detail.sections.work' | translate }}</h3>
+            <dl>
               <div>
-                <dt>{{ 'employees.detail.terminationDate' | translate }}</dt>
-                <dd>{{ formatDay(item.terminationDate, 'long') }}</dd>
+                <dt>{{ 'employees.columns.position' | translate }}</dt>
+                <dd>{{ item.position || '—' }}</dd>
               </div>
-            }
-            <div>
-              <dt>{{ 'employees.detail.employmentType' | translate }}</dt>
-              <dd>
-                {{
-                  item.employmentType
-                    ? (getEmploymentTypeLabelKey(item.employmentType)
-                      | translate)
-                    : '—'
-                }}
-              </dd>
-            </div>
-            <div>
-              <dt>{{ 'employees.detail.salary' | translate }}</dt>
-              <dd>{{ formatSalary(item) }}</dd>
-            </div>
-          </dl>
-        </section>
+              <div>
+                <dt>{{ 'employees.columns.department' | translate }}</dt>
+                <dd>
+                  @if (item.departmentId) {
+                    <a
+                      routerLink="/private/departments"
+                      [queryParams]="{ departmentId: item.departmentId }"
+                      >{{ item.department || '#' + item.departmentId }}</a
+                    >
+                  } @else {
+                    —
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'employees.detail.fields.manager' | translate }}</dt>
+                <dd>
+                  @if (item.managerId) {
+                    <a [routerLink]="['/private/employees', item.managerId]">{{
+                      item.managerName || '#' + item.managerId
+                    }}</a>
+                  } @else {
+                    —
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'employees.detail.hireDate' | translate }}</dt>
+                <dd>{{ formatDay(item.hireDate, 'long') || '—' }}</dd>
+              </div>
+              @if (item.terminationDate) {
+                <div>
+                  <dt>{{ 'employees.detail.terminationDate' | translate }}</dt>
+                  <dd>{{ formatDay(item.terminationDate, 'long') }}</dd>
+                </div>
+              }
+              <div>
+                <dt>{{ 'employees.detail.employmentType' | translate }}</dt>
+                <dd>
+                  {{
+                    item.employmentType
+                      ? (getEmploymentTypeLabelKey(item.employmentType)
+                        | translate)
+                      : '—'
+                  }}
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'employees.detail.salary' | translate }}</dt>
+                <dd>{{ formatSalary(item) }}</dd>
+              </div>
+            </dl>
+          </section>
 
-        <section>
-          <div class="section-title">
-            <h3>{{ 'contracts.title' | translate }}</h3>
-            @if (canEdit) {
-              <a
-                routerLink="/private/contracts"
-                [queryParams]="{ view: 'add', employeeId: item.id }"
-                >{{ 'employees.detail.addContract' | translate }}</a
-              >
-            }
-          </div>
-          @if (contracts(); as found) {
-            @if (found.length) {
-              <div class="table-scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>{{ 'common.type' | translate }}</th>
-                      <th>{{ 'employees.detail.period' | translate }}</th>
-                      <th>{{ 'common.status' | translate }}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (contract of found; track contract.id) {
+          <section>
+            <div class="section-title">
+              <h3>{{ 'contracts.title' | translate }}</h3>
+              @if (canEdit) {
+                <a
+                  routerLink="/private/contracts"
+                  [queryParams]="{ view: 'add', employeeId: item.id }"
+                  >{{ 'employees.detail.addContract' | translate }}</a
+                >
+              }
+            </div>
+            @if (contracts(); as found) {
+              @if (found.length) {
+                <div class="table-scroll">
+                  <table>
+                    <thead>
                       <tr>
-                        <td>
-                          <a
-                            routerLink="/private/contracts"
-                            [queryParams]="{ contractId: contract.id }"
-                            >{{
-                              getContractTypeLabelKey(contract.contractType)
-                                | translate
-                            }}</a
-                          >
-                        </td>
-                        <td>
-                          {{ formatDay(contract.startDate) }} –
-                          {{
-                            formatDay(contract.endDate) ||
-                              ('contracts.noEndDate' | translate)
-                          }}
-                        </td>
-                        <td>
-                          <app-base-badge
-                            [text]="
-                              getContractStatusLabelKey(contract.status)
-                                | translate
-                            "
-                            [variant]="
-                              getContractStatusVariant(contract.status)
-                            "
-                            shape="status"
-                          ></app-base-badge>
-                        </td>
+                        <th>{{ 'common.type' | translate }}</th>
+                        <th>{{ 'employees.detail.period' | translate }}</th>
+                        <th>{{ 'common.status' | translate }}</th>
                       </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            } @else {
+                    </thead>
+                    <tbody>
+                      @for (contract of found; track contract.id) {
+                        <tr>
+                          <td>
+                            <a
+                              [routerLink]="['/private/contracts', contract.id]"
+                              >{{
+                                getContractTypeLabelKey(contract.contractType)
+                                  | translate
+                              }}</a
+                            >
+                          </td>
+                          <td>
+                            {{ formatDay(contract.startDate) }} –
+                            {{
+                              formatDay(contract.endDate) ||
+                                ('contracts.noEndDate' | translate)
+                            }}
+                          </td>
+                          <td>
+                            <app-base-badge
+                              [text]="
+                                getContractStatusLabelKey(contract.status)
+                                  | translate
+                              "
+                              [variant]="
+                                getContractStatusVariant(contract.status)
+                              "
+                              shape="status"
+                            ></app-base-badge>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <p class="muted">
+                  {{ 'employees.detail.noContracts' | translate }}
+                </p>
+              }
+            } @else if (contractsFailed()) {
               <p class="muted">
-                {{ 'employees.detail.noContracts' | translate }}
+                {{ 'employees.detail.contractsFailed' | translate }}
               </p>
             }
-          } @else if (contractsFailed()) {
-            <p class="muted">
-              {{ 'employees.detail.contractsFailed' | translate }}
-            </p>
-          }
-        </section>
-      </div>
+          </section>
+        </div>
 
-      <div class="side-column">
-        <section>
-          <h3>{{ 'employees.detail.sections.contact' | translate }}</h3>
-          <dl>
-            <div>
-              <dt>{{ 'employees.columns.email' | translate }}</dt>
-              <dd>
-                @if (item.email) {
-                  <a [href]="'mailto:' + item.email">{{ item.email }}</a>
-                } @else {
-                  —
-                }
-              </dd>
-            </div>
-            <div>
-              <dt>{{ 'employees.columns.phone' | translate }}</dt>
-              <dd>{{ item.phone || '—' }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'employees.detail.address' | translate }}</dt>
-              <dd>{{ address() || '—' }}</dd>
-            </div>
-          </dl>
-        </section>
+        <div class="side-column">
+          <section>
+            <h3>{{ 'employees.detail.sections.contact' | translate }}</h3>
+            <dl>
+              <div>
+                <dt>{{ 'employees.columns.email' | translate }}</dt>
+                <dd>
+                  @if (item.email) {
+                    <a [href]="'mailto:' + item.email">{{ item.email }}</a>
+                  } @else {
+                    —
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'employees.columns.phone' | translate }}</dt>
+                <dd>{{ item.phone || '—' }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'employees.detail.address' | translate }}</dt>
+                <dd>{{ address() || '—' }}</dd>
+              </div>
+            </dl>
+          </section>
 
-        <section>
-          <h3>
-            {{ 'employees.detail.sections.emergencyContact' | translate }}
-          </h3>
-          <dl>
-            <div>
-              <dt>{{ 'employees.columns.name' | translate }}</dt>
-              <dd>{{ item.emergencyContact?.name || '—' }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'employees.detail.relation' | translate }}</dt>
-              <dd>{{ item.emergencyContact?.relation || '—' }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'employees.columns.phone' | translate }}</dt>
-              <dd>{{ item.emergencyContact?.phone || '—' }}</dd>
-            </div>
-          </dl>
-        </section>
+          <section>
+            <h3>
+              {{ 'employees.detail.sections.emergencyContact' | translate }}
+            </h3>
+            <dl>
+              <div>
+                <dt>{{ 'employees.columns.name' | translate }}</dt>
+                <dd>{{ item.emergencyContact?.name || '—' }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'employees.detail.relation' | translate }}</dt>
+                <dd>{{ item.emergencyContact?.relation || '—' }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'employees.columns.phone' | translate }}</dt>
+                <dd>{{ item.emergencyContact?.phone || '—' }}</dd>
+              </div>
+            </dl>
+          </section>
+        </div>
       </div>
-    </div>
+    }
   </article>
-
-  <app-employee-edit
-    [employee]="item"
-    [isOpen]="editing()"
-    (closeEvent)="editing.set(false)"
-    (employeeUpdated)="load()"
-  ></app-employee-edit>
 
   @if (showHierarchy()) {
     <app-base-modal
@@ -255,8 +263,11 @@
       ></app-employee-hierarchy>
     </app-base-modal>
   }
-} @else if (error()) {
-  <app-base-error [message]="error()!" (retry)="load()"></app-base-error>
+} @else if (state.error()) {
+  <app-base-error
+    [message]="state.error()!"
+    (retry)="state.load()"
+  ></app-base-error>
 } @else {
   <app-base-loading
     [config]="{

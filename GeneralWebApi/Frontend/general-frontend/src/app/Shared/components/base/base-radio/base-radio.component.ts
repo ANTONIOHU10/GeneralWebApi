@@ -6,26 +6,19 @@ import {
   EventEmitter,
   forwardRef,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 export interface RadioOption {
   value: string | number;
   label: string;
+  /** With a description the options are shown as cards */
+  description?: string;
   disabled?: boolean;
-  id?: string;
-}
-
-export interface RadioConfig {
-  size?: 'sm' | 'md' | 'lg';
-  layout?: 'vertical' | 'horizontal';
-  showLabel?: boolean;
 }
 
 @Component({
   selector: 'app-base-radio',
   standalone: true,
-  imports: [CommonModule],
   templateUrl: './base-radio.component.html',
   styleUrls: ['./base-radio.component.scss'],
   providers: [
@@ -38,16 +31,9 @@ export interface RadioConfig {
 })
 export class BaseRadioComponent implements ControlValueAccessor {
   @Input() label = '';
-  @Input() name = 'radio-group';
+  @Input() name = `radio-${Math.random().toString(36).slice(2, 11)}`;
   @Input() options: RadioOption[] = [];
-  @Input() config: RadioConfig = {
-    size: 'md',
-    layout: 'vertical',
-    showLabel: true,
-  };
-  @Input() size: 'sm' | 'md' | 'lg' = 'md';
   @Input() layout: 'vertical' | 'horizontal' = 'vertical';
-  @Input() showLabel = true;
   @Input() disabled = false;
   @Input() hint = '';
   @Input() error = '';
@@ -64,34 +50,11 @@ export class BaseRadioComponent implements ControlValueAccessor {
     // ControlValueAccessor implementation
   };
 
-  get radioGroupClass(): string {
-    const classes = ['radio-group', this.customClass].filter(Boolean);
-    return classes.join(' ');
-  }
-
-  get displayShowLabel(): boolean {
-    return this.showLabel !== undefined
-      ? this.showLabel
-      : (this.config.showLabel ?? true);
-  }
-
-  getRadioClass(option: RadioOption): string {
-    const classes = [
-      'radio-wrapper',
-      `size-${this.size || this.config.size || 'md'}`,
-      `layout-${this.layout || this.config.layout || 'vertical'}`,
-      option.disabled ? 'disabled' : '',
-    ].filter(Boolean);
-    return classes.join(' ');
-  }
-
   onRadioChange(option: RadioOption): void {
-    if (option.disabled) return;
-
     this.value = option.value;
-    this.onChange(this.value!);
+    this.onChange(option.value);
     this.onTouched();
-    this.selectionChange.emit(this.value);
+    this.selectionChange.emit(option.value);
   }
 
   // ControlValueAccessor implementation

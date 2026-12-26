@@ -95,5 +95,28 @@ public sealed class ContractApprovalServiceTests
         _contractRepositoryMock.Verify(r => r.UpdateAsync(contract, It.IsAny<CancellationToken>()), Times.Once);
         _approvalRepositoryMock.Verify(r => r.AddAsync(It.IsAny<ContractApproval>(), It.IsAny<CancellationToken>()), Times.Once);
     }
-}
 
+    [Fact]
+    public async Task GetApprovalHistoryAsync_ReturnsStepsOfLatestApproval_AlsoWhenFinished()
+    {
+        _approvalRepositoryMock
+            .Setup(r => r.GetLatestByContractIdAsync(10, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ContractApproval
+            {
+                Id = 7,
+                ContractId = 10,
+                Status = "Approved",
+                ApprovalSteps =
+                [
+                    new ContractApprovalStep { Id = 2, ContractApprovalId = 7, StepOrder = 2, StepName = "Admin", Status = "Approved" },
+                    new ContractApprovalStep { Id = 1, ContractApprovalId = 7, StepOrder = 1, StepName = "Manager", Status = "Approved" }
+                ]
+            });
+
+        var steps = await _sut.GetApprovalHistoryAsync(10);
+
+        steps.Select(s => s.StepName).Should().Equal("Manager", "Admin");
+        steps.Should().OnlyContain(s => s.ContractApprovalId == 7);
+        (await _sut.GetApprovalHistoryAsync(11)).Should().BeEmpty();
+    }
+}

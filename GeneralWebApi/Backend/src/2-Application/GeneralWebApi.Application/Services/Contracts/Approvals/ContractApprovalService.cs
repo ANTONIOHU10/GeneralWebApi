@@ -512,6 +512,7 @@ public class ContractApprovalService : IContractApprovalService
     private static ContractApprovalStepDto MapToStepDto(ContractApprovalStep step) => new()
     {
         Id = step.Id,
+        ContractApprovalId = step.ContractApprovalId,
         StepOrder = step.StepOrder,
         StepName = step.StepName,
         ApproverRole = step.ApproverRole,
@@ -674,14 +675,14 @@ public class ContractApprovalService : IContractApprovalService
     {
         _logger.LogInformation("Getting approval history for contract {ContractId}", contractId);
 
-        var pending = await _approvalRepository.GetPendingByContractIdAsync(contractId, cancellationToken);
-        if (pending == null)
+        var latest = await _approvalRepository.GetLatestByContractIdAsync(contractId, cancellationToken);
+        if (latest == null)
         {
             _logger.LogInformation("No approval found for contract {ContractId}", contractId);
             return new List<ContractApprovalStepDto>();
         }
 
-        var steps = pending.ApprovalSteps
+        var steps = latest.ApprovalSteps
             .OrderBy(s => s.StepOrder)
             .Select(MapToStepDto)
             .ToList();

@@ -12,11 +12,12 @@ import {
   NG_VALUE_ACCESSOR,
   FormsModule,
 } from '@angular/forms';
+import { TranslatePipe } from '@core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-base-datepicker',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './base-datepicker.component.html',
   styleUrls: ['./base-datepicker.component.scss'],
   providers: [
@@ -35,6 +36,8 @@ export class BaseDatepickerComponent implements ControlValueAccessor {
   @Input() disabled = false;
   @Input() readonly = false;
   @Input() required = false;
+  /** Say after the label that the field can stay empty */
+  @Input() optional = false;
   @Input() prefixIcon = '';
   @Input() minDate = '';
   @Input() maxDate = '';

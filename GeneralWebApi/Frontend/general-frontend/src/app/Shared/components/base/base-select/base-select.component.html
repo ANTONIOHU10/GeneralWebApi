@@ -11,7 +11,9 @@
     [for]="selectId"
   >
     {{ label }}
-    <span *ngIf="required" class="required-asterisk">*</span>
+    <span *ngIf="optional" class="label-optional"
+      >({{ 'common.optional' | translate }})</span
+    >
   </label>
 
   <div
@@ -19,6 +21,7 @@
     cdkOverlayOrigin
     #trigger="cdkOverlayOrigin"
     class="select-wrapper"
+    [id]="selectId"
     [class]="wrapperClass"
     (click)="toggleDropdown()"
     (keydown.enter)="toggleDropdown()"
@@ -27,7 +30,10 @@
     role="button"
     [attr.aria-expanded]="isOpen"
     [attr.aria-haspopup]="'listbox'"
-    [attr.aria-labelledby]="label ? selectId + '-label' : null"
+    [attr.aria-labelledby]="
+      label ? selectId + '-label ' + selectId + '-value' : null
+    "
+    [attr.aria-describedby]="error || hint ? selectId + '-note' : null"
   >
     <div class="select-display">
       <span
@@ -36,18 +42,26 @@
       >
         {{ selectedOption?.icon }}
       </span>
-      <span class="select-text">
+      <span class="select-text" [id]="selectId + '-value'">
         <ng-container *ngIf="multiple">
-          <span *ngIf="selectedOptions.length === 0">{{ placeholder }}</span>
+          <span *ngIf="selectedOptions.length === 0" class="placeholder">{{
+            placeholder || ('select.placeholder' | translate)
+          }}</span>
           <span *ngIf="selectedOptions.length > 0">
-            {{ selectedOptions.length }} selected
-            <span *ngIf="selectedOptions.length === 1"
-              >: {{ selectedOptions[0].label }}</span
-            >
+            {{
+              selectedOptions.length === 1
+                ? selectedOptions[0].label
+                : ('select.selected'
+                  | translate: { count: selectedOptions.length })
+            }}
           </span>
         </ng-container>
         <ng-container *ngIf="!multiple">
-          {{ selectedOption?.label || placeholder }}
+          <span [class.placeholder]="!selectedOption">{{
+            selectedOption?.label ||
+              placeholder ||
+              ('select.placeholder' | translate)
+          }}</span>
         </ng-container>
       </span>
     </div>
@@ -73,7 +87,7 @@
       <div class="dropdown-search" *ngIf="searchable">
         <input
           type="text"
-          placeholder="Search..."
+          [placeholder]="'select.search' | translate"
           [(ngModel)]="searchQuery"
           (input)="onSearchChange()"
           (keydown.enter)="onSearchChange()"
@@ -81,7 +95,7 @@
           class="search-input"
           tabindex="0"
           role="searchbox"
-          [attr.aria-label]="'Search options'"
+          [attr.aria-label]="'select.search' | translate"
         />
       </div>
 
@@ -89,7 +103,7 @@
         <!-- Loading State -->
         <div *ngIf="loading" class="dropdown-loading">
           <app-base-loading
-            [message]="'Loading options...'"
+            [message]="'common.loading' | translate"
             [size]="'sm'"
             [type]="'spinner'"
             [centered]="false"
@@ -115,7 +129,12 @@
               <span *ngIf="option.icon" class="option-icon material-icons">
                 {{ option.icon }}
               </span>
-              <span class="option-label">{{ option.label }}</span>
+              <span class="option-label"
+                >{{ option.label }}
+                <span *ngIf="option.description" class="option-description">{{
+                  option.description
+                }}</span>
+              </span>
               <span
                 *ngIf="isSelected(option)"
                 class="check-icon material-icons"
@@ -129,18 +148,18 @@
             *ngIf="filteredOptions.length === 0 && !loading"
             class="no-options"
           >
-            No options found
+            {{ 'common.noResults' | translate }}
           </div>
         </ng-container>
       </div>
     </div>
   </ng-template>
 
-  <div *ngIf="hint && !error" class="select-hint">
+  <div *ngIf="hint && !error" class="select-hint" [id]="selectId + '-note'">
     {{ hint }}
   </div>
 
-  <div *ngIf="error" class="select-error">
+  <div *ngIf="error" class="select-error" [id]="selectId + '-note'">
     <span class="material-icons">error</span>
     {{ error }}
   </div>

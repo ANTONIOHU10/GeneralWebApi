@@ -9,6 +9,7 @@ public class ContractMappingProfile : Profile
     public ContractMappingProfile()
     {
         CreateMap<Contract, ContractDto>()
+            .ForMember(dest => dest.DepartmentName, opt => opt.MapFrom(src => src.Employee != null && src.Employee.Department != null ? src.Employee.Department.Name : null))
             .ForMember(dest => dest.EmployeeName, opt => opt.MapFrom(src => src.Employee != null ? $"{src.Employee.FirstName} {src.Employee.LastName}" : null));
 
         CreateMap<CreateContractDto, Contract>();

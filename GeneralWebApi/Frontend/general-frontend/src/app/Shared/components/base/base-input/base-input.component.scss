@@ -11,7 +11,7 @@
 
 .input-label {
   font-size: $font-size-sm;
-  font-weight: $font-weight-semibold;
+  font-weight: $font-weight-medium;
   color: var(--text-primary);
   display: flex;
   align-items: center;
@@ -19,9 +19,9 @@
   transition: color $duration-200 $ease-out;
 }
 
-.required-asterisk {
-  color: $error-500;
-  font-weight: $font-weight-bold;
+.label-optional {
+  font-weight: $font-weight-normal;
+  color: var(--text-tertiary);
 }
 
 .input-wrapper {
@@ -52,6 +52,16 @@
     cursor: not-allowed;
     opacity: 0.7;
   }
+}
+
+.prefix-text {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  padding: 0 $spacing-3;
+  border-right: 1px solid $control-border;
+  background: var(--background-secondary);
+  color: var(--text-tertiary);
 }
 
 .input-icon {
@@ -234,7 +244,7 @@ input {
     border-radius: $border-radius-xl;
 
     input {
-      padding: $spacing-4 $spacing-5;
+      padding: $control-padding-y-lg $spacing-5;
       font-size: $font-size-lg;
 
       &.with-prefix {

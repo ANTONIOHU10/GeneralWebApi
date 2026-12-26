@@ -2,7 +2,9 @@
 <div class="base-datepicker-container" [class]="containerClass">
   <label *ngIf="label" class="datepicker-label" [for]="datepickerId">
     {{ label }}
-    <span *ngIf="required" class="required-asterisk">*</span>
+    <span *ngIf="optional" class="label-optional"
+      >({{ 'common.optional' | translate }})</span
+    >
   </label>
 
   <div class="datepicker-wrapper" [class]="wrapperClass">
@@ -16,6 +18,9 @@
       [placeholder]="placeholder"
       [disabled]="disabled"
       [readonly]="readonly"
+      [attr.aria-required]="required || null"
+      [attr.aria-invalid]="error ? true : null"
+      [attr.aria-describedby]="error || hint ? datepickerId + '-note' : null"
       [min]="minDate"
       [max]="maxDate"
       [ngModel]="value"
@@ -29,11 +34,15 @@
     <span class="calendar-icon material-icons">calendar_today</span>
   </div>
 
-  <div *ngIf="hint && !error" class="datepicker-hint">
+  <div
+    *ngIf="hint && !error"
+    class="datepicker-hint"
+    [id]="datepickerId + '-note'"
+  >
     {{ hint }}
   </div>
 
-  <div *ngIf="error" class="datepicker-error">
+  <div *ngIf="error" class="datepicker-error" [id]="datepickerId + '-note'">
     <span class="material-icons">error</span>
     {{ error }}
   </div>

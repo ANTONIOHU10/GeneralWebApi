@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace GeneralWebApi.WebApi.Controllers.Business;
 
 /// <summary>
-/// Controller for contract template list, get by id, and create.
+/// Controller for contract template list, get by id, create, and update.
 /// Uses literal route api/v1/contract-templates to match integration tests and avoid versioning issues.
 /// </summary>
 [ApiController]
@@ -64,5 +64,21 @@ public class ContractTemplatesController : ControllerBase
         var result = await _mediator.Send(command);
         return CreatedAtAction(nameof(GetContractTemplate), new { id = result.Id },
             ApiResponse<ContractTemplateDto>.SuccessResult(result, "Contract template created successfully"));
+    }
+
+    /// <summary>
+    /// Update a contract template.
+    /// </summary>
+    [HttpPut("{id:int}")]
+    [Authorize(Policy = "ManagerOrAdmin")]
+    public async Task<ActionResult<ApiResponse<ContractTemplateDto>>> UpdateContractTemplate(int id, [FromBody] UpdateContractTemplateDto updateDto)
+    {
+        if (id <= 0)
+            return BadRequest(ApiResponse<ContractTemplateDto>.ErrorResult("ValidationFailed", 400, "Template ID must be greater than 0"));
+        if (updateDto == null)
+            return BadRequest(ApiResponse<ContractTemplateDto>.ErrorResult("ValidationFailed", 400, "Request body is required"));
+        var command = new UpdateContractTemplateCommand { Id = id, UpdateDto = updateDto };
+        var result = await _mediator.Send(command);
+        return Ok(ApiResponse<ContractTemplateDto>.SuccessResult(result, "Contract template updated successfully"));
     }
 }

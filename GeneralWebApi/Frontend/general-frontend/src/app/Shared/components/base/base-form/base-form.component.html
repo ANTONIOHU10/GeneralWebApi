@@ -1,385 +1,239 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/Shared/components/base/base-form/base-form.component.html -->
 <form
   class="base-form"
-  [class.loading]="loading"
+  [class.embedded]="config.showButtons === false"
   [formGroup]="form"
+  [attr.aria-busy]="loading"
+  novalidate
   (ngSubmit)="onSubmit()"
 >
-  <!-- Loading Overlay - Only shows when loading is true -->
-  <div *ngIf="loading" class="form-loading-overlay">
-    <app-base-loading
-      [message]="'common.loading' | translate"
-      [size]="'md'"
-      [type]="'spinner'"
-      [centered]="false"
-    ></app-base-loading>
+  <div class="form-columns">
+    <div class="form-main">
+      @for (group of sections; track group.section) {
+        @if (hasVisibleFields(group.fields)) {
+          <section class="form-section" [class.titled]="group.section.title">
+            @if (group.section.title) {
+              <div>
+                <h3>{{ group.section.title }}</h3>
+                @if (group.section.description) {
+                  <p>{{ group.section.description }}</p>
+                }
+              </div>
+            }
+            <div
+              class="form-fields"
+              [style.--form-columns]="config.layout?.columns ?? 2"
+            >
+              @for (field of group.fields; track field.key) {
+                @if (isVisible(field)) {
+                  <div
+                    class="form-field"
+                    [style.grid-column]="getColumnSpan(field)"
+                    [attr.data-field]="field.key"
+                  >
+                    <ng-container
+                      [ngTemplateOutlet]="fieldTemplate"
+                      [ngTemplateOutletContext]="{ $implicit: field }"
+                    ></ng-container>
+                    @if (field.suggestions?.length) {
+                      <div class="suggestions">
+                        @for (
+                          suggestion of field.suggestions;
+                          track suggestion.label
+                        ) {
+                          <button
+                            type="button"
+                            [disabled]="loading"
+                            (click)="applySuggestion(field, suggestion)"
+                          >
+                            {{ suggestion.label }}
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+              }
+            </div>
+          </section>
+        }
+      }
+
+      @if (config.showButtons !== false) {
+        <div class="form-actions">
+          <app-base-button
+            [text]="config.cancelButtonText || ('common.cancel' | translate)"
+            variant="outline"
+            [disabled]="loading"
+            (buttonClick)="onCancel()"
+          ></app-base-button>
+          <app-base-button
+            [text]="getSubmitText()"
+            type="submit"
+            [loading]="loading"
+            [disabled]="loading"
+          ></app-base-button>
+        </div>
+      }
+    </div>
+
+    @if (config.summary; as summary) {
+      <aside class="form-summary">
+        <h3>{{ summary.title }}</h3>
+        <dl>
+          @for (item of getSummary(); track item.label) {
+            <div>
+              <dt>{{ item.label }}</dt>
+              <dd>{{ item.value }}</dd>
+            </div>
+          }
+        </dl>
+        @if (summary.steps && getSteps().length) {
+          <div class="steps">
+            <h4>{{ summary.steps.title }}</h4>
+            <ol>
+              @for (step of getSteps(); track $index) {
+                <li>
+                  <span class="step-number">{{ $index + 1 }}</span>
+                  {{ step }}
+                </li>
+              }
+            </ol>
+          </div>
+        }
+      </aside>
+    }
   </div>
 
-  <!-- Render sections if configured -->
-  <ng-container *ngIf="sections.length > 0">
-    <div
-      *ngFor="let section of sections"
-      class="form-section"
-      [class.collapsible]="section.collapsible"
-      [class.collapsed]="section.collapsed"
-    >
-      <!-- Section Header -->
-      <div
-        *ngIf="section.title"
-        class="section-header"
-        [class.clickable]="section.collapsible"
-        [attr.tabindex]="section.collapsible ? 0 : null"
-        [attr.role]="section.collapsible ? 'button' : null"
-        [attr.aria-expanded]="section.collapsible ? !section.collapsed : null"
-        (click)="section.collapsible && toggleSection(section)"
-        (keyup.enter)="section.collapsible && toggleSection(section)"
-        (keyup.space)="section.collapsible && toggleSection(section)"
-      >
-        <h3 class="section-title">{{ section.title }}</h3>
-        <span *ngIf="section.collapsible" class="section-toggle material-icons">
-          {{ section.collapsed ? 'expand_more' : 'expand_less' }}
-        </span>
-      </div>
-      <p *ngIf="section.description" class="section-description">
-        {{ section.description }}
-      </p>
-
-      <!-- Section Fields -->
-      <div
-        class="section-fields"
-        [class.hidden]="section.collapsed"
-        [style.grid-template-columns]="
-          'repeat(' + (layout.columns || 2) + ', 1fr)'
-        "
-        [style.gap]="layout.gap"
-      >
-        <ng-container
-          *ngFor="
-            let field of getFieldsForSection(section.key ?? section.title)
-          "
-        >
-          <!-- Input Field -->
-          <div
-            *ngIf="field.type === 'input' || field.type === 'number'"
-            class="form-field"
-            [class]="getGridColumnClass(field)"
-            [class.hidden]="field.hidden"
-          >
-            <app-base-input
-              [label]="field.label"
-              [type]="
-                field.inputType || (field.type === 'number' ? 'number' : 'text')
-              "
-              [placeholder]="field.placeholder || ''"
-              [required]="field.required || false"
-              [readonly]="field.readonly || false"
-              [hint]="field.hint || ''"
-              [error]="getFieldError(field.key)"
-              [prefixIcon]="field.prefixIcon || ''"
-              [suffixIcon]="field.suffixIcon || ''"
-              [clearable]="field.clearable || false"
-              [step]="field.step ?? ''"
-              [customClass]="field.customClass || ''"
-              [formControlName]="field.key"
-            >
-            </app-base-input>
+  <ng-template #fieldTemplate let-field>
+    @switch (field.type) {
+      @case ('select') {
+        @if (field.showAsCard && getChosenOption(field); as chosen) {
+          <div class="chosen">
+            <app-base-avatar
+              [fallbackText]="getInitials(chosen.label)"
+              [alt]="chosen.label"
+              size="small"
+              shape="circle"
+            ></app-base-avatar>
+            <div class="chosen-text">
+              <div class="chosen-label">{{ chosen.label }}</div>
+              @if (chosen.description) {
+                <div class="chosen-description">{{ chosen.description }}</div>
+              }
+            </div>
+            @if (!field.disabled) {
+              <app-base-button
+                [text]="'form.change' | translate"
+                variant="outline"
+                [disabled]="loading"
+                (buttonClick)="clearChosenOption(field)"
+              ></app-base-button>
+            }
           </div>
-
-          <!-- Select Field -->
-          <div
-            *ngIf="field.type === 'select'"
-            class="form-field"
-            [class]="getGridColumnClass(field)"
-            [class.hidden]="field.hidden"
-          >
-            <app-base-select
-              [label]="field.label"
-              [placeholder]="field.placeholder || 'Select an option'"
-              [options]="field.options || []"
-              [required]="field.required || false"
-              [searchable]="field.searchable || false"
-              [multiple]="field.multiple || false"
-              [hint]="field.hint || ''"
-              [error]="getFieldError(field.key)"
-              [customClass]="field.customClass || ''"
-              [loading]="fieldLoading[field.key] || false"
-              [formControlName]="field.key"
-              (dropdownOpen)="onFieldDropdownOpen(field.key)"
-            >
-            </app-base-select>
-          </div>
-
-          <!-- Textarea Field -->
-          <div
-            *ngIf="field.type === 'textarea'"
-            class="form-field"
-            [class]="getGridColumnClass(field)"
-            [class.hidden]="field.hidden"
-          >
-            <app-base-textarea
-              [label]="field.label"
-              [placeholder]="field.placeholder || ''"
-              [required]="field.required || false"
-              [readonly]="field.readonly || false"
-              [rows]="field.rows || 4"
-              [maxLength]="field.maxLength ?? null"
-              [hint]="field.hint || ''"
-              [error]="getFieldError(field.key)"
-              [customClass]="field.customClass || ''"
-              [formControlName]="field.key"
-            >
-            </app-base-textarea>
-          </div>
-
-          <!-- Checkbox Field -->
-          <div
-            *ngIf="field.type === 'checkbox'"
-            class="form-field"
-            [class]="getGridColumnClass(field)"
-            [class.hidden]="field.hidden"
-          >
-            <app-base-checkbox
-              [label]="field.label"
-              [required]="field.required || false"
-              [formControlName]="field.key"
-            >
-            </app-base-checkbox>
-          </div>
-
-          <!-- Radio Field -->
-          <div
-            *ngIf="field.type === 'radio'"
-            class="form-field"
-            [class]="getGridColumnClass(field)"
-            [class.hidden]="field.hidden"
-          >
-            <app-base-radio
-              [label]="field.label"
-              [options]="field.radioOptions || []"
-              [required]="field.required || false"
-              [hint]="field.hint || ''"
-              [error]="getFieldError(field.key)"
-              [customClass]="field.customClass || ''"
-              [formControlName]="field.key"
-            >
-            </app-base-radio>
-          </div>
-
-          <!-- Datepicker Field -->
-          <div
-            *ngIf="field.type === 'datepicker'"
-            class="form-field"
-            [class]="getGridColumnClass(field)"
-            [class.hidden]="field.hidden"
-          >
-            <app-base-datepicker
-              [label]="field.label"
-              [placeholder]="field.placeholder || ''"
-              [required]="field.required || false"
-              [hint]="field.hint || ''"
-              [error]="getFieldError(field.key)"
-              [customClass]="field.customClass || ''"
-              [formControlName]="field.key"
-            >
-            </app-base-datepicker>
-          </div>
-
-          <!-- Switch Field -->
-          <div
-            *ngIf="field.type === 'switch'"
-            class="form-field"
-            [class]="getGridColumnClass(field)"
-            [class.hidden]="field.hidden"
-          >
-            <app-base-switch
-              [label]="field.label"
-              [required]="field.required || false"
-              [hint]="field.hint || ''"
-              [customClass]="field.customClass || ''"
-              [formControlName]="field.key"
-            >
-            </app-base-switch>
-          </div>
-        </ng-container>
-      </div>
-    </div>
-  </ng-container>
-
-  <!-- Render fields without sections (default section) -->
-  <ng-container *ngIf="sections.length === 0">
-    <div
-      class="form-fields"
-      [style.grid-template-columns]="
-        'repeat(' + (layout.columns || 2) + ', 1fr)'
-      "
-      [style.gap]="layout.gap"
-    >
-      <ng-container *ngFor="let field of getDefaultFields()">
-        <!-- Same field templates as above -->
-        <!-- Input Field -->
-        <div
-          *ngIf="field.type === 'input' || field.type === 'number'"
-          class="form-field"
-          [class]="getGridColumnClass(field)"
-          [class.hidden]="field.hidden"
-        >
-          <app-base-input
-            [label]="field.label"
-            [type]="
-              field.inputType || (field.type === 'number' ? 'number' : 'text')
-            "
-            [placeholder]="field.placeholder || ''"
-            [required]="field.required || false"
-            [readonly]="field.readonly || false"
-            [hint]="field.hint || ''"
-            [error]="getFieldError(field.key)"
-            [prefixIcon]="field.prefixIcon || ''"
-            [suffixIcon]="field.suffixIcon || ''"
-            [clearable]="field.clearable || false"
-            [step]="field.step ?? ''"
-            [customClass]="field.customClass || ''"
-            [formControlName]="field.key"
-          >
-          </app-base-input>
-        </div>
-
-        <!-- Select Field -->
-        <div
-          *ngIf="field.type === 'select'"
-          class="form-field"
-          [class]="getGridColumnClass(field)"
-          [class.hidden]="field.hidden"
-        >
+        } @else {
           <app-base-select
             [label]="field.label"
-            [placeholder]="field.placeholder || 'Select an option'"
-            [options]="field.options || []"
+            [selectId]="formId + '-' + field.key"
+            [placeholder]="field.placeholder || ''"
+            [options]="getOptions(field)"
             [required]="field.required || false"
-            [searchable]="field.searchable || false"
+            [optional]="isOptional(field)"
+            [searchable]="field.searchable || !!field.loadOptions"
+            [remoteSearch]="!!field.loadOptions"
             [multiple]="field.multiple || false"
             [hint]="field.hint || ''"
             [error]="getFieldError(field.key)"
             [customClass]="field.customClass || ''"
-            [loading]="fieldLoading[field.key] || false"
-            [formControlName]="field.key"
-            (dropdownOpen)="onFieldDropdownOpen(field.key)"
-          >
-          </app-base-select>
-        </div>
-
-        <!-- Textarea Field -->
-        <div
-          *ngIf="field.type === 'textarea'"
-          class="form-field"
-          [class]="getGridColumnClass(field)"
-          [class.hidden]="field.hidden"
-        >
-          <app-base-textarea
-            [label]="field.label"
-            [placeholder]="field.placeholder || ''"
-            [required]="field.required || false"
-            [readonly]="field.readonly || false"
-            [rows]="field.rows || 4"
-            [maxLength]="field.maxLength ?? null"
-            [hint]="field.hint || ''"
-            [error]="getFieldError(field.key)"
-            [customClass]="field.customClass || ''"
-            [formControlName]="field.key"
-          >
-          </app-base-textarea>
-        </div>
-
-        <!-- Checkbox Field -->
-        <div
-          *ngIf="field.type === 'checkbox'"
-          class="form-field"
-          [class]="getGridColumnClass(field)"
-          [class.hidden]="field.hidden"
-        >
-          <app-base-checkbox
-            [label]="field.label"
-            [required]="field.required || false"
-            [formControlName]="field.key"
-          >
-          </app-base-checkbox>
-        </div>
-
-        <!-- Radio Field -->
-        <div
-          *ngIf="field.type === 'radio'"
-          class="form-field"
-          [class]="getGridColumnClass(field)"
-          [class.hidden]="field.hidden"
-        >
-          <app-base-radio
-            [label]="field.label"
-            [options]="field.radioOptions || []"
-            [required]="field.required || false"
-            [hint]="field.hint || ''"
-            [error]="getFieldError(field.key)"
-            [customClass]="field.customClass || ''"
-            [formControlName]="field.key"
-          >
-          </app-base-radio>
-        </div>
-
-        <!-- Datepicker Field -->
-        <div
-          *ngIf="field.type === 'datepicker'"
-          class="form-field"
-          [class]="getGridColumnClass(field)"
-          [class.hidden]="field.hidden"
-        >
-          <app-base-datepicker
-            [label]="field.label"
-            [placeholder]="field.placeholder || ''"
-            [required]="field.required || false"
-            [hint]="field.hint || ''"
-            [error]="getFieldError(field.key)"
-            [customClass]="field.customClass || ''"
-            [formControlName]="field.key"
-          >
-          </app-base-datepicker>
-        </div>
-
-        <!-- Switch Field -->
-        <div
-          *ngIf="field.type === 'switch'"
-          class="form-field"
-          [class]="getGridColumnClass(field)"
-          [class.hidden]="field.hidden"
-        >
-          <app-base-switch
-            [label]="field.label"
-            [required]="field.required || false"
-            [hint]="field.hint || ''"
-            [customClass]="field.customClass || ''"
-            [formControlName]="field.key"
-          >
-          </app-base-switch>
-        </div>
-      </ng-container>
-    </div>
-  </ng-container>
-
-  <!-- Form Actions -->
-  <div *ngIf="getDefaultButtons().length > 0" class="form-actions">
-    <app-base-button
-      *ngFor="let button of getDefaultButtons()"
-      [text]="button.label"
-      [type]="button.type"
-      [variant]="button.variant || 'primary'"
-      [icon]="button.icon || ''"
-      [disabled]="button.disabled || loading"
-      [customClass]="button.customClass || ''"
-      (buttonClick)="
-        button.type === 'reset'
-          ? onCancel()
-          : button.type !== 'submit'
-            ? $event
-            : null
-      "
-    >
-    </app-base-button>
-  </div>
+            [loading]="isLoadingOptions(field)"
+            [formControl]="getFormControl(field.key)"
+            (dropdownOpen)="onDropdownOpen(field)"
+            (searchChange)="onOptionSearch(field, $event)"
+            (selectionChange)="onOptionSelected(field, $event)"
+          ></app-base-select>
+        }
+      }
+      @case ('textarea') {
+        <app-base-textarea
+          [label]="field.label"
+          [textareaId]="formId + '-' + field.key"
+          [placeholder]="field.placeholder || ''"
+          [required]="field.required || false"
+          [optional]="isOptional(field)"
+          [readonly]="field.readonly || false"
+          [rows]="field.rows || 3"
+          [maxLength]="field.maxLength || null"
+          [hint]="field.hint || ''"
+          [error]="getFieldError(field.key)"
+          [customClass]="field.customClass || ''"
+          [formControl]="getFormControl(field.key)"
+        ></app-base-textarea>
+      }
+      @case ('datepicker') {
+        <app-base-datepicker
+          [label]="field.label"
+          [datepickerId]="formId + '-' + field.key"
+          [required]="field.required || false"
+          [optional]="isOptional(field)"
+          [readonly]="field.readonly || false"
+          [hint]="field.hint || ''"
+          [error]="getFieldError(field.key)"
+          [customClass]="field.customClass || ''"
+          [formControl]="getFormControl(field.key)"
+        ></app-base-datepicker>
+      }
+      @case ('radio') {
+        <app-base-radio
+          [label]="field.label"
+          [name]="formId + '-' + field.key"
+          [options]="field.radioOptions || []"
+          [hint]="field.hint || ''"
+          [error]="getFieldError(field.key)"
+          [customClass]="field.customClass || ''"
+          [formControl]="getFormControl(field.key)"
+        ></app-base-radio>
+      }
+      @case ('checkbox') {
+        <app-base-checkbox
+          [label]="field.label"
+          [inputId]="formId + '-' + field.key"
+          [formControl]="getFormControl(field.key)"
+        ></app-base-checkbox>
+        @if (field.hint) {
+          <div class="field-hint">{{ field.hint }}</div>
+        }
+      }
+      @case ('switch') {
+        <app-base-switch
+          [label]="field.label"
+          [formControl]="getFormControl(field.key)"
+        ></app-base-switch>
+        @if (field.hint) {
+          <div class="field-hint">{{ field.hint }}</div>
+        }
+      }
+      @default {
+        <app-base-input
+          [label]="field.label"
+          [inputId]="formId + '-' + field.key"
+          [type]="
+            field.inputType || (field.type === 'number' ? 'number' : 'text')
+          "
+          [placeholder]="field.placeholder || ''"
+          [required]="field.required || false"
+          [optional]="isOptional(field)"
+          [readonly]="field.readonly || false"
+          [hint]="field.hint || ''"
+          [error]="getFieldError(field.key)"
+          [prefixIcon]="field.prefixIcon || ''"
+          [prefixText]="field.prefixText || ''"
+          [suffixIcon]="field.suffixIcon || ''"
+          [clearable]="field.clearable || false"
+          [step]="field.step ?? (field.type === 'number' ? 'any' : '')"
+          [customClass]="field.customClass || ''"
+          [formControl]="getFormControl(field.key)"
+        ></app-base-input>
+      }
+    }
+  </ng-template>
 </form>

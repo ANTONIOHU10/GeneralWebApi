@@ -1,167 +1,226 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/Shared/components/base/base-form/base-form.component.scss
 @use '../../../../../styles/core/variable' as *;
+@use '../../../../../styles/core/mixin' as *;
 
 .base-form {
   width: 100%;
-  position: relative;
+  // The fields go below each other when the form itself is narrow, as in a panel
+  container-type: inline-size;
+}
 
-  // pointer-events: none to disable all interactions with the form when loading
-  // when the loading state is on
-  &.loading {
-    pointer-events: none;
-    opacity: 0.7;
+.form-columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: $spacing-8 $spacing-12;
+}
+
+.form-main {
+  flex: 999 1 min(460px, 100%);
+  max-width: 680px;
+  min-width: 0;
+}
+
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-5;
+  padding: $spacing-6 0;
+
+  &.titled {
+    border-top: 1px solid var(--border-secondary);
   }
 
-  // Loading overlay - covers the entire form when loading
-  // Uses theme gray color with transparency
-  .form-loading-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 1000;
-    // Use theme gray color (gray-100) with 85% opacity
-    // SCSS rgba() function works with color variables
-    background-color: with-alpha($gray-100, 0.85);
-    backdrop-filter: blur(2px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: inherit;
+  &:not(.titled) {
+    padding-top: 0;
+  }
+}
+
+.embedded {
+  .form-main {
+    max-width: none;
   }
 
-  .form-section {
-    margin-bottom: var(--section-gap, 2rem);
-
-    &:not(:last-child) {
-      border-bottom: 1px solid var(--border-primary);
-      padding-bottom: var(--section-gap, 2rem);
-    }
-
-    &.collapsible {
-      .section-header {
-        cursor: pointer;
-        user-select: none;
-        transition: all 0.2s ease;
-
-        &:hover {
-          opacity: 0.8;
-        }
-      }
-    }
-
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: var(--spacing-4);
-
-      .section-title {
-        margin: 0;
-        font-size: var(--font-size-xl);
-        font-weight: var(--font-weight-semibold);
-        color: var(--text-primary);
-      }
-
-      .section-toggle {
-        font-size: var(--font-size-2xl);
-        color: var(--text-secondary);
-        transition: transform 0.2s ease;
-      }
-    }
-
-    .section-description {
-      margin: 0 0 var(--spacing-4) 0;
-      color: var(--text-secondary);
-      font-size: var(--font-size-sm);
-    }
-
-    .section-fields {
-      display: grid;
-      gap: var(--gap, 1.5rem);
-
-      &.hidden {
-        display: none;
-      }
-
-      .form-field {
-        &.hidden {
-          display: none;
-        }
-
-        // Grid column span classes
-        &.col-span-1 {
-          grid-column: span 1;
-        }
-
-        &.col-span-2 {
-          grid-column: span 2;
-        }
-
-        &.col-span-3 {
-          grid-column: span 3;
-        }
-
-        &.col-span-4 {
-          grid-column: span 4;
-        }
-
-        // Full width for single column layout
-        @media (max-width: 768px) {
-          grid-column: span 1 !important;
-        }
-      }
-    }
+  .form-section:first-child {
+    padding-top: 0;
+    border-top: 0;
   }
 
-  .form-fields {
-    display: grid;
-    gap: var(--gap, 1.5rem);
+  .form-section:last-child {
+    padding-bottom: 0;
+  }
+}
+
+h3 {
+  margin: 0;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: var(--text-primary);
+}
+
+p {
+  margin: $spacing-1 0 0;
+  color: var(--text-tertiary);
+}
+
+.form-fields {
+  display: grid;
+  grid-template-columns: repeat(var(--form-columns), minmax(0, 1fr));
+  gap: $spacing-5 $spacing-4;
+
+  @container (max-width: 520px) {
+    grid-template-columns: minmax(0, 1fr);
 
     .form-field {
-      &.hidden {
-        display: none;
-      }
-
-      // Grid column span classes
-      &.col-span-1 {
-        grid-column: span 1;
-      }
-
-      &.col-span-2 {
-        grid-column: span 2;
-      }
-
-      &.col-span-3 {
-        grid-column: span 3;
-      }
-
-      &.col-span-4 {
-        grid-column: span 4;
-      }
-
-      // Full width for single column layout
-      @media (max-width: 768px) {
-        grid-column: span 1 !important;
-      }
+      grid-column: auto !important;
     }
   }
+}
 
-  .form-actions {
+.form-field {
+  min-width: 0;
+}
+
+.field-hint {
+  margin-top: $spacing-1;
+  font-size: $font-size-xs;
+  color: var(--text-tertiary);
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-2;
+  margin-top: $spacing-2;
+
+  button {
+    height: 28px;
+    padding: 0 $spacing-3;
+    border: 1px solid $control-border;
+    border-radius: $border-radius-full;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: $font-size-xs;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      border-color: $primary-500;
+      color: $primary-600;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $primary-500;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-3;
+  padding: $spacing-3 $spacing-4;
+  border: 1px solid $control-border;
+  border-radius: $border-radius-lg;
+}
+
+.chosen-text {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.chosen-label {
+  font-weight: $font-weight-medium;
+  color: var(--text-primary);
+}
+
+.chosen-description {
+  font-size: $font-size-xs;
+  color: var(--text-tertiary);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: $spacing-2;
+  padding-top: $spacing-6;
+  border-top: 1px solid var(--border-secondary);
+}
+
+.form-summary {
+  flex: 1 1 280px;
+  max-width: 360px;
+  padding: $spacing-6;
+  border-radius: $border-radius-xl;
+  background: var(--background-secondary);
+
+  dl {
     display: flex;
-    gap: var(--spacing-4);
-    justify-content: flex-end;
-    margin-top: var(--spacing-8);
-    padding-top: var(--spacing-6);
-    border-top: 1px solid var(--border-primary);
+    flex-direction: column;
+    gap: $spacing-3;
+    margin: $spacing-4 0 0;
 
-    @media (max-width: 768px) {
-      flex-direction: column-reverse;
-
-      app-base-button {
-        width: 100%;
-      }
+    > div {
+      display: flex;
+      justify-content: space-between;
+      gap: $spacing-4;
     }
   }
+
+  dt {
+    font-weight: $font-weight-normal;
+    color: var(--text-tertiary);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: $font-weight-medium;
+    text-align: right;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+}
+
+.steps {
+  margin-top: $spacing-5;
+  padding-top: $spacing-5;
+  border-top: 1px solid var(--border-secondary);
+
+  h4 {
+    margin: 0;
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: var(--text-primary);
+  }
+
+  ol {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-3;
+    margin: $spacing-3 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    gap: $spacing-3;
+    color: var(--text-primary);
+  }
+}
+
+.step-number {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: $border-radius-full;
+  background: var(--background-tertiary);
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  color: var(--text-secondary);
 }

@@ -14,5 +14,6 @@ public class ContractTemplateMappingProfile : Profile
         CreateMap<ContractTemplate, ContractTemplateDto>();
         CreateMap<ContractTemplate, ContractTemplateListDto>();
         CreateMap<CreateContractTemplateDto, ContractTemplate>();
+        CreateMap<UpdateContractTemplateDto, ContractTemplate>();
     }
 }

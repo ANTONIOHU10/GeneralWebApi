@@ -1,171 +1,158 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/contracts/contract-detail/contract-detail.component.html -->
-<app-base-modal
-  [isOpen]="isOpen && contract !== null"
-  [title]="getModalTitle()"
-  [icon]="mode === 'edit' ? 'edit' : 'description'"
-  [config]="{
-    size: 'large',
-    closable: true,
-    backdrop: true,
-    keyboard: true,
-    animation: true,
-    centered: true,
-    scrollable: true,
-  }"
-  (closeEvent)="onClose()"
-  (backdropClick)="onBackdropClick()"
->
-  <div class="contract-detail-content" *ngIf="contract">
-    <div class="contract-form-container">
-      <app-base-form
-        [config]="formConfig"
-        [formData]="formData"
-        [loading]="loading()"
-        (formSubmit)="onFormSubmit($event)"
-        (formCancel)="onFormCancel()"
-      ></app-base-form>
-    </div>
-
-    <!-- Approval Information Section (only in view mode) -->
-    <div class="approval-section" *ngIf="mode === 'view'">
-      <div class="approval-header">
-        <h3>{{ 'contracts.detail.approval.title' | translate }}</h3>
-      </div>
-
-      <!-- Loading state -->
-      <div *ngIf="loadingApproval()" class="approval-loading">
-        {{ 'contracts.detail.approval.loading' | translate }}
-      </div>
-
-      <!-- No approval -->
-      <div
-        *ngIf="!loadingApproval() && approvalSteps().length === 0"
-        class="approval-empty"
-      >
-        <p>{{ 'contracts.detail.approval.empty' | translate }}</p>
-      </div>
-
-      <!-- Approval steps -->
-      <div
-        *ngIf="!loadingApproval() && approvalSteps().length > 0"
-        class="approval-steps"
-      >
-        <div
-          *ngFor="let step of approvalSteps(); let i = index"
-          class="approval-step-item"
-          [class.pending]="step.status === 'Pending'"
-          [class.approved]="step.status === 'Approved'"
-          [class.rejected]="step.status === 'Rejected'"
-        >
-          <div class="step-header">
-            <div class="step-number">
-              <span class="step-number-circle">{{ step.stepOrder }}</span>
-              <div
-                class="step-connector"
-                *ngIf="i < approvalSteps().length - 1"
-              ></div>
-            </div>
-            <div class="step-content">
-              <div class="step-title-row">
-                <h4 class="step-name">{{ step.stepName }}</h4>
-                <app-base-badge
-                  [text]="step.status"
-                  [variant]="getApprovalStatusVariant(step.status)"
-                  size="small"
-                ></app-base-badge>
-              </div>
-
-              <!-- Approver Information -->
-              <div class="step-info">
-                <div class="step-info-item" *ngIf="step.approverUserName">
-                  <strong
-                    >{{
-                      'contracts.detail.approval.approver' | translate
-                    }}:</strong
-                  >
-                  {{ step.approverUserName }}
-                  <span
-                    *ngIf="step.approverRole && !step.approverUserId"
-                    class="role-badge"
-                    >({{ step.approverRole }})</span
-                  >
-                </div>
-                <div
-                  class="step-info-item"
-                  *ngIf="!step.approverUserName && step.approverRole"
-                >
-                  <strong
-                    >{{
-                      'contracts.detail.approval.approverRole' | translate
-                    }}:</strong
-                  >
-                  {{ step.approverRole }}
-                </div>
-                <div
-                  class="step-info-item"
-                  *ngIf="
-                    step.status === 'Pending' &&
-                    !step.approverUserName &&
-                    !step.approverRole
-                  "
-                >
-                  <em>{{
-                    'contracts.detail.approval.approverNotAssigned' | translate
-                  }}</em>
-                </div>
-              </div>
-
-              <!-- Processed Information -->
-              <div class="step-processed" *ngIf="step.status !== 'Pending'">
-                <div class="step-info-item" *ngIf="step.processedBy">
-                  <strong
-                    >{{
-                      'contracts.detail.approval.processedBy' | translate
-                    }}:</strong
-                  >
-                  {{ step.processedBy }}
-                </div>
-                <div class="step-info-item" *ngIf="step.processedAt">
-                  <strong
-                    >{{
-                      'contracts.detail.approval.processedAt' | translate
-                    }}:</strong
-                  >
-                  {{ formatDate(step.processedAt) }}
-                </div>
-                <div class="step-info-item" *ngIf="step.comments">
-                  <strong
-                    >{{
-                      'contracts.detail.approval.comments' | translate
-                    }}:</strong
-                  >
-                  {{ step.comments }}
-                </div>
-              </div>
-
-              <!-- Pending Information -->
-              <div class="step-pending" *ngIf="step.status === 'Pending'">
-                <div class="step-info-item" *ngIf="step.dueDate">
-                  <strong
-                    >{{
-                      'contracts.detail.approval.dueDate' | translate
-                    }}:</strong
-                  >
-                  {{ formatDate(step.dueDate) }}
-                </div>
-                <div class="step-info-item" *ngIf="step.comments">
-                  <strong
-                    >{{
-                      'contracts.detail.approval.notes' | translate
-                    }}:</strong
-                  >
-                  {{ step.comments }}
-                </div>
-              </div>
-            </div>
-          </div>
+@if (state.item(); as item) {
+  <article class="detail-page">
+    <header>
+      <div class="heading">
+        <h2>
+          {{
+            state.editing()
+              ? ('contracts.detail.title.edit' | translate)
+              : heading()
+          }}
+        </h2>
+        <div class="facts">
+          <app-base-badge
+            [text]="getStatusLabelKey(item.status) | translate"
+            [variant]="getStatusVariant(item.status)"
+            shape="status"
+          ></app-base-badge>
+          <span>#{{ item.id }}</span>
+          <span>{{ period() }}</span>
         </div>
       </div>
-    </div>
-  </div>
-</app-base-modal>
+      @if (!state.editing()) {
+        <div class="actions">
+          @if (menuItems().length) {
+            <app-base-dropdown
+              [items]="menuItems()"
+              [ariaLabel]="'common.moreActions' | translate"
+              triggerIcon="more_horiz"
+              placement="bottom-end"
+            ></app-base-dropdown>
+          }
+          @if (canEdit) {
+            <app-base-button
+              [text]="'common.edit' | translate"
+              variant="outline"
+              (buttonClick)="state.editing.set(true)"
+            ></app-base-button>
+          }
+          @if (approval(); as found) {
+            <app-base-button
+              [text]="'contracts.detail.viewApproval' | translate"
+              [routerLink]="[
+                canEdit ? '/private/contract-approvals' : '/private/approvals',
+                found.id,
+              ]"
+            ></app-base-button>
+          } @else if (
+            canEdit && approval() === null && item.status === 'Pending'
+          ) {
+            <app-base-button
+              [text]="'contracts.tabs.submitApproval' | translate"
+              (buttonClick)="submitForApproval()"
+            ></app-base-button>
+          }
+        </div>
+      }
+    </header>
+
+    @if (state.editing()) {
+      <app-contract-form
+        [contract]="item"
+        (saved)="onSaved()"
+        (cancelled)="state.editing.set(false)"
+      ></app-contract-form>
+    } @else {
+      <div class="columns">
+        <div class="main-column">
+          <section>
+            <h3>{{ 'contracts.form.terms' | translate }}</h3>
+            <dl>
+              <div>
+                <dt>{{ 'common.type' | translate }}</dt>
+                <dd>{{ getTypeLabelKey(item.contractType) | translate }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'contracts.columns.startDate' | translate }}</dt>
+                <dd>{{ formatDay(item.startDate) }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'contracts.columns.endDate' | translate }}</dt>
+                <dd>
+                  {{
+                    formatDay(item.endDate) ||
+                      ('contracts.noEndDate' | translate)
+                  }}
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'contracts.columns.salary' | translate }}</dt>
+                <dd>{{ formatSalary(item.salary) }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'contracts.detail.reminder' | translate }}</dt>
+                <dd>{{ formatDay(item.renewalReminderDate) || '—' }}</dd>
+              </div>
+            </dl>
+          </section>
+
+          @if (item.notes) {
+            <section>
+              <h3>{{ 'contracts.form.notes' | translate }}</h3>
+              <p class="message">{{ item.notes }}</p>
+            </section>
+          }
+        </div>
+
+        <div class="side-column">
+          <section>
+            <h3>{{ 'contracts.columns.employee' | translate }}</h3>
+            <div class="employee">
+              <app-base-avatar
+                [src]="employee()?.avatar || ''"
+                [fallbackText]="getInitials(item.employeeName || '')"
+                [alt]="item.employeeName || ''"
+                size="small"
+                shape="circle"
+              ></app-base-avatar>
+              <div>
+                <a [routerLink]="['/private/employees', item.employeeId]">{{
+                  item.employeeName || '#' + item.employeeId
+                }}</a>
+                <div class="job">{{ job() }}</div>
+              </div>
+            </div>
+          </section>
+
+          @if (approval() !== undefined) {
+            <section>
+              <h3>{{ 'contracts.form.approval' | translate }}</h3>
+              @if (approval(); as found) {
+                <app-approval-timeline
+                  [approval]="found"
+                ></app-approval-timeline>
+              } @else {
+                <p class="muted">
+                  {{ 'contracts.detail.noApproval' | translate }}
+                </p>
+              }
+            </section>
+          }
+        </div>
+      </div>
+    }
+  </article>
+} @else if (state.error()) {
+  <app-base-error
+    [message]="state.error()!"
+    (retry)="state.load()"
+  ></app-base-error>
+} @else {
+  <app-base-loading
+    [config]="{
+      centered: true,
+      message: ('common.loading' | translate),
+    }"
+  ></app-base-loading>
+}

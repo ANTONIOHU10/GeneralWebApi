@@ -1,154 +1,162 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/contract-templates/contract-template-list/contract-template-list.component.html -->
 <app-base-private-page-container
-  [title]="'contractTemplates.title' | translate"
-  [subtitle]="'contractTemplates.subtitle' | translate"
-  icon="description"
-  [showTabs]="true"
-  [showSearch]="activeTab() === 'list'"
-  [tabs]="tabs"
-  [activeTabId]="activeTab()"
-  (tabChange)="onTabChange($event)"
+  [title]="
+    (activeTab() === 'list'
+      ? 'contractTemplates.title'
+      : 'contractTemplates.tabs.add'
+    ) | translate
+  "
+  [count]="activeTab() === 'list' ? totalItems() : null"
+  [backLabel]="
+    activeTab() === 'list' ? '' : ('contractTemplates.title' | translate)
+  "
+  (backClick)="activeTab.set('list')"
 >
-  <!-- Search in header -->
-  <app-base-search
-    *ngIf="activeTab() === 'list'"
-    slot="search"
-    [config]="{
-      placeholder: ('contractTemplates.searchPlaceholder' | translate),
-      debounceTime: 300,
-      minLength: 1,
-      showClearButton: true,
-      showSearchButton: true,
-    }"
-    (searchChange)="onSearchChange($event)"
-    inputId="template-search"
-  ></app-base-search>
+  <div
+    *ngIf="activeTab() === 'list' && canEdit"
+    slot="actions"
+    class="page-actions"
+  >
+    <app-base-button
+      [text]="'contractTemplates.tabs.add' | translate"
+      icon="add"
+      (buttonClick)="activeTab.set('add')"
+    ></app-base-button>
+  </div>
 
-  <!-- Template List Tab -->
-  <div *ngIf="activeTab() === 'list'">
-    <!-- Filter - configuration-driven -->
-    <app-base-filter-container
-      [title]="'common.filter' | translate"
-      icon="filter_list"
-      variant="elevated"
-      [fields]="templateFilterFields"
-      [value]="templateFilterValue"
-      (valueChange)="onTemplateFilterChange($event)"
-    ></app-base-filter-container>
-
-    <!-- Statistics -->
-    <div class="statistics-grid" *ngIf="templates().length > 0">
-      <app-base-card [variant]="'elevated'">
-        <div class="stat-card">
-          <div class="stat-icon success">
-            <span class="material-icons">check_circle</span>
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ activeCount() }}</div>
-            <div class="stat-label">
-              {{ 'contractTemplates.stats.active' | translate }}
-            </div>
-          </div>
-        </div>
-      </app-base-card>
-      <app-base-card [variant]="'elevated'">
-        <div class="stat-card">
-          <div class="stat-icon secondary">
-            <span class="material-icons">cancel</span>
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ inactiveCount() }}</div>
-            <div class="stat-label">
-              {{ 'contractTemplates.stats.inactive' | translate }}
-            </div>
-          </div>
-        </div>
-      </app-base-card>
-      <app-base-card [variant]="'elevated'">
-        <div class="stat-card">
-          <div class="stat-icon primary">
-            <span class="material-icons">star</span>
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ defaultCount() }}</div>
-            <div class="stat-label">
-              {{ 'contractTemplates.stats.default' | translate }}
-            </div>
-          </div>
-        </div>
-      </app-base-card>
+  <!-- Template List View -->
+  <div *ngIf="activeTab() === 'list'" class="list-view">
+    <div class="filter-bar">
+      <app-base-search
+        [config]="searchConfig"
+        [value]="searchTerm()"
+        (searchChange)="filterBy(searchTerm, $event)"
+        inputId="contract-template-search"
+        class="filter-search"
+      ></app-base-search>
+      <app-base-select
+        class="filter-select"
+        selectId="contract-template-type"
+        [options]="typeOptions"
+        [placeholder]="'contracts.filters.allTypes' | translate"
+        [ngModel]="contractType()"
+        (ngModelChange)="filterBy(contractType, $event)"
+      ></app-base-select>
+      <app-base-select
+        class="filter-select"
+        selectId="contract-template-status"
+        [options]="statusOptions"
+        [placeholder]="'contracts.filters.anyStatus' | translate"
+        [ngModel]="status()"
+        (ngModelChange)="filterBy(status, $event)"
+      ></app-base-select>
     </div>
 
-    <!-- Table -->
     <app-base-async-state
       [loading$]="loading$"
-      [data$]="templatesData$"
+      [error$]="error$"
+      [data$]="templates$"
       [loadingMessage]="'contractTemplates.loading' | translate"
       [emptyTitle]="'contractTemplates.emptyTitle' | translate"
       [emptyDescription]="'contractTemplates.emptyDescription' | translate"
       [onRetry]="onRetryLoad"
     >
       <app-base-table
-        [data]="templates()"
+        [data]="(templates$ | async) || []"
         [columns]="tableColumns"
         [actions]="tableActions"
-        [config]="{
-          showHeader: true,
-          showFooter: true,
-          showPagination: true,
-          showSearch: false,
-          showActions: true,
-          striped: true,
-          hoverable: true,
-          serverSidePagination: true,
-        }"
-        [pageSize]="pageSize()"
-        [currentPage]="currentPage()"
-        [totalPages]="totalPages()"
+        [config]="tableConfig"
+        [sortColumn]="sortBy()"
+        [sortDirection]="sortDescending() ? 'desc' : 'asc'"
         (rowClick)="onRowClick($event)"
-        (pageChange)="onPageChange($event)"
+        (sortChange)="onSortChange($event)"
+        class="list-table"
       >
-        <ng-template #cellTemplate let-row="row" let-column="column">
-          <ng-container *ngIf="column.key === 'isActive'">
-            <app-base-badge
-              [text]="
-                row.isActive
-                  ? ('contractTemplates.status.active' | translate)
-                  : ('contractTemplates.status.inactive' | translate)
-              "
-              [variant]="getStatusVariant(row.isActive)"
-              size="small"
-            ></app-base-badge>
-          </ng-container>
-          <ng-container *ngIf="column.key === 'isDefault'">
-            <app-base-badge
-              [text]="
-                row.isDefault
-                  ? ('contractTemplates.status.default' | translate)
-                  : '-'
-              "
-              [variant]="getDefaultVariant(row.isDefault)"
-              size="small"
-            ></app-base-badge>
-          </ng-container>
+        <!-- Name Template: name, version and description -->
+        <ng-template #nameTemplate let-template="$implicit">
+          <div class="name-text">
+            <div class="name-main">
+              {{ template.name }}
+              @if (template.isDefault) {
+                <app-base-badge
+                  [text]="'contractTemplates.status.default' | translate"
+                  variant="secondary"
+                  size="small"
+                ></app-base-badge>
+              }
+            </div>
+            <div class="name-sub">
+              {{
+                'contractTemplates.version'
+                  | translate: { version: template.version }
+              }}
+              @if (template.description) {
+                · {{ template.description }}
+              }
+            </div>
+          </div>
+        </ng-template>
+
+        <ng-template #typeTemplate let-template="$implicit">
+          {{ getTypeLabelKey(template.contractType) | translate }}
+        </ng-template>
+
+        <ng-template #levelTemplate let-template="$implicit">
+          {{
+            template.category
+              ? (getCategoryLabelKey(template.category) | translate)
+              : '—'
+          }}
+        </ng-template>
+
+        <ng-template #statusTemplate let-template="$implicit">
+          <app-base-badge
+            [text]="
+              (template.isActive
+                ? 'contractTemplates.status.active'
+                : 'contractTemplates.status.inactive'
+              ) | translate
+            "
+            [variant]="template.isActive ? 'success' : 'secondary'"
+            shape="status"
+          ></app-base-badge>
+        </ng-template>
+
+        <ng-template #dateTemplate let-template="$implicit">
+          {{
+            'contractTemplates.usedTimes'
+              | translate: { count: template.usageCount }
+          }}
         </ng-template>
       </app-base-table>
     </app-base-async-state>
+
+    <app-base-pagination
+      *ngIf="totalItems() > 0"
+      [currentPage]="currentPage()"
+      [totalPages]="totalPages()"
+      [totalItems]="totalItems()"
+      [pageSize]="pageSize()"
+      [config]="paginationConfig"
+      [showQuickJump]="false"
+      (pageChange)="onPageChange($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
+    ></app-base-pagination>
   </div>
 
-  <!-- Add Template Tab -->
+  <!-- Add Template View -->
   <div *ngIf="activeTab() === 'add'">
     <app-add-contract-template
       (templateCreated)="onTemplateCreated()"
+      (cancelled)="activeTab.set('list')"
     ></app-add-contract-template>
   </div>
 </app-base-private-page-container>
 
-<!-- Template Detail Modal -->
+<!-- Template Detail Panel -->
 <app-contract-template-detail
-  [template]="selectedTemplate"
-  [isOpen]="isDetailModalOpen"
-  [mode]="detailMode"
-  (closeEvent)="onCloseDetailModal()"
-  (templateUpdated)="onTemplateUpdated()"
+  [templateId]="panel.openId()"
+  [startWithEdit]="panel.startWithEdit()"
+  (closeEvent)="panel.close()"
+  (templateUpdated)="loadTemplates()"
 ></app-contract-template-detail>

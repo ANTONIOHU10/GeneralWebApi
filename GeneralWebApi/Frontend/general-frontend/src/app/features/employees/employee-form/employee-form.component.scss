@@ -1,0 +1,9 @@
+// Path: GeneralWebApi/Frontend/general-frontend/src/app/features/employees/employee-form/employee-form.component.scss
+@use '../../../../styles/core/variable' as *;
+
+.photo {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  margin-bottom: $spacing-6;
+}

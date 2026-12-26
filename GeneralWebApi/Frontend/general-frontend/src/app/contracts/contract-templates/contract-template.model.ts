@@ -94,21 +94,6 @@ export interface CreateContractTemplateRequest {
   parentTemplateId?: number | null;
 }
 
-export interface UpdateContractTemplateRequest {
-  name?: string;
-  description?: string;
-  contractType?: string;
-  templateContent?: string;
-  variables?: string;
-  category?: string;
-  isActive?: boolean;
-  isDefault?: boolean;
-  tags?: string;
-  legalRequirements?: string;
-  approvalWorkflow?: string;
-  parentTemplateId?: number | null;
-}
-
 export const CONTRACT_TEMPLATE_CATEGORIES = [
   'Employment',
   'Consulting',

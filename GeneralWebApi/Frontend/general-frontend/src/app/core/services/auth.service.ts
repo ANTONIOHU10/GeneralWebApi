@@ -33,32 +33,21 @@ export class AuthService extends BaseHttpService {
 
   // Login - automatically extracts data and handles token storage
   login(payload: LoginRequest): Observable<LoginData> {
-    console.log('AuthService: Starting login request...', payload);
-
     const rememberMe = payload.rememberMe ?? false;
 
     return this.post<LoginData>(`${this.endpoint}/login`, payload).pipe(
       tap(data => {
-        console.log('AuthService: Login response received:', data);
-
         // Extract token from response data
         const tokenData = data?.token;
-        console.log('AuthService: Token data:', tokenData);
 
         if (tokenData?.accessToken) {
-          console.log('AuthService: Setting access token...');
           // Use rememberMe to determine storage strategy
           this.token.setAccessToken(tokenData.accessToken, rememberMe);
-          console.log(
-            'AuthService: Access token set, verifying...',
-            this.token.getAccessToken()
-          );
         } else {
           console.error('AuthService: No access token in response!');
         }
 
         if (tokenData?.refreshToken) {
-          console.log('AuthService: Setting refresh token...');
           // Use rememberMe to determine storage strategy
           this.token.setRefreshToken(tokenData.refreshToken, rememberMe);
         }

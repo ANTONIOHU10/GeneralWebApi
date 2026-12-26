@@ -72,15 +72,18 @@
 
   <!-- Add Role View -->
   <div *ngIf="activeTab() === 'add'">
-    <app-add-role (roleCreated)="onRoleCreated()"></app-add-role>
+    <app-add-role
+      (roleCreated)="onRoleCreated()"
+      (cancelled)="activeTab.set('list')"
+    ></app-add-role>
   </div>
 </app-base-private-page-container>
 
-<!-- Role Detail Modal -->
+<!-- Role Detail Panel -->
 <app-role-detail
-  [role]="selectedRole"
-  [isOpen]="isDetailModalOpen"
-  [mode]="detailMode"
-  (closeEvent)="onCloseDetailModal()"
-  (roleUpdated)="onRoleUpdated()"
+  [roleId]="panel.openId()"
+  [startWithEdit]="panel.startWithEdit()"
+  (closeEvent)="panel.close()"
+  (roleUpdated)="loadRoles()"
+  (deleteRole)="onDelete($event)"
 ></app-role-detail>

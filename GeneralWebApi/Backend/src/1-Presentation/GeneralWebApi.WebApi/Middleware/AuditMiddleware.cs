@@ -1,5 +1,6 @@
 // Path: GeneralWebApi/Backend/src/1-Presentation/GeneralWebApi.WebApi/Middleware/AuditMiddleware.cs
 using GeneralWebApi.Application.Services;
+using GeneralWebApi.Common.Helpers;
 using GeneralWebApi.Domain.Entities.Audit;
 using GeneralWebApi.Identity.Helpers;
 using GeneralWebApi.Integration.Context;
@@ -33,7 +34,7 @@ public class AuditMiddleware
     private static readonly HashSet<string> ExcludedPaths = new(StringComparer.OrdinalIgnoreCase)
     {
         "/api/v1/auth/login",
-        "/api/v1/auth/refresh-token",
+        "/api/v1/auth/refresh",
         "/api/v1/auth/logout",
         "/health",
         "/api/v1/audit-logs", // Don't audit audit log queries
@@ -570,8 +571,8 @@ public class AuditMiddleware
                 HttpMethod = httpMethod,
                 RequestId = Guid.NewGuid().ToString(),
                 Details = details,
-                OldValues = oldValues,
-                NewValues = newValues,
+                OldValues = SensitiveJson.Mask(oldValues),
+                NewValues = SensitiveJson.Mask(newValues),
                 Severity = severity,
                 Category = entityType, // Use entity type as category
                 IsSuccess = isSuccess,

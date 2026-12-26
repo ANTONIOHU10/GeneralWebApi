@@ -105,6 +105,7 @@ public class ContractRepository : BaseRepository<Contract>, IContractRepository
         var targetDate = DateTime.Today.AddDays(daysFromNow);
         return await GetActiveAndEnabledEntities()
             .Include(c => c.Employee)
+                .ThenInclude(e => e.Department)
             .Where(c => c.EndDate.HasValue &&
                        c.EndDate <= targetDate &&
                        c.EndDate >= DateTime.Today &&
@@ -117,6 +118,7 @@ public class ContractRepository : BaseRepository<Contract>, IContractRepository
     {
         return await GetActiveAndEnabledEntities()
             .Include(c => c.Employee)
+                .ThenInclude(e => e.Department)
             .Where(c => c.EndDate.HasValue && c.EndDate < DateTime.Today)
             .OrderBy(c => c.EndDate)
             .ToListAsync(cancellationToken);

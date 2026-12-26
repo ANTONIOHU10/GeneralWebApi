@@ -2,6 +2,7 @@
 
 export interface ContractApprovalStep {
   id: number;
+  contractApprovalId: number;
   stepOrder: number;
   stepName: string;
   approverRole: string;

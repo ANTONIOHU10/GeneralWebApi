@@ -39,6 +39,7 @@ import {
   PermissionList as BackendPermissionList,
 } from '../../../core/services/permission.service';
 import { AddPermissionComponent } from '../add-permission/add-permission.component';
+import { ACTIONS, MODULE_TITLES, getModule } from '../permission-text';
 
 interface PermissionRow {
   id: number;
@@ -50,32 +51,6 @@ interface PermissionRow {
   actionLabel: string;
   roleCount: number;
 }
-
-// Titles of the modules that have a page
-const MODULE_TITLES: Record<string, string> = {
-  employee: 'employees.title',
-  department: 'departments.title',
-  position: 'positions.title',
-  contract: 'contracts.title',
-  user: 'users.title',
-  role: 'roles.title',
-  permission: 'permissions.title',
-  system: 'permissions.type.system',
-};
-
-const ACTIONS = [
-  'create',
-  'read',
-  'update',
-  'delete',
-  'assign',
-  'approve',
-  'export',
-  'admin',
-  'config',
-  'audit',
-  'manage',
-];
 
 @Component({
   selector: 'app-permission-list',
@@ -226,7 +201,7 @@ export class PermissionListComponent implements OnInit, OnDestroy {
     const t = (key: string) => this.translationService.translate(key);
     const rows = this.permissions.map(permission => {
       const resource = permission.resource || permission.name.split('.')[0];
-      const module = resource.toLowerCase().replace(/s$/, '');
+      const module = getModule(resource);
       const action = permission.action?.toLowerCase() ?? '';
       return {
         id: permission.id,

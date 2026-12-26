@@ -59,4 +59,16 @@ public class ContractTemplateService : IContractTemplateService
         _logger.LogInformation("Created contract template with ID {Id}", created.Id);
         return _mapper.Map<ContractTemplateDto>(created);
     }
+
+    public async Task<ContractTemplateDto> UpdateAsync(int id, UpdateContractTemplateDto updateDto, CancellationToken cancellationToken = default)
+    {
+        _logger.LogInformation("Updating contract template with ID {Id}", id);
+
+        var entity = await _repository.GetByIdAsync(id, cancellationToken);
+        _mapper.Map(updateDto, entity);
+        var updated = await _repository.UpdateAsync(entity, cancellationToken);
+
+        _logger.LogInformation("Updated contract template with ID {Id}", id);
+        return _mapper.Map<ContractTemplateDto>(updated);
+    }
 }

@@ -34,6 +34,7 @@ public class AuditLogDto
 /// </summary>
 public class AuditLogSearchDto
 {
+    public string? SearchTerm { get; set; }
     public string? UserId { get; set; }
     public string? Action { get; set; }
     public string? EntityType { get; set; }

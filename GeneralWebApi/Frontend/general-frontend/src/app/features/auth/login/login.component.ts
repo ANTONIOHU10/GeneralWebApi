@@ -1,13 +1,12 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/auth/login/login.component.ts
 import { Component, inject, signal, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import {
   ReactiveFormsModule,
   FormBuilder,
   FormGroup,
   Validators,
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '@core/services/auth.service';
 import { TokenService } from '@core/services/token.service';
@@ -23,18 +22,24 @@ import {
   BaseInputComponent,
   BaseButtonComponent,
   BaseCheckboxComponent,
+  BaseAvatarComponent,
+  BaseBadgeComponent,
 } from '../../../Shared/components/base';
+import { HeaderBrandComponent } from '../../../Shared/components/header/components/header-brand/header-brand.component';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-login',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
+    RouterLink,
     BaseInputComponent,
     BaseButtonComponent,
     BaseCheckboxComponent,
+    BaseAvatarComponent,
+    BaseBadgeComponent,
+    HeaderBrandComponent,
     TranslatePipe,
   ],
   templateUrl: './login.component.html',
@@ -93,13 +98,7 @@ export class LoginComponent implements OnInit {
   onSubmit(): void {
     // Mark all fields as touched to show validation errors
     if (this.loginForm.invalid) {
-      Object.keys(this.loginForm.controls).forEach(key => {
-        this.loginForm.get(key)?.markAsTouched();
-      });
-      this.notificationService.error(
-        this.translationService.translate('common.validationError'),
-        this.translationService.translate('auth.errors.pleaseEnterCredentials')
-      );
+      this.loginForm.markAllAsTouched();
       return;
     }
 
@@ -117,15 +116,10 @@ export class LoginComponent implements OnInit {
 
     this.loading.set(true);
 
-    console.log('🚀 Starting login...');
-
     const rememberMe = formValue.rememberMe || false;
 
     this.auth.login({ username, password, rememberMe }).subscribe({
-      next: data => {
-        console.log('✅ Login successful!', data);
-        console.log('🔑 Token saved:', this.tokenService.getAccessToken());
-
+      next: () => {
         // Save or clear remembered username based on rememberMe
         if (rememberMe) {
           this.tokenService.setRememberedUsername(username);
@@ -133,15 +127,10 @@ export class LoginComponent implements OnInit {
           this.tokenService.clearRememberedUsername();
         }
 
-        console.log('🧭 Attempting navigation to /private/employees...');
         this.router
           .navigate(['/private/employees'])
           .then(success => {
-            console.log('🧭 Navigation result:', success);
-            if (success) {
-              console.log('🎉 Successfully navigated!');
-            } else {
-              console.error('❌ Navigation failed!');
+            if (!success) {
               this.notificationService.error(
                 this.translationService.translate('auth.loginFailed'),
                 this.translationService.translate('auth.errors.navigationError')
@@ -159,7 +148,6 @@ export class LoginComponent implements OnInit {
         this.loading.set(false);
       },
       error: (err: unknown) => {
-        console.error('❌ Login failed:', err);
         const errorMessage = this.translateErrorMessage(err);
         this.notificationService.error(
           this.translationService.translate('auth.loginFailed'),
@@ -185,25 +173,14 @@ export class LoginComponent implements OnInit {
 
     // If we have a valid refresh token but no valid access token, try to refresh
     if (!accessToken || this.tokenService.isExpired()) {
-      console.log(
-        '🔄 LoginComponent: Attempting auto-login with refresh token...'
-      );
       this.loading.set(true);
 
       try {
         await firstValueFrom(this.auth.refreshToken({ refreshToken }));
-        console.log('✅ LoginComponent: Auto-login successful');
         // Navigate to main page
         this.router
           .navigate(['/private/employees'])
-          .then(success => {
-            if (success) {
-              console.log('🎉 Auto-login navigation successful!');
-            } else {
-              console.error('❌ Auto-login navigation failed!');
-            }
-            this.loading.set(false);
-          })
+          .then(() => this.loading.set(false))
           .catch(err => {
             console.error('❌ Auto-login navigation error:', err);
             this.loading.set(false);
@@ -223,27 +200,10 @@ export class LoginComponent implements OnInit {
       }
     } else if (accessToken && !this.tokenService.isExpired()) {
       // Already have valid access token, navigate to main page
-      console.log('✅ LoginComponent: Already authenticated, redirecting...');
       this.router.navigate(['/private/employees']).catch(err => {
         console.error('❌ Navigation error:', err);
       });
     }
-  }
-
-  /**
-   * Handle forgot password click
-   */
-  onForgotPassword(): void {
-    // Navigate to forgot password page
-    this.router.navigate(['/forgot-password']);
-  }
-
-  /**
-   * Handle contact administrator click
-   */
-  onContactAdmin(): void {
-    // Navigate to contact admin page
-    this.router.navigate(['/contact-admin']);
   }
 
   /**
@@ -326,22 +286,8 @@ export class LoginComponent implements OnInit {
    */
   getFieldError(fieldName: string): string {
     const field = this.loginForm.get(fieldName);
-    if (field?.hasError('required') && field?.touched) {
-      const fieldLabel =
-        fieldName === 'username'
-          ? this.translationService.translate('auth.username')
-          : this.translationService.translate('auth.password');
-      // Use simple "is required" message
-      return `${fieldLabel} is required`;
-    }
-    return '';
-  }
-
-  /**
-   * Check if field has error
-   */
-  hasFieldError(fieldName: string): boolean {
-    const field = this.loginForm.get(fieldName);
-    return !!(field?.invalid && field?.touched);
+    return field?.hasError('required') && field.touched
+      ? this.translationService.translate('form.errors.required')
+      : '';
   }
 }

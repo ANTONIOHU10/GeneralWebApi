@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { JsonPipe } from '@angular/common';
-import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Subject, Subscription } from 'rxjs';
 import { distinctUntilChanged, filter, takeUntil } from 'rxjs/operators';
 import {
@@ -32,7 +32,6 @@ interface DetailRow {
   labelKey: string;
   value: string;
   link?: string[];
-  queryParams?: Params;
 }
 
 @Component({
@@ -102,8 +101,7 @@ export class NotificationDetailComponent implements OnInit, OnDestroy {
       {
         labelKey: 'notifications.detail.contract',
         value: contractId && `#${contractId}`,
-        link: ['/private/contracts'],
-        queryParams: { contractId },
+        link: ['/private/contracts', contractId ?? ''],
       },
       {
         labelKey: 'notifications.detail.approvalRequest',

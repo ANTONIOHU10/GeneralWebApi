@@ -345,9 +345,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   onContractClick(contract: unknown): void {
-    this.router.navigate(['/private/contracts'], {
-      queryParams: { contractId: (contract as Contract).id },
-    });
+    this.router.navigate(['/private/contracts', (contract as Contract).id]);
   }
 }
 

@@ -167,6 +167,16 @@ public class AuditLogRepository : BaseRepository<AuditLog>, IAuditLogRepository
             var query = GetActiveEntities().AsQueryable();
 
             // Apply filters
+            if (!string.IsNullOrWhiteSpace(searchDto.SearchTerm))
+            {
+                var term = searchDto.SearchTerm.Trim();
+                query = query.Where(a =>
+                    a.UserName.Contains(term) ||
+                    a.EntityName.Contains(term) ||
+                    a.EntityId == term ||
+                    (a.Details != null && a.Details.Contains(term)));
+            }
+
             if (!string.IsNullOrWhiteSpace(searchDto.UserId))
             {
                 query = query.Where(a => a.UserId == searchDto.UserId);

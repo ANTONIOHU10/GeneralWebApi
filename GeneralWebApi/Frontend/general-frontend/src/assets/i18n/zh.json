@@ -1,6 +1,5 @@
 {
   "common": {
-    "appName": "GeneralWebApi",
     "loading": "加载中...",
     "error": "错误",
     "success": "成功",
@@ -9,9 +8,7 @@
     "save": "保存",
     "delete": "删除",
     "edit": "编辑",
-    "add": "添加",
     "search": "搜索",
-    "filter": "筛选",
     "clear": "清除",
     "refresh": "刷新",
     "close": "关闭",
@@ -19,7 +16,6 @@
     "next": "下一步",
     "previous": "上一步",
     "submit": "提交",
-    "reset": "重置",
     "actions": "操作",
     "status": "状态",
     "type": "类型",
@@ -28,22 +24,26 @@
     "time": "时间",
     "name": "名称",
     "description": "描述",
-    "createdAt": "创建时间",
-    "updatedAt": "更新时间",
     "noData": "暂无数据",
     "noResults": "未找到结果",
     "retry": "重试",
     "dismiss": "关闭",
-    "view": "查看",
-    "notAvailable": "不适用",
-    "create": "创建",
-    "validationError": "验证错误",
     "yes": "是",
     "no": "否",
     "deleteConfirm": {
       "title": "确认删除",
       "message": "您确定要删除此项吗？此操作无法撤销。"
-    }
+    },
+    "optional": "选填",
+    "saveChanges": "保存更改",
+    "moreActions": "更多操作",
+    "saved": "已保存",
+    "saveFailed": "保存失败",
+    "deleted": "已删除",
+    "deleteFailed": "删除失败",
+    "details": "详细信息",
+    "created": "创建时间",
+    "updated": "更新时间"
   },
   "serviceUnavailable": {
     "title": "服务暂时不可用",
@@ -51,13 +51,12 @@
     "stillUnavailable": "服务器仍然没有响应，请稍后再试。",
     "retry": "重试",
     "backToHome": "返回首页",
-    "requestFailed": "无法连接到服务器，请稍后再试。"
+    "requestFailed": "无法连接到服务器，请稍后再试。",
+    "stillSignedIn": "您仍处于登录状态。"
   },
   "auth": {
     "login": "登录",
     "logout": "登出",
-    "username": "用户名",
-    "password": "密码",
     "email": "邮箱",
     "forgotPassword": {
       "title": "忘记密码",
@@ -66,10 +65,8 @@
       "backToLogin": "返回登录",
       "emailSent": "邮件已发送",
       "checkEmail": "如果该邮箱存在，我们已向您发送了密码重置链接。请检查您的邮箱。",
-      "checkEmailMessage": "请检查您的邮箱并点击重置链接来重置您的密码。",
       "success": "请求成功",
       "error": "请求失败",
-      "validationError": "验证错误",
       "pleaseEnterEmail": "请输入有效的邮箱地址"
     },
     "rememberMe": "记住我",
@@ -84,7 +81,6 @@
       "networkError": "网络错误。请检查您的网络连接后重试。",
       "serverError": "服务器错误。请稍后重试。",
       "validationError": "请输入用户名和密码。",
-      "pleaseEnterCredentials": "请输入用户名和密码。",
       "navigationError": "导航失败。请刷新页面。",
       "default": "登录失败。请检查您的凭据后重试。"
     },
@@ -140,7 +136,6 @@
     },
     "resetPassword": {
       "title": "重置密码",
-      "description": "请输入您的新密码。",
       "newPassword": "新密码",
       "confirmPassword": "确认密码",
       "resetPassword": "重置密码",
@@ -153,8 +148,6 @@
       "invalidOrExpiredToken": "重置令牌无效或已过期。请重新请求密码重置。",
       "tokenExpiredOrInvalid": "重置令牌已过期或无效。请重新请求密码重置。",
       "verifyingToken": "正在验证令牌...",
-      "validationError": "验证错误",
-      "pleaseFillAllFields": "请填写所有字段",
       "passwordTooShort": "密码必须至少6个字符",
       "passwordsDoNotMatch": "密码不匹配"
     },
@@ -164,13 +157,8 @@
       "email": "邮箱",
       "phone": "电话",
       "officeHours": "办公时间",
-      "support": "技术支持",
       "officeHoursValue": "周一至周五：9:00 - 18:00（北京时间）",
-      "phoneNote": "工作时间：周一至周五 9:00-18:00",
-      "supportDescription": "我们的技术支持团队随时为您提供帮助。请在工作时间内联系我们，我们会在24小时内回复您的邮件。",
-      "backToLogin": "返回登录",
-      "copyEmail": "复制邮箱地址",
-      "copyPhone": "复制电话号码"
+      "backToLogin": "返回登录"
     }
   },
   "settings": {
@@ -263,7 +251,7 @@
     "contracts": "合同",
     "contractApprovals": "合同审批",
     "contractTemplates": "合同模板",
-    "expiryReminders": "到期提醒",
+    "expiryReminders": "合同提醒",
     "documentCenter": "文档中心",
     "identityDocuments": "身份文档",
     "education": "教育",
@@ -380,8 +368,6 @@
     "yearsAgo_plural": "{{count}} 年前"
   },
   "login": {
-    "welcomeBack": "欢迎回来",
-    "signInToContinue": "登录以继续访问您的账户",
     "username": "用户名",
     "password": "密码",
     "rememberMe": "记住我",
@@ -389,12 +375,16 @@
     "signIn": "登录",
     "dontHaveAccount": "没有账户？",
     "contactAdministrator": "联系管理员",
-    "enterpriseManagementSystem": "企业管理系统",
-    "employeeManagement": "员工管理",
-    "analyticsDashboard": "分析仪表板",
-    "secureAccess": "安全访问",
     "switchToLightMode": "切换到浅色模式",
-    "switchToDarkMode": "切换到深色模式"
+    "switchToDarkMode": "切换到深色模式",
+    "title": "登录您的账户",
+    "headline": "所有员工和合同，集中在一处。",
+    "example": {
+      "contract": "固定期限合同",
+      "approved": "已批准",
+      "manager": "经理审批",
+      "admin": "管理员审批"
+    }
   },
   "workspace": {
     "title": "工作区",
@@ -422,12 +412,7 @@
   "profile": {
     "title": "用户资料",
     "sections": {
-      "userInformation": "用户信息",
-      "basicInformation": "基本信息",
-      "contactInformation": "联系信息",
-      "compensation": "薪酬",
-      "emergencyContact": "紧急联系人",
-      "additionalInformation": "其他信息"
+      "userInformation": "用户信息"
     },
     "fields": {
       "username": "用户名",
@@ -501,116 +486,19 @@
     },
     "add": {
       "title": "添加新员工",
-      "subtitle": "在系统中创建新的员工记录",
-      "cardTitle": "员工信息",
-      "sections": {
-        "personalInformation": "个人信息",
-        "personalInformationDescription": "输入员工的个人详细信息",
-        "workInformation": "工作信息",
-        "workInformationDescription": "输入雇佣详情",
-        "addressInformation": "地址信息",
-        "addressInformationDescription": "可选地址详情",
-        "emergencyContact": "紧急联系人",
-        "emergencyContactDescription": "可选紧急联系人信息"
-      },
-      "fields": {
-        "firstName": "名",
-        "firstNamePlaceholder": "输入名",
-        "lastName": "姓",
-        "lastNamePlaceholder": "输入姓",
-        "email": "邮箱",
-        "emailPlaceholder": "输入邮箱地址",
-        "phoneNumber": "电话号码",
-        "phoneNumberPlaceholder": "输入电话号码",
-        "employeeNumber": "员工编号",
-        "employeeNumberPlaceholder": "留空则自动生成",
-        "hireDate": "入职日期",
-        "employmentStatus": "雇佣状态",
-        "employmentType": "雇佣类型",
-        "department": "部门",
-        "position": "职位",
-        "manager": "经理",
-        "currentSalary": "当前薪资",
-        "salaryCurrency": "薪资货币",
-        "address": "地址",
-        "addressPlaceholder": "输入街道地址",
-        "city": "城市",
-        "cityPlaceholder": "输入城市",
-        "postalCode": "邮政编码",
-        "postalCodePlaceholder": "输入邮政编码",
-        "country": "国家",
-        "countryPlaceholder": "输入国家",
-        "emergencyContactName": "紧急联系人姓名",
-        "emergencyContactNamePlaceholder": "输入紧急联系人姓名",
-        "emergencyContactPhone": "紧急联系人电话",
-        "emergencyContactPhonePlaceholder": "输入紧急联系人电话",
-        "emergencyContactRelation": "关系",
-        "emergencyContactRelationPlaceholder": "输入关系",
-        "taxCode": "税号",
-        "taxCodePlaceholder": "输入税号"
-      }
+      "subtitle": "在系统中创建新的员工记录"
     },
     "detail": {
       "title": {
         "edit": "编辑员工"
       },
       "sections": {
-        "personalInformation": "个人信息",
-        "personalInformationDescription": "员工个人详情",
-        "workInformation": "工作信息",
-        "workInformationDescription": "雇佣和工作详情",
-        "addressInformation": "地址信息",
-        "addressInformationDescription": "地址详情",
         "emergencyContact": "紧急联系人",
-        "emergencyContactDescription": "紧急联系人信息",
         "work": "工作",
         "contact": "联系方式"
       },
       "fields": {
-        "firstName": "名",
-        "firstNamePlaceholder": "输入名",
-        "lastName": "姓",
-        "lastNamePlaceholder": "输入姓",
-        "email": "邮箱",
-        "emailPlaceholder": "输入邮箱地址",
-        "phoneNumber": "电话号码",
-        "phoneNumberPlaceholder": "输入电话号码",
-        "employeeNumber": "员工编号",
-        "employeeNumberPlaceholder": "员工编号",
-        "employmentStatus": "雇佣状态",
-        "employmentStatusPlaceholder": "选择雇佣状态",
-        "employmentType": "雇佣类型",
-        "employmentTypePlaceholder": "选择雇佣类型",
-        "hireDate": "入职日期",
-        "hireDatePlaceholder": "选择入职日期",
-        "terminationDate": "离职日期",
-        "terminationDatePlaceholder": "选择离职日期（可选）",
-        "department": "部门",
-        "departmentPlaceholder": "选择部门",
-        "position": "职位",
-        "positionPlaceholder": "选择职位",
-        "manager": "经理",
-        "managerPlaceholder": "选择经理",
-        "isManager": "是否为经理",
-        "isManagerPlaceholder": "该员工是否为经理？",
-        "currentSalary": "当前薪资",
-        "currentSalaryPlaceholder": "输入薪资金额",
-        "salaryCurrency": "薪资货币",
-        "salaryCurrencyPlaceholder": "例如：USD, EUR",
-        "streetAddress": "街道地址",
-        "streetAddressPlaceholder": "输入街道地址",
-        "city": "城市",
-        "cityPlaceholder": "输入城市",
-        "postalCode": "邮政编码",
-        "postalCodePlaceholder": "输入邮政编码",
-        "country": "国家",
-        "countryPlaceholder": "输入国家",
-        "contactName": "联系人姓名",
-        "contactNamePlaceholder": "输入紧急联系人姓名",
-        "contactPhone": "联系人电话",
-        "contactPhonePlaceholder": "输入紧急联系人电话",
-        "contactRelation": "联系人关系",
-        "contactRelationPlaceholder": "例如：配偶、父母"
+        "manager": "经理"
       },
       "options": {
         "employmentStatus": {
@@ -631,10 +519,6 @@
           "user": "用户"
         }
       },
-      "buttons": {
-        "saveChanges": "保存更改",
-        "cancel": "取消"
-      },
       "errors": {
         "avatarUploadFailed": "头像上传失败",
         "avatarUploadFailedMessage": "上传头像时发生错误，请重试。",
@@ -643,13 +527,6 @@
         "imageTooLarge": "图片文件过大",
         "imageTooLargeMessage": "图片文件大小不能超过5MB"
       },
-      "confirm": {
-        "title": "确认更新",
-        "message": "您确定要更新员工 {{name}} 吗？",
-        "confirmText": "更新",
-        "cancelText": "取消"
-      },
-      "id": "编号",
       "number": "员工编号 {{number}}",
       "hireDate": "入职日期",
       "terminationDate": "离职日期",
@@ -711,11 +588,6 @@
         "selectStartDate": "选择开始日期",
         "selectEndDate": "选择结束日期"
       }
-    },
-    "status": {
-      "active": "在职",
-      "inactive": "离职",
-      "terminated": "终止"
     },
     "reports": {
       "title": "员工统计与报告",
@@ -790,7 +662,38 @@
       "subordinates": "下属",
       "manager": "经理",
       "expandAll": "展开全部",
-      "collapseAll": "折叠全部"
+      "collapseAll": "折叠全部",
+      "expandNode": "展开"
+    },
+    "form": {
+      "changePhoto": "更换照片",
+      "none": "无",
+      "personal": "个人信息",
+      "personalDescription": "姓名和联系方式。",
+      "work": "工作",
+      "workDescription": "部门、职位和雇佣信息。",
+      "address": "地址",
+      "addressDescription": "居住地址。",
+      "emergency": "紧急联系人",
+      "emergencyDescription": "发生意外时联系谁。",
+      "firstName": "名",
+      "lastName": "姓",
+      "email": "邮箱",
+      "phone": "电话",
+      "taxCode": "税号",
+      "employeeNumber": "员工编号",
+      "numberHint": "留空则自动生成",
+      "salaryCurrency": "货币",
+      "isManager": "可以管理其他员工",
+      "hireInFuture": "请选择今天或更早的日期",
+      "endBeforeHire": "请选择入职日期之后的日期",
+      "street": "街道",
+      "city": "城市",
+      "zipCode": "邮政编码",
+      "country": "国家",
+      "contactName": "姓名",
+      "contactRelation": "关系",
+      "contactPhone": "电话"
     }
   },
   "contracts": {
@@ -836,151 +739,29 @@
     },
     "search": {
       "title": "搜索合同",
-      "subtitle": "按各种条件搜索和筛选合同",
-      "cardTitle": "搜索和筛选合同",
-      "showing": "显示 {{count}} 个合同",
-      "loadingMessage": "加载合同中...",
-      "emptyTitle": "未找到合同",
-      "emptyDescription": "没有符合搜索条件的合同",
-      "submitButton": "搜索合同",
-      "fields": {
-        "employeeName": "员工姓名",
-        "employeeNamePlaceholder": "按员工姓名搜索",
-        "contractType": "合同类型",
-        "contractTypePlaceholder": "按合同类型筛选",
-        "allTypes": "所有类型",
-        "status": "状态",
-        "statusPlaceholder": "按状态筛选",
-        "allStatuses": "所有状态",
-        "startDateFrom": "开始日期从",
-        "startDateFromPlaceholder": "选择开始日期从",
-        "startDateTo": "开始日期至",
-        "startDateToPlaceholder": "选择开始日期至"
-      }
+      "subtitle": "按各种条件搜索和筛选合同"
     },
     "add": {
-      "cardTitle": "合同信息",
       "sections": {
         "contractInfo": "合同信息",
-        "contractInfoDescription": "输入合同详情",
-        "approvalSettings": "审批设置",
-        "approvalSettingsDescription": "配置合同审批流程（可选）"
-      },
-      "fields": {
-        "employee": "员工",
-        "employeePlaceholder": "选择员工",
-        "contractType": "合同类型",
-        "contractTypePlaceholder": "选择合同类型",
-        "status": "状态",
-        "statusPlaceholder": "选择状态",
-        "startDate": "开始日期",
-        "startDatePlaceholder": "选择开始日期",
-        "endDate": "结束日期",
-        "endDatePlaceholder": "选择结束日期（可选）",
-        "salary": "薪资",
-        "salaryPlaceholder": "输入薪资（可选）",
-        "renewalReminder": "续约提醒日期",
-        "renewalReminderPlaceholder": "选择续约提醒日期（可选）",
-        "notes": "备注",
-        "notesPlaceholder": "输入附加备注（可选）",
-        "submitForApproval": "提交审批",
-        "submitForApprovalPlaceholder": "创建后自动提交合同审批",
-        "approvers": "审批人",
-        "approversPlaceholder": "选择特定用户作为审批人（留空使用默认角色流程）",
-        "approversHint": "选择将审批此合同的特定用户。如果未选择用户，系统将使用默认的基于角色的审批流程。",
-        "approvalComments": "审批意见",
-        "approvalCommentsPlaceholder": "输入审批请求意见（可选）"
-      },
-      "submitButton": "创建合同",
-      "errors": {
-        "loadEmployeesFailed": "加载员工失败",
-        "loadEmployeesFailedMessage": "加载员工列表失败，请重试。",
-        "loadUsersFailed": "加载用户失败",
-        "loadUsersFailedMessage": "加载用户列表失败，请重试。",
-        "createFailed": "创建失败",
-        "createFailedMessage": "创建合同失败，请重试。"
-      },
-      "notifications": {
-        "createSuccess": "合同已创建",
-        "createSuccessMessage": "{{name}} 的合同已成功创建"
+        "contractInfoDescription": "输入合同详情"
       }
     },
     "submitApproval": {
-      "cardTitle": "提交审批",
-      "sections": {
-        "contractSelection": "选择合同",
-        "approvalSettings": "审批设置"
-      },
-      "fields": {
-        "contract": "合同",
-        "contractPlaceholder": "选择一个合同",
-        "approvers": "审批人",
-        "approversPlaceholder": "选择审批人（多选）",
-        "comments": "审批意见",
-        "commentsPlaceholder": "输入审批请求意见（可选）"
-      },
-      "submitButton": "提交审批"
+      "contract": "合同",
+      "contractDescription": "等待审批的合同。"
     },
     "detail": {
       "title": {
-        "edit": "编辑合同",
-        "view": "合同详情"
-      },
-      "sections": {
-        "contractInformation": "合同信息",
-        "contractInformationDescription": "合同详情"
+        "edit": "编辑合同"
       },
       "fields": {
-        "employee": "员工",
-        "employeePlaceholder": "选择员工",
-        "employeeName": "员工姓名",
-        "contractType": "合同类型",
-        "contractTypePlaceholder": "选择合同类型",
-        "status": "状态",
-        "statusPlaceholder": "选择状态",
-        "startDate": "开始日期",
-        "startDatePlaceholder": "选择开始日期",
-        "endDate": "结束日期",
-        "endDatePlaceholder": "选择结束日期（可选）",
-        "salary": "薪资",
-        "salaryPlaceholder": "输入薪资（可选）",
-        "renewalReminderDate": "续约提醒日期",
-        "renewalReminderDatePlaceholder": "选择续约提醒日期（可选）",
-        "notes": "备注",
-        "notesPlaceholder": "输入附加备注（可选）"
+        "renewalReminderDate": "续约提醒日期"
       },
-      "buttons": {
-        "saveChanges": "保存更改",
-        "cancel": "取消",
-        "close": "关闭"
-      },
-      "confirm": {
-        "title": "确认更新",
-        "message": "您确定要更新 {{name}} 的合同吗？",
-        "confirmText": "更新",
-        "cancelText": "取消"
-      },
-      "notifications": {
-        "updateSuccess": "合同已更新",
-        "updateSuccessMessage": "{{name}} 的合同已成功更新",
-        "updateFailed": "更新失败",
-        "updateFailedMessage": "更新合同失败",
-        "loadFailed": "加载失败",
-        "loadFailedMessage": "加载审批信息失败"
-      },
-      "approval": {
-        "title": "审批信息",
-        "loading": "加载审批信息中...",
-        "empty": "此合同没有可用的审批信息。",
-        "approver": "审批人",
-        "approverRole": "审批人角色",
-        "approverNotAssigned": "未分配审批人",
-        "processedBy": "处理人",
-        "processedAt": "处理时间",
-        "comments": "意见",
-        "notes": "备注",
-        "dueDate": "到期日期"
-      }
+      "heading": "{{type}}合同",
+      "viewApproval": "查看审批",
+      "noApproval": "尚未提交审批。",
+      "reminder": "续签提醒"
     },
     "delete": {
       "confirmMessage": "您确定要删除 {{name}} 的合同吗？此操作无法撤销。"
@@ -991,7 +772,52 @@
       "anyStatus": "全部状态"
     },
     "noEndDate": "无结束日期",
-    "openFailed": "无法打开合同 #{{id}}"
+    "form": {
+      "employeeDescription": "合同对应的员工。",
+      "terms": "条款",
+      "termsDescription": "类型、日期和薪资。",
+      "approval": "审批",
+      "approvalDescription": "生效前需要谁批准。",
+      "summary": "摘要",
+      "next": "接下来",
+      "startInFuture": "请选择今天或更早的日期",
+      "endBeforeStart": "请选择开始日期之后的日期",
+      "sixMonths": "6 个月",
+      "oneYear": "1 年",
+      "twoYears": "2 年",
+      "reminder": "续签提醒",
+      "reminderDays": "到期前 {{count}} 天",
+      "reminderNever": "不提醒",
+      "reminderBeforeStart": "提醒日期早于合同开始日期",
+      "notes": "备注"
+    },
+    "approvalForm": {
+      "standard": {
+        "label": "标准流程",
+        "description": "先由经理批准，再由管理员批准。"
+      },
+      "custom": {
+        "label": "指定审批人",
+        "description": "一到两个人，依次审批。"
+      },
+      "none": {
+        "label": "无需审批",
+        "description": "合同立即生效。"
+      },
+      "firstApprover": "第一审批人",
+      "secondApprover": "第二审批人",
+      "sameApprover": "不能与第一审批人相同",
+      "comments": "给审批人的留言",
+      "stepName": "{{name}} 审批",
+      "next": {
+        "manager": "由经理审批。",
+        "admin": "然后由管理员审批。",
+        "active": "合同生效。",
+        "first": "由第一审批人审批。",
+        "second": "然后由第二审批人审批。",
+        "immediately": "添加后合同立即生效。"
+      }
+    }
   },
   "contractApprovals": {
     "title": "合同审批",
@@ -1063,28 +889,16 @@
   },
   "contractTemplates": {
     "title": "合同模板",
-    "subtitle": "管理合同模板以快速创建合同",
-    "searchPlaceholder": "搜索模板...",
+    "searchPlaceholder": "搜索模板",
     "loading": "加载模板中...",
-    "emptyTitle": "没有模板",
-    "emptyDescription": "没有符合所选筛选条件的合同模板",
+    "emptyTitle": "没有找到模板",
+    "emptyDescription": "没有符合搜索和筛选条件的模板",
     "tabs": {
-      "list": "模板列表",
       "add": "添加模板"
     },
     "columns": {
-      "name": "名称",
-      "description": "描述",
-      "contractType": "类型",
       "category": "类别",
       "usageCount": "使用次数",
-      "status": "状态",
-      "default": "默认",
-      "version": "版本"
-    },
-    "stats": {
-      "active": "活跃",
-      "inactive": "非活跃",
       "default": "默认"
     },
     "status": {
@@ -1092,61 +906,14 @@
       "inactive": "非活跃",
       "default": "默认"
     },
-    "filterOptions": {
-      "all": "全部",
-      "active": "活跃",
-      "inactive": "非活跃",
-      "default": "默认"
-    },
     "actions": {
-      "view": "查看",
-      "edit": "编辑",
-      "delete": "删除",
       "duplicate": "复制"
     },
     "add": {
       "title": "添加合同模板",
-      "subtitle": "创建新的合同模板",
-      "cardTitle": "模板信息",
-      "sections": {
-        "templateInfo": "模板信息",
-        "templateInfoDescription": "输入模板基本信息",
-        "templateContent": "模板内容",
-        "templateContentDescription": "输入模板内容和变量",
-        "settings": "设置",
-        "settingsDescription": "配置模板设置"
-      },
-      "fields": {
-        "name": "模板名称",
-        "namePlaceholder": "输入模板名称",
-        "description": "描述",
-        "descriptionPlaceholder": "输入模板描述",
-        "contractType": "合同类型",
-        "contractTypePlaceholder": "选择合同类型",
-        "category": "类别",
-        "categoryPlaceholder": "选择类别",
-        "templateContent": "模板内容",
-        "templateContentPlaceholder": "输入模板内容（支持变量如 {{employeeName}}）",
-        "variables": "变量（JSON）",
-        "legalRequirements": "法律要求",
-        "legalRequirementsPlaceholder": "输入法律要求或合规说明",
-        "tags": "标签（JSON数组）",
-        "isActive": "活跃",
-        "isDefault": "设为默认"
-      },
-      "submitButton": "创建模板",
-      "confirmTitle": "确认添加",
-      "confirmMessage": "您确定要添加模板 \"{{name}}\" 吗？",
-      "notifications": {
-        "createSuccess": "模板已添加",
-        "createSuccessMessage": "模板 \"{{name}}\" 已成功添加！",
-        "createFailed": "添加模板失败",
-        "createFailedMessage": "添加模板失败，请重试。"
-      }
+      "subtitle": "创建新的合同模板"
     },
     "delete": {
-      "notSupportedTitle": "暂不支持删除",
-      "notSupportedMessage": "接口暂不支持删除模板。",
       "confirmTitle": "删除模板",
       "confirmMessage": "删除模板 \"{{name}}\" 吗？此操作无法撤销。",
       "confirmText": "删除",
@@ -1154,73 +921,50 @@
     },
     "detail": {
       "title": {
-        "edit": "编辑模板",
-        "view": "模板详情"
-      },
-      "sections": {
-        "templateInformation": "模板信息",
-        "templateInformationDescription": "模板基本信息",
-        "templateContent": "模板内容",
-        "templateContentDescription": "模板内容和变量",
-        "settings": "设置",
-        "settingsDescription": "模板设置"
-      },
-      "fields": {
-        "name": "模板名称",
-        "namePlaceholder": "输入模板名称",
-        "description": "描述",
-        "descriptionPlaceholder": "输入模板描述",
-        "contractType": "合同类型",
-        "contractTypePlaceholder": "选择合同类型",
-        "category": "类别",
-        "categoryPlaceholder": "选择类别",
-        "templateContent": "模板内容",
-        "templateContentPlaceholder": "输入模板内容（支持变量如 {{employeeName}}）",
-        "variables": "变量（JSON）",
-        "legalRequirements": "法律要求",
-        "legalRequirementsPlaceholder": "输入法律要求或合规说明",
-        "tags": "标签（JSON数组）",
-        "isActive": "活跃",
-        "isDefault": "设为默认"
-      },
-      "buttons": {
-        "updateTemplate": "更新模板",
-        "cancel": "取消"
+        "edit": "编辑模板"
       }
+    },
+    "version": "版本 {{version}}",
+    "usedTimes": "{{count}} 次",
+    "categories": {
+      "Employment": "雇佣",
+      "Consulting": "咨询",
+      "Service": "服务",
+      "NDA": "保密",
+      "Other": "其他"
+    },
+    "form": {
+      "template": "模板",
+      "templateDescription": "模板名称和用途。",
+      "content": "内容",
+      "contentDescription": "合同正文，会变化的内容用双花括号中的名称表示。",
+      "settings": "设置",
+      "settingsDescription": "如何查找和使用。",
+      "noCategory": "无类别",
+      "text": "正文",
+      "variables": "变量",
+      "variablesInvalid": "请使用 JSON 格式，例如 {\"employeeName\":\"string\"}",
+      "legalRequirements": "法律要求",
+      "tags": "标签",
+      "tagsHint": "用英文逗号分隔",
+      "isActive": "可用于新合同",
+      "isDefault": "此类型的默认模板"
     }
   },
   "contractReminders": {
-    "title": "合同到期提醒",
-    "subtitle": "监控即将到期的合同",
-    "loading": "加载提醒中...",
-    "loadingFailed": "加载提醒失败",
-    "emptyTitle": "没有提醒",
-    "emptyDescription": "所选期间内没有即将到期的合同",
-    "filterLabel": "显示即将到期的合同：",
-    "filterOptions": {
-      "7days": "7天内",
-      "30days": "30天内",
-      "60days": "60天内",
-      "90days": "90天内"
-    },
-    "stats": {
-      "expired": "已过期",
-      "urgent": "紧急（≤7天）",
-      "warning": "警告（8-30天）",
-      "info": "信息（>30天）"
-    },
+    "title": "即将到期的合同",
+    "loading": "正在加载合同...",
+    "loadingFailed": "合同加载失败",
+    "emptyTitle": "没有合同",
+    "emptyDescription": "此期间没有到期的合同",
     "columns": {
-      "employee": "员工",
-      "type": "类型",
-      "endDate": "结束日期",
-      "daysLeft": "剩余天数",
       "status": "状态"
     },
     "status": {
-      "expired": "已过期",
       "today": "今天",
       "tomorrow": "明天",
-      "daysLeft": "{{count}} 天"
+      "yesterday": "昨天",
+      "daysAgo": "{{count}} 天前"
     },
     "actions": {
       "view": "查看",
@@ -1228,10 +972,13 @@
     },
     "renew": {
       "confirmTitle": "续签合同",
-      "confirmMessage": "续签 {{name}} 的合同？",
-      "successTitle": "合同续签",
-      "successMessage": "已发起 {{name}} 的合同续签"
-    }
+      "confirmMessage": "将 {{name}} 的合同延长一年？",
+      "successTitle": "合同已续签",
+      "failed": "合同续签失败"
+    },
+    "expiredTab": "已过期",
+    "days": "{{count}} 天",
+    "remaining": "剩余时间"
   },
   "users": {
     "title": "用户",
@@ -1249,96 +996,19 @@
       "inactive": "非活跃"
     },
     "add": {
-      "cardTitle": "用户信息",
       "sections": {
-        "userInfo": "用户信息",
-        "userInfoDescription": "输入用户基本信息",
-        "accountSettings": "账户设置",
-        "accountSettingsDescription": "配置账户设置"
+        "userInfo": "用户信息"
       },
-      "fields": {
-        "username": "用户名",
-        "usernamePlaceholder": "输入用户名",
-        "email": "邮箱",
-        "emailPlaceholder": "输入邮箱",
-        "firstName": "名",
-        "firstNamePlaceholder": "输入名",
-        "lastName": "姓",
-        "lastNamePlaceholder": "输入姓",
-        "phone": "电话号码",
-        "phonePlaceholder": "输入电话号码",
-        "password": "密码",
-        "passwordPlaceholder": "输入密码",
-        "confirmPassword": "确认密码",
-        "confirmPasswordPlaceholder": "确认密码",
-        "roles": "角色",
-        "rolesPlaceholder": "选择角色",
-        "isActive": "活跃"
-      },
-      "submitButton": "创建用户",
       "confirmTitle": "确认创建",
       "confirmMessage": "您确定要创建用户 {{name}} 吗？"
     },
     "detail": {
       "title": {
-        "edit": "编辑用户",
-        "view": "用户详情"
+        "edit": "编辑用户"
       },
-      "sections": {
-        "userInformation": "用户信息",
-        "accountSettings": "账户设置"
-      },
-      "fields": {
-        "username": "用户名",
-        "usernamePlaceholder": "输入用户名",
-        "email": "邮箱",
-        "emailPlaceholder": "输入邮箱",
-        "firstName": "名",
-        "firstNamePlaceholder": "输入名",
-        "lastName": "姓",
-        "lastNamePlaceholder": "输入姓",
-        "phoneNumber": "电话号码",
-        "phoneNumberPlaceholder": "输入电话号码",
-        "roles": "角色",
-        "rolesPlaceholder": "选择角色",
-        "active": "活跃"
-      },
-      "viewFields": {
-        "username": "用户名",
-        "email": "邮箱",
-        "firstName": "名",
-        "lastName": "姓",
-        "phoneNumber": "电话号码",
-        "status": "状态",
-        "emailConfirmed": "邮箱已确认",
-        "roles": "角色",
-        "createdAt": "创建时间",
-        "updatedAt": "更新时间",
-        "lastLogin": "最后登录",
-        "lockoutEnd": "锁定结束"
-      },
-      "options": {
-        "yes": "是",
-        "no": "否",
-        "active": "活跃",
-        "inactive": "非活跃"
-      },
-      "buttons": {
-        "updateUser": "更新用户",
-        "cancel": "取消"
-      },
-      "confirm": {
-        "title": "确认更新",
-        "message": "更新用户 \"{{name}}\" 吗？",
-        "confirmText": "更新",
-        "cancelText": "取消"
-      },
-      "notifications": {
-        "updateSuccess": "用户已更新",
-        "updateSuccessMessage": "用户 \"{{name}}\" 已成功更新！",
-        "updateFailed": "更新用户失败",
-        "updateFailedMessage": "更新用户失败。"
-      }
+      "employeeNumber": "员工编号",
+      "position": "职位",
+      "noEmployee": "此用户没有对应的员工。"
     },
     "filters": {
       "allRoles": "全部角色"
@@ -1352,6 +1022,21 @@
     },
     "delete": {
       "confirmMessage": "确定要删除用户 {{name}} 吗？此操作无法撤销。"
+    },
+    "form": {
+      "account": "账户",
+      "employee": "员工",
+      "employeeDescription": "填写姓名后，会同时新建一名员工。",
+      "password": "密码",
+      "username": "用户名",
+      "email": "邮箱",
+      "phone": "电话",
+      "role": "角色",
+      "roleHint": "只有管理员可以更改角色。",
+      "firstName": "名",
+      "lastName": "姓",
+      "confirmPassword": "再次输入密码",
+      "passwordsDiffer": "两次输入的密码不一致"
     }
   },
   "roles": {
@@ -1360,8 +1045,7 @@
     "list": "角色列表",
     "add": {
       "title": "添加新角色",
-      "subtitle": "创建新角色并分配权限",
-      "cardTitle": "角色信息"
+      "subtitle": "创建新角色并分配权限"
     },
     "edit": "编辑角色",
     "details": "角色详情",
@@ -1379,17 +1063,13 @@
     },
     "form": {
       "roleInformation": "角色信息",
-      "roleInformationDescription": "输入角色基本信息",
       "permissions": "权限",
-      "permissionsDescription": "为此角色选择权限",
-      "name": "角色名称",
-      "namePlaceholder": "输入角色名称",
-      "description": "描述",
-      "descriptionPlaceholder": "输入角色描述",
-      "permissionsPlaceholder": "选择权限",
-      "submitButton": "创建角色",
+      "permissionsDescription": "拥有此角色的人可以做什么。",
+      "name": "名称",
       "confirmTitle": "确认创建",
-      "confirmMessage": "您确定要创建角色 {{name}} 吗？"
+      "confirmMessage": "您确定要创建角色 {{name}} 吗？",
+      "role": "角色",
+      "nameInvalid": "至少 2 个字符，只能用英文字母、数字、空格、- 和 _"
     },
     "actions": {
       "view": "查看",
@@ -1401,56 +1081,14 @@
       "list": "角色列表",
       "add": "添加角色"
     },
-    "type": {
-      "system": "系统",
-      "custom": "自定义"
-    },
     "delete": {
       "confirmMessage": "删除角色 \"{{name}}\" 吗？此操作无法撤销。"
     },
     "detail": {
       "title": {
-        "edit": "编辑角色",
-        "view": "角色详情"
+        "edit": "编辑角色"
       },
-      "sections": {
-        "roleInformation": "角色信息",
-        "permissions": "权限"
-      },
-      "fields": {
-        "name": "角色名称",
-        "namePlaceholder": "输入角色名称",
-        "description": "描述",
-        "descriptionPlaceholder": "输入角色描述",
-        "permissions": "权限",
-        "permissionsPlaceholder": "选择权限"
-      },
-      "viewFields": {
-        "roleName": "角色名称",
-        "type": "类型",
-        "users": "用户",
-        "createdAt": "创建时间",
-        "updatedAt": "更新时间",
-        "permissions": "权限"
-      },
-      "buttons": {
-        "updateRole": "更新角色",
-        "cancel": "取消"
-      },
-      "confirm": {
-        "title": "确认更新",
-        "message": "更新角色 \"{{name}}\" 吗？",
-        "confirmText": "更新",
-        "cancelText": "取消"
-      },
-      "notifications": {
-        "updateSuccess": "角色已更新",
-        "updateSuccessMessage": "角色 \"{{name}}\" 已成功更新！",
-        "updateFailed": "更新角色失败",
-        "updateFailedMessage": "更新角色失败。",
-        "loadFailed": "加载失败",
-        "loadFailedMessage": "加载角色详情失败"
-      }
+      "noPermissions": "没有权限"
     }
   },
   "permissions": {
@@ -1473,9 +1111,13 @@
       "roles": "角色"
     },
     "form": {
-      "resource": "资源",
+      "resource": "模块",
       "action": "操作",
-      "category": "类别"
+      "category": "类别",
+      "permission": "权限",
+      "permissionDescription": "名称由模块和操作组成。",
+      "approvals": "审批",
+      "summary": "摘要"
     },
     "actions": {
       "create": "创建",
@@ -1507,28 +1149,9 @@
     "add": {
       "title": "添加新权限",
       "subtitle": "创建新的系统权限",
-      "cardTitle": "权限信息",
       "sections": {
         "permissionInfo": "权限信息",
         "permissionInfoDescription": "输入权限基本信息"
-      },
-      "fields": {
-        "name": "权限名称",
-        "namePlaceholder": "根据资源和操作自动生成",
-        "nameHint": "自动生成为 资源.操作（如 Employees.View）",
-        "description": "描述",
-        "descriptionPlaceholder": "输入权限描述",
-        "resource": "资源",
-        "resourcePlaceholder": "选择资源",
-        "action": "操作",
-        "actionPlaceholder": "选择操作",
-        "category": "类别",
-        "categoryPlaceholder": "选择类别"
-      },
-      "confirmTitle": "确认添加",
-      "confirmMessage": "添加权限 \"{{name}}\"？",
-      "messages": {
-        "selectResourceAction": "请选择资源和操作以生成权限名称"
       }
     },
     "filters": {
@@ -1561,47 +1184,11 @@
     },
     "search": {
       "title": "搜索部门",
-      "subtitle": "按各种条件搜索和筛选部门",
-      "cardTitle": "搜索和筛选部门",
-      "showing": "显示 {{count}} 个部门",
-      "loadingMessage": "加载部门中...",
-      "emptyTitle": "未找到部门",
-      "emptyDescription": "没有符合搜索条件的部门",
-      "submitButton": "搜索部门",
-      "fields": {
-        "name": "部门名称",
-        "namePlaceholder": "按名称搜索",
-        "code": "部门代码",
-        "codePlaceholder": "按代码搜索",
-        "description": "描述",
-        "descriptionPlaceholder": "按描述搜索",
-        "parentDepartment": "上级部门",
-        "parentDepartmentPlaceholder": "按上级部门筛选",
-        "allDepartments": "所有部门",
-        "level": "级别",
-        "levelPlaceholder": "按级别筛选",
-        "allLevels": "所有级别"
-      }
+      "subtitle": "按各种条件搜索和筛选部门"
     },
     "add": {
-      "cardTitle": "部门信息",
       "sectionTitle": "部门信息",
-      "sectionDescription": "输入部门详情",
-      "fields": {
-        "name": "部门名称",
-        "namePlaceholder": "输入部门名称",
-        "code": "部门代码",
-        "codePlaceholder": "输入部门代码",
-        "parentDepartment": "上级部门",
-        "parentDepartmentPlaceholder": "选择上级部门（可选）",
-        "description": "描述",
-        "descriptionPlaceholder": "输入部门描述"
-      },
-      "submitButton": "创建部门",
-      "cancelButton": "取消",
-      "confirmTitle": "确认创建",
-      "confirmMessage": "您确定要创建部门 {{name}} 吗？",
-      "confirmButton": "创建"
+      "sectionDescription": "输入部门详情"
     },
     "detail": {
       "title": {
@@ -1637,7 +1224,11 @@
     },
     "levelNumber": "{{level}} 级",
     "topLevel": "顶级部门",
-    "moreActions": "更多操作"
+    "moreActions": "更多操作",
+    "form": {
+      "department": "部门",
+      "departmentDescription": "部门名称和上级部门。"
+    }
   },
   "positions": {
     "title": "职位",
@@ -1668,104 +1259,20 @@
     },
     "search": {
       "title": "搜索职位",
-      "subtitle": "按各种条件搜索和筛选职位",
-      "cardTitle": "搜索和筛选职位",
-      "showing": "显示 {{count}} 个职位",
-      "loadingMessage": "加载职位中...",
-      "emptyTitle": "未找到职位",
-      "emptyDescription": "没有符合搜索条件的职位",
-      "submitButton": "搜索职位",
-      "fields": {
-        "title": "职位名称",
-        "titlePlaceholder": "按名称搜索",
-        "code": "职位代码",
-        "codePlaceholder": "按代码搜索",
-        "description": "描述",
-        "descriptionPlaceholder": "按描述搜索",
-        "department": "部门",
-        "departmentPlaceholder": "按部门筛选",
-        "allDepartments": "所有部门",
-        "level": "级别",
-        "levelPlaceholder": "按级别筛选",
-        "allLevels": "所有级别",
-        "isManagement": "管理职位",
-        "isManagementPlaceholder": "按管理状态筛选",
-        "allPositions": "所有职位",
-        "management": "管理层",
-        "nonManagement": "非管理层"
-      }
+      "subtitle": "按各种条件搜索和筛选职位"
     },
     "add": {
-      "cardTitle": "职位信息",
       "sections": {
         "positionInfo": "职位信息",
-        "positionInfoDescription": "输入职位详情",
-        "salaryInfo": "薪资信息",
-        "salaryInfoDescription": "可选的薪资范围详情"
+        "positionInfoDescription": "输入职位详情"
       },
       "fields": {
-        "title": "职位名称",
-        "titlePlaceholder": "输入职位名称",
-        "code": "职位代码",
-        "codePlaceholder": "输入职位代码",
-        "level": "级别",
-        "levelPlaceholder": "输入级别",
-        "department": "部门",
-        "departmentPlaceholder": "选择部门",
-        "parentPosition": "上级职位",
-        "parentPositionPlaceholder": "选择上级职位（可选）",
-        "isManagement": "是否管理职位",
-        "description": "描述",
-        "descriptionPlaceholder": "输入职位描述",
-        "minSalary": "最低薪资",
-        "minSalaryPlaceholder": "输入最低薪资",
-        "maxSalary": "最高薪资",
-        "maxSalaryPlaceholder": "输入最高薪资"
-      },
-      "submitButton": "创建职位",
-      "confirmTitle": "确认创建",
-      "confirmMessage": "您确定要创建职位 {{name}} 吗？"
+        "parentPosition": "上级职位"
+      }
     },
     "detail": {
       "title": {
-        "edit": "编辑职位",
-        "view": "职位详情"
-      },
-      "sections": {
-        "positionInformation": "职位信息",
-        "positionInformationDescription": "职位详情",
-        "salaryInformation": "薪资信息",
-        "salaryInformationDescription": "薪资范围详情"
-      },
-      "fields": {
-        "title": "职位名称",
-        "titlePlaceholder": "输入职位名称",
-        "code": "职位代码",
-        "codePlaceholder": "输入职位代码",
-        "level": "级别",
-        "levelPlaceholder": "输入级别",
-        "department": "部门",
-        "departmentPlaceholder": "选择部门",
-        "parentPosition": "上级职位",
-        "parentPositionPlaceholder": "选择上级职位（可选）",
-        "isManagement": "是否管理职位",
-        "description": "描述",
-        "descriptionPlaceholder": "输入职位描述",
-        "minSalary": "最低薪资",
-        "minSalaryPlaceholder": "输入最低薪资",
-        "maxSalary": "最高薪资",
-        "maxSalaryPlaceholder": "输入最高薪资"
-      },
-      "buttons": {
-        "saveChanges": "保存更改",
-        "cancel": "取消",
-        "close": "关闭"
-      },
-      "confirm": {
-        "title": "确认更新",
-        "message": "您确定要更新职位 {{name}} 吗？",
-        "confirmText": "更新",
-        "cancelText": "取消"
+        "edit": "编辑职位"
       }
     },
     "filters": {
@@ -1775,15 +1282,31 @@
     "roleTypes": {
       "management": "管理岗",
       "individual": "非管理岗"
+    },
+    "form": {
+      "position": "职位",
+      "positionDescription": "职位名称和所属部门。",
+      "salary": "薪资范围",
+      "salaryDescription": "该职位的薪资区间。",
+      "title": "职位名称",
+      "code": "代码",
+      "level": "级别",
+      "department": "部门",
+      "parentPosition": "上级职位",
+      "noParent": "无",
+      "isManagement": "管理岗位",
+      "minSalary": "最低",
+      "maxSalary": "最高",
+      "maxSalaryTooLow": "必须高于最低薪资"
     }
   },
   "auditLogs": {
     "title": "审计日志",
     "subtitle": "跟踪和审查所有系统活动和更改",
-    "searchPlaceholder": "搜索审计日志...",
+    "searchPlaceholder": "按用户或描述搜索",
     "loading": "加载审计日志中...",
-    "emptyTitle": "没有审计日志",
-    "emptyDescription": "未找到审计日志",
+    "emptyTitle": "没有找到记录",
+    "emptyDescription": "没有符合搜索和筛选条件的记录",
     "stats": {
       "totalLogs": "总日志数",
       "info": "信息",
@@ -1802,6 +1325,57 @@
       "emptyDescription": "没有符合搜索条件的审计日志",
       "filtersSection": "搜索筛选",
       "filtersDescription": "按各种条件筛选审计日志"
+    },
+    "anySeverity": "所有级别",
+    "allModules": "所有模块",
+    "lastDays": "最近 {{count}} 天",
+    "anyTime": "所有时间",
+    "customPeriod": "自选日期",
+    "from": "开始日期",
+    "to": "结束日期",
+    "event": "事件",
+    "user": "用户",
+    "module": "模块",
+    "severity": "级别",
+    "ipAddress": "IP 地址",
+    "failed": "失败：{{error}}",
+    "request": "请求",
+    "path": "地址",
+    "duration": "耗时",
+    "browser": "浏览器",
+    "data": "数据",
+    "oldValues": "更改前",
+    "newValues": "更改后",
+    "severities": {
+      "Info": "信息",
+      "Warning": "警告",
+      "Error": "错误",
+      "Critical": "严重"
+    },
+    "modules": {
+      "Employees": "员工",
+      "Contracts": "合同",
+      "ContractTemplates": "合同模板",
+      "Departments": "部门",
+      "Positions": "职位",
+      "Tasks": "任务",
+      "Users": "用户",
+      "Roles": "角色",
+      "Permissions": "权限",
+      "Document": "文件",
+      "Notifications": "通知",
+      "Auth": "登录"
+    },
+    "events": {
+      "refresh": "会话已续期",
+      "register": "用户已注册",
+      "forgot-password": "请求重置密码",
+      "verify-reset-token": "打开重置密码链接",
+      "reset-password": "重置密码",
+      "update-password": "修改密码",
+      "create": "{{module}}：新增",
+      "update": "{{module}}：修改",
+      "delete": "{{module}}：删除"
     }
   },
   "systemMonitor": {
@@ -1949,9 +1523,7 @@
       "none": "无截止日期"
     },
     "titleLabel": "标题",
-    "titlePlaceholder": "输入任务标题",
     "descriptionLabel": "描述",
-    "descriptionPlaceholder": "输入任务描述（可选）",
     "dueDateLabel": "截止日期",
     "status": "状态",
     "priority": "优先级",
@@ -1969,6 +1541,12 @@
     "deleteFailed": "任务删除失败",
     "delete": {
       "confirmMessage": "您确定要删除任务 \"{{title}}\" 吗？此操作无法撤销。"
+    },
+    "form": {
+      "task": "任务",
+      "taskDescription": "需要做什么。",
+      "planning": "计划",
+      "planningDescription": "紧急程度和截止日期。"
     }
   },
   "approvals": {
@@ -2002,6 +1580,23 @@
       "today": "今天",
       "oneDayLate": "逾期 1 天",
       "daysLate": "逾期 {{count}} 天"
+    }
+  },
+  "select": {
+    "search": "搜索",
+    "placeholder": "请选择",
+    "selected": "已选 {{count}} 项"
+  },
+  "form": {
+    "change": "更换",
+    "errors": {
+      "required": "请填写此项",
+      "email": "请输入有效的邮箱地址",
+      "minLength": "至少 {{count}} 个字符",
+      "maxLength": "最多 {{count}} 个字符",
+      "min": "不能小于 {{value}}",
+      "max": "不能大于 {{value}}",
+      "invalid": "请检查此项"
     }
   }
 }

@@ -12,11 +12,12 @@ import {
   NG_VALUE_ACCESSOR,
   FormsModule,
 } from '@angular/forms';
+import { TranslatePipe } from '@core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-base-input',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './base-input.component.html',
   styleUrls: ['./base-input.component.scss'],
   providers: [
@@ -46,8 +47,12 @@ export class BaseInputComponent implements ControlValueAccessor {
   @Input() disabled = false;
   @Input() readonly = false;
   @Input() required = false;
+  /** Say after the label that the field can stay empty */
+  @Input() optional = false;
   @Input() clearable = false;
   @Input() prefixIcon = '';
+  /** Text in a box before the value, for example a currency */
+  @Input() prefixText = '';
   @Input() suffixIcon = '';
   @Input() hint = '';
   @Input() error = '';
@@ -174,7 +179,7 @@ export class BaseInputComponent implements ControlValueAccessor {
 
   // ControlValueAccessor implementation
   writeValue(value: string): void {
-    this.value = value || '';
+    this.value = value ?? '';
   }
 
   registerOnChange(fn: (value: string) => void): void {
