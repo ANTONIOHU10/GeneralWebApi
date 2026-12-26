@@ -1,4 +1,7 @@
 using AutoMapper;
+using GeneralWebApi.Caching;
+using GeneralWebApi.Caching.Extensions;
+using GeneralWebApi.Caching.Services;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Anagraphy;
 using GeneralWebApi.DTOs.Position;
@@ -9,15 +12,21 @@ namespace GeneralWebApi.Application.Services;
 
 public class PositionService : IPositionService
 {
+    // The first page that the selects of the frontend load
+    private const int LookupPageSize = 100;
+    private static readonly TimeSpan LookupExpiry = TimeSpan.FromMinutes(10);
+
     private readonly IPositionRepository _positionRepository;
     private readonly IMapper _mapper;
     private readonly ILogger<PositionService> _logger;
+    private readonly IRedisCacheService _cacheService;
 
-    public PositionService(IPositionRepository positionRepository, ILogger<PositionService> logger, IMapper mapper)
+    public PositionService(IPositionRepository positionRepository, ILogger<PositionService> logger, IMapper mapper, IRedisCacheService cacheService)
     {
         _positionRepository = positionRepository;
         _logger = logger;
         _mapper = mapper;
+        _cacheService = cacheService;
     }
 
     public async Task<PositionDto> CreateAsync(CreatePositionDto createDto, CancellationToken cancellationToken = default)
@@ -32,6 +41,7 @@ public class PositionService : IPositionService
 
         var position = _mapper.Map<Position>(createDto);
         var createdPosition = await _positionRepository.AddAsync(position, cancellationToken);
+        await _cacheService.RemoveAsync(CacheKeys.PositionLookup);
 
         _logger.LogInformation("Successfully created position with ID: {PositionId}", createdPosition.Id);
         return _mapper.Map<PositionDto>(createdPosition);
@@ -49,6 +59,7 @@ public class PositionService : IPositionService
         }
 
         await _positionRepository.DeleteAsync(id, cancellationToken);
+        await _cacheService.RemoveAsync(CacheKeys.PositionLookup);
 
         _logger.LogInformation("Successfully deleted position with ID: {PositionId}", id);
         return _mapper.Map<PositionDto>(position);
@@ -72,6 +83,21 @@ public class PositionService : IPositionService
     {
         _logger.LogInformation("Getting paged positions with search term: {SearchTerm}", searchDto.SearchTerm);
 
+        return IsLookup(searchDto)
+            ? await _cacheService.GetOrCreateAsync(CacheKeys.PositionLookup, LookupExpiry, () => LoadPageAsync(searchDto, cancellationToken))
+            : await LoadPageAsync(searchDto, cancellationToken);
+    }
+
+    private static bool IsLookup(PositionSearchDto searchDto) =>
+        searchDto is { PageNumber: 1, PageSize: LookupPageSize, SortDescending: false, DepartmentId: null, Level: null, IsManagement: null }
+        && string.Equals(searchDto.SortBy, nameof(Position.Title), StringComparison.OrdinalIgnoreCase)
+        && string.IsNullOrWhiteSpace(searchDto.SearchTerm)
+        && string.IsNullOrWhiteSpace(searchDto.Title)
+        && string.IsNullOrWhiteSpace(searchDto.Code)
+        && string.IsNullOrWhiteSpace(searchDto.Description);
+
+    private async Task<PagedResult<PositionListDto>> LoadPageAsync(PositionSearchDto searchDto, CancellationToken cancellationToken)
+    {
         var result = await _positionRepository.GetPagedAsync(
             searchDto.PageNumber,
             searchDto.PageSize,
@@ -110,6 +136,7 @@ public class PositionService : IPositionService
 
         _mapper.Map(updateDto, position);
         var updatedPosition = await _positionRepository.UpdateAsync(position, cancellationToken);
+        await _cacheService.RemoveAsync(CacheKeys.PositionLookup);
 
         _logger.LogInformation("Successfully updated position with ID: {PositionId}", id);
         return _mapper.Map<PositionDto>(updatedPosition);

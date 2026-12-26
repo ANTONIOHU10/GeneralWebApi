@@ -54,12 +54,12 @@ public class EmployeeRepository : BaseRepository<Employee>, IEmployeeRepository
         return employee;
     }
 
-    public async Task<PagedResult<Employee>> GetPagedAsync(int pageNumber, int pageSize, string? searchTerm = null, int? departmentId = null, int? positionId = null, string? employmentStatus = null, DateTime? hireDateFrom = null, DateTime? hireDateTo = null, string? firstName = null, string? lastName = null, string? email = null, string? employeeNumber = null, string? phone = null, bool? isManager = null, string? sortBy = null, bool sortDescending = false, CancellationToken cancellationToken = default)
+    public async Task<PagedResult<Employee>> GetPagedAsync(int pageNumber, int pageSize, string? searchTerm = null, int? departmentId = null, int? positionId = null, string? employmentStatus = null, DateTime? hireDateFrom = null, DateTime? hireDateTo = null, string? firstName = null, string? lastName = null, string? email = null, string? employeeNumber = null, string? phone = null, bool? isManager = null, string? sortBy = null, bool sortDescending = false, int? knownTotalCount = null, CancellationToken cancellationToken = default)
     {
         // Count on base query without includes to avoid heavy JOINs and timeout (same filters, no cartesian explosion)
         var countQuery = GetActiveAndEnabledEntities();
         countQuery = ApplySearchFilters(countQuery, searchTerm, departmentId, positionId, employmentStatus, hireDateFrom, hireDateTo, firstName, lastName, email, employeeNumber, phone, isManager);
-        var totalCount = await countQuery.CountAsync(cancellationToken);
+        var totalCount = knownTotalCount ?? await countQuery.CountAsync(cancellationToken);
 
         if (totalCount == 0)
         {

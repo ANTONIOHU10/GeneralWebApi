@@ -2,6 +2,7 @@ using AutoMapper;
 using FluentAssertions;
 using GeneralWebApi.Application.Mappings;
 using GeneralWebApi.Application.Services;
+using GeneralWebApi.Caching.Services;
 using GeneralWebApi.Domain.Entities.Anagraphy;
 using GeneralWebApi.DTOs.Department;
 using GeneralWebApi.Integration.Context;
@@ -9,6 +10,7 @@ using GeneralWebApi.Integration.Repository.AnagraphyRepository;
 using GeneralWebApi.Integration.Repository.Base;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 
 namespace GeneralWebApi.UnitTests.Services;
 
@@ -40,7 +42,7 @@ public sealed class DepartmentServiceTests : IDisposable
 
         var mapper = new MapperConfiguration(cfg => cfg.AddProfile<DepartmentMappingProfile>(), NullLoggerFactory.Instance).CreateMapper();
         var repository = new DepartmentRepository(_context, NullLogger<BaseRepository<Department>>.Instance);
-        _sut = new DepartmentService(repository, NullLogger<DepartmentService>.Instance, mapper);
+        _sut = new DepartmentService(repository, NullLogger<DepartmentService>.Instance, mapper, Mock.Of<IRedisCacheService>());
     }
 
     public void Dispose() => _context.Dispose();

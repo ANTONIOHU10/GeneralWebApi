@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Security.Claims;
 using System.Security.Cryptography;
+using GeneralWebApi.Caching;
 using GeneralWebApi.Caching.Services;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Enums;
@@ -373,6 +374,7 @@ public class UserService : IUserService
 
             // Save Employee to database
             await _employeeRepository.AddAsync(employee);
+            await _cacheService.RemoveAsync(CacheKeys.EmployeeCount);
 
             // Update User with EmployeeId
             user.EmployeeId = employee.Id;

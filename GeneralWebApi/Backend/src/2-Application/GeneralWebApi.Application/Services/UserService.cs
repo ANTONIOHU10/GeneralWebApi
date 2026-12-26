@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using GeneralWebApi.Caching;
 using GeneralWebApi.Caching.Services;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Anagraphy;
@@ -112,6 +113,7 @@ public class UserService : IUserService
             };
 
             var createdEmployee = await _employeeRepository.AddAsync(employee, cancellationToken);
+            await _cacheService.RemoveAsync(CacheKeys.EmployeeCount);
             user.EmployeeId = createdEmployee.Id;
         }
 
@@ -233,6 +235,7 @@ public class UserService : IUserService
             };
 
             var createdEmployee = await _employeeRepository.AddAsync(employee, cancellationToken);
+            await _cacheService.RemoveAsync(CacheKeys.EmployeeCount);
             user.EmployeeId = createdEmployee.Id;
         }
 

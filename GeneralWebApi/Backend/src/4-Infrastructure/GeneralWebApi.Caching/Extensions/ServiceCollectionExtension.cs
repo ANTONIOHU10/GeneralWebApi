@@ -33,6 +33,8 @@ public static class ServiceCollectionExtension
             options.ConnectTimeout = redisConfiguration.ConnectTimeout;
             options.SyncTimeout = redisConfiguration.SyncTimeout;
             options.AbortOnConnectFail = redisConfiguration.AbortConnect;
+            // Without a connection, go to the database at once instead of waiting for Redis on every request
+            options.BacklogPolicy = BacklogPolicy.FailFast;
 
             return ConnectionMultiplexer.Connect(options);
         });

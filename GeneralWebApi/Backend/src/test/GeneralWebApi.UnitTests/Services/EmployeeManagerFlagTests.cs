@@ -2,12 +2,14 @@ using AutoMapper;
 using FluentAssertions;
 using GeneralWebApi.Application.Mappings;
 using GeneralWebApi.Application.Services;
+using GeneralWebApi.Caching.Services;
 using GeneralWebApi.Domain.Entities.Anagraphy;
 using GeneralWebApi.DTOs.Employee;
 using GeneralWebApi.Integration.Context;
 using GeneralWebApi.Integration.Repository.AnagraphyRepository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 
 namespace GeneralWebApi.UnitTests.Services;
 
@@ -29,7 +31,7 @@ public sealed class EmployeeManagerFlagTests : IDisposable
 
         var mapper = new MapperConfiguration(cfg => cfg.AddProfile<EmployeeMappingProfile>(), NullLoggerFactory.Instance).CreateMapper();
         var repository = new EmployeeRepository(_context, NullLogger<EmployeeRepository>.Instance);
-        _sut = new EmployeeService(repository, NullLogger<EmployeeService>.Instance, mapper);
+        _sut = new EmployeeService(repository, NullLogger<EmployeeService>.Instance, mapper, Mock.Of<IRedisCacheService>());
     }
 
     public void Dispose() => _context.Dispose();

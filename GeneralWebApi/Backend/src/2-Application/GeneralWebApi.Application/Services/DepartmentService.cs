@@ -1,4 +1,7 @@
 using AutoMapper;
+using GeneralWebApi.Caching;
+using GeneralWebApi.Caching.Extensions;
+using GeneralWebApi.Caching.Services;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Anagraphy;
 using GeneralWebApi.DTOs.Department;
@@ -9,15 +12,21 @@ namespace GeneralWebApi.Application.Services;
 
 public class DepartmentService : IDepartmentService
 {
+    // The first page that the selects of the frontend load
+    private const int LookupPageSize = 100;
+    private static readonly TimeSpan LookupExpiry = TimeSpan.FromMinutes(10);
+
     private readonly IDepartmentRepository _departmentRepository;
     private readonly IMapper _mapper;
     private readonly ILogger<DepartmentService> _logger;
+    private readonly IRedisCacheService _cacheService;
 
-    public DepartmentService(IDepartmentRepository departmentRepository, ILogger<DepartmentService> logger, IMapper mapper)
+    public DepartmentService(IDepartmentRepository departmentRepository, ILogger<DepartmentService> logger, IMapper mapper, IRedisCacheService cacheService)
     {
         _departmentRepository = departmentRepository;
         _logger = logger;
         _mapper = mapper;
+        _cacheService = cacheService;
     }
 
     public async Task<DepartmentDto> CreateAsync(CreateDepartmentDto createDto, CancellationToken cancellationToken = default)
@@ -34,6 +43,7 @@ public class DepartmentService : IDepartmentService
         var department = _mapper.Map<Department>(createDto);
         SetPlaceInTree(department, await GetParentAsync(createDto.ParentDepartmentId, cancellationToken));
         var createdDepartment = await _departmentRepository.AddAsync(department, cancellationToken);
+        await _cacheService.RemoveAsync(CacheKeys.DepartmentLookup);
 
         _logger.LogInformation("Successfully created department with ID: {DepartmentId}", createdDepartment.Id);
         return _mapper.Map<DepartmentDto>(createdDepartment);
@@ -51,6 +61,8 @@ public class DepartmentService : IDepartmentService
         }
 
         await _departmentRepository.DeleteAsync(id, cancellationToken);
+        await _cacheService.RemoveAsync(CacheKeys.DepartmentLookup);
+        await _cacheService.RemoveAsync(CacheKeys.PositionLookup);
 
         _logger.LogInformation("Successfully deleted department with ID: {DepartmentId}", id);
         return _mapper.Map<DepartmentDto>(department);
@@ -74,6 +86,21 @@ public class DepartmentService : IDepartmentService
     {
         _logger.LogInformation("Getting paged departments with search term: {SearchTerm}", searchDto.SearchTerm);
 
+        return IsLookup(searchDto)
+            ? await _cacheService.GetOrCreateAsync(CacheKeys.DepartmentLookup, LookupExpiry, () => LoadPageAsync(searchDto, cancellationToken))
+            : await LoadPageAsync(searchDto, cancellationToken);
+    }
+
+    private static bool IsLookup(DepartmentSearchDto searchDto) =>
+        searchDto is { PageNumber: 1, PageSize: LookupPageSize, SortDescending: false, ParentDepartmentId: null, Level: null }
+        && string.Equals(searchDto.SortBy, nameof(Department.Name), StringComparison.OrdinalIgnoreCase)
+        && string.IsNullOrWhiteSpace(searchDto.SearchTerm)
+        && string.IsNullOrWhiteSpace(searchDto.Name)
+        && string.IsNullOrWhiteSpace(searchDto.Code)
+        && string.IsNullOrWhiteSpace(searchDto.Description);
+
+    private async Task<PagedResult<DepartmentListDto>> LoadPageAsync(DepartmentSearchDto searchDto, CancellationToken cancellationToken)
+    {
         var result = await _departmentRepository.GetPagedAsync(
             searchDto.PageNumber,
             searchDto.PageSize,
@@ -135,6 +162,8 @@ public class DepartmentService : IDepartmentService
             }
         }
         await _departmentRepository.UpdateRangeAsync(changedDepartments, cancellationToken);
+        await _cacheService.RemoveAsync(CacheKeys.DepartmentLookup);
+        await _cacheService.RemoveAsync(CacheKeys.PositionLookup);
 
         _logger.LogInformation("Successfully updated department with ID: {DepartmentId}", id);
         return _mapper.Map<DepartmentDto>(department);

@@ -1,4 +1,6 @@
 using AutoMapper;
+using GeneralWebApi.Caching;
+using GeneralWebApi.Caching.Services;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Anagraphy;
 using GeneralWebApi.DTOs.Employee;
@@ -8,14 +10,20 @@ using Microsoft.Extensions.Logging;
 namespace GeneralWebApi.Application.Services;
     public class EmployeeService : IEmployeeService
 {
+    // Counting all employees reads the whole table; imports outside of the application show up after this time
+    private static readonly TimeSpan CountExpiry = TimeSpan.FromMinutes(1);
+
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IMapper _mapper;
     private readonly ILogger<EmployeeService> _logger;
-    public EmployeeService(IEmployeeRepository employeeRepository, ILogger<EmployeeService> logger, IMapper mapper)
+    private readonly IRedisCacheService _cacheService;
+
+    public EmployeeService(IEmployeeRepository employeeRepository, ILogger<EmployeeService> logger, IMapper mapper, IRedisCacheService cacheService)
     {
         _employeeRepository = employeeRepository;
         _logger = logger;
         _mapper = mapper;
+        _cacheService = cacheService;
     }
     public async Task<EmployeeDto> CreateAsync(CreateEmployeeDto createDto, CancellationToken cancellationToken = default)
     {
@@ -47,6 +55,7 @@ namespace GeneralWebApi.Application.Services;
 
         var employee = _mapper.Map<Employee>(createDto);
         var createdEmployee = await _employeeRepository.AddAsync(employee, cancellationToken);
+        await _cacheService.RemoveAsync(CacheKeys.EmployeeCount);
 
         _logger.LogInformation("Successfully created employee with ID: {EmployeeId}", createdEmployee.Id);
         return _mapper.Map<EmployeeDto>(createdEmployee);
@@ -64,6 +73,7 @@ namespace GeneralWebApi.Application.Services;
         }
 
         await _employeeRepository.DeleteAsync(id, cancellationToken);
+        await _cacheService.RemoveAsync(CacheKeys.EmployeeCount);
 
         _logger.LogInformation("Successfully deleted employee with ID: {EmployeeId}", id);
         return _mapper.Map<EmployeeDto>(employee);
@@ -87,6 +97,9 @@ namespace GeneralWebApi.Application.Services;
     {
         _logger.LogInformation("Getting paged employees with search term: {SearchTerm}", searchDto.SearchTerm);
 
+        var isUnfiltered = IsUnfiltered(searchDto);
+        var knownTotalCount = isUnfiltered ? await _cacheService.GetAsync<int?>(CacheKeys.EmployeeCount) : null;
+
         var employees = await _employeeRepository.GetPagedAsync(
             searchDto.PageNumber,
             searchDto.PageSize,
@@ -104,7 +117,13 @@ namespace GeneralWebApi.Application.Services;
             searchDto.IsManager,
             searchDto.SortBy,
             searchDto.SortDescending,
+            knownTotalCount,
             cancellationToken);
+
+        if (isUnfiltered && knownTotalCount == null)
+        {
+            await _cacheService.SetAsync(CacheKeys.EmployeeCount, employees.TotalCount, CountExpiry);
+        }
 
         // manually map PagedResult - use EmployeeDto instead of EmployeeListDto for complete data
         var mappedItems = _mapper.Map<List<EmployeeDto>>(employees.Items);
@@ -113,6 +132,16 @@ namespace GeneralWebApi.Application.Services;
         _logger.LogInformation("Found {Count} employees", result.TotalCount);
         return result;
     }
+
+    private static bool IsUnfiltered(EmployeeSearchDto searchDto) =>
+        searchDto is { DepartmentId: null, PositionId: null, HireDateFrom: null, HireDateTo: null, IsManager: null }
+        && string.IsNullOrWhiteSpace(searchDto.SearchTerm)
+        && string.IsNullOrWhiteSpace(searchDto.EmploymentStatus)
+        && string.IsNullOrWhiteSpace(searchDto.FirstName)
+        && string.IsNullOrWhiteSpace(searchDto.LastName)
+        && string.IsNullOrWhiteSpace(searchDto.Email)
+        && string.IsNullOrWhiteSpace(searchDto.EmployeeNumber)
+        && string.IsNullOrWhiteSpace(searchDto.Phone);
 
     public async Task<EmployeeDto> UpdateAsync(int id, UpdateEmployeeDto updateDto, CancellationToken cancellationToken = default)
     {
