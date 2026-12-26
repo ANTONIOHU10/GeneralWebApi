@@ -155,7 +155,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   positionSearch$ = new Subject<string>();
 
   // Current sort, as shown in the table header
-  sortColumn = signal('fullName');
+  sortColumn = signal('');
   sortDirection = signal<'asc' | 'desc'>('asc');
 
   searchConfig: SearchConfig = {};
@@ -767,7 +767,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     return (
       Object.keys(SORT_FIELDS).find(
         column => SORT_FIELDS[column] === sortBy.toLowerCase()
-      ) ?? 'fullName'
+      ) ?? ''
     );
   }
 

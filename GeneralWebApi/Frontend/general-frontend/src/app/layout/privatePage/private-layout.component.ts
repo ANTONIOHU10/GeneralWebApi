@@ -148,8 +148,10 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
     this.isUserProfileModalOpen = true;
 
     // If data is not loaded yet, try to load it
-    if (!this.currentUser && !this.currentEmployee) {
+    if (!this.currentUser) {
       this.loadCurrentUserData();
+    } else if (!this.currentEmployee) {
+      this.loadCurrentEmployee();
     }
   }
 
@@ -308,9 +310,9 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
             lastLoginAt: null,
           };
 
-          // Try to find employee by email
-          if (this.currentUser.email) {
-            this.findEmployeeByEmail(this.currentUser.email);
+          // The employee is only shown in the profile panel
+          if (this.isUserProfileModalOpen) {
+            this.loadCurrentEmployee();
           }
         },
         error: error => {
@@ -320,42 +322,21 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Find employee by email
+   * Load the employee linked to the current user
    */
-  private findEmployeeByEmail(email: string): void {
-    this.employeeService
-      .getEmployees({
-        searchTerm: email,
-        pageNumber: 1,
-        pageSize: 25,
-      })
+  private loadCurrentEmployee(): void {
+    this.userService
+      .getUserWithEmployee(Number(this.currentUser?.id))
       .pipe(
         catchError(error => {
-          console.error('Error searching employees:', error);
-          return of({ data: [] });
+          console.error('Error loading the employee of the user:', error);
+          return of(null);
         })
       )
-      .subscribe({
-        next: response => {
-          if (
-            response.data &&
-            Array.isArray(response.data) &&
-            response.data.length > 0
-          ) {
-            // Find exact email match
-            const employee = response.data.find(
-              (emp: Employee) =>
-                emp.email?.toLowerCase() === email.toLowerCase()
-            );
-
-            if (employee) {
-              this.currentEmployee = employee;
-            }
-          }
-        },
-        error: error => {
-          console.error('Error in employee search:', error);
-        },
+      .subscribe(user => {
+        if (user?.employeeId) {
+          this.loadEmployeeData(user.employeeId.toString());
+        }
       });
   }
 

@@ -56,7 +56,7 @@ export const initialEmployeeState: EmployeeState = {
     departmentId: null,
     positionId: null,
     employmentStatus: '',
-    sortBy: 'firstName',
+    sortBy: 'employeeNumber', // indexed, so the first page is fast
     sortDescending: false, // false = ascending, true = descending
   },
   operationInProgress: {
