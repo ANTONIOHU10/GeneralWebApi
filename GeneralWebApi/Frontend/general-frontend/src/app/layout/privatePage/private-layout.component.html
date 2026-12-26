@@ -18,7 +18,6 @@
       [showSidebarToggle]="true"
       (themeToggle)="toggleTheme()"
       (sidebarToggle)="toggleSidebar()"
-      (notificationClick)="onNotificationClick()"
       (profileClick)="onProfileClick()"
       (settingsClick)="onSettingsClick()"
     >
@@ -49,26 +48,6 @@
     [isOpen]="isUserProfileModalOpen"
     (closeEvent)="onUserProfileModalClose()"
   ></app-user-profile-modal>
-
-  <!-- Notification Center Panel -->
-  <app-base-modal
-    [isOpen]="isNotificationCenterOpen"
-    [title]="'notifications.title' | translate"
-    [icon]="'notifications'"
-    [config]="{
-      size: 'large',
-      closable: true,
-      backdrop: true,
-      keyboard: true,
-      animation: true,
-      centered: false,
-      scrollable: true,
-    }"
-    [customClass]="'notification-center-modal'"
-    (closeEvent)="onNotificationCenterClose()"
-  >
-    <app-notification-center></app-notification-center>
-  </app-base-modal>
 
   <!-- Settings Panel -->
   <app-base-modal

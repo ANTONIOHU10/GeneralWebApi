@@ -37,32 +37,18 @@ import { LocalList } from '../../../Shared/utils/local-list';
 import { getInitials } from '../../../Shared/utils/initials';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { TranslationService } from '@core/services/translation.service';
-import { LocaleService } from '@core/services/locale.service';
 import { NotificationService } from '../../../Shared/services';
 import { ContractApprovalService } from '../../../core/services/contract-approval.service';
 import {
-  ContractApproval,
   ApprovalActionRequest,
   RejectionActionRequest,
 } from 'app/contracts/contract-approvals/contract-approval.model';
 import { Router } from '@angular/router';
 import { ApprovalProgressComponent } from '../../contract-approvals/approval-progress/approval-progress.component';
-import { getFinishedSteps } from '../../contract-approvals/approval-status';
+import { Approval, toApproval } from '../approval';
+import { ApprovalDueComponent } from '../approval-due/approval-due.component';
 import { getContractTypeLabelKey } from '../../contracts/contract-status';
 import { CONTRACT_TYPES } from 'app/contracts/contracts/contract.model';
-
-interface Approval {
-  id: number;
-  contractId: number;
-  employeeName: string;
-  contractType?: string;
-  stepName: string;
-  finishedSteps: number;
-  totalSteps: number;
-  requestedAt: string;
-  dueDate: string | null;
-  daysLate: number | null; // Negative: days left
-}
 
 @Component({
   selector: 'app-approval-list',
@@ -79,6 +65,7 @@ interface Approval {
     BasePromptDialogComponent,
     BaseSearchComponent,
     BaseSelectComponent,
+    ApprovalDueComponent,
     ApprovalProgressComponent,
     TranslatePipe,
   ],
@@ -89,7 +76,6 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
   private notificationService = inject(NotificationService);
   private contractApprovalService = inject(ContractApprovalService);
   private translationService = inject(TranslationService);
-  private localeService = inject(LocaleService);
   private router = inject(Router);
   private destroy$ = new Subject<void>();
   private loadRequest?: Subscription;
@@ -228,54 +214,6 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Transform ContractApproval to Approval format
-   */
-  private transformContractApproval(
-    contractApproval: ContractApproval
-  ): Approval {
-    const currentStep = contractApproval.approvalSteps.find(
-      step =>
-        step.status === 'Pending' &&
-        step.stepOrder === contractApproval.currentApprovalLevel
-    );
-    const dueDate = currentStep?.dueDate || null;
-
-    return {
-      id: contractApproval.id,
-      contractId: contractApproval.contractId,
-      employeeName:
-        contractApproval.contractEmployeeName ||
-        `#${contractApproval.contractId}`,
-      contractType: contractApproval.contractType,
-      stepName: currentStep?.stepName || currentStep?.approverRole || '',
-      finishedSteps: getFinishedSteps(contractApproval),
-      totalSteps: contractApproval.maxApprovalLevel,
-      requestedAt: contractApproval.requestedAt,
-      dueDate,
-      daysLate: dueDate ? this.getDaysLate(dueDate) : null,
-    };
-  }
-
-  // Calendar days between the due date and today
-  private getDaysLate(dueDate: string): number {
-    const day = (date: Date) =>
-      Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
-    return (day(new Date()) - day(new Date(dueDate))) / (1000 * 60 * 60 * 24);
-  }
-
-  getDueText({ dueDate, daysLate }: Approval): string {
-    if (!dueDate || daysLate === null) return '—';
-    if (daysLate < 0) return this.localeService.formatDay(dueDate);
-    if (daysLate === 0) {
-      return this.translationService.translate('approvals.due.today');
-    }
-    return this.translationService.translate(
-      daysLate === 1 ? 'approvals.due.oneDayLate' : 'approvals.due.daysLate',
-      { count: daysLate }
-    );
-  }
-
-  /**
    * Load the approvals that are waiting for the current user
    */
   loadApprovals(): void {
@@ -304,11 +242,7 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: response => {
-          this.list.all.set(
-            (response?.data ?? []).map(approval =>
-              this.transformContractApproval(approval)
-            )
-          );
+          this.list.all.set((response?.data ?? []).map(toApproval));
           this.loading$.next(false);
         },
       });

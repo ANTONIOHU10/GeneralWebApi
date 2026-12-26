@@ -1,204 +1,142 @@
-<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/tasks/task-list/task-list.component.html -->
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/tasks/task-list.component.html -->
 <app-base-private-page-container
-  [title]="'tasks.title' | translate"
-  [subtitle]="'tasks.subtitle' | translate"
-  icon="task_alt"
-  [showTabs]="false"
-  [showSearch]="false"
+  [title]="viewTitle() | translate"
+  [backLabel]="view() === 'list' ? '' : ('tasks.title' | translate)"
+  (backClick)="showList()"
 >
-  <!-- Header Actions -->
-  <div slot="actions" class="header-actions">
+  <div *ngIf="view() === 'list'" slot="actions" class="page-actions">
     <app-base-button
-      [icon]="showCreateForm() ? 'close' : 'add'"
-      [text]="
-        showCreateForm()
-          ? ('common.cancel' | translate)
-          : ('tasks.newTask' | translate)
-      "
-      variant="primary"
-      size="small"
-      (buttonClick)="
-        showCreateForm() ? onCancelEdit() : showCreateForm.set(true)
-      "
+      [text]="'tasks.newTask' | translate"
+      icon="add"
+      (buttonClick)="onNewTask()"
     ></app-base-button>
   </div>
 
-  <!-- Filters - configuration-driven filter container -->
-  <app-base-filter-container
-    variant="flat"
-    icon="filter_list"
-    customClass="task-filters-card"
-    [title]="'common.filter' | translate"
-    [fields]="taskFilterFields"
-    [value]="taskFilterValue"
-    (valueChange)="onTaskFilterChange($event)"
-  ></app-base-filter-container>
+  <div *ngIf="view() === 'list'; else formView" class="list-view">
+    <app-base-tabs
+      variant="underline"
+      [tabs]="statusTabs()"
+      [activeTabId]="status()"
+      (tabChange)="onStatusChange($event)"
+    ></app-base-tabs>
 
-  <!-- Create/Edit Form - Simplified -->
-  <app-base-card
-    *ngIf="showCreateForm()"
-    [title]="
-      editingTask
-        ? ('tasks.editTask' | translate)
-        : ('tasks.createNewTask' | translate)
-    "
-    variant="elevated"
-    class="task-form-card"
-  >
-    <div class="task-form">
-      <div class="form-row">
-        <app-base-input
-          [label]="'tasks.titleLabel' | translate"
-          [(ngModel)]="taskForm.title"
-          [placeholder]="'tasks.titlePlaceholder' | translate"
-          [required]="true"
-          inputId="task-title"
-        ></app-base-input>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label for="task-description">{{
-            'tasks.descriptionLabel' | translate
-          }}</label>
-          <textarea
-            id="task-description"
-            [(ngModel)]="taskForm.description"
-            [placeholder]="'tasks.descriptionPlaceholder' | translate"
-            class="form-control textarea"
-            rows="3"
-          ></textarea>
-        </div>
-      </div>
-
-      <div class="form-row form-row-2">
-        <div class="form-group">
-          <label for="task-status">{{ 'tasks.status' | translate }}</label>
-          <select id="task-status" [(ngModel)]="taskForm.status">
-            <option value="Pending">
-              {{ 'tasks.statusPending' | translate }}
-            </option>
-            <option value="InProgress">
-              {{ 'tasks.statusInProgress' | translate }}
-            </option>
-            <option value="Completed">
-              {{ 'tasks.statusCompleted' | translate }}
-            </option>
-            <option value="Cancelled">
-              {{ 'tasks.statusCancelled' | translate }}
-            </option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="task-priority">{{ 'tasks.priority' | translate }}</label>
-          <select id="task-priority" [(ngModel)]="taskForm.priority">
-            <option value="Low">{{ 'tasks.priorityLow' | translate }}</option>
-            <option value="Medium">
-              {{ 'tasks.priorityMedium' | translate }}
-            </option>
-            <option value="High">{{ 'tasks.priorityHigh' | translate }}</option>
-            <option value="Urgent">
-              {{ 'tasks.priorityUrgent' | translate }}
-            </option>
-          </select>
-        </div>
-      </div>
-
-      <div class="form-actions">
-        <app-base-button
-          [text]="
-            editingTask
-              ? ('tasks.updateTask' | translate)
-              : ('tasks.createTask' | translate)
-          "
-          [icon]="editingTask ? 'save' : 'add'"
-          variant="primary"
-          (buttonClick)="editingTask ? onSaveTask() : onCreateTask()"
-          [disabled]="(loading$ | async) ?? false"
-        ></app-base-button>
-        <app-base-button
-          [text]="'common.cancel' | translate"
-          icon="close"
-          variant="outline"
-          (buttonClick)="onCancelEdit()"
-        ></app-base-button>
-      </div>
+    <div class="filter-bar">
+      <app-base-search
+        [config]="searchConfig"
+        [value]="list.searchTerm()"
+        (searchChange)="list.search($event)"
+        inputId="task-search"
+        class="filter-search"
+      ></app-base-search>
+      <app-base-select
+        class="filter-select"
+        selectId="task-priority"
+        [options]="priorityOptions"
+        [placeholder]="'tasks.anyPriority' | translate"
+        [ngModel]="priority()"
+        (ngModelChange)="onPriorityChange($event)"
+      ></app-base-select>
     </div>
-  </app-base-card>
 
-  <!-- Task List - wrapped in card for clear separation -->
-  <app-base-card variant="flat" class="task-list-card">
     <app-base-async-state
       [loading$]="loading$"
       [error$]="error$"
-      [data$]="filteredTasks$"
+      [data$]="page$"
       [loadingMessage]="'tasks.loading' | translate"
       [emptyTitle]="'tasks.emptyTitle' | translate"
-      [emptyDescription]="'tasks.emptyDescription' | translate"
-      [emptyActionText]="'tasks.emptyActionText' | translate"
+      [emptyDescription]="
+        (list.all().length ? 'tasks.noMatch' : 'tasks.emptyDescription')
+          | translate
+      "
+      [emptyActionText]="'tasks.newTask' | translate"
+      [onEmptyAction]="list.all().length ? undefined : onNewTask"
       [onRetry]="onRetryLoad"
-      [onEmptyAction]="onEmptyAction"
     >
-      <div class="task-list">
-        <div
-          *ngFor="let task of filteredTasks$ | async"
-          class="task-item"
-          [class.completed]="task.status === 'Completed'"
-        >
-          <div class="task-content">
-            <div class="task-header">
-              <div class="task-title-row">
-                <input
-                  type="checkbox"
-                  [checked]="task.status === 'Completed'"
-                  (change)="
-                    onUpdateTaskStatus(
-                      task,
-                      task.status === 'Completed' ? 'Pending' : 'Completed'
-                    )
-                  "
-                  class="task-checkbox"
-                />
-                <h3 class="task-title">{{ task.title }}</h3>
-              </div>
-              <div class="task-badges">
-                <app-base-badge
-                  [text]="getStatusText(task.status)"
-                  [variant]="getStatusVariant(task.status)"
-                  size="small"
-                ></app-base-badge>
-                <app-base-badge
-                  [text]="getPriorityText(task.priority)"
-                  [variant]="getPriorityVariant(task.priority)"
-                  size="small"
-                ></app-base-badge>
-              </div>
+      <app-base-table
+        [data]="list.page()"
+        [columns]="tableColumns"
+        [actions]="tableActions"
+        [config]="tableConfig"
+        [sortColumn]="list.sortColumn()"
+        [sortDirection]="list.sortDirection()"
+        (rowClick)="onRowClick($event)"
+        (sortChange)="list.sort($event)"
+        class="list-table"
+      >
+        <!-- Name Template: checkbox, title and description -->
+        <ng-template #nameTemplate let-task="$implicit">
+          <div class="name-cell">
+            <input
+              type="checkbox"
+              class="task-check"
+              [checked]="task.status === 'Completed'"
+              [disabled]="savingId() === task.id"
+              [attr.aria-label]="
+                'tasks.completeTask' | translate: { title: task.title }
+              "
+              (click)="$event.stopPropagation()"
+              (change)="onToggleCompleted(task, $event)"
+            />
+            <div class="name-text" [class.done]="task.status === 'Completed'">
+              <div class="name-main">{{ task.title }}</div>
+              <div class="name-sub">{{ task.description }}</div>
             </div>
-
-            <p *ngIf="task.description" class="task-description">
-              {{ task.description }}
-            </p>
           </div>
+        </ng-template>
 
-          <div class="task-actions">
-            <app-base-button
-              icon="edit"
-              variant="outline"
+        <ng-template #statusTemplate let-task="$implicit">
+          <app-base-badge
+            [text]="'tasks.status' + task.status | translate"
+            [variant]="getStatusVariant(task.status)"
+            shape="status"
+          ></app-base-badge>
+        </ng-template>
+
+        <!-- Priority Template: only high priorities stand out -->
+        <ng-template #priorityTemplate let-task="$implicit">
+          @if (task.priority === 'Urgent' || task.priority === 'High') {
+            <app-base-badge
+              [text]="'tasks.priority' + task.priority | translate"
+              [variant]="task.priority === 'Urgent' ? 'danger' : 'warning'"
               size="small"
-              (buttonClick)="onEditTask(task)"
-              [title]="'common.edit' | translate"
-            ></app-base-button>
-            <app-base-button
-              icon="delete"
-              variant="danger"
-              size="small"
-              (buttonClick)="onDeleteTask(task)"
-              [title]="'tasks.deleteTask' | translate"
-            ></app-base-button>
-          </div>
-        </div>
-      </div>
+            ></app-base-badge>
+          } @else {
+            <span class="muted">{{
+              'tasks.priority' + task.priority | translate
+            }}</span>
+          }
+        </ng-template>
+
+        <!-- Due date Template -->
+        <ng-template #dateTemplate let-task="$implicit">
+          <span
+            [class.overdue]="task.daysLate > 0"
+            [class.muted]="!task.dueDate"
+            >{{ getDueText(task) }}</span
+          >
+        </ng-template>
+      </app-base-table>
     </app-base-async-state>
-  </app-base-card>
+
+    <app-base-pagination
+      *ngIf="list.totalItems() > 10"
+      [currentPage]="list.currentPage()"
+      [totalPages]="list.totalPages()"
+      [totalItems]="list.totalItems()"
+      [pageSize]="list.pageSize()"
+      [config]="paginationConfig"
+      [showQuickJump]="false"
+      (pageChange)="list.goToPage($event)"
+      (pageSizeChange)="list.setPageSize($event)"
+    ></app-base-pagination>
+  </div>
+
+  <ng-template #formView>
+    <app-task-form
+      [task]="editedTask()"
+      [loading]="saving()"
+      (save)="onSave($event)"
+      (cancelled)="showList()"
+    ></app-task-form>
+  </ng-template>
 </app-base-private-page-container>

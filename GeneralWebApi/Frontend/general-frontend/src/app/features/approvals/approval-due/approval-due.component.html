@@ -1,0 +1,13 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/approvals/approval-due/approval-due.component.html -->
+@if (approval.daysLate === null || approval.daysLate < 0) {
+  {{ date }}
+} @else if (approval.daysLate === 0) {
+  {{ 'approvals.due.today' | translate }}
+} @else {
+  <span class="overdue">{{
+    (approval.daysLate === 1
+      ? 'approvals.due.oneDayLate'
+      : 'approvals.due.daysLate'
+    ) | translate: { count: approval.daysLate }
+  }}</span>
+}

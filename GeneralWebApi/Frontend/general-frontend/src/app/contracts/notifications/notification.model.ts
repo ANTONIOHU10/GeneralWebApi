@@ -65,16 +65,6 @@ export interface NotificationFilter {
 }
 
 /**
- * Notification statistics
- */
-export interface NotificationStats {
-  total: number;
-  unread: number;
-  byType: Record<NotificationType, number>;
-  byPriority: Record<NotificationPriority, number>;
-}
-
-/**
  * Notification provider interface - for extensibility
  * Each notification source (approvals, tasks, contracts) implements this
  */

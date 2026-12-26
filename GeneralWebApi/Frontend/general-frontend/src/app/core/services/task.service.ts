@@ -1,6 +1,6 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/core/services/task.service.ts
 import { Injectable } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { EMPTY, Observable, expand, map, reduce, switchMap } from 'rxjs';
 import { BaseHttpService } from './base-http.service';
 import {
   Task,
@@ -55,7 +55,7 @@ export class TaskService extends BaseHttpService {
         const tasks: Task[] = response.data.items.map((item: TaskListDto) => ({
           id: item.id.toString(),
           title: item.title,
-          description: null, // Not in TaskListDto, will be null
+          description: item.description || null,
           status: item.status as Task['status'],
           priority: item.priority as Task['priority'],
           dueDate: item.dueDate || null,
@@ -86,6 +86,20 @@ export class TaskService extends BaseHttpService {
     );
   }
 
+  // Get all tasks of the user. The backend allows 100 per page.
+  getAllTasks(): Observable<Task[]> {
+    const getPage = (pageNumber: number) =>
+      this.getTasks({ pageNumber, pageSize: 100 }).pipe(
+        map(({ data = [] }) => ({ pageNumber, tasks: data }))
+      );
+    return getPage(1).pipe(
+      expand(({ pageNumber, tasks }) =>
+        tasks.length === 100 ? getPage(pageNumber + 1) : EMPTY
+      ),
+      reduce((all, { tasks }) => [...all, ...tasks], [] as Task[])
+    );
+  }
+
   // Get task by ID
   getTaskById(id: string): Observable<Task> {
     return this.get<BackendTask>(`${this.endpoint}/${id}`).pipe(
@@ -111,6 +125,27 @@ export class TaskService extends BaseHttpService {
     };
     return this.put<BackendTask>(`${this.endpoint}/${id}`, updateRequest).pipe(
       map(backendTask => this.transformBackendTask(backendTask))
+    );
+  }
+
+  // Change some fields of a task. The backend replaces the whole task, so the
+  // other fields are sent back as they are.
+  changeTask(id: string, changes: Partial<Task>): Observable<Task> {
+    return this.getTaskById(id).pipe(
+      switchMap(task => {
+        const changed = { ...task, ...changes };
+        return this.updateTask(id, {
+          title: changed.title,
+          description: changed.description,
+          status: changed.status,
+          priority: changed.priority,
+          dueDate: changed.dueDate,
+          completedAt: null, // Set and cleared by the backend with the status
+          category: changed.category,
+          estimatedHours: changed.estimatedHours,
+          actualHours: changed.actualHours,
+        });
+      })
     );
   }
 

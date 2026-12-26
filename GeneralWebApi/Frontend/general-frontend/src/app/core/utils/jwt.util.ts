@@ -4,6 +4,7 @@ export interface DecodedJwt {
   sub?: string;
   name?: string;
   email?: string;
+  role?: string[] | string;
   roles?: string[] | string;
   exp?: number;
   [i: string]: unknown;

@@ -262,13 +262,6 @@
   }
 }
 
-// Notification Center Modal Styles
-.notification-center-modal {
-  ::ng-deep .modal-body {
-    padding: 0;
-  }
-}
-
 // Dark mode enhancements
 :host-context(.dark-theme) {
   .app-private-layout {

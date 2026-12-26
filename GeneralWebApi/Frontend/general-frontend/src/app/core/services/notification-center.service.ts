@@ -10,16 +10,11 @@ import {
 import {
   Notification,
   NotificationFilter,
-  NotificationStats,
   NotificationProvider,
   NotificationType,
-  NotificationPriority,
   NotificationStatus,
 } from 'app/contracts/notifications/notification.model';
-import {
-  NotificationService,
-  BackendNotificationListDto,
-} from './notification.service';
+import { NotificationService } from './notification.service';
 
 /**
  * Notification Center Service
@@ -50,6 +45,8 @@ export class NotificationCenterService {
   );
   private readonly loadingSubject = new BehaviorSubject<boolean>(false);
   private readonly errorSubject = new BehaviorSubject<string | null>(null);
+  // Also counts the notifications that are not loaded
+  private readonly totalSubject = new BehaviorSubject<number>(0);
 
   // Notification count refresh trigger - emits when notification status changes
   private readonly notificationCountRefreshSubject = new Subject<void>();
@@ -65,6 +62,8 @@ export class NotificationCenterService {
     .asObservable()
     .pipe(distinctUntilChanged(), shareReplay(1));
 
+  public readonly total$ = this.totalSubject.asObservable();
+
   public readonly error$ = this.errorSubject
     .asObservable()
     .pipe(distinctUntilChanged(), shareReplay(1));
@@ -75,11 +74,6 @@ export class NotificationCenterService {
       notifications => notifications.filter(n => n.status === 'unread').length
     ),
     distinctUntilChanged(),
-    shareReplay(1)
-  );
-
-  public readonly stats$ = this.notifications$.pipe(
-    map(notifications => this.calculateStats(notifications)),
     shareReplay(1)
   );
 
@@ -100,54 +94,39 @@ export class NotificationCenterService {
   }
 
   /**
-   * Load all notifications from backend API
-   * Uses modern RxJS operators for clean, composable code
-   * @param background - See NotificationService.getNotifications
+   * Load the newest notifications from the backend
+   * @returns the notifications, or null if they could not be loaded
    */
-  loadNotifications(background = false): Observable<Notification[]> {
+  loadNotifications(): Observable<Notification[] | null> {
     this.loadingSubject.next(true);
     this.errorSubject.next(null);
 
-    // Load from backend API
     return this.notificationService
-      .getNotifications(
-        {
-          pageNumber: 1,
-          pageSize: 100, // Load first 100 notifications
-          includeExpired: false,
-        },
-        background
-      )
+      .getNotifications({
+        pageNumber: 1,
+        pageSize: 100,
+        includeExpired: false,
+        sortBy: 'createdAt',
+        sortDescending: true,
+      })
       .pipe(
-        map(
-          (response: {
-            items: BackendNotificationListDto[];
-            totalCount: number;
-            pageNumber: number;
-            pageSize: number;
-          }) => {
-            // Transform backend DTOs to frontend Notification models
-            const notifications = response.items.map(
-              (dto: BackendNotificationListDto) =>
-                this.notificationService.transformToNotification(dto)
-            );
-
-            // Sort notifications
-            const sorted = this.sortNotifications(notifications);
-
-            this.notificationsSubject.next(sorted);
-            this.loadingSubject.next(false);
-            // Trigger notification count refresh when notifications are loaded
-            this.notificationCountRefreshSubject.next();
-            return sorted;
-          }
-        ),
+        map(response => {
+          const notifications = response.items.map(dto =>
+            this.notificationService.transformToNotification(dto)
+          );
+          this.notificationsSubject.next(notifications);
+          this.totalSubject.next(response.totalCount);
+          this.loadingSubject.next(false);
+          // Trigger notification count refresh when notifications are loaded
+          this.notificationCountRefreshSubject.next();
+          return notifications;
+        }),
         catchError(error => {
           this.errorSubject.next(
             error.message || 'Failed to load notifications'
           );
           this.loadingSubject.next(false);
-          return of([]);
+          return of(null);
         })
       );
   }
@@ -166,32 +145,6 @@ export class NotificationCenterService {
         return of([]);
       })
     );
-  }
-
-  /**
-   * Sort notifications by priority, status, and date
-   */
-  private sortNotifications(notifications: Notification[]): Notification[] {
-    const priorityOrder: Record<NotificationPriority, number> = {
-      urgent: 0,
-      high: 1,
-      medium: 2,
-      low: 3,
-    };
-
-    return [...notifications].sort((a, b) => {
-      // Sort by priority first
-      const priorityDiff =
-        priorityOrder[a.priority] - priorityOrder[b.priority];
-      if (priorityDiff !== 0) return priorityDiff;
-
-      // Then by unread status (unread first)
-      if (a.status === 'unread' && b.status !== 'unread') return -1;
-      if (a.status !== 'unread' && b.status === 'unread') return 1;
-
-      // Finally by creation date (newest first)
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-    });
   }
 
   /**
@@ -229,44 +182,6 @@ export class NotificationCenterService {
         return filtered;
       })
     );
-  }
-
-  /**
-   * Get notification statistics (reactive)
-   */
-  getStats(): Observable<NotificationStats> {
-    return this.stats$;
-  }
-
-  /**
-   * Calculate statistics from notifications
-   */
-  private calculateStats(notifications: Notification[]): NotificationStats {
-    const stats: NotificationStats = {
-      total: notifications.length,
-      unread: notifications.filter(n => n.status === 'unread').length,
-      byType: {
-        approval: 0,
-        task: 0,
-        contract: 0,
-        system: 0,
-        audit: 0,
-        employee: 0,
-      },
-      byPriority: {
-        urgent: 0,
-        high: 0,
-        medium: 0,
-        low: 0,
-      },
-    };
-
-    notifications.forEach(notification => {
-      stats.byType[notification.type]++;
-      stats.byPriority[notification.priority]++;
-    });
-
-    return stats;
   }
 
   /**
@@ -399,6 +314,7 @@ export class NotificationCenterService {
     const notifications = this.notificationsSubject.value;
     const updated = notifications.filter(n => n.id !== notification.id);
     this.notificationsSubject.next(updated);
+    this.totalSubject.next(this.totalSubject.value - 1);
     // Trigger notification count refresh
     this.notificationCountRefreshSubject.next();
 
@@ -407,6 +323,7 @@ export class NotificationCenterService {
       catchError(error => {
         // Revert on error
         this.notificationsSubject.next(notifications);
+        this.totalSubject.next(this.totalSubject.value + 1);
         // Trigger refresh again to revert the count
         this.notificationCountRefreshSubject.next();
         console.error(

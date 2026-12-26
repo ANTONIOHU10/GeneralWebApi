@@ -284,43 +284,55 @@
   },
   "notifications": {
     "title": "Notificaciones",
-    "unreadCount": "{{count}} notificaciones no leídas",
-    "allCaughtUp": "¡Todo al día!",
-    "markAllRead": "Marcar todo como leído",
-    "totalNotifications": "Total de notificaciones",
-    "urgentHigh": "Urgente y alta",
-    "filters": "Filtros",
-    "allTypes": "Todos los tipos",
-    "allStatus": "Todos los estados",
-    "allPriorities": "Todas las prioridades",
-    "clearFilters": "Limpiar filtros",
-    "noNotifications": "No hay notificaciones",
-    "noNotificationsDescription": "¡Estás al día! No hay nuevas notificaciones.",
-    "noMatchFilters": "No hay notificaciones que coincidan con tus filtros",
-    "noMatchFiltersDescription": "Intenta ajustar tus filtros para ver más notificaciones",
     "loading": "Cargando notificaciones...",
-    "read": "Leído",
-    "unread": "No leído",
-    "new": "Nuevo",
+    "all": "Todas",
+    "unread": "No leídas",
+    "highPriority": "Prioridad alta",
+    "urgentPriority": "Urgente",
+    "markAllRead": "Marcar todo como leído",
+    "markRead": "Marcar como leída",
+    "markUnread": "Marcar como no leída",
+    "allCaughtUp": "Estás al día",
+    "noMatch": "No hay notificaciones en esta vista.",
+    "noNotificationsDescription": "¡Estás al día! No hay nuevas notificaciones.",
+    "newestOnly": "Se muestran las {{count}} notificaciones más recientes de {{total}}",
+    "filters": {
+      "allTypes": "Todos los tipos"
+    },
+    "types": {
+      "approval": "Aprobación",
+      "task": "Tarea",
+      "contract": "Contrato",
+      "system": "Sistema",
+      "audit": "Auditoría",
+      "employee": "Empleado"
+    },
+    "priorities": {
+      "urgent": "Urgente",
+      "high": "Alta",
+      "medium": "Media",
+      "low": "Baja"
+    },
+    "results": {
+      "approved": "Aprobado",
+      "rejected": "Rechazado"
+    },
+    "viewContract": "Ver contrato",
+    "viewApproval": "Ver aprobación",
     "viewDetails": "Ver detalles",
-    "deleteNotification": "Eliminar notificación",
-    "readAt": "Leído En",
+    "readAt": "Leída el",
     "detail": {
-      "title": "Detalles de Notificación",
-      "notificationInfo": "Información de Notificación",
-      "basicInfo": "Información Básica",
+      "reason": "Motivo",
       "message": "Mensaje",
-      "createdAt": "Creado En",
-      "timeAgo": "Hace",
-      "metadata": "Metadatos",
-      "source": "Origen",
-      "sourceType": "Tipo de Origen",
-      "sourceId": "ID de Origen",
-      "additionalData": "Datos Adicionales",
-      "error": {
-        "title": "Error al Cargar Notificación",
-        "message": "Error al cargar los detalles de la notificación. Por favor, inténtalo de nuevo."
-      }
+      "details": "Detalles",
+      "employee": "Empleado",
+      "contract": "Contrato",
+      "approvalRequest": "Solicitud de aprobación",
+      "step": "Paso",
+      "rejectedAt": "Rechazado el",
+      "approvedAt": "Aprobado el",
+      "type": "Tipo de notificación",
+      "rawData": "Datos originales"
     }
   },
   "errors": {
@@ -1061,7 +1073,8 @@
       "allTypes": "Todos los tipos",
       "anyStatus": "Cualquier estado"
     },
-    "noEndDate": "Sin fecha de fin"
+    "noEndDate": "Sin fecha de fin",
+    "openFailed": "No se pudo abrir el contrato #{{id}}"
   },
   "contractApprovals": {
     "title": "Aprobaciones de contratos",
@@ -1664,57 +1677,99 @@
     "submitApproval": "Enviar para Aprobación"
   },
   "dashboard": {
-    "title": "Resumen del Panel",
-    "subtitle": "Bienvenido a su panel de gestión",
-    "refresh": "Actualizar",
-    "loading": "Cargando datos del panel...",
+    "title": "Resumen",
+    "viewAll": "Ver todo",
+    "review": "Revisar",
+    "loadFailed": "No se pudo cargar",
     "stats": {
-      "totalEmployees": "Total de Empleados",
-      "activeContracts": "Contratos Activos",
+      "employees": "Empleados",
+      "activeContracts": "Contratos activos",
       "departments": "Departamentos",
-      "pendingApprovals": "Aprobaciones Pendientes"
+      "pendingApprovals": "Aprobaciones pendientes",
+      "allRecords": "Todos los registros",
+      "running": "En vigor",
+      "oneEnding": "1 vence en 30 días",
+      "ending": "{{count}} vencen en 30 días",
+      "levels": "En {{count}} niveles",
+      "oneOverdue": "1 con retraso",
+      "overdue": "{{count}} con retraso",
+      "noneOverdue": "Ninguna con retraso"
     },
-    "actions": {
-      "viewDetails": "Ver Detalles",
-      "manage": "Gestionar",
-      "viewAll": "Ver Todo",
-      "review": "Revisar"
+    "waiting": {
+      "title": "Pendiente de ti",
+      "empty": "No hay nada pendiente de tu aprobación"
     },
-    "recentActivities": {
-      "title": "Actividades Recientes",
-      "subtitle": "Últimas actualizaciones y notificaciones",
-      "noActivities": "No hay actividades recientes",
-      "viewAll": "Ver Todas las Actividades"
+    "ending": {
+      "title": "Contratos próximos a vencer",
+      "remaining": "Restante",
+      "oneDay": "1 día",
+      "days": "{{count}} días",
+      "empty": "Ningún contrato vence en 30 días"
+    },
+    "activity": {
+      "title": "Actividad reciente",
+      "empty": "No hay actividad reciente",
+      "create": "Alta: {{entity}}",
+      "update": "Cambio: {{entity}}",
+      "delete": "Eliminación: {{entity}}",
+      "submitted": "Contrato enviado a aprobación",
+      "approved": "Contrato aprobado",
+      "rejected": "Contrato rechazado",
+      "renewed": "Contrato renovado"
+    },
+    "entities": {
+      "Contracts": "contrato",
+      "ContractTemplates": "plantilla de contrato",
+      "Employees": "empleado",
+      "Departments": "departamento",
+      "Positions": "puesto",
+      "Tasks": "tarea",
+      "Users": "usuario",
+      "Roles": "rol",
+      "Permissions": "permiso",
+      "Document": "documento"
     }
   },
   "tasks": {
-    "title": "Mis Tareas",
-    "subtitle": "Gestiona tu lista de tareas personales",
+    "title": "Tareas",
     "loading": "Cargando tareas...",
     "emptyTitle": "No se encontraron tareas",
-    "emptyDescription": "Aún no tienes tareas. ¡Crea tu primera tarea para comenzar!",
-    "emptyActionText": "Crear Primera Tarea",
-    "newTask": "Nueva Tarea",
-    "editTask": "Editar Tarea",
-    "createNewTask": "Crear Nueva Tarea",
-    "updateTask": "Actualizar Tarea",
-    "createTask": "Crear Tarea",
-    "deleteTask": "Eliminar tarea",
+    "emptyDescription": "Aún no tienes tareas",
+    "noMatch": "Ninguna tarea coincide con la búsqueda y los filtros",
+    "newTask": "Nueva tarea",
+    "editTask": "Editar tarea",
+    "completeTask": "Completar: {{title}}",
+    "searchPlaceholder": "Buscar tareas",
+    "anyPriority": "Todas las prioridades",
+    "columns": {
+      "task": "Tarea",
+      "due": "Vence"
+    },
+    "due": {
+      "today": "Hoy",
+      "oneDayLate": "1 día de retraso",
+      "daysLate": "{{count}} días de retraso",
+      "none": "Sin fecha"
+    },
     "titleLabel": "Título",
-    "titlePlaceholder": "Ingrese título de tarea",
+    "titlePlaceholder": "Introduce el título",
     "descriptionLabel": "Descripción",
-    "descriptionPlaceholder": "Ingrese descripción de tarea (opcional)",
+    "descriptionPlaceholder": "Introduce la descripción (opcional)",
+    "dueDateLabel": "Fecha de vencimiento",
     "status": "Estado",
     "priority": "Prioridad",
     "statusAll": "Todas",
     "statusPending": "Pendiente",
-    "statusInProgress": "En Progreso",
+    "statusInProgress": "En progreso",
     "statusCompleted": "Completada",
     "statusCancelled": "Cancelada",
     "priorityLow": "Baja",
     "priorityMedium": "Media",
     "priorityHigh": "Alta",
     "priorityUrgent": "Urgente",
+    "saved": "Tarea guardada",
+    "saveFailed": "No se pudo guardar la tarea",
+    "deleteFailed": "No se pudo eliminar la tarea",
     "delete": {
       "confirmMessage": "¿Está seguro de que desea eliminar la tarea \"{{title}}\"? Esta acción no se puede deshacer."
     }

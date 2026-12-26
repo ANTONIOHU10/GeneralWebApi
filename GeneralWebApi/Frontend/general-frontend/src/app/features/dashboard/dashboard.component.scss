@@ -2,98 +2,154 @@
 @use '../../../styles/core/variable' as *;
 @use '../../../styles/core/mixin' as *;
 
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: $spacing-3;
-}
+@include list-page;
 
-.stats-grid {
+.stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: $spacing-4;
-}
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px; // The background shows through as the lines between the cells
+  overflow: hidden;
+  border: 1px solid var(--border-secondary);
+  border-radius: $border-radius-xl;
+  background: var(--border-secondary);
 
-.stat-number {
-  font-size: 2.5rem;
-  font-weight: $font-weight-bold;
-  color: var(--color-primary-500);
-  margin: $spacing-4 0;
-  text-align: center;
-}
-
-.loading-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: $spacing-4;
-}
-
-.loading-spinner {
-  width: 48px;
-  height: 48px;
-  border: 4px solid var(--border-primary);
-  border-top-color: var(--color-primary-500);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+  @media (max-width: $breakpoint-lg) {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
-.activity-list {
+.stat {
   display: flex;
   flex-direction: column;
-  gap: $spacing-3;
-}
-
-.activity-item {
-  display: flex;
-  align-items: center;
-  gap: $spacing-4;
+  gap: $spacing-1;
+  min-width: 0;
+  padding: $spacing-4 $spacing-5;
   background: var(--page-bg);
-  border-radius: $border-radius-md;
-  transition: background-color $duration-200 $ease-in-out;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--background-secondary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $primary-500;
+    outline-offset: -2px;
+  }
 }
 
-.activity-item:hover {
-  background: var(--bg-tertiary);
+.stat-label {
+  color: var(--text-secondary);
 }
 
-.activity-icon {
-  font-size: 1.2rem;
+.stat-value {
+  font-size: var(--font-size-3xl);
+  font-weight: $font-weight-bold;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.stat-note {
+  font-size: $font-size-xs;
+  color: var(--text-tertiary);
+}
+
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-8 $spacing-12;
+  margin-top: $spacing-8;
+}
+
+.main-column {
+  flex: 3 1 420px;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-8;
+  min-width: 0;
+}
+
+.side-column {
+  flex: 2 1 300px;
+  min-width: 0;
+}
+
+section a {
+  font-weight: $font-weight-medium;
+  color: $primary-600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.section-title {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: $spacing-3;
+  margin-bottom: $spacing-2;
+
+  h3 {
+    margin: 0;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: var(--text-primary);
+  }
+}
+
+.empty-note {
+  margin: 0;
+  padding: $spacing-6 0;
+  border-top: 1px solid var(--border-secondary);
   color: var(--text-tertiary);
+}
+
+.activity-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border-secondary);
+
+  li {
+    display: flex;
+    gap: $spacing-3;
+    padding: $spacing-3 0;
+    border-bottom: 1px solid var(--border-secondary);
+  }
+
+  .material-icons {
+    padding-top: 2px;
+    font-size: var(--font-size-lg);
+    color: var(--text-tertiary);
+  }
 }
 
 .activity-text {
   flex: 1;
+  min-width: 0;
+}
+
+.activity-title {
+  font-weight: $font-weight-medium;
   color: var(--text-primary);
 }
 
+.activity-details,
 .activity-time {
-  color: var(--text-secondary);
   font-size: $font-size-xs;
+  color: var(--text-tertiary);
 }
 
-.no-activities {
-  text-align: center;
-  color: var(--text-secondary);
+.activity-time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
 }
 
 @include mobile-only {
-  .stats-grid {
-    grid-template-columns: 1fr;
-    gap: $spacing-3;
-  }
-
-  .stat-number {
-    font-size: 2rem;
+  .list-table ::ng-deep .base-table {
+    min-width: 480px;
   }
 }

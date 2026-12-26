@@ -284,31 +284,20 @@
   },
   "notifications": {
     "title": "Notifiche",
-    "subtitle": "Visualizza e gestisci le tue notifiche",
-    "unreadCount": "{{count}} notifica/e non letta/e",
-    "allCaughtUp": "Tutto aggiornato!",
-    "markAllRead": "Segna Tutte come Lette",
     "loading": "Caricamento notifiche...",
-    "emptyTitle": "Nessuna Notifica",
-    "emptyDescription": "Non hai notifiche al momento",
-    "noMatchFilters": "Nessuna notifica corrisponde ai filtri",
-    "noMatchFiltersDescription": "Prova ad aggiustare i filtri per vedere più notifiche",
-    "totalNotifications": "Totale Notifiche",
-    "unread": "Non letta",
-    "new": "Nuova",
-    "urgentHigh": "Urgente e Alta Priorità",
-    "read": "Letta",
-    "archived": "Archiviata",
-    "deleteNotification": "Elimina Notifica",
+    "all": "Tutte",
+    "unread": "Non lette",
+    "highPriority": "Priorità alta",
+    "urgentPriority": "Urgente",
+    "markAllRead": "Segna tutte come lette",
+    "markRead": "Segna come letta",
+    "markUnread": "Segna come non letta",
+    "allCaughtUp": "Sei in pari",
+    "noMatch": "Nessuna notifica in questa vista.",
+    "noNotificationsDescription": "Tutto aggiornato! Nessuna nuova notifica.",
+    "newestOnly": "Sono mostrate le {{count}} notifiche più recenti su {{total}}",
     "filters": {
-      "title": "Filtri",
-      "type": "Tipo",
-      "status": "Stato",
-      "priority": "Priorità",
-      "clearFilters": "Pulisci Filtri",
-      "allTypes": "Tutti i Tipi",
-      "allStatus": "Tutti gli Stati",
-      "allPriorities": "Tutte le Priorità"
+      "allTypes": "Tutti i tipi"
     },
     "types": {
       "approval": "Approvazione",
@@ -324,26 +313,26 @@
       "medium": "Media",
       "low": "Bassa"
     },
-    "noNotifications": "Nessuna notifica",
-    "noNotificationsDescription": "Tutto aggiornato! Nessuna nuova notifica.",
-    "viewDetails": "Visualizza Dettagli",
-    "readAt": "Letto Il",
+    "results": {
+      "approved": "Approvato",
+      "rejected": "Rifiutato"
+    },
+    "viewContract": "Vedi contratto",
+    "viewApproval": "Vedi approvazione",
+    "viewDetails": "Vedi dettagli",
+    "readAt": "Letta il",
     "detail": {
-      "title": "Dettagli Notifica",
-      "notificationInfo": "Informazioni Notifica",
-      "basicInfo": "Informazioni Base",
+      "reason": "Motivo",
       "message": "Messaggio",
-      "createdAt": "Creato Il",
-      "timeAgo": "Tempo Fa",
-      "metadata": "Metadati",
-      "source": "Origine",
-      "sourceType": "Tipo di Origine",
-      "sourceId": "ID di Origine",
-      "additionalData": "Dati Aggiuntivi",
-      "error": {
-        "title": "Errore nel Caricamento della Notifica",
-        "message": "Impossibile caricare i dettagli della notifica. Riprova."
-      }
+      "details": "Dettagli",
+      "employee": "Dipendente",
+      "contract": "Contratto",
+      "approvalRequest": "Richiesta di approvazione",
+      "step": "Passaggio",
+      "rejectedAt": "Rifiutato il",
+      "approvedAt": "Approvato il",
+      "type": "Tipo di notifica",
+      "rawData": "Dati originali"
     }
   },
   "errors": {
@@ -999,7 +988,8 @@
       "allTypes": "Tutti i tipi",
       "anyStatus": "Qualsiasi stato"
     },
-    "noEndDate": "Senza scadenza"
+    "noEndDate": "Senza scadenza",
+    "openFailed": "Impossibile aprire il contratto #{{id}}"
   },
   "contractApprovals": {
     "title": "Approvazioni contratti",
@@ -1777,27 +1767,57 @@
     "tableView": "Vista Tabella"
   },
   "dashboard": {
-    "title": "Panoramica Dashboard",
-    "subtitle": "Benvenuto nella tua dashboard di gestione",
-    "refresh": "Aggiorna",
-    "loading": "Caricamento dati dashboard...",
+    "title": "Panoramica",
+    "viewAll": "Vedi tutto",
+    "review": "Esamina",
+    "loadFailed": "Caricamento non riuscito",
     "stats": {
-      "totalEmployees": "Totale Dipendenti",
-      "activeContracts": "Contratti Attivi",
-      "departments": "Dipartimenti",
-      "pendingApprovals": "Approvazioni in Attesa"
+      "employees": "Dipendenti",
+      "activeContracts": "Contratti attivi",
+      "departments": "Reparti",
+      "pendingApprovals": "Approvazioni in attesa",
+      "allRecords": "Tutti i record",
+      "running": "In corso",
+      "oneEnding": "1 scade entro 30 giorni",
+      "ending": "{{count}} scadono entro 30 giorni",
+      "levels": "Su {{count}} livelli",
+      "oneOverdue": "1 in ritardo",
+      "overdue": "{{count}} in ritardo",
+      "noneOverdue": "Nessuna in ritardo"
     },
-    "actions": {
-      "viewDetails": "Visualizza Dettagli",
-      "manage": "Gestisci",
-      "viewAll": "Visualizza Tutto",
-      "review": "Revisiona"
+    "waiting": {
+      "title": "In attesa di te",
+      "empty": "Nulla è in attesa della tua approvazione"
     },
-    "recentActivities": {
-      "title": "Attività Recenti",
-      "subtitle": "Ultimi aggiornamenti e notifiche",
-      "noActivities": "Nessuna attività recente",
-      "viewAll": "Visualizza Tutte le Attività"
+    "ending": {
+      "title": "Contratti in scadenza",
+      "remaining": "Rimanente",
+      "oneDay": "1 giorno",
+      "days": "{{count}} giorni",
+      "empty": "Nessun contratto scade entro 30 giorni"
+    },
+    "activity": {
+      "title": "Attività recenti",
+      "empty": "Nessuna attività recente",
+      "create": "Aggiunta: {{entity}}",
+      "update": "Modifica: {{entity}}",
+      "delete": "Eliminazione: {{entity}}",
+      "submitted": "Contratto inviato in approvazione",
+      "approved": "Contratto approvato",
+      "rejected": "Contratto rifiutato",
+      "renewed": "Contratto rinnovato"
+    },
+    "entities": {
+      "Contracts": "contratto",
+      "ContractTemplates": "modello di contratto",
+      "Employees": "dipendente",
+      "Departments": "reparto",
+      "Positions": "posizione",
+      "Tasks": "attività",
+      "Users": "utente",
+      "Roles": "ruolo",
+      "Permissions": "permesso",
+      "Document": "documento"
     }
   },
   "table": {
@@ -1820,33 +1840,45 @@
     "submitApproval": "Invia per Approvazione"
   },
   "tasks": {
-    "title": "Le Mie Attività",
-    "subtitle": "Gestisci la tua lista di cose da fare",
+    "title": "Attività",
     "loading": "Caricamento attività...",
     "emptyTitle": "Nessuna attività trovata",
-    "emptyDescription": "Non hai ancora attività. Crea la tua prima attività per iniziare!",
-    "emptyActionText": "Crea Prima Attività",
-    "newTask": "Nuova Attività",
-    "editTask": "Modifica Attività",
-    "createNewTask": "Crea Nuova Attività",
-    "updateTask": "Aggiorna Attività",
-    "createTask": "Crea Attività",
-    "deleteTask": "Elimina attività",
+    "emptyDescription": "Non hai ancora attività",
+    "noMatch": "Nessuna attività corrisponde alla ricerca e ai filtri",
+    "newTask": "Nuova attività",
+    "editTask": "Modifica attività",
+    "completeTask": "Completa: {{title}}",
+    "searchPlaceholder": "Cerca attività",
+    "anyPriority": "Tutte le priorità",
+    "columns": {
+      "task": "Attività",
+      "due": "Scadenza"
+    },
+    "due": {
+      "today": "Oggi",
+      "oneDayLate": "In ritardo di 1 giorno",
+      "daysLate": "In ritardo di {{count}} giorni",
+      "none": "Nessuna scadenza"
+    },
     "titleLabel": "Titolo",
-    "titlePlaceholder": "Inserisci titolo attività",
+    "titlePlaceholder": "Inserisci il titolo",
     "descriptionLabel": "Descrizione",
-    "descriptionPlaceholder": "Inserisci descrizione attività (opzionale)",
+    "descriptionPlaceholder": "Inserisci la descrizione (facoltativa)",
+    "dueDateLabel": "Scadenza",
     "status": "Stato",
     "priority": "Priorità",
     "statusAll": "Tutte",
-    "statusPending": "In Attesa",
-    "statusInProgress": "In Corso",
+    "statusPending": "In attesa",
+    "statusInProgress": "In corso",
     "statusCompleted": "Completata",
     "statusCancelled": "Annullata",
     "priorityLow": "Bassa",
     "priorityMedium": "Media",
     "priorityHigh": "Alta",
     "priorityUrgent": "Urgente",
+    "saved": "Attività salvata",
+    "saveFailed": "Impossibile salvare l'attività",
+    "deleteFailed": "Impossibile eliminare l'attività",
     "delete": {
       "confirmMessage": "Sei sicuro di voler eliminare l'attività \"{{title}}\"? Questa azione non può essere annullata."
     }

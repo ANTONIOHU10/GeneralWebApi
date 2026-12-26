@@ -82,6 +82,7 @@ export interface TaskSearchParams {
 export interface TaskListDto {
   id: number;
   title: string;
+  description?: string | null;
   status: string;
   priority: string;
   dueDate?: string | null;

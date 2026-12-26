@@ -29,7 +29,6 @@
     @if (isAuthenticated) {
       <app-notification-dropdown
         [notificationCount]="notificationCount"
-        (viewAllClick)="onViewAllNotifications()"
         (notificationItemClick)="onNotificationItemClick()"
       ></app-notification-dropdown>
 

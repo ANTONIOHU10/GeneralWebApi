@@ -284,31 +284,20 @@
   },
   "notifications": {
     "title": "通知",
-    "subtitle": "查看和管理您的通知",
     "loading": "加载通知中...",
-    "emptyTitle": "没有通知",
-    "emptyDescription": "您目前没有任何通知",
-    "noMatchFilters": "没有匹配筛选条件的通知",
-    "noMatchFiltersDescription": "尝试调整筛选条件以查看更多通知",
-    "totalNotifications": "通知总数",
+    "all": "全部",
     "unread": "未读",
-    "unreadCount": "{{count}} 条未读通知",
-    "allCaughtUp": "全部已读！",
+    "highPriority": "高优先级",
+    "urgentPriority": "紧急",
     "markAllRead": "全部标记为已读",
-    "new": "新",
-    "urgentHigh": "紧急和高优先级",
-    "read": "已读",
-    "archived": "已归档",
-    "deleteNotification": "删除通知",
+    "markRead": "标记为已读",
+    "markUnread": "标记为未读",
+    "allCaughtUp": "没有待看的通知",
+    "noMatch": "这里没有符合条件的通知。",
+    "noNotificationsDescription": "您已全部读完！没有新通知。",
+    "newestOnly": "显示最新的 {{count}} 条，共 {{total}} 条通知",
     "filters": {
-      "title": "筛选",
-      "type": "类型",
-      "status": "状态",
-      "priority": "优先级",
-      "clearFilters": "清除筛选",
-      "allTypes": "所有类型",
-      "allStatus": "所有状态",
-      "allPriorities": "所有优先级"
+      "allTypes": "所有类型"
     },
     "types": {
       "approval": "审批",
@@ -324,26 +313,26 @@
       "medium": "中",
       "low": "低"
     },
-    "noNotifications": "没有通知",
-    "noNotificationsDescription": "您已全部读完！没有新通知。",
+    "results": {
+      "approved": "已批准",
+      "rejected": "已拒绝"
+    },
+    "viewContract": "查看合同",
+    "viewApproval": "查看审批",
     "viewDetails": "查看详情",
     "readAt": "已读时间",
     "detail": {
-      "title": "通知详情",
-      "notificationInfo": "通知信息",
-      "basicInfo": "基本信息",
+      "reason": "原因",
       "message": "消息",
-      "createdAt": "创建时间",
-      "timeAgo": "时间",
-      "metadata": "元数据",
-      "source": "来源",
-      "sourceType": "来源类型",
-      "sourceId": "来源ID",
-      "additionalData": "附加数据",
-      "error": {
-        "title": "加载通知错误",
-        "message": "加载通知详情失败，请重试。"
-      }
+      "details": "详细信息",
+      "employee": "员工",
+      "contract": "合同",
+      "approvalRequest": "审批申请",
+      "step": "步骤",
+      "rejectedAt": "拒绝时间",
+      "approvedAt": "批准时间",
+      "type": "通知类型",
+      "rawData": "原始数据"
     }
   },
   "errors": {
@@ -1011,7 +1000,8 @@
       "allTypes": "全部类型",
       "anyStatus": "全部状态"
     },
-    "noEndDate": "无结束日期"
+    "noEndDate": "无结束日期",
+    "openFailed": "无法打开合同 #{{id}}"
   },
   "contractApprovals": {
     "title": "合同审批",
@@ -1913,46 +1903,85 @@
     "submitApproval": "提交审批"
   },
   "dashboard": {
-    "title": "仪表板概览",
-    "subtitle": "欢迎使用您的管理仪表板",
-    "refresh": "刷新",
-    "loading": "加载仪表板数据中...",
+    "title": "概览",
+    "viewAll": "查看全部",
+    "review": "审核",
+    "loadFailed": "加载失败",
     "stats": {
-      "totalEmployees": "员工总数",
+      "employees": "员工",
       "activeContracts": "有效合同",
       "departments": "部门",
-      "pendingApprovals": "待审批"
+      "pendingApprovals": "待我审批",
+      "allRecords": "全部记录",
+      "running": "正在生效",
+      "oneEnding": "1 份将在 30 天内到期",
+      "ending": "{{count}} 份将在 30 天内到期",
+      "levels": "共 {{count}} 级",
+      "oneOverdue": "1 项已逾期",
+      "overdue": "{{count}} 项已逾期",
+      "noneOverdue": "没有逾期"
     },
-    "actions": {
-      "viewDetails": "查看详情",
-      "manage": "管理",
-      "viewAll": "查看全部",
-      "review": "审核"
+    "waiting": {
+      "title": "等待您处理",
+      "empty": "没有等待您审批的内容"
     },
-    "recentActivities": {
+    "ending": {
+      "title": "即将到期的合同",
+      "remaining": "剩余",
+      "oneDay": "1 天",
+      "days": "{{count}} 天",
+      "empty": "30 天内没有到期的合同"
+    },
+    "activity": {
       "title": "最近活动",
-      "subtitle": "最新更新和通知",
-      "noActivities": "没有最近活动",
-      "viewAll": "查看所有活动"
+      "empty": "没有最近活动",
+      "create": "新增{{entity}}",
+      "update": "修改{{entity}}",
+      "delete": "删除{{entity}}",
+      "submitted": "合同已提交审批",
+      "approved": "合同已批准",
+      "rejected": "合同已拒绝",
+      "renewed": "合同已续签"
+    },
+    "entities": {
+      "Contracts": "合同",
+      "ContractTemplates": "合同模板",
+      "Employees": "员工",
+      "Departments": "部门",
+      "Positions": "职位",
+      "Tasks": "任务",
+      "Users": "用户",
+      "Roles": "角色",
+      "Permissions": "权限",
+      "Document": "文档"
     }
   },
   "tasks": {
-    "title": "我的任务",
-    "subtitle": "管理您的个人待办事项",
+    "title": "任务",
     "loading": "加载任务中...",
     "emptyTitle": "未找到任务",
-    "emptyDescription": "您还没有任何任务。创建第一个任务开始吧！",
-    "emptyActionText": "创建第一个任务",
+    "emptyDescription": "您还没有任何任务",
+    "noMatch": "没有符合搜索和筛选条件的任务",
     "newTask": "新建任务",
     "editTask": "编辑任务",
-    "createNewTask": "创建新任务",
-    "updateTask": "更新任务",
-    "createTask": "创建任务",
-    "deleteTask": "删除任务",
+    "completeTask": "完成：{{title}}",
+    "searchPlaceholder": "搜索任务",
+    "anyPriority": "所有优先级",
+    "columns": {
+      "task": "任务",
+      "due": "截止日期"
+    },
+    "due": {
+      "today": "今天",
+      "oneDayLate": "逾期 1 天",
+      "daysLate": "逾期 {{count}} 天",
+      "none": "无截止日期"
+    },
     "titleLabel": "标题",
     "titlePlaceholder": "输入任务标题",
     "descriptionLabel": "描述",
     "descriptionPlaceholder": "输入任务描述（可选）",
+    "dueDateLabel": "截止日期",
     "status": "状态",
     "priority": "优先级",
     "statusAll": "全部",
@@ -1964,6 +1993,9 @@
     "priorityMedium": "中",
     "priorityHigh": "高",
     "priorityUrgent": "紧急",
+    "saved": "任务已保存",
+    "saveFailed": "任务保存失败",
+    "deleteFailed": "任务删除失败",
     "delete": {
       "confirmMessage": "您确定要删除任务 \"{{title}}\" 吗？此操作无法撤销。"
     }

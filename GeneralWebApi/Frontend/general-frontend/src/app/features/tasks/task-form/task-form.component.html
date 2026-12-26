@@ -1,0 +1,10 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/tasks/task-form/task-form.component.html -->
+<app-base-card [showHeader]="false">
+  <app-base-form
+    [config]="formConfig"
+    [formData]="formData"
+    [loading]="loading"
+    (formSubmit)="onSubmit($event)"
+    (formCancel)="cancelled.emit()"
+  ></app-base-form>
+</app-base-card>

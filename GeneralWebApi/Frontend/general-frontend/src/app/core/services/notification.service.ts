@@ -4,6 +4,7 @@ import { HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { BaseHttpService } from './base-http.service';
 import { BACKGROUND_REQUEST } from './connection.service';
+import { asUtc } from '../utils/date.util';
 import {
   Notification,
   NotificationStatus,
@@ -105,7 +106,7 @@ export class NotificationService extends BaseHttpService {
   /**
    * Get paginated notifications
    * BaseHttpService automatically unwraps ApiResponse<T> to T
-   * @param background - Loaded next to the current page (header, layout): a lost
+   * @param background - Loaded next to the current page (header): a lost
    * connection must not take the user away from that page
    */
   getNotifications(
@@ -187,14 +188,14 @@ export class NotificationService extends BaseHttpService {
       const listDto = dto as BackendNotificationListDto;
       return {
         id: listDto.id.toString(),
-        type: listDto.type as Notification['type'],
+        type: listDto.type.toLowerCase() as Notification['type'],
         priority: listDto.priority as Notification['priority'],
         status: listDto.status as NotificationStatus,
         title: listDto.title,
         message: listDto.message,
         icon: listDto.icon || undefined,
-        createdAt: listDto.createdAt,
-        readAt: listDto.readAt || undefined,
+        createdAt: asUtc(listDto.createdAt),
+        readAt: listDto.readAt ? asUtc(listDto.readAt) : undefined,
         archivedAt: undefined, // Not available in list DTO
         actionUrl: this.normalizeActionUrl(listDto.actionUrl),
         actionLabel: listDto.actionLabel || undefined,
@@ -207,14 +208,14 @@ export class NotificationService extends BaseHttpService {
       const detailDto = dto as BackendNotificationDto;
       return {
         id: detailDto.id.toString(),
-        type: detailDto.type as Notification['type'],
+        type: detailDto.type.toLowerCase() as Notification['type'],
         priority: detailDto.priority as Notification['priority'],
         status: detailDto.status as NotificationStatus,
         title: detailDto.title,
         message: detailDto.message,
         icon: detailDto.icon || undefined,
-        createdAt: detailDto.createdAt,
-        readAt: detailDto.readAt || undefined,
+        createdAt: asUtc(detailDto.createdAt),
+        readAt: detailDto.readAt ? asUtc(detailDto.readAt) : undefined,
         archivedAt: detailDto.archivedAt || undefined,
         actionUrl: this.normalizeActionUrl(detailDto.actionUrl),
         actionLabel: detailDto.actionLabel || undefined,
@@ -227,34 +228,18 @@ export class NotificationService extends BaseHttpService {
   }
 
   /**
-   * Normalize action URL to include /private prefix and handle detail routes
+   * Page of this app for the URL sent by the backend. An approval has its own
+   * page, a contract is opened in the contract list.
    */
   private normalizeActionUrl(actionUrl?: string | null): string | undefined {
     if (!actionUrl) return undefined;
 
-    // If already has /private prefix, return as is
-    if (actionUrl.startsWith('/private/')) {
-      return actionUrl;
-    }
-
-    // Add /private prefix if missing
-    let normalized = actionUrl.startsWith('/') ? actionUrl : `/${actionUrl}`;
-    if (!normalized.startsWith('/private/')) {
-      normalized = `/private${normalized}`;
-    }
-
-    // Handle contract-approvals detail routes
-    // Backend sends /contract-approvals/{id}, but frontend doesn't have detail route
-    // Convert to list route with query parameter
-    const contractApprovalMatch = normalized.match(
-      /^\/private\/contract-approvals\/(\d+)$/
-    );
-    if (contractApprovalMatch) {
-      const approvalId = contractApprovalMatch[1];
-      return `/private/contract-approvals?approvalId=${approvalId}`;
-    }
-
-    return normalized;
+    const path = `/${actionUrl}`.replace(/^\/+(private\/)?/, '');
+    const [, page, id] =
+      path.match(/^(contracts|contract-approvals)\/(\d+)$/) ?? [];
+    if (page === 'contracts') return `/private/contracts?contractId=${id}`;
+    if (page) return `/private/approvals/${id}`;
+    return `/private/${path}`;
   }
 
   /**

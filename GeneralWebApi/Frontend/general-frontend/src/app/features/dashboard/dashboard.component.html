@@ -1,115 +1,170 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/dashboard/dashboard.component.html -->
-<app-base-private-page-container
-  [title]="'dashboard.title' | translate"
-  [subtitle]="'dashboard.subtitle' | translate"
-  icon="dashboard"
-  [showTabs]="false"
-  [showSearch]="false"
->
-  <div slot="actions" class="header-actions">
-    <app-base-button
-      [text]="'dashboard.refresh' | translate"
-      icon="refresh"
-      variant="outline"
-      size="small"
-      (buttonClick)="loadDashboardData()"
-      [disabled]="isLoading()"
-    ></app-base-button>
+<app-base-private-page-container [title]="'dashboard.title' | translate">
+  <div slot="actions">
+    @if (canManage) {
+      <app-base-button
+        [text]="'employees.tabs.add' | translate"
+        icon="add"
+        (buttonClick)="addEmployee()"
+      ></app-base-button>
+    }
   </div>
 
-  <ng-container *ngIf="!isLoading(); else loadingTemplate">
-    <div class="stats-grid">
-      <app-base-card
-        [title]="'dashboard.stats.totalEmployees' | translate"
-        icon="people"
-        variant="elevated"
-      >
-        <div class="stat-number">{{ totalEmployees() }}</div>
-        <app-base-button
-          [text]="'dashboard.actions.viewDetails' | translate"
-          variant="primary"
-          size="small"
-          (buttonClick)="navigateToEmployees()"
-        ></app-base-button>
-      </app-base-card>
+  <div class="stats">
+    @for (stat of stats(); track stat.labelKey) {
+      <a class="stat" [routerLink]="stat.route">
+        <span class="stat-label">{{ stat.labelKey | translate }}</span>
+        <span class="stat-value">{{
+          stat.value === null ? '—' : (stat.value | number)
+        }}</span>
+        <span class="stat-note">{{
+          stat.noteKey | translate: { count: stat.noteCount }
+        }}</span>
+      </a>
+    }
+  </div>
 
-      <app-base-card
-        [title]="'dashboard.stats.activeContracts' | translate"
-        icon="description"
-        variant="elevated"
-      >
-        <div class="stat-number">{{ activeContracts() }}</div>
-        <app-base-button
-          [text]="'dashboard.actions.manage' | translate"
-          variant="primary"
-          size="small"
-          (buttonClick)="navigateToContracts()"
-        ></app-base-button>
-      </app-base-card>
+  <div class="columns">
+    <div class="main-column">
+      <section>
+        <div class="section-title">
+          <h3>{{ 'dashboard.waiting.title' | translate }}</h3>
+          <a routerLink="/private/approvals">{{
+            'dashboard.viewAll' | translate
+          }}</a>
+        </div>
+        @if (firstApprovals().length) {
+          <app-base-table
+            class="list-table"
+            [data]="firstApprovals()"
+            [columns]="approvalColumns"
+            [config]="tableConfig"
+            (rowClick)="onApprovalClick($event)"
+          >
+            <ng-template #nameTemplate let-approval="$implicit">
+              <div class="name-cell">
+                <app-base-avatar
+                  [fallbackText]="getInitials(approval.employeeName)"
+                  [alt]="approval.employeeName"
+                  size="small"
+                  shape="circle"
+                ></app-base-avatar>
+                <div class="name-text">
+                  <div class="name-main">{{ approval.employeeName }}</div>
+                  <div class="name-sub">
+                    {{ getTypeLabelKey(approval.contractType) | translate }}
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+            <ng-template #dateTemplate let-approval="$implicit">
+              <app-approval-due [approval]="approval"></app-approval-due>
+            </ng-template>
+            <ng-template #actionsTemplate let-approval="$implicit">
+              <a
+                [routerLink]="['/private/approvals', approval.id]"
+                (click)="$event.stopPropagation()"
+                >{{ 'dashboard.review' | translate }}</a
+              >
+            </ng-template>
+          </app-base-table>
+        } @else {
+          <p class="empty-note">
+            {{
+              getEmptyKey(approvals(), 'dashboard.waiting.empty') | translate
+            }}
+          </p>
+        }
+      </section>
 
-      <app-base-card
-        [title]="'dashboard.stats.departments' | translate"
-        icon="business"
-        variant="elevated"
-      >
-        <div class="stat-number">{{ totalDepartments() }}</div>
-        <app-base-button
-          [text]="'dashboard.actions.viewAll' | translate"
-          variant="primary"
-          size="small"
-          (buttonClick)="navigateToDepartments()"
-        ></app-base-button>
-      </app-base-card>
-
-      <app-base-card
-        [title]="'dashboard.stats.pendingApprovals' | translate"
-        icon="pending_actions"
-        variant="elevated"
-      >
-        <div class="stat-number">{{ pendingApprovals() }}</div>
-        <app-base-button
-          [text]="'dashboard.actions.review' | translate"
-          variant="primary"
-          size="small"
-          (buttonClick)="navigateToApprovals()"
-        ></app-base-button>
-      </app-base-card>
+      @if (canManage) {
+        <section>
+          <div class="section-title">
+            <h3>{{ 'dashboard.ending.title' | translate }}</h3>
+            <a routerLink="/private/contract-reminders">{{
+              'dashboard.viewAll' | translate
+            }}</a>
+          </div>
+          @if (firstContracts().length) {
+            <app-base-table
+              class="list-table"
+              [data]="firstContracts()"
+              [columns]="contractColumns"
+              [config]="tableConfig"
+              (rowClick)="onContractClick($event)"
+            >
+              <ng-template #nameTemplate let-contract="$implicit">
+                <div class="name-cell">
+                  <app-base-avatar
+                    [fallbackText]="getInitials(contract.employeeName)"
+                    [alt]="contract.employeeName || ''"
+                    size="small"
+                    shape="circle"
+                  ></app-base-avatar>
+                  <div class="name-text">
+                    <div class="name-main">{{ contract.employeeName }}</div>
+                    <div class="name-sub">
+                      {{ getTypeLabelKey(contract.contractType) | translate }}
+                    </div>
+                  </div>
+                </div>
+              </ng-template>
+              <ng-template #statusTemplate let-contract="$implicit">
+                {{ getRemainingText(contract) }}
+              </ng-template>
+              <ng-template #actionsTemplate let-contract="$implicit">
+                <a
+                  routerLink="/private/contracts"
+                  [queryParams]="{ contractId: contract.id }"
+                  (click)="$event.stopPropagation()"
+                  >{{ 'table.actions.view' | translate }}</a
+                >
+              </ng-template>
+            </app-base-table>
+          } @else {
+            <p class="empty-note">
+              {{ getEmptyKey(ending(), 'dashboard.ending.empty') | translate }}
+            </p>
+          }
+        </section>
+      }
     </div>
 
-    <app-base-card
-      [title]="'dashboard.recentActivities.title' | translate"
-      [subtitle]="'dashboard.recentActivities.subtitle' | translate"
-      icon="history"
-      variant="elevated"
-    >
-      <div class="activity-list">
-        <div class="activity-item" *ngFor="let activity of recentActivities()">
-          <span class="activity-icon material-icons">
-            {{ activity.icon }}
-          </span>
-          <span class="activity-text">{{ activity.text }}</span>
-          <span class="activity-time">{{ activity.time }}</span>
+    @if (canManage) {
+      <section class="side-column">
+        <div class="section-title">
+          <h3>{{ 'dashboard.activity.title' | translate }}</h3>
+          <a routerLink="/private/audit-logs">{{
+            'dashboard.viewAll' | translate
+          }}</a>
         </div>
-        <div *ngIf="recentActivities().length === 0" class="no-activities">
-          {{ 'dashboard.recentActivities.noActivities' | translate }}
-        </div>
-      </div>
-      <div slot="footer">
-        <app-base-button
-          [text]="'dashboard.recentActivities.viewAll' | translate"
-          icon="arrow_forward"
-          variant="outline"
-          size="small"
-          (buttonClick)="navigateToAuditLogs()"
-        ></app-base-button>
-      </div>
-    </app-base-card>
-  </ng-container>
-
-  <ng-template #loadingTemplate>
-    <div class="loading-container">
-      <div class="loading-spinner"></div>
-      <p>{{ 'dashboard.loading' | translate }}</p>
-    </div>
-  </ng-template>
+        @if (activities()?.length) {
+          <ul class="activity-list">
+            @for (activity of activities(); track activity.id) {
+              <li>
+                <span class="material-icons" aria-hidden="true">{{
+                  activity.icon
+                }}</span>
+                <div class="activity-text">
+                  <div class="activity-title">
+                    {{ getActivityText(activity) }}
+                  </div>
+                  <div class="activity-details">{{ activity.details }}</div>
+                </div>
+                <span class="activity-time">{{
+                  formatTime(activity.createdAt)
+                }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty-note">
+            {{
+              getEmptyKey(activities(), 'dashboard.activity.empty') | translate
+            }}
+          </p>
+        }
+      </section>
+    }
+  </div>
 </app-base-private-page-container>

@@ -1,44 +1,61 @@
-// Path: GeneralWebApi/Frontend/general-frontend/src/app/features/tasks/task-list/task-list.component.ts
+// Path: GeneralWebApi/Frontend/general-frontend/src/app/features/tasks/task-list.component.ts
 import {
   Component,
   OnInit,
   OnDestroy,
+  computed,
   inject,
   signal,
-  DestroyRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Subject, BehaviorSubject, of, combineLatest } from 'rxjs';
-import {
-  catchError,
-  finalize,
-  takeUntil,
-  map,
-  startWith,
-} from 'rxjs/operators';
 import { toObservable } from '@angular/core/rxjs-interop';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { BehaviorSubject, Subject, Subscription } from 'rxjs';
 import {
-  Task,
-  CreateTaskRequest,
-  UpdateTaskRequest,
-  TaskSearchParams,
-} from 'app/contracts/tasks/task.model';
+  distinctUntilChanged,
+  filter,
+  finalize,
+  switchMap,
+  takeUntil,
+} from 'rxjs/operators';
+import { Task } from 'app/contracts/tasks/task.model';
 import { TaskService } from '@core/services/task.service';
-import { DialogService, NotificationService } from '../../Shared/services';
-import {
-  BasePrivatePageContainerComponent,
-  BaseButtonComponent,
-  BaseInputComponent,
-  BaseCardComponent,
-  BaseBadgeComponent,
-  BaseAsyncStateComponent,
-  BaseFilterContainerComponent,
-  BaseFilterField,
-} from '../../Shared/components/base';
+import { LocaleService } from '@core/services/locale.service';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { TranslationService } from '@core/services/translation.service';
+import { getDaysPast } from '@core/utils/date.util';
+import { DialogService, NotificationService } from '../../Shared/services';
+import { LocalList } from '../../Shared/utils/local-list';
+import {
+  BadgeVariant,
+  BaseAsyncStateComponent,
+  BaseBadgeComponent,
+  BaseButtonComponent,
+  BasePaginationComponent,
+  BasePrivatePageContainerComponent,
+  BaseSearchComponent,
+  BaseSelectComponent,
+  BaseTableComponent,
+  BaseTabsComponent,
+  PaginationConfig,
+  SearchConfig,
+  SelectOption,
+  TabItem,
+  TableAction,
+  TableColumn,
+  TableConfig,
+} from '../../Shared/components/base';
+import {
+  TaskFormComponent,
+  TaskFormValue,
+} from './task-form/task-form.component';
+import { TASK_PRIORITIES, TASK_STATUSES } from './task-options';
+
+interface TaskRow extends Task {
+  priorityRank: number;
+  dueSort: string; // Tasks without a date come last
+  daysLate: number | null; // Null: no date or nothing left to do
+}
 
 @Component({
   selector: 'app-task-list',
@@ -46,13 +63,16 @@ import { TranslationService } from '@core/services/translation.service';
   imports: [
     CommonModule,
     FormsModule,
-    BasePrivatePageContainerComponent,
-    BaseButtonComponent,
-    BaseInputComponent,
-    BaseCardComponent,
-    BaseBadgeComponent,
     BaseAsyncStateComponent,
-    BaseFilterContainerComponent,
+    BaseBadgeComponent,
+    BaseButtonComponent,
+    BasePaginationComponent,
+    BasePrivatePageContainerComponent,
+    BaseSearchComponent,
+    BaseSelectComponent,
+    BaseTableComponent,
+    BaseTabsComponent,
+    TaskFormComponent,
     TranslatePipe,
   ],
   templateUrl: './task-list.component.html',
@@ -63,47 +83,80 @@ export class TaskListComponent implements OnInit, OnDestroy {
   private dialogService = inject(DialogService);
   private notificationService = inject(NotificationService);
   private translationService = inject(TranslationService);
+  private localeService = inject(LocaleService);
   private destroy$ = new Subject<void>();
-  private destroyRef = inject(DestroyRef);
+  private loadRequest?: Subscription;
 
-  // State
-  tasks$ = new BehaviorSubject<Task[]>([]);
+  // All tasks of the user are loaded at once
+  status = signal('all');
+  priority = signal('');
+  list = new LocalList<TaskRow>(
+    task => `${task.title} ${task.description ?? ''}`,
+    task =>
+      (this.status() === 'all' || task.status === this.status()) &&
+      (!this.priority() || task.priority === this.priority())
+  );
+  page$ = toObservable(this.list.page);
   loading$ = new BehaviorSubject<boolean>(false);
   error$ = new BehaviorSubject<string | null>(null);
 
-  // UI State
-  showCreateForm = signal<boolean>(false);
-  editingTask: Task | null = null;
-  filterStatus = signal<string>('all'); // 'all', 'Pending', 'InProgress', 'Completed', 'Cancelled'
+  // Form of a new or an existing task
+  view = signal<'list' | 'form'>('list');
+  editedTask = signal<Task | null>(null);
+  saving = signal(false);
+  savingId = signal<string | null>(null); // Task whose checkbox was clicked
 
-  // Filter configuration
-  taskFilterFields: BaseFilterField[] = [];
-  taskFilterValue: Record<string, unknown> = { status: 'all' };
+  viewTitle = computed(() => {
+    if (this.view() === 'list') return 'tasks.title';
+    return this.editedTask() ? 'tasks.editTask' : 'tasks.newTask';
+  });
 
-  // Filtered tasks Observable - initialized in constructor using toObservable
-  filteredTasks$ = combineLatest([
-    this.tasks$.asObservable().pipe(startWith([])),
-    toObservable(this.filterStatus).pipe(startWith('all')),
-  ]).pipe(
-    map(([tasks, status]) => {
-      if (status === 'all') {
-        return tasks;
-      }
-      return tasks.filter(t => t.status === status);
-    }),
-    takeUntilDestroyed(this.destroyRef)
+  private tabLabels = signal<TabItem[]>([]);
+  statusTabs = computed(() =>
+    this.tabLabels().map(tab => ({
+      ...tab,
+      badge: this.list
+        .all()
+        .filter(({ status }) => tab.id === 'all' || status === tab.id).length,
+    }))
   );
 
-  // Form data - simplified
-  taskForm = {
-    title: '',
-    description: '',
-    status: 'Pending' as Task['status'],
-    priority: 'Medium' as Task['priority'],
+  searchConfig: SearchConfig = {};
+  priorityOptions: SelectOption[] = [];
+
+  paginationConfig: PaginationConfig = {
+    compact: true,
+    pageSizeOptions: [10, 20, 50],
+  };
+
+  tableColumns: TableColumn[] = [];
+  tableActions: TableAction[] = [];
+  tableConfig: TableConfig = {
+    showHeader: true,
+    showFooter: false, // The page has its own pagination
+    showPagination: false,
+    showSearch: false,
+    showActions: true,
+    striped: true,
+    hoverable: true,
+    serverSidePagination: true,
+    actionsMenu: true,
   };
 
   ngOnInit(): void {
-    this.initializeFilter();
+    // Wait for translations to load before initializing the texts
+    this.translationService
+      .getTranslationsLoaded$()
+      .pipe(
+        distinctUntilChanged(),
+        filter(loaded => loaded),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.initializeTexts();
+        this.initializeTable();
+      });
+
     this.loadTasks();
   }
 
@@ -113,383 +166,268 @@ export class TaskListComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Initialize filter configuration
+   * Initialize the tabs, search and filter with translations
    */
-  private initializeFilter(): void {
-    this.taskFilterFields = [
+  private initializeTexts(): void {
+    const t = (key: string) => this.translationService.translate(key);
+    this.tabLabels.set(
+      ['all', ...TASK_STATUSES].map(id => ({
+        id,
+        label: t(id === 'all' ? 'tasks.statusAll' : `tasks.status${id}`),
+      }))
+    );
+    this.searchConfig = {
+      placeholder: t('tasks.searchPlaceholder'),
+      debounceTime: 300,
+      minLength: 1,
+      showClearButton: true,
+      showSearchButton: true,
+    };
+    this.priorityOptions = [
+      { value: '', label: t('tasks.anyPriority') },
+      ...TASK_PRIORITIES.map(value => ({
+        value,
+        label: t(`tasks.priority${value}`),
+      })),
+    ];
+  }
+
+  /**
+   * Initialize table columns and actions with translations
+   */
+  private initializeTable(): void {
+    const t = (key: string) => this.translationService.translate(key);
+    this.tableColumns = [
+      {
+        key: 'title',
+        label: t('tasks.columns.task'),
+        width: '46%',
+        type: 'custom',
+        templateKey: 'name', // Matches ContentChild reference name
+        sortable: true,
+      },
       {
         key: 'status',
-        type: 'select',
-        label: this.translationService.translate('tasks.status'),
-        options: [
-          {
-            value: 'all',
-            label: this.translationService.translate('tasks.statusAll'),
-          },
-          {
-            value: 'Pending',
-            label: this.translationService.translate('tasks.statusPending'),
-          },
-          {
-            value: 'InProgress',
-            label: this.translationService.translate('tasks.statusInProgress'),
-          },
-          {
-            value: 'Completed',
-            label: this.translationService.translate('tasks.statusCompleted'),
-          },
-          {
-            value: 'Cancelled',
-            label: this.translationService.translate('tasks.statusCancelled'),
-          },
-        ],
+        label: t('tasks.status'),
+        width: '17%',
+        type: 'custom',
+        templateKey: 'status',
+        sortable: true,
+      },
+      {
+        key: 'priorityRank',
+        label: t('tasks.priority'),
+        width: '14%',
+        type: 'custom',
+        templateKey: 'priority',
+        sortable: true,
+      },
+      {
+        key: 'dueSort',
+        label: t('tasks.columns.due'),
+        width: '17%',
+        type: 'custom',
+        templateKey: 'date',
+        sortable: true,
       },
     ];
 
-    this.taskFilterValue = { status: this.filterStatus() };
+    this.tableActions = [
+      {
+        label: t('table.actions.edit'),
+        icon: 'edit',
+        onClick: (task: unknown) => this.onEditTask(task as Task),
+      },
+      {
+        label: t('table.actions.delete'),
+        icon: 'delete',
+        variant: 'danger',
+        onClick: (task: unknown) => this.onDeleteTask(task as Task),
+      },
+    ];
   }
 
-  /**
-   * Handle filter value change from base filter container
-   */
-  onTaskFilterChange(value: Record<string, unknown>): void {
-    const status = (value['status'] as string) || 'all';
-    this.taskFilterValue = { status };
-    this.filterStatus.set(status);
-    this.loadTasks();
-  }
-
-  /**
-   * Load tasks from API
-   */
   loadTasks(): void {
     this.loading$.next(true);
     this.error$.next(null);
 
-    const params: TaskSearchParams = {
-      pageNumber: 1,
-      pageSize: 100,
-      status: this.filterStatus() !== 'all' ? this.filterStatus() : undefined,
-    };
-
-    this.taskService
-      .getTasks(params)
+    this.loadRequest?.unsubscribe();
+    this.loadRequest = this.taskService
+      .getAllTasks()
       .pipe(
         takeUntil(this.destroy$),
-        catchError(error => {
-          this.error$.next(error.message || 'Failed to load tasks');
-          this.notificationService.error('Error', 'Failed to load tasks');
-          return of(null);
-        }),
         finalize(() => this.loading$.next(false))
       )
       .subscribe({
-        next: response => {
-          console.log('TaskListComponent: Received response:', response);
-          if (response?.data) {
-            console.log('TaskListComponent: Tasks data:', response.data);
-            this.tasks$.next(response.data);
-          } else {
-            console.warn('TaskListComponent: No data in response:', response);
-          }
-        },
+        next: tasks =>
+          this.list.all.set(
+            tasks.map(task => this.toRow(task)).sort(byUrgency)
+          ),
+        error: error =>
+          this.error$.next(error.message || 'Failed to load tasks'),
       });
   }
 
-  /**
-   * Create new task
-   */
-  onCreateTask(): void {
-    if (!this.taskForm.title.trim()) {
-      this.notificationService.error('Validation Error', 'Title is required');
-      return;
-    }
-
-    const createRequest: CreateTaskRequest = {
-      title: this.taskForm.title.trim(),
-      description: this.taskForm.description.trim() || null,
-      status: this.taskForm.status,
-      priority: this.taskForm.priority,
+  private toRow(task: Task): TaskRow {
+    const isOpen = task.status === 'Pending' || task.status === 'InProgress';
+    return {
+      ...task,
+      priorityRank: TASK_PRIORITIES.indexOf(task.priority),
+      dueSort: task.dueDate ?? '9999',
+      daysLate: task.dueDate && isOpen ? getDaysPast(task.dueDate) : null,
     };
-
-    this.loading$.next(true);
-    this.taskService
-      .createTask(createRequest)
-      .pipe(
-        takeUntil(this.destroy$),
-        catchError(error => {
-          this.notificationService.error(
-            'Error',
-            error.message || 'Failed to create task'
-          );
-          return of(null);
-        }),
-        finalize(() => this.loading$.next(false))
-      )
-      .subscribe({
-        next: task => {
-          if (task) {
-            this.notificationService.success(
-              'Success',
-              'Task created successfully'
-            );
-            this.resetForm();
-            this.showCreateForm.set(false);
-            this.loadTasks();
-          }
-        },
-      });
   }
 
-  /**
-   * Update task status
-   */
-  onUpdateTaskStatus(task: Task, newStatus: Task['status']): void {
-    const updateRequest: Omit<UpdateTaskRequest, 'id'> = {
-      title: task.title,
-      description: task.description || null,
-      status: newStatus,
-      priority: task.priority,
-      dueDate: null,
-      completedAt: newStatus === 'Completed' ? new Date().toISOString() : null,
-      category: null,
-      estimatedHours: null,
-      actualHours: null,
-    };
-
-    this.loading$.next(true);
-    this.taskService
-      .updateTask(task.id, updateRequest)
-      .pipe(
-        takeUntil(this.destroy$),
-        catchError(error => {
-          this.notificationService.error(
-            'Error',
-            error.message || 'Failed to update task'
-          );
-          return of(null);
-        }),
-        finalize(() => this.loading$.next(false))
-      )
-      .subscribe({
-        next: updatedTask => {
-          if (updatedTask) {
-            this.loadTasks();
-          }
-        },
-      });
+  onStatusChange(status: string): void {
+    this.status.set(status);
+    this.list.goToPage(1);
   }
 
-  /**
-   * Delete task
-   */
-  onDeleteTask(task: Task): void {
-    const confirmMessage = this.translationService.translate(
-      'tasks.delete.confirmMessage',
-      { title: task.title }
-    );
-    this.dialogService
-      .confirmDelete(confirmMessage)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (confirmed: boolean) => {
-          if (confirmed) {
-            this.loading$.next(true);
-            this.taskService
-              .deleteTask(task.id)
-              .pipe(
-                takeUntil(this.destroy$),
-                catchError(error => {
-                  this.notificationService.error(
-                    'Error',
-                    error.message || 'Failed to delete task'
-                  );
-                  return of(null);
-                }),
-                finalize(() => this.loading$.next(false))
-              )
-              .subscribe({
-                next: () => {
-                  this.notificationService.success(
-                    'Success',
-                    'Task deleted successfully'
-                  );
-                  this.loadTasks();
-                },
-              });
-          }
-        },
-      });
+  onPriorityChange(priority: string): void {
+    this.priority.set(priority);
+    this.list.goToPage(1);
   }
 
-  /**
-   * Start editing task
-   */
+  onRowClick(task: unknown): void {
+    this.onEditTask(task as Task);
+  }
+
+  onNewTask = (): void => {
+    this.editedTask.set(null);
+    this.view.set('form');
+  };
+
   onEditTask(task: Task): void {
-    this.editingTask = { ...task };
-    this.taskForm = {
-      title: task.title,
-      description: task.description || '',
-      status: task.status,
-      priority: task.priority,
-    };
-    this.showCreateForm.set(true);
+    this.editedTask.set(task);
+    this.view.set('form');
+  }
+
+  showList(): void {
+    this.view.set('list');
   }
 
   /**
-   * Save edited task
+   * Save the form as a new task or as changes of the edited one
    */
-  onSaveTask(): void {
-    if (!this.editingTask) return;
-
-    if (!this.taskForm.title.trim()) {
-      this.notificationService.error('Validation Error', 'Title is required');
-      return;
-    }
-
-    const updateRequest: Omit<UpdateTaskRequest, 'id'> = {
-      title: this.taskForm.title.trim(),
-      description: this.taskForm.description.trim() || null,
-      status: this.taskForm.status,
-      priority: this.taskForm.priority,
-      dueDate: null,
-      completedAt:
-        this.taskForm.status === 'Completed' && !this.editingTask.completedAt
-          ? new Date().toISOString()
-          : null,
-      category: null,
-      estimatedHours: null,
-      actualHours: null,
-    };
-
-    this.loading$.next(true);
-    this.taskService
-      .updateTask(this.editingTask.id, updateRequest)
+  onSave(value: TaskFormValue): void {
+    const task = this.editedTask();
+    this.saving.set(true);
+    (task
+      ? this.taskService.changeTask(task.id, value)
+      : this.taskService.createTask(value)
+    )
       .pipe(
         takeUntil(this.destroy$),
-        catchError(error => {
-          this.notificationService.error(
-            'Error',
-            error.message || 'Failed to update task'
-          );
-          return of(null);
-        }),
-        finalize(() => this.loading$.next(false))
+        finalize(() => this.saving.set(false))
       )
       .subscribe({
-        next: updatedTask => {
-          if (updatedTask) {
-            this.notificationService.success(
-              'Success',
-              'Task updated successfully'
-            );
-            this.resetForm();
-            this.editingTask = null;
-            this.showCreateForm.set(false);
-            this.loadTasks();
-          }
+        next: () => {
+          this.notificationService.success(
+            this.translationService.translate('tasks.saved'),
+            value.title,
+            { duration: 3000 }
+          );
+          this.showList();
+          this.loadTasks();
+        },
+        error: error => this.showSaveError(error),
+      });
+  }
+
+  onToggleCompleted(task: Task, event: Event): void {
+    const checkbox = event.target as HTMLInputElement;
+    this.savingId.set(task.id);
+    this.taskService
+      .changeTask(task.id, {
+        status: checkbox.checked ? 'Completed' : 'Pending',
+      })
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => this.savingId.set(null))
+      )
+      .subscribe({
+        next: changed =>
+          this.list.all.update(tasks =>
+            tasks.map(other =>
+              other.id === task.id ? this.toRow(changed) : other
+            )
+          ),
+        error: error => {
+          checkbox.checked = !checkbox.checked;
+          this.showSaveError(error);
         },
       });
   }
 
-  /**
-   * Cancel editing
-   */
-  onCancelEdit(): void {
-    this.resetForm();
-    this.editingTask = null;
-    this.showCreateForm.set(false);
+  onDeleteTask(task: Task): void {
+    this.dialogService
+      .confirmDelete(
+        this.translationService.translate('tasks.delete.confirmMessage', {
+          title: task.title,
+        })
+      )
+      .pipe(
+        filter((confirmed: boolean) => confirmed),
+        switchMap(() => this.taskService.deleteTask(task.id)),
+        takeUntil(this.destroy$)
+      )
+      .subscribe({
+        next: () =>
+          this.list.all.update(tasks =>
+            tasks.filter(({ id }) => id !== task.id)
+          ),
+        error: error =>
+          this.notificationService.error(
+            this.translationService.translate('tasks.deleteFailed'),
+            error.message,
+            { duration: 5000 }
+          ),
+      });
   }
 
-  /**
-   * Reset form
-   */
-  resetForm(): void {
-    this.taskForm = {
-      title: '',
-      description: '',
-      status: 'Pending',
-      priority: 'Medium',
-    };
+  private showSaveError(error: Error): void {
+    this.notificationService.error(
+      this.translationService.translate('tasks.saveFailed'),
+      error.message,
+      { duration: 5000 }
+    );
   }
 
-  /**
-   * Get status variant for badge
-   */
-  getStatusVariant(
-    status: string
-  ): 'primary' | 'success' | 'warning' | 'danger' | 'secondary' {
+  getStatusVariant(status: Task['status']): BadgeVariant {
     switch (status) {
-      case 'Completed':
-        return 'success';
       case 'InProgress':
         return 'primary';
-      case 'Pending':
-        return 'warning';
-      case 'Cancelled':
-        return 'secondary';
+      case 'Completed':
+        return 'success';
       default:
         return 'secondary';
     }
   }
 
-  /**
-   * Get priority variant for badge
-   */
-  getPriorityVariant(
-    priority: string
-  ): 'primary' | 'success' | 'warning' | 'danger' | 'secondary' {
-    switch (priority) {
-      case 'Urgent':
-        return 'danger';
-      case 'High':
-        return 'warning';
-      case 'Medium':
-        return 'primary';
-      case 'Low':
-        return 'secondary';
-      default:
-        return 'secondary';
+  getDueText({ dueDate, daysLate }: TaskRow): string {
+    if (!dueDate) return this.translationService.translate('tasks.due.none');
+    if (daysLate === null || daysLate < 0) {
+      return this.localeService.formatDay(dueDate);
     }
+    if (daysLate === 0) {
+      return this.translationService.translate('tasks.due.today');
+    }
+    return this.translationService.translate(
+      daysLate === 1 ? 'tasks.due.oneDayLate' : 'tasks.due.daysLate',
+      { count: daysLate }
+    );
   }
 
-  /**
-   * Get translated status text
-   */
-  getStatusText(status: string): string {
-    const statusMap: Record<string, string> = {
-      Pending: this.translationService.translate('tasks.statusPending'),
-      InProgress: this.translationService.translate('tasks.statusInProgress'),
-      Completed: this.translationService.translate('tasks.statusCompleted'),
-      Cancelled: this.translationService.translate('tasks.statusCancelled'),
-    };
-    return statusMap[status] || status;
-  }
+  onRetryLoad = (): void => this.loadTasks();
+}
 
-  /**
-   * Get translated priority text
-   */
-  getPriorityText(priority: string): string {
-    const priorityMap: Record<string, string> = {
-      Low: this.translationService.translate('tasks.priorityLow'),
-      Medium: this.translationService.translate('tasks.priorityMedium'),
-      High: this.translationService.translate('tasks.priorityHigh'),
-      Urgent: this.translationService.translate('tasks.priorityUrgent'),
-    };
-    return priorityMap[priority] || priority;
-  }
-
-  /**
-   * Retry loading
-   */
-  onRetryLoad = (): void => {
-    this.loadTasks();
-  };
-
-  /**
-   * Handle empty action - show create form
-   */
-  onEmptyAction = (): void => {
-    this.showCreateForm.set(true);
-  };
+/** Open tasks first, then by date and priority */
+function byUrgency(a: TaskRow, b: TaskRow): number {
+  const isClosed = ({ status }: TaskRow) =>
+    Number(status === 'Completed' || status === 'Cancelled');
+  return (
+    isClosed(a) - isClosed(b) ||
+    a.dueSort.localeCompare(b.dueSort) ||
+    a.priorityRank - b.priorityRank
+  );
 }

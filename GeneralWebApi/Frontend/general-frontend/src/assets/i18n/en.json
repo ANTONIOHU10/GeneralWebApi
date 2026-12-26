@@ -284,31 +284,20 @@
   },
   "notifications": {
     "title": "Notifications",
-    "subtitle": "View and manage your notifications",
-    "unreadCount": "{{count}} unread notification(s)",
-    "allCaughtUp": "All caught up!",
-    "markAllRead": "Mark All as Read",
     "loading": "Loading notifications...",
-    "emptyTitle": "No Notifications",
-    "emptyDescription": "You don't have any notifications at the moment",
-    "noMatchFilters": "No notifications match the filters",
-    "noMatchFiltersDescription": "Try adjusting your filters to see more notifications",
-    "totalNotifications": "Total Notifications",
+    "all": "All",
     "unread": "Unread",
-    "new": "New",
-    "urgentHigh": "Urgent & High Priority",
-    "read": "Read",
-    "archived": "Archived",
-    "deleteNotification": "Delete Notification",
+    "highPriority": "High priority",
+    "urgentPriority": "Urgent",
+    "markAllRead": "Mark all as read",
+    "markRead": "Mark as read",
+    "markUnread": "Mark as unread",
+    "allCaughtUp": "You're all caught up",
+    "noMatch": "No notifications match this view.",
+    "noNotificationsDescription": "You're all caught up! No new notifications.",
+    "newestOnly": "Showing the newest {{count}} of {{total}} notifications",
     "filters": {
-      "title": "Filters",
-      "type": "Type",
-      "status": "Status",
-      "priority": "Priority",
-      "clearFilters": "Clear Filters",
-      "allTypes": "All Types",
-      "allStatus": "All Status",
-      "allPriorities": "All Priorities"
+      "allTypes": "All types"
     },
     "types": {
       "approval": "Approval",
@@ -324,26 +313,26 @@
       "medium": "Medium",
       "low": "Low"
     },
-    "noNotifications": "No notifications",
-    "noNotificationsDescription": "You're all caught up! No new notifications.",
-    "viewDetails": "View Details",
-    "readAt": "Read At",
+    "results": {
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "viewContract": "View contract",
+    "viewApproval": "Review approval",
+    "viewDetails": "View details",
+    "readAt": "Read at",
     "detail": {
-      "title": "Notification Details",
-      "notificationInfo": "Notification Information",
-      "basicInfo": "Basic Information",
+      "reason": "Reason",
       "message": "Message",
-      "createdAt": "Created At",
-      "timeAgo": "Time Ago",
-      "metadata": "Metadata",
-      "source": "Source",
-      "sourceType": "Source Type",
-      "sourceId": "Source ID",
-      "additionalData": "Additional Data",
-      "error": {
-        "title": "Error Loading Notification",
-        "message": "Failed to load notification details. Please try again."
-      }
+      "details": "Details",
+      "employee": "Employee",
+      "contract": "Contract",
+      "approvalRequest": "Approval request",
+      "step": "Step",
+      "rejectedAt": "Rejected at",
+      "approvedAt": "Approved at",
+      "type": "Notification type",
+      "rawData": "Raw data"
     }
   },
   "errors": {
@@ -1011,7 +1000,8 @@
       "allTypes": "All types",
       "anyStatus": "Any status"
     },
-    "noEndDate": "No end date"
+    "noEndDate": "No end date",
+    "openFailed": "Contract #{{id}} could not be opened"
   },
   "contractApprovals": {
     "title": "Contract approvals",
@@ -1894,27 +1884,57 @@
     "tableView": "Table View"
   },
   "dashboard": {
-    "title": "Dashboard Overview",
-    "subtitle": "Welcome to your management dashboard",
-    "refresh": "Refresh",
-    "loading": "Loading dashboard data...",
+    "title": "Overview",
+    "viewAll": "View all",
+    "review": "Review",
+    "loadFailed": "Could not be loaded",
     "stats": {
-      "totalEmployees": "Total Employees",
-      "activeContracts": "Active Contracts",
+      "employees": "Employees",
+      "activeContracts": "Active contracts",
       "departments": "Departments",
-      "pendingApprovals": "Pending Approvals"
+      "pendingApprovals": "Pending approvals",
+      "allRecords": "All records",
+      "running": "Currently running",
+      "oneEnding": "1 ends within 30 days",
+      "ending": "{{count}} end within 30 days",
+      "levels": "Across {{count}} levels",
+      "oneOverdue": "1 is overdue",
+      "overdue": "{{count}} are overdue",
+      "noneOverdue": "None overdue"
     },
-    "actions": {
-      "viewDetails": "View Details",
-      "manage": "Manage",
-      "viewAll": "View All",
-      "review": "Review"
+    "waiting": {
+      "title": "Waiting for you",
+      "empty": "Nothing is waiting for your approval"
     },
-    "recentActivities": {
-      "title": "Recent Activities",
-      "subtitle": "Latest updates and notifications",
-      "noActivities": "No recent activities",
-      "viewAll": "View All Activities"
+    "ending": {
+      "title": "Contracts ending soon",
+      "remaining": "Remaining",
+      "oneDay": "1 day",
+      "days": "{{count}} days",
+      "empty": "No contract ends within 30 days"
+    },
+    "activity": {
+      "title": "Recent activity",
+      "empty": "No recent activity",
+      "create": "{{entity}} added",
+      "update": "{{entity}} changed",
+      "delete": "{{entity}} deleted",
+      "submitted": "Contract submitted for approval",
+      "approved": "Contract approved",
+      "rejected": "Contract rejected",
+      "renewed": "Contract renewed"
+    },
+    "entities": {
+      "Contracts": "Contract",
+      "ContractTemplates": "Contract template",
+      "Employees": "Employee",
+      "Departments": "Department",
+      "Positions": "Position",
+      "Tasks": "Task",
+      "Users": "User",
+      "Roles": "Role",
+      "Permissions": "Permission",
+      "Document": "Document"
     }
   },
   "table": {
@@ -1937,33 +1957,45 @@
     "submitApproval": "Submit for approval"
   },
   "tasks": {
-    "title": "My Tasks",
-    "subtitle": "Manage your personal todo list",
+    "title": "Tasks",
     "loading": "Loading tasks...",
     "emptyTitle": "No tasks found",
-    "emptyDescription": "You don't have any tasks yet. Create your first task to get started!",
-    "emptyActionText": "Create First Task",
-    "newTask": "New Task",
-    "editTask": "Edit Task",
-    "createNewTask": "Create New Task",
-    "updateTask": "Update Task",
-    "createTask": "Create Task",
-    "deleteTask": "Delete task",
+    "emptyDescription": "You have no tasks yet",
+    "noMatch": "No task matches the search and filters",
+    "newTask": "New task",
+    "editTask": "Edit task",
+    "completeTask": "Complete: {{title}}",
+    "searchPlaceholder": "Search tasks",
+    "anyPriority": "Any priority",
+    "columns": {
+      "task": "Task",
+      "due": "Due"
+    },
+    "due": {
+      "today": "Today",
+      "oneDayLate": "Overdue 1 day",
+      "daysLate": "Overdue {{count}} days",
+      "none": "No due date"
+    },
     "titleLabel": "Title",
     "titlePlaceholder": "Enter task title",
     "descriptionLabel": "Description",
     "descriptionPlaceholder": "Enter task description (optional)",
+    "dueDateLabel": "Due date",
     "status": "Status",
     "priority": "Priority",
     "statusAll": "All",
     "statusPending": "Pending",
-    "statusInProgress": "In Progress",
+    "statusInProgress": "In progress",
     "statusCompleted": "Completed",
     "statusCancelled": "Cancelled",
     "priorityLow": "Low",
     "priorityMedium": "Medium",
     "priorityHigh": "High",
     "priorityUrgent": "Urgent",
+    "saved": "Task saved",
+    "saveFailed": "Task could not be saved",
+    "deleteFailed": "Task could not be deleted",
     "delete": {
       "confirmMessage": "Are you sure you want to delete task \"{{title}}\"? This action cannot be undone."
     }

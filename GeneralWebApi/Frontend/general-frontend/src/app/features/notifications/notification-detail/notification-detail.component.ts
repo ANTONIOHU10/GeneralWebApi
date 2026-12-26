@@ -1,39 +1,51 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/notifications/notification-detail/notification-detail.component.ts
-import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
-import { Subject, EMPTY } from 'rxjs';
-import { takeUntil, catchError, switchMap } from 'rxjs/operators';
 import {
-  BasePrivatePageContainerComponent,
-  BaseCardComponent,
+  Component,
+  OnInit,
+  OnDestroy,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { JsonPipe } from '@angular/common';
+import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
+import { Subject, Subscription } from 'rxjs';
+import { distinctUntilChanged, filter, takeUntil } from 'rxjs/operators';
+import {
   BaseBadgeComponent,
   BaseButtonComponent,
-  BaseLoadingComponent,
+  BaseDropdownComponent,
   BaseErrorComponent,
-  BadgeVariant,
+  BaseLoadingComponent,
+  DropdownItem,
 } from '../../../Shared/components/base';
-import { NotificationService } from '../../../core/services/notification.service';
-import { NotificationCenterService } from '../../../core/services/notification-center.service';
+import { NotificationService } from '@core/services/notification.service';
+import { NotificationCenterService } from '@core/services/notification-center.service';
+import { LocaleService } from '@core/services/locale.service';
 import { TranslationService } from '@core/services/translation.service';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
-import {
-  Notification,
-  NotificationType,
-  NotificationPriority,
-} from 'app/contracts/notifications/notification.model';
+import { asUtc } from '@core/utils/date.util';
+import { Notification } from 'app/contracts/notifications/notification.model';
+import { getApprovalResult } from '../notification-look';
+
+interface DetailRow {
+  labelKey: string;
+  value: string;
+  link?: string[];
+  queryParams?: Params;
+}
 
 @Component({
   selector: 'app-notification-detail',
   standalone: true,
   imports: [
-    CommonModule,
-    BasePrivatePageContainerComponent,
-    BaseCardComponent,
+    JsonPipe,
+    RouterModule,
     BaseBadgeComponent,
     BaseButtonComponent,
-    BaseLoadingComponent,
+    BaseDropdownComponent,
     BaseErrorComponent,
+    BaseLoadingComponent,
     TranslatePipe,
   ],
   templateUrl: './notification-detail.component.html',
@@ -44,61 +56,105 @@ export class NotificationDetailComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private notificationService = inject(NotificationService);
   private notificationCenterService = inject(NotificationCenterService);
+  private localeService = inject(LocaleService);
   private translationService = inject(TranslationService);
   private destroy$ = new Subject<void>();
+  private loadRequest?: Subscription;
 
-  // Notification state
   notification = signal<Notification | null>(null);
-  loading = signal<boolean>(true);
   error = signal<string | null>(null);
+  private language = signal(''); // Texts and dates follow the language
+  menuItems: DropdownItem[] = [];
+
+  result = computed(() => {
+    const notification = this.notification();
+    return notification && getApprovalResult(notification);
+  });
+
+  reason = computed(() => this.getMetadata('rejectionReason'));
+
+  actionLabelKey = computed(() => {
+    const { actionUrl = '', actionLabel } = this.notification() ?? {};
+    if (actionUrl.startsWith('/private/contracts')) {
+      return 'notifications.viewContract';
+    }
+    return actionUrl.startsWith('/private/approvals')
+      ? 'notifications.viewApproval'
+      : actionLabel || 'notifications.viewDetails';
+  });
+
+  details = computed<DetailRow[]>(() => {
+    this.language();
+    const notification = this.notification();
+    if (!notification) return [];
+
+    const contractId = this.getMetadata('contractId');
+    const approvalId =
+      notification.type === 'approval' ? notification.sourceId : undefined;
+    const time = (value?: string | null) =>
+      value ? this.localeService.formatDateTime(asUtc(value)) : '';
+
+    return [
+      {
+        labelKey: 'notifications.detail.employee',
+        value: this.getMetadata('employeeName'),
+      },
+      {
+        labelKey: 'notifications.detail.contract',
+        value: contractId && `#${contractId}`,
+        link: ['/private/contracts'],
+        queryParams: { contractId },
+      },
+      {
+        labelKey: 'notifications.detail.approvalRequest',
+        value: approvalId ? `#${approvalId}` : '',
+        link: ['/private/approvals', approvalId ?? ''],
+      },
+      {
+        labelKey: 'notifications.detail.step',
+        value: this.getMetadata('stepName'),
+      },
+      {
+        labelKey: 'notifications.detail.rejectedAt',
+        value: time(this.getMetadata('rejectedAt')),
+      },
+      {
+        labelKey: 'notifications.detail.approvedAt',
+        value: time(this.getMetadata('approvedAt')),
+      },
+      {
+        labelKey: 'notifications.detail.type',
+        value: this.translationService.translate(
+          `notifications.types.${notification.type}`
+        ),
+      },
+      { labelKey: 'notifications.readAt', value: time(notification.readAt) },
+    ].filter(({ value }) => value);
+  });
 
   ngOnInit(): void {
-    // Get notification ID from route params
-    this.route.params
+    // Wait for translations to load before initializing the texts
+    this.translationService
+      .getTranslationsLoaded$()
       .pipe(
-        switchMap(params => {
-          const id = params['id'];
-          if (!id) {
-            this.error.set('Notification ID is required');
-            this.loading.set(false);
-            return EMPTY;
-          }
-
-          // Convert string ID to number for API call
-          const notificationId = parseInt(id, 10);
-          if (isNaN(notificationId)) {
-            this.error.set('Invalid notification ID');
-            this.loading.set(false);
-            return EMPTY;
-          }
-
-          // Load notification by ID
-          this.loading.set(true);
-          this.error.set(null);
-
-          return this.notificationService
-            .getNotificationById(notificationId)
-            .pipe(
-              catchError(error => {
-                this.error.set(error.message || 'Failed to load notification');
-                this.loading.set(false);
-                return EMPTY;
-              })
-            );
-        }),
+        distinctUntilChanged(),
+        filter(loaded => loaded),
         takeUntil(this.destroy$)
       )
-      .subscribe({
-        next: backendNotification => {
-          // Transform backend DTO to frontend Notification model
-          const notification =
-            this.notificationService.transformToNotification(
-              backendNotification
-            );
-          this.notification.set(notification);
-          this.loading.set(false);
-        },
+      .subscribe(() => {
+        this.language.set(this.localeService.getCurrentLanguage());
+        this.menuItems = [
+          {
+            label: this.translationService.translate('table.actions.delete'),
+            icon: 'delete',
+            danger: true,
+          },
+        ];
       });
+
+    this.route.params
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.load());
   }
 
   ngOnDestroy(): void {
@@ -106,162 +162,56 @@ export class NotificationDetailComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  /**
-   * Get priority variant for badge
-   */
-  getPriorityVariant(priority: NotificationPriority): BadgeVariant {
-    switch (priority) {
-      case 'urgent':
-        return 'danger';
-      case 'high':
-        return 'warning';
-      case 'medium':
-        return 'primary';
-      case 'low':
-        return 'secondary';
-      default:
-        return 'secondary';
-    }
-  }
-
-  /**
-   * Get type icon
-   */
-  getTypeIcon(type: NotificationType): string {
-    const icons: Record<NotificationType, string> = {
-      approval: 'check_circle',
-      task: 'task_alt',
-      contract: 'description',
-      system: 'settings',
-      audit: 'security',
-      employee: 'person',
-    };
-    return icons[type] || 'notifications';
-  }
-
-  /**
-   * Format date for display
-   */
-  formatDate(dateString: string | null | undefined): string {
-    if (!dateString) return '';
-    const date = new Date(dateString);
-    return date.toLocaleString();
-  }
-
-  /**
-   * Get time ago string
-   */
-  getTimeAgo(dateString: string): string {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    const diffHours = Math.floor(diffMs / 3600000);
-    const diffDays = Math.floor(diffMs / 86400000);
-
-    if (diffMins < 1) return 'Just now';
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffHours < 24) return `${diffHours}h ago`;
-    if (diffDays < 7) return `${diffDays}d ago`;
-    return date.toLocaleDateString();
-  }
-
-  /**
-   * Toggle notification read status
-   */
-  toggleReadStatus(): void {
-    const notification = this.notification();
-    if (!notification) return;
-
-    const notificationId = parseInt(notification.id, 10);
-    if (isNaN(notificationId)) return;
-
-    // Optimistically update UI
-    const currentNotification = notification;
-    const newStatus = notification.status === 'read' ? 'unread' : 'read';
-
-    this.notification.set({
-      ...currentNotification,
-      status: newStatus,
-      readAt: newStatus === 'read' ? new Date().toISOString() : undefined,
-    });
-
-    // Call API
-    this.notificationCenterService
-      .toggleReadStatus(notification)
-      .pipe(
-        takeUntil(this.destroy$),
-        catchError(() => {
-          // Revert on error
-          this.notification.set(currentNotification);
-          return EMPTY;
-        })
-      )
-      .subscribe();
-  }
-
-  /**
-   * Delete notification
-   */
-  deleteNotification(): void {
-    const notification = this.notification();
-    if (!notification) return;
-
-    this.notificationCenterService
-      .deleteNotification(notification)
-      .pipe(
-        takeUntil(this.destroy$),
-        catchError(() => {
-          return EMPTY;
-        })
-      )
+  load(): void {
+    this.notification.set(null);
+    this.error.set(null);
+    this.loadRequest?.unsubscribe();
+    this.loadRequest = this.notificationService
+      .getNotificationById(Number(this.route.snapshot.params['id']))
+      .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: () => {
-          // Navigate back to notification center after deletion
-          this.router.navigate(['/private/notifications']);
-        },
+        next: dto =>
+          this.notification.set(
+            this.notificationService.transformToNotification(dto)
+          ),
+        error: error =>
+          this.error.set(error.message || 'Failed to load notification'),
       });
   }
 
-  /**
-   * Navigate back to notification center
-   */
-  goBack(): void {
-    this.router.navigate(['/private/notifications']);
+  private getMetadata(key: string): string {
+    return String(this.notification()?.metadata?.[key] ?? '');
   }
 
-  /**
-   * Retry load
-   */
-  onRetryLoad(): void {
-    const id = this.route.snapshot.params['id'];
-    if (id) {
-      const notificationId = parseInt(id, 10);
-      if (!isNaN(notificationId)) {
-        this.loading.set(true);
-        this.error.set(null);
+  formatDateTime(time: string): string {
+    return this.localeService.formatDateTime(time);
+  }
 
-        this.notificationService
-          .getNotificationById(notificationId)
-          .pipe(
-            takeUntil(this.destroy$),
-            catchError(error => {
-              this.error.set(error.message || 'Failed to load notification');
-              this.loading.set(false);
-              return EMPTY;
-            })
-          )
-          .subscribe({
-            next: backendNotification => {
-              const notification =
-                this.notificationService.transformToNotification(
-                  backendNotification
-                );
-              this.notification.set(notification);
-              this.loading.set(false);
-            },
-          });
-      }
-    }
+  openAction({ actionUrl }: Notification): void {
+    this.router.navigateByUrl(actionUrl!);
+  }
+
+  toggleReadStatus(notification: Notification): void {
+    this.notificationCenterService
+      .toggleReadStatus(notification)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() =>
+        this.notification.set(
+          notification.status === 'unread'
+            ? {
+                ...notification,
+                status: 'read',
+                readAt: new Date().toISOString(),
+              }
+            : { ...notification, status: 'unread', readAt: undefined }
+        )
+      );
+  }
+
+  deleteNotification(notification: Notification): void {
+    this.notificationCenterService
+      .deleteNotification(notification)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.router.navigate(['/private/notifications']));
   }
 }

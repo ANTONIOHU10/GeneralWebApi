@@ -153,7 +153,7 @@ export class AuthService extends BaseHttpService {
   getRolesFromToken(): string[] {
     const token = this.token.getAccessToken();
     const decoded = token ? decodeJwt(token) : null;
-    const roles = decoded?.roles;
+    const roles = decoded?.roles ?? decoded?.role; // The backend sends role
     if (!roles) return [];
     return Array.isArray(roles) ? roles : [String(roles)];
   }

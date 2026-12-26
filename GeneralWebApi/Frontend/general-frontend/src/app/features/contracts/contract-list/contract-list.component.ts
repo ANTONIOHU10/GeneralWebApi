@@ -2,6 +2,7 @@
 import { Component, signal, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, Subscription, Observable, BehaviorSubject } from 'rxjs';
 import {
   takeUntil,
@@ -9,6 +10,8 @@ import {
   take,
   catchError,
   distinctUntilChanged,
+  map,
+  switchMap,
 } from 'rxjs/operators';
 import { ContractCardComponent } from '../contract-card/contract-card.component';
 import { AddContractComponent } from '../add-contract/add-contract.component';
@@ -79,6 +82,8 @@ export class ContractListComponent implements OnInit, OnDestroy {
   private notificationService = inject(NotificationService);
   private contractService = inject(ContractService);
   private translationService = inject(TranslationService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private destroy$ = new Subject<void>();
   private loadRequest?: Subscription;
 
@@ -157,6 +162,44 @@ export class ContractListComponent implements OnInit, OnDestroy {
       });
 
     this.loadContracts();
+    this.openLinkedContract();
+  }
+
+  /**
+   * Open the contract of a link such as ?contractId=16, used by notifications
+   */
+  private openLinkedContract(): void {
+    this.route.queryParamMap
+      .pipe(
+        map(params => params.get('contractId')),
+        filter(id => !!id),
+        switchMap(id =>
+          this.contractService.getContractById(id!).pipe(
+            catchError(error => {
+              this.notificationService.error(
+                this.translationService.translate('contracts.openFailed', {
+                  id: id!,
+                }),
+                error.message,
+                { duration: 5000 }
+              );
+              this.removeContractLink();
+              return of(null);
+            })
+          )
+        ),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(contract => {
+        if (contract) this.onViewContract(contract);
+      });
+  }
+
+  // The same link must work again after the contract was closed
+  private removeContractLink(): void {
+    if (this.route.snapshot.queryParamMap.has('contractId')) {
+      this.router.navigate([], { relativeTo: this.route, replaceUrl: true });
+    }
   }
 
   /**
@@ -476,6 +519,7 @@ export class ContractListComponent implements OnInit, OnDestroy {
     this.isDetailModalOpen = false;
     this.selectedContractForDetail = null;
     this.detailMode = 'view';
+    this.removeContractLink();
   }
 
   onContractUpdated(contract: Contract) {

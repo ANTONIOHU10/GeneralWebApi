@@ -70,9 +70,7 @@
 
         <!-- Due date Template -->
         <ng-template #dateTemplate let-approval="$implicit">
-          <span [class.overdue]="approval.daysLate > 0">{{
-            getDueText(approval)
-          }}</span>
+          <app-approval-due [approval]="approval"></app-approval-due>
         </ng-template>
 
         <!-- Actions Template: a click must not open the row -->

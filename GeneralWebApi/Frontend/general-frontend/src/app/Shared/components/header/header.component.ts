@@ -40,7 +40,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   @Output() themeToggle = new EventEmitter<void>();
   @Output() sidebarToggle = new EventEmitter<void>();
-  @Output() notificationClick = new EventEmitter<void>();
   @Output() profileClick = new EventEmitter<void>();
   @Output() settingsClick = new EventEmitter<void>();
 
@@ -76,13 +75,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
    */
   onSidebarToggle(): void {
     this.sidebarToggle.emit();
-  }
-
-  /**
-   * Handle view all notifications click
-   */
-  onViewAllNotifications(): void {
-    this.notificationClick.emit();
   }
 
   /**
@@ -166,12 +158,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
             this.tokenService.isAuthenticated() &&
             !this.tokenService.isExpired()
         ),
-        switchMap(() => this.notificationService.getUnreadCount()),
-        takeUntil(this.destroy$),
-        catchError(error => {
-          console.error('Failed to poll notification count:', error);
-          return of(0);
-        })
+        switchMap(() =>
+          this.notificationService.getUnreadCount().pipe(
+            // Keep the count and go on polling
+            catchError(() => of(this.notificationCount))
+          )
+        ),
+        takeUntil(this.destroy$)
       )
       .subscribe({
         next: count => {

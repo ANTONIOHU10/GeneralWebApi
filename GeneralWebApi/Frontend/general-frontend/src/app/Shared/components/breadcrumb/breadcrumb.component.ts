@@ -16,7 +16,6 @@ import {
 } from 'rxjs/operators';
 import { Subject, EMPTY } from 'rxjs';
 import { TranslationService } from '@core/services/translation.service';
-import { NotificationService } from '@core/services/notification.service';
 import { ContractApprovalService } from '@core/services/contract-approval.service';
 
 export interface BreadcrumbItem {
@@ -41,7 +40,6 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private activatedRoute = inject(ActivatedRoute);
   private translationService = inject(TranslationService);
-  private notificationService = inject(NotificationService);
   private contractApprovalService = inject(ContractApprovalService);
   private destroy$ = new Subject<void>();
 
@@ -260,76 +258,14 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
       /^\/private\/notifications\/(\d+)$/
     );
     if (notificationDetailMatch) {
-      // For notification detail page, show: Notifications > Notification Title
-      const notificationId = parseInt(notificationDetailMatch[1], 10);
-
-      // Set initial breadcrumbs with loading state
       this.breadcrumbs = [
         {
           label: this.translationService.translate('breadcrumb.notifications'),
           icon: 'notifications',
           route: '/private/notifications',
         },
-        {
-          label:
-            this.translationService.translate('notifications.loading') ||
-            'Loading...',
-          icon: 'notifications',
-          route: undefined, // Current page, not clickable
-        },
+        { label: `#${notificationDetailMatch[1]}`, icon: 'notifications' },
       ];
-
-      // Load notification to get title
-      this.notificationService
-        .getNotificationById(notificationId)
-        .pipe(
-          takeUntil(this.destroy$),
-          catchError(() => {
-            // On error, show notification ID
-            const notificationIdLabel = this.translationService.translate(
-              'breadcrumb.notificationId',
-              { id: notificationId }
-            );
-            this.breadcrumbs = [
-              {
-                label: this.translationService.translate(
-                  'breadcrumb.notifications'
-                ),
-                icon: 'notifications',
-                route: '/private/notifications',
-              },
-              {
-                label: notificationIdLabel || `Notification #${notificationId}`,
-                icon: 'notifications',
-                route: undefined,
-              },
-            ];
-            return EMPTY;
-          })
-        )
-        .subscribe({
-          next: () => {
-            // Update breadcrumb: show "Notifications > Notification Detail #ID"
-            const detailLabel =
-              this.translationService.translate(
-                'breadcrumb.notificationDetail'
-              ) || 'Notification Details';
-            this.breadcrumbs = [
-              {
-                label: this.translationService.translate(
-                  'breadcrumb.notifications'
-                ),
-                icon: 'notifications',
-                route: '/private/notifications',
-              },
-              {
-                label: `${detailLabel} #${notificationId}`,
-                icon: 'notifications',
-                route: undefined, // Current page, not clickable
-              },
-            ];
-          },
-        });
       return;
     }
 

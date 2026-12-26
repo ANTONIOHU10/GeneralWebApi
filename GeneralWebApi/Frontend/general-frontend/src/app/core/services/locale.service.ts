@@ -158,19 +158,16 @@ export class LocaleService {
    * Get stored timezone from localStorage or default
    */
   private getStoredTimezone(): string {
+    const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    // The list has only a few zones: offer the one of the browser as well
+    if (!this.timezones.some(tz => tz.value === browserTz)) {
+      this.timezones.push({ value: browserTz, label: browserTz, offset: '' });
+    }
+
     const stored = localStorage.getItem(this.STORAGE_KEY_TIMEZONE);
-    if (stored && this.timezones.some(tz => tz.value === stored)) {
-      return stored;
-    }
-    // Default to browser timezone or UTC
-    try {
-      const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      return this.timezones.some(tz => tz.value === browserTz)
-        ? browserTz
-        : 'UTC';
-    } catch {
-      return 'UTC';
-    }
+    return stored && this.timezones.some(tz => tz.value === stored)
+      ? stored
+      : browserTz;
   }
 
   /**
@@ -238,13 +235,69 @@ export class LocaleService {
     if (isNaN(dateObj.getTime())) {
       return '';
     }
-    const locale =
-      this.getCurrentLanguage() === 'en' ? 'en-GB' : this.getLocaleCode();
-    return dateObj.toLocaleDateString(locale, {
+    return dateObj.toLocaleDateString(this.getDateLocale(), {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
     });
+  }
+
+  /**
+   * Format the day of a point in time in the chosen time zone: 13 March 2026
+   */
+  formatLongDay(time: string): string {
+    return this.formatMoment(time, {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  }
+
+  /**
+   * Format the time of day in the chosen time zone: 18:04
+   */
+  formatTime(time: string): string {
+    return this.formatMoment(time, { hour: '2-digit', minute: '2-digit' });
+  }
+
+  /**
+   * Format a point in time in the chosen time zone: 13 March 2026, 18:04
+   */
+  formatDateTime(time: string): string {
+    return `${this.formatLongDay(time)}, ${this.formatTime(time)}`;
+  }
+
+  /**
+   * Today: 18:04, before: 13 Mar 2026
+   */
+  formatTimeOrDay(time: string): string {
+    return this.formatLongDay(time) ===
+      this.formatLongDay(new Date().toISOString())
+      ? this.formatTime(time)
+      : this.formatMoment(time, {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        });
+  }
+
+  private formatMoment(
+    time: string,
+    options: Intl.DateTimeFormatOptions
+  ): string {
+    const date = new Date(time);
+    return isNaN(date.getTime())
+      ? ''
+      : new Intl.DateTimeFormat(this.getDateLocale(), {
+          timeZone: this.getCurrentTimezone(),
+          hourCycle: options.hour ? 'h23' : undefined,
+          ...options,
+        }).format(date);
+  }
+
+  // Day before month in English too
+  private getDateLocale(): string {
+    return this.getCurrentLanguage() === 'en' ? 'en-GB' : this.getLocaleCode();
   }
 
   /**

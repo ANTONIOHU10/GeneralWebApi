@@ -1,0 +1,6 @@
+/* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/approvals/approval-due/approval-due.component.scss */
+@use '../../../../styles/core/variable' as *;
+
+.overdue {
+  color: $error-600;
+}

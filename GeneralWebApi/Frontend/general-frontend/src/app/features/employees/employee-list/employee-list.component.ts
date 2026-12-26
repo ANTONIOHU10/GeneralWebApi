@@ -3,6 +3,7 @@ import { Component, signal, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, from, Observable } from 'rxjs';
 import {
   takeUntil,
@@ -96,6 +97,8 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   private translationService = inject(TranslationService);
   private departmentService = inject(DepartmentService);
   private positionService = inject(PositionService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private destroy$ = new Subject<void>();
 
   // Observable streams from NgRx store
@@ -191,6 +194,12 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         this.initializeTexts();
         this.initializeTable();
       });
+
+    // The dashboard links to the add view
+    if (this.route.snapshot.queryParamMap.get('view') === 'add') {
+      this.activeTab.set('add');
+      this.router.navigate([], { relativeTo: this.route, replaceUrl: true });
+    }
 
     this.setupOptions();
     this.employeeFacade.clearFilters(); // Also loads the first page

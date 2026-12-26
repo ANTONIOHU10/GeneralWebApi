@@ -450,6 +450,15 @@
   transition: $properties $duration ease;
 }
 
+// Label of a base-badge: plain color without border and shadow
+@mixin plain-badge {
+  padding: 1px $spacing-2;
+  border-color: transparent;
+  box-shadow: none;
+  font-weight: $font-weight-medium;
+  line-height: 1.5;
+}
+
 // ===========================================
 // List Page Mixin
 // ===========================================
@@ -521,13 +530,9 @@
     color: var(--text-tertiary);
   }
 
-  // Labels such as a role: plain color without border and shadow
+  // Labels such as a role
   .list-table app-base-badge ::ng-deep .base-badge:not(.status) {
-    padding: 1px $spacing-2;
-    border-color: transparent;
-    box-shadow: none;
-    font-weight: $font-weight-medium;
-    line-height: 1.5;
+    @include plain-badge;
   }
 
   .list-table {

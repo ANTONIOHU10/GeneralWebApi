@@ -1,5 +1,5 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/layout/private-layout.component.ts
-import { Component, OnInit, OnDestroy, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -8,7 +8,6 @@ import { FooterComponent } from '../../Shared/components/footer/footer.component
 import { SidebarComponent } from '../../Shared/components/sidebar/sidebar.component';
 import { BreadcrumbComponent } from '../../Shared/components/breadcrumb/breadcrumb.component';
 import { UserProfileModalComponent } from '../../Shared/components/user-profile-modal/user-profile-modal.component';
-import { NotificationCenterComponent } from '../../features/notifications/notification-center/notification-center.component';
 import { BaseModalComponent } from '../../Shared/components/base/base-modal/base-modal.component';
 import { BaseSelectComponent } from '../../Shared/components/base/base-select/base-select.component';
 import { ChangePasswordModalComponent } from '../../Shared/components/change-password-modal/change-password-modal.component';
@@ -41,7 +40,6 @@ import { map, takeUntil } from 'rxjs/operators';
     SidebarComponent,
     BreadcrumbComponent,
     UserProfileModalComponent,
-    NotificationCenterComponent,
     BaseModalComponent,
     BaseSelectComponent,
     ChangePasswordModalComponent,
@@ -66,12 +64,6 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
   themeStyle = this.themeService.style;
   readonly themeStyles = THEME_STYLES;
   isSidebarOpen = this.getInitialSidebarState(); // 根据屏幕尺寸设置初始状态
-
-  // Notification center modal state
-  isNotificationCenterOpen = false;
-
-  // Reference to header component for refreshing notification count
-  @ViewChild(HeaderComponent) headerComponent?: HeaderComponent;
 
   // Settings panel state
   isSettingsPanelOpen = false;
@@ -147,24 +139,6 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
    */
   closeSidebar(): void {
     this.isSidebarOpen = false;
-  }
-
-  /**
-   * Handle notification click - open notification center panel
-   */
-  onNotificationClick(): void {
-    this.isNotificationCenterOpen = true;
-  }
-
-  /**
-   * Handle notification center close
-   */
-  onNotificationCenterClose(): void {
-    this.isNotificationCenterOpen = false;
-    // Refresh notification count in header when notification center closes
-    if (this.headerComponent) {
-      this.headerComponent.loadNotificationCount();
-    }
   }
 
   /**
