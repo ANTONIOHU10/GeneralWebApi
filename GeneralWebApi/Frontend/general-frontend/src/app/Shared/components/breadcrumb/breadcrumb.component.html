@@ -10,7 +10,7 @@
           *ngIf="isClickable(item)"
           [routerLink]="item.route"
           class="breadcrumb-link"
-          >{{ item.label }}</a
+          >{{ (item.isPage && pageName()) || item.label }}</a
         >
         <span *ngIf="!isClickable(item)">{{ item.label }}</span>
         <span class="breadcrumb-separator" aria-hidden="true">/</span>

@@ -653,17 +653,25 @@
     },
     "hierarchy": {
       "title": "Organigramma",
-      "description": "Visualizza il manager e i subordinati del dipendente",
       "loading": "Caricamento organigramma...",
-      "emptyTitle": "Nessun Organigramma Trovato",
-      "emptyDescription": "Questo dipendente non ha manager o subordinati",
       "viewHierarchy": "Visualizza organigramma",
-      "managers": "Manager",
-      "subordinates": "Subordinati",
-      "manager": "Manager",
-      "expandAll": "Espandi Tutto",
-      "collapseAll": "Comprimi Tutto",
-      "expandNode": "Espandi"
+      "goToTop": "Vai al vertice",
+      "viewProfile": "Vedi profilo",
+      "findPerson": "Trova una persona",
+      "summary": {
+        "managerAndTeam": "{{name}} riporta a {{manager}} e guida {{people}}.",
+        "managerOnly": "{{name}} riporta a {{manager}}.",
+        "teamOnly": "{{name}} guida {{people}}.",
+        "nobody": "{{name}} non è ancora collegato a nessuno."
+      },
+      "people": "{{count}} persone",
+      "onePerson": "1 persona",
+      "directReports": "Riporti diretti: {{count}}",
+      "showMore": "Mostra altri {{count}}",
+      "showMoreOf": "Mostra altri {{count}} di {{total}}",
+      "noManager": "Ancora nessun manager",
+      "assignManager": "Assegna un manager",
+      "noReports": "Nessun riporto diretto"
     },
     "form": {
       "changePhoto": "Cambia foto",

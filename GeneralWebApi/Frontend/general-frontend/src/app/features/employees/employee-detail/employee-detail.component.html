@@ -40,7 +40,7 @@
           <app-base-button
             [text]="'employees.hierarchy.viewHierarchy' | translate"
             variant="outline"
-            (buttonClick)="showHierarchy.set(true)"
+            (buttonClick)="openHierarchy()"
           ></app-base-button>
           @if (canEdit) {
             <app-base-button
@@ -241,28 +241,6 @@
       </div>
     }
   </article>
-
-  @if (showHierarchy()) {
-    <app-base-modal
-      [isOpen]="true"
-      [title]="'employees.hierarchy.title' | translate"
-      [config]="{
-        size: 'large',
-        closable: true,
-        backdrop: true,
-        keyboard: true,
-        animation: true,
-        centered: true,
-        scrollable: true,
-      }"
-      (closeEvent)="showHierarchy.set(false)"
-    >
-      <app-employee-hierarchy
-        [employeeId]="item.id"
-        [employeeName]="fullName()"
-      ></app-employee-hierarchy>
-    </app-base-modal>
-  }
 } @else if (state.error()) {
   <app-base-error
     [message]="state.error()!"

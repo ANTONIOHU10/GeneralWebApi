@@ -653,17 +653,25 @@
     },
     "hierarchy": {
       "title": "组织架构",
-      "description": "查看员工的上下级关系",
       "loading": "加载组织架构中...",
-      "emptyTitle": "未找到组织架构",
-      "emptyDescription": "该员工没有上下级关系",
       "viewHierarchy": "查看组织架构",
-      "managers": "上级",
-      "subordinates": "下属",
-      "manager": "经理",
-      "expandAll": "展开全部",
-      "collapseAll": "折叠全部",
-      "expandNode": "展开"
+      "goToTop": "回到最高层",
+      "viewProfile": "查看资料",
+      "findPerson": "查找员工",
+      "summary": {
+        "managerAndTeam": "{{name}} 向 {{manager}} 汇报，直接管理 {{people}}。",
+        "managerOnly": "{{name}} 向 {{manager}} 汇报。",
+        "teamOnly": "{{name}} 直接管理 {{people}}。",
+        "nobody": "{{name}} 还没有上级和下属。"
+      },
+      "people": "{{count}} 人",
+      "onePerson": "1 人",
+      "directReports": "直接下属：{{count}}",
+      "showMore": "再显示 {{count}} 人",
+      "showMoreOf": "再显示 {{count}} 人（还有 {{total}} 人）",
+      "noManager": "还没有上级",
+      "assignManager": "指定上级",
+      "noReports": "没有直接下属"
     },
     "form": {
       "changePhoto": "更换照片",

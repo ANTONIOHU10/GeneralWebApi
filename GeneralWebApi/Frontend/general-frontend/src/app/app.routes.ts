@@ -14,6 +14,7 @@ import { ApprovalListComponent } from './features/approvals/approval-list/approv
 import { ContractApprovalDetailComponent } from './features/contract-approvals/contract-approval-detail/contract-approval-detail.component';
 import { EmployeeListComponent } from './features/employees/employee-list/employee-list.component';
 import { EmployeeDetailComponent } from './features/employees/employee-detail/employee-detail.component';
+import { EmployeeHierarchyComponent } from './features/employees/employee-hierarchy/employee-hierarchy.component';
 import { DepartmentListComponent } from './features/departments/department-list/department-list.component';
 import { PositionListComponent } from './features/positions/position-list/position-list.component';
 import { OnboardingListComponent } from './features/onboarding/onboarding-list/onboarding-list.component';
@@ -89,6 +90,10 @@ export const routes: Routes = [
       // 👥 HR Management
       { path: 'employees', component: EmployeeListComponent },
       { path: 'employees/:id', component: EmployeeDetailComponent },
+      {
+        path: 'employees/:id/hierarchy',
+        component: EmployeeHierarchyComponent,
+      },
       { path: 'departments', component: DepartmentListComponent },
       { path: 'positions', component: PositionListComponent },
       { path: 'onboarding', component: OnboardingListComponent },

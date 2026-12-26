@@ -172,26 +172,3 @@
     <app-employee-settings></app-employee-settings>
   </div>
 </app-base-private-page-container>
-
-<!-- Employee Hierarchy Modal -->
-@if (showHierarchyModal() && selectedEmployeeForHierarchy()) {
-  <app-base-modal
-    [isOpen]="showHierarchyModal()"
-    [title]="'employees.hierarchy.title' | translate"
-    [config]="{
-      size: 'large',
-      closable: true,
-      backdrop: true,
-      keyboard: true,
-      animation: true,
-      centered: true,
-      scrollable: true,
-    }"
-    (closeEvent)="onCloseHierarchyModal()"
-  >
-    <app-employee-hierarchy
-      [employeeId]="selectedEmployeeForHierarchy()!.id"
-      [employeeName]="getFullName(selectedEmployeeForHierarchy()!)"
-    ></app-employee-hierarchy>
-  </app-base-modal>
-}

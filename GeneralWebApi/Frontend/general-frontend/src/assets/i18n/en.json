@@ -652,18 +652,26 @@
       }
     },
     "hierarchy": {
-      "title": "Organization Chart",
-      "description": "View employee's manager and subordinates",
+      "title": "Organization chart",
       "loading": "Loading organization chart...",
-      "emptyTitle": "No Hierarchy Found",
-      "emptyDescription": "This employee has no manager or subordinates",
       "viewHierarchy": "View hierarchy",
-      "managers": "Managers",
-      "subordinates": "Subordinates",
-      "manager": "Manager",
-      "expandAll": "Expand All",
-      "collapseAll": "Collapse All",
-      "expandNode": "Expand"
+      "goToTop": "Go to top",
+      "viewProfile": "View profile",
+      "findPerson": "Find a person",
+      "summary": {
+        "managerAndTeam": "{{name}} reports to {{manager}} and leads {{people}}.",
+        "managerOnly": "{{name}} reports to {{manager}}.",
+        "teamOnly": "{{name}} leads {{people}}.",
+        "nobody": "{{name}} is not connected to anyone yet."
+      },
+      "people": "{{count}} people",
+      "onePerson": "1 person",
+      "directReports": "Direct reports: {{count}}",
+      "showMore": "Show {{count}} more",
+      "showMoreOf": "Show {{count}} more of {{total}}",
+      "noManager": "No manager yet",
+      "assignManager": "Assign a manager",
+      "noReports": "No direct reports"
     },
     "form": {
       "changePhoto": "Change photo",

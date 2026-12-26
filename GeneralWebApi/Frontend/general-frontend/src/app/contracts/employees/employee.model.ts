@@ -125,7 +125,9 @@ export interface EmployeeHierarchy {
   isManager: boolean;
   employmentStatus: string;
   fullName: string;
-  manager?: EmployeeHierarchy;
+  directReportCount: number;
+  topManagerId?: number | null; // Only of the requested employee
+  manager?: EmployeeHierarchy | null; // With the whole team as subordinates
   subordinates: EmployeeHierarchy[];
 }
 

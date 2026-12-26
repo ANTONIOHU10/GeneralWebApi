@@ -27,7 +27,6 @@ import { EmployeeCardComponent } from '../employee-card/employee-card.component'
 import { EmployeeReportsComponent } from '../employee-reports/employee-reports.component';
 import { EmployeeSettingsComponent } from '../employee-settings/employee-settings.component';
 import { SearchEmployeeComponent } from '../search-employee/search-employee.component';
-import { EmployeeHierarchyComponent } from '../employee-hierarchy/employee-hierarchy.component';
 import {
   BasePrivatePageContainerComponent,
   BaseSearchComponent,
@@ -36,7 +35,6 @@ import {
   BaseAvatarComponent,
   BaseBadgeComponent,
   BaseButtonComponent,
-  BaseModalComponent,
   BaseSelectComponent,
   BaseDropdownComponent,
   BasePaginationComponent,
@@ -87,8 +85,6 @@ const SORT_FIELDS: Record<string, string> = {
     EmployeeReportsComponent,
     EmployeeSettingsComponent,
     SearchEmployeeComponent,
-    EmployeeHierarchyComponent,
-    BaseModalComponent,
     BasePrivatePageContainerComponent,
     BaseSearchComponent,
     BaseAsyncStateComponent,
@@ -166,10 +162,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
 
   // View mode: 'table' or 'card'
   viewMode = signal<'table' | 'card'>('table');
-
-  // Hierarchy modal state
-  showHierarchyModal = signal(false);
-  selectedEmployeeForHierarchy = signal<Employee | null>(null);
 
   // Table configuration
   tableColumns: TableColumn[] = [];
@@ -737,16 +729,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
    * View employee hierarchy (organization chart)
    */
   onViewHierarchy(employee: Employee): void {
-    this.selectedEmployeeForHierarchy.set(employee);
-    this.showHierarchyModal.set(true);
-  }
-
-  /**
-   * Close hierarchy modal
-   */
-  onCloseHierarchyModal(): void {
-    this.showHierarchyModal.set(false);
-    this.selectedEmployeeForHierarchy.set(null);
+    this.router.navigate(['/private/employees', employee.id, 'hierarchy']);
   }
 
   /**

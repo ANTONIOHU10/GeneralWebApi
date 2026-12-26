@@ -1,3 +1,5 @@
+using System.Linq.Expressions;
+using GeneralWebApi.DTOs.Employee;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Anagraphy;
 using GeneralWebApi.Integration.Context;
@@ -197,97 +199,91 @@ public class EmployeeRepository : BaseRepository<Employee>, IEmployeeRepository
     }
 
     /// <summary>
-    /// Get employee by ID with all hierarchy relations (Manager chain and Subordinates)
+    /// Get an employee with two levels of managers, the colleagues of the same manager and the direct reports
     /// </summary>
-    public async Task<Employee?> GetByIdWithRelationsAsync(int id, CancellationToken cancellationToken = default)
+    public async Task<EmployeeHierarchyDto?> GetHierarchyAsync(int id, CancellationToken cancellationToken = default)
     {
-        var employee = await GetActiveAndEnabledEntities()
-            .Include(e => e.Department)
-            .Include(e => e.Position)
-            .Include(e => e.Manager)
-                .ThenInclude(m => m!.Department)
-            .Include(e => e.Manager)
-                .ThenInclude(m => m!.Position)
-            .Include(e => e.Manager)
-                .ThenInclude(m => m!.Manager)
-            .Include(e => e.Subordinates)
-                .ThenInclude(s => s.Department)
-            .Include(e => e.Subordinates)
-                .ThenInclude(s => s.Position)
-            .FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
-
-        if (employee != null)
+        var employee = await SelectHierarchy(e => e.Id == id).FirstOrDefaultAsync(cancellationToken);
+        if (employee == null)
         {
-            // Recursively load manager chain
-            await LoadManagerChainAsync(employee, cancellationToken);
-
-            // Recursively load subordinates with visited tracking to prevent duplicates
-            var visited = new HashSet<int>();
-            await LoadSubordinatesAsync(employee, visited, cancellationToken);
+            return null;
         }
 
+        employee.Subordinates = await SelectHierarchy(e => e.ManagerId == id && e.EmploymentStatus == "Active")
+            .ToListAsync(cancellationToken);
+
+        if (employee.ManagerId is not int managerId)
+        {
+            return employee;
+        }
+
+        var manager = await SelectHierarchy(e => e.Id == managerId).FirstOrDefaultAsync(cancellationToken);
+        if (manager == null)
+        {
+            return employee;
+        }
+
+        // The employee is part of the team, even when not active
+        manager.Subordinates = await SelectHierarchy(e => e.ManagerId == managerId && (e.EmploymentStatus == "Active" || e.Id == id))
+            .ToListAsync(cancellationToken);
+        if (manager.ManagerId is int upperManagerId)
+        {
+            manager.Manager = await SelectHierarchy(e => e.Id == upperManagerId).FirstOrDefaultAsync(cancellationToken);
+        }
+
+        employee.Manager = manager;
+        employee.TopManagerId = await GetTopManagerIdAsync(id, manager, cancellationToken);
         return employee;
     }
 
-    /// <summary>
-    /// Recursively load manager chain
-    /// </summary>
-    private async Task LoadManagerChainAsync(Employee employee, CancellationToken cancellationToken)
+    private IQueryable<EmployeeHierarchyDto> SelectHierarchy(Expression<Func<Employee, bool>> filter)
     {
-        if (employee.ManagerId == null || employee.Manager != null)
-        {
-            return; // Already loaded or no manager
-        }
+        var employees = GetActiveAndEnabledEntities();
 
-        var manager = await GetActiveAndEnabledEntities()
-            .Include(e => e.Department)
-            .Include(e => e.Position)
-            .Include(e => e.Manager)
-            .FirstOrDefaultAsync(e => e.Id == employee.ManagerId, cancellationToken);
-
-        if (manager != null)
-        {
-            employee.Manager = manager;
-            // Recursively load manager's manager
-            await LoadManagerChainAsync(manager, cancellationToken);
-        }
+        return employees
+            .Where(filter)
+            .OrderBy(e => e.LastName)
+            .ThenBy(e => e.FirstName)
+            .ThenBy(e => e.Id)
+            .Select(e => new EmployeeHierarchyDto
+            {
+                Id = e.Id,
+                FirstName = e.FirstName,
+                LastName = e.LastName,
+                EmployeeNumber = e.EmployeeNumber,
+                Email = e.Email,
+                PositionTitle = e.Position!.Title,
+                DepartmentName = e.Department!.Name,
+                Avatar = e.Avatar,
+                IsManager = e.IsManager,
+                EmploymentStatus = e.EmploymentStatus,
+                ManagerId = e.ManagerId,
+                DirectReportCount = employees.Count(s => s.ManagerId == e.Id && s.EmploymentStatus == "Active")
+            });
     }
 
-    /// <summary>
-    /// Recursively load subordinates with visited tracking to prevent duplicates
-    /// </summary>
-    private async Task LoadSubordinatesAsync(Employee employee, HashSet<int> visited, CancellationToken cancellationToken)
+    private async Task<int> GetTopManagerIdAsync(int employeeId, EmployeeHierarchyDto manager, CancellationToken cancellationToken)
     {
-        // Prevent circular references and duplicate processing
-        if (visited.Contains(employee.Id))
+        var topId = manager.Id;
+        var nextId = manager.ManagerId;
+        var visited = new HashSet<int> { employeeId, topId }; // Prevent circular references
+
+        while (nextId is int upperId && visited.Add(upperId))
         {
-            return;
-        }
-
-        visited.Add(employee.Id);
-
-        // Get all direct subordinates (may already be loaded via Include, but we need to ensure all are loaded)
-        var directSubordinateIds = employee.Subordinates.Select(s => s.Id).ToHashSet();
-        var allSubordinates = await GetActiveAndEnabledEntities()
-            .Include(e => e.Department)
-            .Include(e => e.Position)
-            .Where(e => e.ManagerId == employee.Id && e.EmploymentStatus == "Active")
-            .ToListAsync(cancellationToken);
-
-        // Add subordinates that aren't already in the collection
-        foreach (var subordinate in allSubordinates)
-        {
-            if (!directSubordinateIds.Contains(subordinate.Id))
+            var upper = await GetActiveAndEnabledEntities()
+                .Where(e => e.Id == upperId)
+                .Select(e => new { e.ManagerId })
+                .FirstOrDefaultAsync(cancellationToken);
+            if (upper == null)
             {
-                employee.Subordinates.Add(subordinate);
+                break;
             }
 
-            // Recursively load subordinate's subordinates (only if not already visited)
-            if (!visited.Contains(subordinate.Id))
-            {
-                await LoadSubordinatesAsync(subordinate, visited, cancellationToken);
-            }
+            topId = upperId;
+            nextId = upper.ManagerId;
         }
+
+        return topId;
     }
 
     #endregion

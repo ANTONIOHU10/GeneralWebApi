@@ -128,10 +128,10 @@ public class EmployeesController : BaseController
     }
 
     /// <summary>
-    /// Get employee hierarchy (manager chain and subordinates)
+    /// Get the managers, colleagues and direct reports of an employee
     /// </summary>
     /// <param name="id">Employee ID</param>
-    /// <returns>Employee hierarchy tree</returns>
+    /// <returns>The employee with the people around</returns>
     [HttpGet("{id:int}/hierarchy")]
     [Authorize(Policy = "AllRoles")] // All authenticated users can view employee hierarchy
     public async Task<ActionResult<ApiResponse<EmployeeHierarchyDto>>> GetEmployeeHierarchy(int id)

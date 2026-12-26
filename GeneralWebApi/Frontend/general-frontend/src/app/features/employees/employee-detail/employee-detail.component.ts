@@ -17,7 +17,6 @@ import {
   BaseDropdownComponent,
   BaseErrorComponent,
   BaseLoadingComponent,
-  BaseModalComponent,
   DropdownItem,
 } from '../../../Shared/components/base';
 import {
@@ -43,7 +42,6 @@ import {
   getContractTypeLabelKey,
 } from '../../contracts/contract-status';
 import { EmployeeFormComponent } from '../employee-form/employee-form.component';
-import { EmployeeHierarchyComponent } from '../employee-hierarchy/employee-hierarchy.component';
 import {
   getEmploymentTypeLabelKey,
   getStatusLabelKey,
@@ -63,9 +61,7 @@ import {
     BaseDropdownComponent,
     BaseErrorComponent,
     BaseLoadingComponent,
-    BaseModalComponent,
     EmployeeFormComponent,
-    EmployeeHierarchyComponent,
     TranslatePipe,
   ],
   templateUrl: './employee-detail.component.html',
@@ -103,7 +99,6 @@ export class EmployeeDetailComponent {
 
   contracts = signal<Contract[] | null>(null);
   contractsFailed = signal(false);
-  showHierarchy = signal(false);
 
   fullName = computed(() => {
     const employee = this.state.item();
@@ -162,7 +157,6 @@ export class EmployeeDetailComponent {
     effect(() => this.breadcrumbService.pageName.set(this.fullName()));
     effect(onCleanup => {
       const id = this.route.id();
-      this.showHierarchy.set(false);
       this.contracts.set(null);
       this.contractsFailed.set(false);
       if (!id) return;
@@ -179,6 +173,14 @@ export class EmployeeDetailComponent {
         });
       onCleanup(() => request.unsubscribe());
     });
+  }
+
+  openHierarchy(): void {
+    this.router.navigate([
+      '/private/employees',
+      this.state.item()!.id,
+      'hierarchy',
+    ]);
   }
 
   onSaved(): void {

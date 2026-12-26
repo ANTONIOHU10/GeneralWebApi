@@ -175,9 +175,9 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
     const routeMap = this.getRouteMap();
 
     // Detail pages show their list and the number of the item
-    const [, listUrl, id] =
+    const [, listUrl, id, hierarchy] =
       url.match(
-        /^(\/private\/(?:employees|contracts|approvals|contract-approvals|notifications))\/(\d+)$/
+        /^(\/private\/(?:employees|contracts|approvals|contract-approvals|notifications))\/(\d+)(\/hierarchy)?$/
       ) ?? [];
 
     const routeConfig = routeMap[listUrl ?? url] || [
@@ -200,7 +200,14 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
             )
           : `#${id}`,
         icon: this.breadcrumbs[0].icon,
+        route: hierarchy && `${listUrl}/${id}`,
         isPage: true,
+      });
+    }
+    if (hierarchy) {
+      this.breadcrumbs.push({
+        label: this.translationService.translate('employees.hierarchy.title'),
+        icon: this.breadcrumbs[0].icon,
       });
     }
   }

@@ -1,140 +1,181 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/employees/employee-hierarchy/employee-hierarchy.component.ts
-import { Component, inject, Input, signal, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { EmployeeService } from '@core/services/employee.service';
-import { EmployeeHierarchy } from 'app/contracts/employees/employee.model';
-import { NotificationService } from '../../../Shared/services/notification.service';
-import { TranslatePipe } from '@core/pipes/translate.pipe';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router, RouterModule } from '@angular/router';
+import { Subject, of, timer } from 'rxjs';
+import { catchError, debounce, switchMap, tap } from 'rxjs/operators';
 import {
   BaseAvatarComponent,
-  BaseBadgeComponent,
   BaseButtonComponent,
+  BaseErrorComponent,
   BaseLoadingComponent,
-  BaseEmptyComponent,
+  BaseSelectComponent,
+  SelectOption,
 } from '../../../Shared/components/base';
-import { getStatusLabelKey, getStatusVariant } from '../employee-status';
+import { FormOptionsService } from '../../../Shared/services/form-options.service';
+import { DetailState } from '../../../Shared/utils/detail-state';
+import { createRouteId } from '../../../Shared/utils/route-id';
+import { createTranslator } from '../../../Shared/utils/translator';
+import { AuthService } from '@core/services/auth.service';
+import { BreadcrumbService } from '@core/services/breadcrumb.service';
+import { EmployeeService } from '@core/services/employee.service';
+import { TranslatePipe } from '@core/pipes/translate.pipe';
+import { EmployeeHierarchy } from 'app/contracts/employees/employee.model';
+import { TeamRow, buildChart } from './chart-layout';
 
+/** People added by each click on "show more": a manager can have hundreds */
+const STEP = 10;
+
+/**
+ * Organization chart around one employee: two levels of managers, the
+ * colleagues of the same manager and the direct reports
+ */
 @Component({
   selector: 'app-employee-hierarchy',
   standalone: true,
   imports: [
-    CommonModule,
-    TranslatePipe,
+    RouterModule,
     BaseAvatarComponent,
-    BaseBadgeComponent,
     BaseButtonComponent,
+    BaseErrorComponent,
     BaseLoadingComponent,
-    BaseEmptyComponent,
+    BaseSelectComponent,
+    TranslatePipe,
   ],
   templateUrl: './employee-hierarchy.component.html',
   styleUrl: './employee-hierarchy.component.scss',
 })
-export class EmployeeHierarchyComponent implements OnInit {
-  @Input() employeeId!: string;
-  @Input() employeeName?: string;
-
-  readonly getStatusVariant = getStatusVariant;
-  readonly getStatusLabelKey = getStatusLabelKey;
-
+export class EmployeeHierarchyComponent {
+  private router = inject(Router);
   private employeeService = inject(EmployeeService);
-  private notificationService = inject(NotificationService);
+  private formOptions = inject(FormOptionsService);
+  private breadcrumbService = inject(BreadcrumbService);
+  private element = inject<ElementRef<HTMLElement>>(ElementRef);
+  private injector = inject(Injector);
+  private t = createTranslator();
 
-  hierarchy = signal<EmployeeHierarchy | null>(null);
-  loading = signal(false);
-  expandedNodes = signal<Set<number>>(new Set());
+  // Same rule as the API
+  readonly canEdit = inject(AuthService)
+    .getRolesFromToken()
+    .some(role => role === 'Admin' || role === 'Manager');
 
-  ngOnInit(): void {
-    if (this.employeeId) {
-      this.loadHierarchy();
-    }
+  readonly state = new DetailState<EmployeeHierarchy>({
+    id: createRouteId().id,
+    find: id => this.employeeService.getEmployeeHierarchy(id),
+  });
+
+  private extra = signal<Record<TeamRow, number>>({ team: 0, reports: 0 });
+
+  chart = computed(() => {
+    const person = this.state.item();
+    return person && buildChart(person, this.extra());
+  });
+
+  summary = computed(() => {
+    const person = this.state.item();
+    if (!person) return '';
+    const { manager, directReportCount: count } = person;
+    const key = manager
+      ? count
+        ? 'managerAndTeam'
+        : 'managerOnly'
+      : count
+        ? 'teamOnly'
+        : 'nobody';
+    return this.t(`employees.hierarchy.summary.${key}`, {
+      name: person.fullName,
+      manager: manager?.fullName ?? '',
+      people: this.t(
+        `employees.hierarchy.${count === 1 ? 'onePerson' : 'people'}`,
+        { count }
+      ),
+    });
+  });
+
+  personOptions = signal<SelectOption[]>([]);
+  searching = signal(false);
+  personSearch$ = new Subject<string>();
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.breadcrumbService.pageName.set(''));
+
+    this.personSearch$
+      .pipe(
+        tap(() => this.searching.set(true)),
+        debounce(term => timer(term ? 300 : 0)),
+        switchMap(term =>
+          this.formOptions
+            .employees()(term.trim())
+            .pipe(catchError(() => of([] as SelectOption[])))
+        ),
+        takeUntilDestroyed()
+      )
+      .subscribe(options => {
+        this.personOptions.set(options);
+        this.searching.set(false);
+      });
+
+    effect(() => {
+      const person = this.state.item();
+      this.breadcrumbService.pageName.set(person?.fullName ?? '');
+      this.extra.set({ team: 0, reports: 0 });
+      if (person) this.scrollToPerson();
+    });
   }
 
-  /**
-   * Load employee hierarchy
-   */
-  loadHierarchy(): void {
-    this.loading.set(true);
-    this.employeeService.getEmployeeHierarchy(this.employeeId).subscribe({
-      next: data => {
-        this.hierarchy.set(data);
-        // Expand root node by default
-        if (data) {
-          this.expandedNodes.set(new Set([data.id]));
+  showMore(row: TeamRow): void {
+    this.extra.update(extra => ({ ...extra, [row]: extra[row] + STEP }));
+  }
+
+  moreLabel(hidden: number): string {
+    return hidden > STEP
+      ? this.t('employees.hierarchy.showMoreOf', { count: STEP, total: hidden })
+      : this.t('employees.hierarchy.showMore', { count: hidden });
+  }
+
+  openChart(id: number | null | undefined): void {
+    if (id) this.router.navigate(['/private/employees', id, 'hierarchy']);
+  }
+
+  onPersonSelected(option: SelectOption | SelectOption[]): void {
+    if (!Array.isArray(option)) this.openChart(Number(option.value));
+  }
+
+  openProfile(): void {
+    this.router.navigate(['/private/employees', this.state.item()!.id]);
+  }
+
+  getInitials({ firstName, lastName }: EmployeeHierarchy): string {
+    return `${firstName?.charAt(0) ?? ''}${lastName?.charAt(0) ?? ''}`.toUpperCase();
+  }
+
+  /** On a narrow screen the employee can be outside of the visible part */
+  private scrollToPerson(): void {
+    afterNextRender(
+      () => {
+        const scroll =
+          this.element.nativeElement.querySelector<HTMLElement>(
+            '.chart-scroll'
+          );
+        const card = scroll?.querySelector<HTMLElement>('[aria-current]');
+        if (scroll && card) {
+          const area = scroll.getBoundingClientRect();
+          const place = card.getBoundingClientRect();
+          scroll.scrollLeft +=
+            place.left + place.width / 2 - (area.left + area.width / 2);
         }
-        this.loading.set(false);
       },
-      error: err => {
-        console.error('Failed to load employee hierarchy:', err);
-        this.notificationService.error(
-          'Error',
-          'Failed to load employee hierarchy'
-        );
-        this.loading.set(false);
-      },
-    });
-  }
-
-  /**
-   * Toggle node expansion
-   */
-  toggleNode(nodeId: number): void {
-    const expanded = new Set(this.expandedNodes());
-    if (expanded.has(nodeId)) {
-      expanded.delete(nodeId);
-    } else {
-      expanded.add(nodeId);
-    }
-    this.expandedNodes.set(expanded);
-  }
-
-  /**
-   * Check if node is expanded
-   */
-  isExpanded(nodeId: number): boolean {
-    return this.expandedNodes().has(nodeId);
-  }
-
-  /**
-   * Expand all nodes
-   */
-  expandAll(): void {
-    const allIds = this.getAllNodeIds(this.hierarchy());
-    this.expandedNodes.set(new Set(allIds));
-  }
-
-  /**
-   * Collapse all nodes
-   */
-  collapseAll(): void {
-    const rootId = this.hierarchy()?.id;
-    if (rootId) {
-      this.expandedNodes.set(new Set([rootId]));
-    } else {
-      this.expandedNodes.set(new Set());
-    }
-  }
-
-  /**
-   * Get all node IDs recursively
-   */
-  private getAllNodeIds(node: EmployeeHierarchy | null): number[] {
-    if (!node) return [];
-    const ids = [node.id];
-    if (node.manager) {
-      ids.push(...this.getAllNodeIds(node.manager));
-    }
-    node.subordinates.forEach(sub => {
-      ids.push(...this.getAllNodeIds(sub));
-    });
-    return ids;
-  }
-
-  /**
-   * Get initials for avatar fallback
-   */
-  getInitials(node: EmployeeHierarchy): string {
-    const firstInitial = node.firstName?.charAt(0) || '';
-    const lastInitial = node.lastName?.charAt(0) || '';
-    return `${firstInitial}${lastInitial}`.toUpperCase();
+      { injector: this.injector }
+    );
   }
 }

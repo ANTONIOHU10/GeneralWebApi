@@ -660,17 +660,25 @@
     },
     "hierarchy": {
       "title": "Organigrama",
-      "description": "Ver el gerente y subordinados del empleado",
       "loading": "Cargando organigrama...",
-      "emptyTitle": "No se Encontró Organigrama",
-      "emptyDescription": "Este empleado no tiene gerente ni subordinados",
       "viewHierarchy": "Ver organigrama",
-      "managers": "Gerentes",
-      "subordinates": "Subordinados",
-      "manager": "Gerente",
-      "expandAll": "Expandir Todo",
-      "collapseAll": "Colapsar Todo",
-      "expandNode": "Expandir"
+      "goToTop": "Ir al nivel superior",
+      "viewProfile": "Ver perfil",
+      "findPerson": "Buscar una persona",
+      "summary": {
+        "managerAndTeam": "{{name}} depende de {{manager}} y dirige a {{people}}.",
+        "managerOnly": "{{name}} depende de {{manager}}.",
+        "teamOnly": "{{name}} dirige a {{people}}.",
+        "nobody": "{{name}} aún no tiene relación con nadie."
+      },
+      "people": "{{count}} personas",
+      "onePerson": "1 persona",
+      "directReports": "Subordinados directos: {{count}}",
+      "showMore": "Mostrar {{count}} más",
+      "showMoreOf": "Mostrar {{count}} más de {{total}}",
+      "noManager": "Aún sin gerente",
+      "assignManager": "Asignar un gerente",
+      "noReports": "Sin subordinados directos"
     },
     "form": {
       "changePhoto": "Cambiar foto",

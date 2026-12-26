@@ -218,21 +218,20 @@ namespace GeneralWebApi.Application.Services;
     }
 
     /// <summary>
-    /// Get employee hierarchy (manager chain upward and subordinates downward)
+    /// Get the people around an employee for the organization chart
     /// </summary>
     public async Task<EmployeeHierarchyDto?> GetHierarchyAsync(int employeeId, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Getting hierarchy for employee with ID: {EmployeeId}", employeeId);
 
-        var employee = await _employeeRepository.GetByIdWithRelationsAsync(employeeId, cancellationToken);
+        var employee = await _employeeRepository.GetHierarchyAsync(employeeId, cancellationToken);
         if (employee == null)
         {
             _logger.LogWarning("Employee with ID {EmployeeId} not found", employeeId);
             return null;
         }
 
-        var visited = new HashSet<int>(); // Prevent circular references
-        return BuildHierarchyTree(employee, visited);
+        return employee;
     }
 
     public async Task<List<ManagerLookupDto>> GetManagersAsync(string? searchTerm, int? excludeEmployeeId, int maxResults, CancellationToken cancellationToken = default)
@@ -244,64 +243,5 @@ namespace GeneralWebApi.Application.Services;
 
         _logger.LogInformation("Found {Count} managers", managers.Count);
         return managers;
-    }
-
-    /// <summary>
-    /// Build hierarchy tree recursively
-    /// </summary>
-    private EmployeeHierarchyDto BuildHierarchyTree(Employee employee, HashSet<int> visited)
-    {
-        // Prevent circular references
-        if (visited.Contains(employee.Id))
-        {
-            return new EmployeeHierarchyDto
-            {
-                Id = employee.Id,
-                FirstName = employee.FirstName,
-                LastName = employee.LastName,
-                EmployeeNumber = employee.EmployeeNumber,
-                Email = employee.Email,
-                PositionTitle = employee.Position?.Title,
-                DepartmentName = employee.Department?.Name,
-                Avatar = employee.Avatar,
-                IsManager = employee.IsManager,
-                EmploymentStatus = employee.EmploymentStatus
-            };
-        }
-
-        visited.Add(employee.Id);
-
-        var dto = new EmployeeHierarchyDto
-        {
-            Id = employee.Id,
-            FirstName = employee.FirstName,
-            LastName = employee.LastName,
-            EmployeeNumber = employee.EmployeeNumber,
-            Email = employee.Email,
-            PositionTitle = employee.Position?.Title,
-            DepartmentName = employee.Department?.Name,
-            Avatar = employee.Avatar,
-            IsManager = employee.IsManager,
-            EmploymentStatus = employee.EmploymentStatus
-        };
-
-        // Build manager chain (upward) - only one level up to avoid deep recursion
-        if (employee.Manager != null && !visited.Contains(employee.Manager.Id))
-        {
-            dto.Manager = BuildHierarchyTree(employee.Manager, new HashSet<int>(visited));
-        }
-
-        // Build subordinates (downward)
-        if (employee.Subordinates != null && employee.Subordinates.Any())
-        {
-            dto.Subordinates = employee.Subordinates
-                .Where(s => s.EmploymentStatus == "Active" && !visited.Contains(s.Id)) // Only show active employees and avoid cycles
-                .Select(s => BuildHierarchyTree(s, new HashSet<int>(visited)))
-                .OrderBy(s => s.LastName)
-                .ThenBy(s => s.FirstName)
-                .ToList();
-        }
-
-        return dto;
     }
 }

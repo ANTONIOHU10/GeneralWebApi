@@ -1,3 +1,4 @@
+using GeneralWebApi.DTOs.Employee;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Anagraphy;
 using GeneralWebApi.Integration.Repository.Base;
@@ -10,5 +11,5 @@ public interface IEmployeeRepository : IBaseRepository<Employee>
     Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken = default);
     Task<PagedResult<Employee>> GetPagedAsync(int pageNumber, int pageSize, string? searchTerm = null, int? departmentId = null, int? positionId = null, string? employmentStatus = null, DateTime? hireDateFrom = null, DateTime? hireDateTo = null, string? firstName = null, string? lastName = null, string? email = null, string? employeeNumber = null, string? phone = null, bool? isManager = null, string? sortBy = null, bool sortDescending = false, CancellationToken cancellationToken = default);
     Task<List<Employee>> GetManagersAsync(string? searchTerm, int? excludeEmployeeId, int maxResults, CancellationToken cancellationToken = default);
-    Task<Employee?> GetByIdWithRelationsAsync(int id, CancellationToken cancellationToken = default);
+    Task<EmployeeHierarchyDto?> GetHierarchyAsync(int id, CancellationToken cancellationToken = default);
 }
