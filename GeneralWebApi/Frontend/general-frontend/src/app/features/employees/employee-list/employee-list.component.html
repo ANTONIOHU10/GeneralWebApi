@@ -65,24 +65,7 @@
         (ngModelChange)="onStatusFilterChange($event)"
       ></app-base-select>
 
-      <div class="view-switch" role="group">
-        <button
-          type="button"
-          [class.active]="viewMode() === 'table'"
-          [attr.aria-pressed]="viewMode() === 'table'"
-          (click)="viewMode.set('table')"
-        >
-          {{ 'view.table' | translate }}
-        </button>
-        <button
-          type="button"
-          [class.active]="viewMode() === 'card'"
-          [attr.aria-pressed]="viewMode() === 'card'"
-          (click)="viewMode.set('card')"
-        >
-          {{ 'view.cards' | translate }}
-        </button>
-      </div>
+      <app-base-view-switch [(view)]="viewMode"></app-base-view-switch>
     </div>
 
     <app-base-async-state
@@ -107,11 +90,11 @@
         [sortDirection]="sortDirection()"
         (rowClick)="onTableRowClick($event)"
         (sortChange)="onTableSortChange($event)"
-        class="employee-table"
+        class="list-table"
       >
         <!-- Name Template: avatar, name and email -->
         <ng-template #nameTemplate let-employee="$implicit">
-          <div class="employee-cell">
+          <div class="name-cell">
             <app-base-avatar
               [src]="employee.avatar || ''"
               [fallbackText]="getInitials(employee)"
@@ -119,9 +102,9 @@
               size="small"
               shape="circle"
             ></app-base-avatar>
-            <div class="employee-text">
-              <div class="employee-name">{{ employee.fullName }}</div>
-              <div class="employee-email">{{ employee.email }}</div>
+            <div class="name-text">
+              <div class="name-main">{{ employee.fullName }}</div>
+              <div class="name-sub">{{ employee.email }}</div>
             </div>
           </div>
         </ng-template>
@@ -137,7 +120,7 @@
       </app-base-table>
 
       <!-- Success content: Card View -->
-      <div *ngIf="viewMode() === 'card'" class="employee-grid">
+      <div *ngIf="viewMode() === 'card'" class="card-grid">
         <app-employee-card
           *ngFor="let employee of employees$ | async"
           [employee]="employee"

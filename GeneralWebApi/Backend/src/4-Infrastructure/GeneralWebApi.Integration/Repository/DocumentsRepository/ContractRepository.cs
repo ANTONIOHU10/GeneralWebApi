@@ -44,17 +44,23 @@ public class ContractRepository : BaseRepository<Contract>, IContractRepository
             .Include(c => c.Employee)
             .AsQueryable();
         dataQuery = ApplyPagedFilters(dataQuery, searchTerm, employeeId, contractType, status);
-        dataQuery = sortBy?.ToLower() switch
+        var sortedQuery = sortBy?.ToLower() switch
         {
             "contracttype" => sortDescending ? dataQuery.OrderByDescending(c => c.ContractType) : dataQuery.OrderBy(c => c.ContractType),
             "startdate" => sortDescending ? dataQuery.OrderByDescending(c => c.StartDate) : dataQuery.OrderBy(c => c.StartDate),
             "enddate" => sortDescending ? dataQuery.OrderByDescending(c => c.EndDate) : dataQuery.OrderBy(c => c.EndDate),
+            "employeename" => sortDescending
+                ? dataQuery.OrderByDescending(c => c.Employee.FirstName).ThenByDescending(c => c.Employee.LastName)
+                : dataQuery.OrderBy(c => c.Employee.FirstName).ThenBy(c => c.Employee.LastName),
+            "salary" => sortDescending ? dataQuery.OrderByDescending(c => c.Salary) : dataQuery.OrderBy(c => c.Salary),
             "status" => sortDescending ? dataQuery.OrderByDescending(c => c.Status) : dataQuery.OrderBy(c => c.Status),
             "createdat" => sortDescending ? dataQuery.OrderByDescending(c => c.CreatedAt) : dataQuery.OrderBy(c => c.CreatedAt),
             _ => dataQuery.OrderByDescending(c => c.CreatedAt)
         };
 
-        var items = await dataQuery
+        // Id keeps the order stable, otherwise rows with equal values can repeat or go missing between pages
+        var items = await sortedQuery
+            .ThenBy(c => c.Id)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);
@@ -65,7 +71,8 @@ public class ContractRepository : BaseRepository<Contract>, IContractRepository
     private static IQueryable<Contract> ApplyPagedFilters(IQueryable<Contract> query, string? searchTerm, int? employeeId, string? contractType, string? status)
     {
         if (!string.IsNullOrWhiteSpace(searchTerm))
-            query = query.Where(c => c.ContractType.Contains(searchTerm) || c.Notes != null && c.Notes.Contains(searchTerm));
+            query = query.Where(c => c.ContractType.Contains(searchTerm) || c.Notes != null && c.Notes.Contains(searchTerm) ||
+                (c.Employee.FirstName + " " + c.Employee.LastName).Contains(searchTerm));
         if (employeeId.HasValue)
             query = query.Where(c => c.EmployeeId == employeeId.Value);
         if (!string.IsNullOrWhiteSpace(contractType))

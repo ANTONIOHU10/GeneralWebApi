@@ -60,6 +60,8 @@ export interface BackendContractApproval {
   id: number;
   contractId: number;
   employeeId: number;
+  employeeName?: string | null;
+  contractType?: string | null;
   status: string;
   comments?: string | null;
   requestedBy: string;

@@ -8,7 +8,8 @@ import {
   computed,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { FormsModule } from '@angular/forms';
+import { BehaviorSubject, of, Subject, Subscription } from 'rxjs';
 import {
   catchError,
   filter,
@@ -19,13 +20,16 @@ import {
   BasePrivatePageContainerComponent,
   BaseAsyncStateComponent,
   BaseTableComponent,
-  BaseCardComponent,
   BaseBadgeComponent,
-  BaseFilterContainerComponent,
-  type BaseFilterField,
+  BasePaginationComponent,
+  BaseSearchComponent,
+  BaseSelectComponent,
+  PaginationConfig,
+  SearchConfig,
+  SelectOption,
   TableColumn,
   TableAction,
-  BadgeVariant,
+  TableConfig,
 } from '../../../Shared/components/base';
 import { BasePromptDialogComponent } from '../../../Shared/components/base/base-prompt-dialog/base-prompt-dialog.component';
 import { NotificationService } from '../../../Shared/services';
@@ -38,18 +42,28 @@ import {
 } from 'app/contracts/contract-approvals/contract-approval.model';
 import { ContractApprovalDetailComponent } from '../contract-approval-detail/contract-approval-detail.component';
 import { ContractApprovalService } from '../../../core/services/contract-approval.service';
+import { ApprovalProgressComponent } from '../approval-progress/approval-progress.component';
+import {
+  APPROVAL_STATUSES,
+  getApprovalStatusLabelKey,
+  getApprovalStatusVariant,
+} from '../approval-status';
+import { getContractTypeLabelKey } from '../../contracts/contract-status';
 
 @Component({
   selector: 'app-contract-approval-list',
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     BasePrivatePageContainerComponent,
     BaseAsyncStateComponent,
     BaseTableComponent,
-    BaseCardComponent,
     BaseBadgeComponent,
-    BaseFilterContainerComponent,
+    BasePaginationComponent,
+    BaseSearchComponent,
+    BaseSelectComponent,
+    ApprovalProgressComponent,
     ContractApprovalDetailComponent,
     BasePromptDialogComponent,
     TranslatePipe,
@@ -62,55 +76,68 @@ export class ContractApprovalListComponent implements OnInit, OnDestroy {
   private contractApprovalService = inject(ContractApprovalService);
   private translationService = inject(TranslationService);
   private destroy$ = new Subject<void>();
+  private loadRequest?: Subscription;
 
-  approvals = signal<ContractApproval[]>([]);
+  approvals$ = new BehaviorSubject<ContractApproval[]>([]);
   loading$ = new BehaviorSubject<boolean>(false);
   error$ = new BehaviorSubject<string | null>(null);
-  approvalsData$ = new BehaviorSubject<ContractApproval[] | null>(null);
-  activeFilter = signal<'all' | 'pending' | 'approved' | 'rejected'>('pending');
-  filterOptions: ('all' | 'pending' | 'approved' | 'rejected')[] = [
-    'all',
-    'pending',
-    'approved',
-    'rejected',
-  ];
+
+  // Filters
+  searchTerm = signal('');
+  status = signal('Pending');
+  searchConfig: SearchConfig = {};
+  statusOptions: SelectOption[] = [];
+
+  readonly getStatusVariant = getApprovalStatusVariant;
+  readonly getStatusLabelKey = getApprovalStatusLabelKey;
+  readonly getTypeLabelKey = getContractTypeLabelKey;
 
   selectedApproval: ContractApproval | null = null;
   isDetailModalOpen = false;
 
-  // All approvals loaded from backend (for statistics and filtering)
-  private allApprovals = signal<ContractApproval[]>([]);
-
   // Pagination state
-  totalPages$ = new BehaviorSubject<number>(1);
-  currentPage$ = new BehaviorSubject<number>(1);
-  pageSize$ = new BehaviorSubject<number>(5);
-
-  // Computed statistics
-  pendingCount = computed(
-    () => this.allApprovals().filter(a => a.status === 'Pending').length
-  );
-  approvedCount = computed(
-    () => this.allApprovals().filter(a => a.status === 'Approved').length
-  );
-  rejectedCount = computed(
-    () => this.allApprovals().filter(a => a.status === 'Rejected').length
-  );
-
-  // Filter configuration
-  approvalFilterFields: BaseFilterField[] = [];
-  approvalFilterValue: Record<string, unknown> = { status: 'pending' };
+  totalItems = signal(0);
+  totalPages = signal(1);
+  currentPage = signal(1);
+  pageSize = signal(10);
+  paginationConfig: PaginationConfig = {
+    compact: true,
+    pageSizeOptions: [10, 20, 50],
+  };
 
   tableColumns: TableColumn[] = [];
   tableActions: TableAction[] = [];
+  tableConfig: TableConfig = {
+    showHeader: true,
+    showFooter: false, // The page has its own pagination
+    showPagination: false,
+    showSearch: false,
+    showActions: true,
+    striped: true,
+    hoverable: true,
+    serverSidePagination: true,
+    actionsMenu: true,
+  };
 
   /**
-   * Get translated filter label
+   * Initialize the search and filter with translations
    */
-  getFilterLabel(filter: string): string {
-    return this.translationService.translate(
-      `contractApprovals.filterOptions.${filter}`
-    );
+  private initializeTexts(): void {
+    const t = (key: string) => this.translationService.translate(key);
+    this.searchConfig = {
+      placeholder: t('contractApprovals.searchPlaceholder'),
+      debounceTime: 300,
+      minLength: 1,
+      showClearButton: true,
+      showSearchButton: true,
+    };
+    this.statusOptions = [
+      { value: '', label: t('contractApprovals.filterOptions.all') },
+      ...APPROVAL_STATUSES.map(value => ({
+        value,
+        label: t(this.getStatusLabelKey(value)),
+      })),
+    ];
   }
 
   /**
@@ -123,49 +150,49 @@ export class ContractApprovalListComponent implements OnInit, OnDestroy {
         label: this.translationService.translate(
           'contractApprovals.columns.employee'
         ),
-        sortable: true,
-        width: '150px',
+        sortable: false,
+        width: '30%',
+        type: 'custom',
+        templateKey: 'name', // Matches ContentChild reference name
       },
       {
         key: 'contractType',
         label: this.translationService.translate(
           'contractApprovals.columns.contractType'
         ),
-        sortable: true,
-        width: '120px',
+        sortable: false,
+        width: '20%',
+        type: 'custom',
+        templateKey: 'type',
       },
       {
         key: 'status',
         label: this.translationService.translate(
           'contractApprovals.columns.status'
         ),
-        sortable: true,
-        width: '100px',
+        sortable: false,
+        width: '16%',
+        type: 'custom',
+        templateKey: 'status',
       },
       {
         key: 'currentApprovalLevel',
         label: this.translationService.translate(
           'contractApprovals.columns.progress'
         ),
-        sortable: true,
-        width: '120px',
-      },
-      {
-        key: 'requestedBy',
-        label: this.translationService.translate(
-          'contractApprovals.columns.requestedBy'
-        ),
-        sortable: true,
-        width: '150px',
+        sortable: false,
+        width: '18%',
+        type: 'custom',
+        templateKey: 'progress',
       },
       {
         key: 'requestedAt',
         label: this.translationService.translate(
           'contractApprovals.columns.requestedAt'
         ),
-        sortable: true,
+        sortable: false,
         type: 'date',
-        width: '150px',
+        width: '16%',
       },
     ];
 
@@ -203,7 +230,7 @@ export class ContractApprovalListComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    // Wait for translations to load before initializing table config
+    // Wait for translations to load before initializing the texts
     this.translationService
       .getTranslationsLoaded$()
       .pipe(
@@ -212,74 +239,24 @@ export class ContractApprovalListComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$)
       )
       .subscribe(() => {
+        this.initializeTexts();
         this.initializeTableConfig();
-        this.updateApprovalFilterFields();
       });
 
-    this.initializeFilter();
     this.loadApprovals();
-  }
-
-  /**
-   * Initialize filter field configuration
-   */
-  private initializeFilter(): void {
-    this.updateApprovalFilterFields();
-    this.approvalFilterValue = { status: this.activeFilter() };
-  }
-
-  /**
-   * Update filter fields with latest counts
-   */
-  private updateApprovalFilterFields(): void {
-    this.approvalFilterFields = [
-      {
-        key: 'status',
-        type: 'segment',
-        options: [
-          { value: 'all', label: this.getFilterLabel('all') },
-          {
-            value: 'pending',
-            label: this.getFilterLabel('pending'),
-            count: this.pendingCount(),
-          },
-          {
-            value: 'approved',
-            label: this.getFilterLabel('approved'),
-            count: this.approvedCount(),
-          },
-          {
-            value: 'rejected',
-            label: this.getFilterLabel('rejected'),
-            count: this.rejectedCount(),
-          },
-        ],
-      },
-    ];
-  }
-
-  /**
-   * Handle filter change from base filter container
-   */
-  onApprovalFilterChange(value: Record<string, unknown>): void {
-    const status =
-      (value['status'] as 'all' | 'pending' | 'approved' | 'rejected') ||
-      'pending';
-    this.approvalFilterValue = { status };
-    this.onFilterChange(status);
   }
 
   loadApprovals(): void {
     this.loading$.next(true);
     this.error$.next(null);
 
-    // Load pending approvals from backend
-    // Note: Backend currently only supports pending approvals endpoint
-    // For other filters, we'll need to load all and filter on frontend
-    this.contractApprovalService
-      .getPendingApprovals({
-        pageNumber: this.currentPage$.value,
-        pageSize: this.pageSize$.value,
+    this.loadRequest?.unsubscribe(); // Only the latest filters count
+    this.loadRequest = this.contractApprovalService
+      .getApprovals({
+        pageNumber: this.currentPage(),
+        pageSize: this.pageSize(),
+        searchTerm: this.searchTerm().trim() || undefined,
+        status: this.status() || undefined,
       })
       .pipe(
         takeUntil(this.destroy$),
@@ -298,94 +275,53 @@ export class ContractApprovalListComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response?.data) {
-            // Store all approvals for statistics and filtering
-            this.allApprovals.set(response.data);
-            this.updateApprovalFilterFields();
-
-            // Apply filter
-            const filter = this.activeFilter();
-            const filtered =
-              filter === 'all' || filter === 'pending'
-                ? response.data
-                : response.data.filter(a => a.status.toLowerCase() === filter);
-
-            this.approvals.set(filtered);
-            this.approvalsData$.next(filtered);
             const pagination = (
               response as {
-                pagination?: {
-                  totalPages: number;
-                  pageSize: number;
-                  currentPage: number;
-                };
+                pagination?: { totalItems: number; totalPages: number };
               }
             ).pagination;
-            if (pagination) {
-              this.totalPages$.next(pagination.totalPages || 1);
-              this.pageSize$.next(pagination.pageSize || this.pageSize$.value);
-              this.currentPage$.next(
-                pagination.currentPage || this.currentPage$.value
+            this.totalItems.set(pagination?.totalItems ?? response.data.length);
+            this.totalPages.set(pagination?.totalPages || 1);
+
+            // The last row of the last page is gone: show the page before
+            if (!response.data.length && this.currentPage() > 1) {
+              this.onPageChange(
+                Math.min(this.currentPage() - 1, this.totalPages())
               );
+              return;
             }
-            this.loading$.next(false);
-            console.log('✅ Approvals loaded:', response.data.length);
+            this.approvals$.next(response.data);
           } else {
-            this.allApprovals.set([]);
-            this.approvals.set([]);
-            this.approvalsData$.next([]);
-            this.loading$.next(false);
+            this.approvals$.next([]);
           }
+          this.loading$.next(false);
         },
       });
   }
 
-  onTablePageChange(page: number): void {
-    this.currentPage$.next(page);
+  private loadFirstPage(): void {
+    this.currentPage.set(1);
+    this.loadApprovals();
+  }
+
+  onSearchChange(searchTerm: string): void {
+    this.searchTerm.set(searchTerm);
+    this.loadFirstPage();
+  }
+
+  onStatusFilterChange(status: string): void {
+    this.status.set(status);
+    this.loadFirstPage();
+  }
+
+  onPageChange(page: number): void {
+    this.currentPage.set(page);
     this.loadApprovals();
   }
 
   onPageSizeChange(pageSize: number): void {
-    this.pageSize$.next(pageSize);
-    this.currentPage$.next(1);
-    this.loadApprovals();
-  }
-
-  onFilterChange(filter: 'all' | 'pending' | 'approved' | 'rejected'): void {
-    this.activeFilter.set(filter);
-    this.approvalFilterValue = { status: filter };
-    // Filter existing data (frontend filtering)
-    // Note: Backend only supports pending approvals endpoint
-    // For 'all', 'approved', 'rejected', we filter from loaded data
-    const allData = this.allApprovals();
-    const filtered =
-      filter === 'all'
-        ? allData
-        : allData.filter(a => a.status.toLowerCase() === filter);
-    this.approvals.set(filtered);
-    this.approvalsData$.next(filtered);
-  }
-
-  getStatusVariant(status: string): BadgeVariant {
-    return status === 'Pending'
-      ? 'warning'
-      : status === 'Approved'
-        ? 'success'
-        : status === 'Rejected'
-          ? 'danger'
-          : 'secondary';
-  }
-
-  getProgress(approval: ContractApproval): number {
-    return Math.round(
-      (approval.currentApprovalLevel / approval.maxApprovalLevel) * 100
-    );
-  }
-
-  getFilterCount(filter: string): number {
-    if (filter === 'pending') return this.pendingCount();
-    if (filter === 'approved') return this.approvedCount();
-    if (filter === 'rejected') return this.rejectedCount();
-    return 0;
+    this.pageSize.set(pageSize);
+    this.loadFirstPage();
   }
 
   onView(approval: ContractApproval): void {

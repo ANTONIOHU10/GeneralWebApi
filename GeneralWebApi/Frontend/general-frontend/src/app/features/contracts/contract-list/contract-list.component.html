@@ -1,47 +1,52 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/contracts/contract-list/contract-list.component.html -->
 <app-base-private-page-container
-  [title]="'contracts.title' | translate"
-  [subtitle]="'contracts.subtitle' | translate"
-  icon="description"
-  [showTabs]="true"
-  [showSearch]="activeTab() === 'list'"
-  [tabs]="tabs"
-  [activeTabId]="activeTab()"
-  (tabChange)="onTabChange($event)"
+  [title]="viewTitle() | translate"
+  [count]="activeTab() === 'list' ? totalItems() : null"
+  [backLabel]="activeTab() === 'list' ? '' : ('contracts.title' | translate)"
+  (backClick)="setActiveTab('list')"
 >
-  <!-- Search and View Toggle in header - only shown when list tab is active -->
-  <div *ngIf="activeTab() === 'list'" slot="search" class="header-actions">
-    <app-base-search
-      [config]="{
-        placeholder: ('contracts.searchPlaceholder' | translate),
-        debounceTime: 300,
-        minLength: 1,
-        showClearButton: true,
-        showSearchButton: true,
-      }"
-      (searchChange)="onSearchChange($event)"
-      inputId="contract-search"
-      class="search-input"
-    ></app-base-search>
-
-    <!-- View Toggle Button -->
+  <div *ngIf="activeTab() === 'list'" slot="actions" class="page-actions">
     <app-base-button
-      [icon]="getViewModeIcon()"
-      [text]="getViewModeLabel()"
+      [text]="'contracts.tabs.submitApproval' | translate"
       variant="outline"
-      size="small"
-      (buttonClick)="toggleViewMode()"
-      [title]="
-        viewMode() === 'table'
-          ? ('view.switchToCard' | translate)
-          : ('view.switchToTable' | translate)
-      "
-      customClass="view-toggle-btn"
+      (buttonClick)="setActiveTab('submit-approval')"
+    ></app-base-button>
+    <app-base-button
+      [text]="'contracts.tabs.add' | translate"
+      icon="add"
+      (buttonClick)="setActiveTab('add')"
     ></app-base-button>
   </div>
 
-  <!-- Contract List Tab Content -->
-  <div *ngIf="activeTab() === 'list'">
+  <!-- Contract List View -->
+  <div *ngIf="activeTab() === 'list'" class="list-view">
+    <div class="filter-bar">
+      <app-base-search
+        [config]="searchConfig"
+        [value]="searchTerm()"
+        (searchChange)="onSearchChange($event)"
+        inputId="contract-search"
+        class="filter-search"
+      ></app-base-search>
+      <app-base-select
+        class="filter-select"
+        selectId="contract-type"
+        [options]="typeOptions"
+        [placeholder]="'contracts.filters.allTypes' | translate"
+        [ngModel]="contractType()"
+        (ngModelChange)="onTypeFilterChange($event)"
+      ></app-base-select>
+      <app-base-select
+        class="filter-select"
+        selectId="contract-status"
+        [options]="statusOptions"
+        [placeholder]="'contracts.filters.anyStatus' | translate"
+        [ngModel]="status()"
+        (ngModelChange)="onStatusFilterChange($event)"
+      ></app-base-select>
+      <app-base-view-switch [(view)]="viewMode"></app-base-view-switch>
+    </div>
+
     <app-base-async-state
       [loading$]="loading$"
       [error$]="error$"
@@ -56,31 +61,43 @@
       <!-- Success content: Table View -->
       <app-base-table
         *ngIf="viewMode() === 'table'"
-        [data]="(contractsArray$ | async) || []"
+        [data]="(contracts$ | async) || []"
         [columns]="tableColumns"
         [actions]="tableActions"
         [config]="tableConfig"
-        [pageSize]="(pageSize$ | async) || 5"
-        [currentPage]="(currentPage$ | async) || 1"
-        [totalPages]="(totalPages$ | async) || 1"
+        [sortColumn]="sortBy()"
+        [sortDirection]="sortDescending() ? 'desc' : 'asc'"
         (rowClick)="onTableRowClick($event)"
         (sortChange)="onTableSortChange($event)"
-        (pageChange)="onTablePageChange($event)"
-        (pageSizeChange)="onPageSizeChange($event)"
-        class="contract-table"
+        class="list-table"
       >
+        <!-- Name Template: employee and contract number -->
+        <ng-template #nameTemplate let-contract="$implicit">
+          <div class="name-text">
+            <div class="name-main">{{ contract.employeeName }}</div>
+            <div class="name-sub">
+              {{ 'contracts.number' | translate: { id: contract.id } }}
+            </div>
+          </div>
+        </ng-template>
+
+        <!-- Type Template -->
+        <ng-template #typeTemplate let-contract="$implicit">
+          {{ getTypeLabelKey(contract.contractType) | translate }}
+        </ng-template>
+
         <!-- Status Template -->
         <ng-template #statusTemplate let-contract="$implicit">
           <app-base-badge
-            [text]="contract.status | titlecase"
+            [text]="getStatusLabelKey(contract.status) | translate"
             [variant]="getStatusVariant(contract.status)"
-            size="small"
+            shape="status"
           ></app-base-badge>
         </ng-template>
       </app-base-table>
 
       <!-- Success content: Card View -->
-      <div *ngIf="viewMode() === 'card'" class="contract-grid">
+      <div *ngIf="viewMode() === 'card'" class="card-grid">
         <app-contract-card
           *ngFor="let contract of contracts$ | async"
           [contract]="contract"
@@ -92,25 +109,33 @@
         </app-contract-card>
       </div>
     </app-base-async-state>
+
+    <!-- Pagination of both views -->
+    <app-base-pagination
+      *ngIf="totalItems() > 0"
+      [currentPage]="currentPage()"
+      [totalPages]="totalPages()"
+      [totalItems]="totalItems()"
+      [pageSize]="pageSize()"
+      [config]="paginationConfig"
+      [showQuickJump]="false"
+      (pageChange)="onPageChange($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
+    ></app-base-pagination>
   </div>
 
-  <!-- Add Contract Tab Content -->
+  <!-- Add Contract View -->
   <div *ngIf="activeTab() === 'add'">
     <app-add-contract
       (contractCreated)="onContractCreated()"
     ></app-add-contract>
   </div>
 
-  <!-- Submit for Approval Tab Content -->
+  <!-- Submit for Approval View -->
   <div *ngIf="activeTab() === 'submit-approval'">
     <app-submit-contract-approval
       (approvalSubmitted)="onApprovalSubmitted()"
     ></app-submit-contract-approval>
-  </div>
-
-  <!-- Search Contract Tab Content -->
-  <div *ngIf="activeTab() === 'search'">
-    <app-search-contract></app-search-contract>
   </div>
 </app-base-private-page-container>
 

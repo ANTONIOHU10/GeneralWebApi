@@ -113,7 +113,7 @@ this.themeService.setStyle('modern');
 
 - 侧边栏占满左侧高度，右侧依次是顶部栏（含面包屑）、页面内容和页脚。整个窗口滚动，侧边栏和顶部栏固定。
 - 页面用 `app-base-private-page-container` 提供标题、总数（`count`）、返回链接（`backLabel`）、右侧按钮和标签页，不要自己写页面头部。
-- 员工列表（`features/employees/employee-list`）是列表页的参考写法：按钮代替标签页、筛选栏、`•••` 行菜单、精简分页。
+- 员工列表（`features/employees/employee-list`）是列表页的参考写法：按钮代替标签页、筛选栏、`•••` 行菜单、精简分页。样式来自 `_mixin.scss` 的 `@include list-page`，新的列表页直接引入它，不要复制样式。
 
 #### 页面容器
 

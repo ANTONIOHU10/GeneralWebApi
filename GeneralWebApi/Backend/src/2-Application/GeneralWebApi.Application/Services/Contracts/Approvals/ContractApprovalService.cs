@@ -113,32 +113,7 @@ public class ContractApprovalService : IContractApprovalService
         // Create notifications for approvers
         await CreateNotificationsForApproversAsync(savedWithContract, contractWithEmployee, cancellationToken);
 
-        return new ContractApprovalDto
-        {
-            Id = savedWithContract.Id,
-            ContractId = savedWithContract.ContractId,
-            EmployeeId = savedWithContract.Contract?.EmployeeId ?? 0,
-            Status = savedWithContract.Status,
-            Comments = savedWithContract.Comments,
-            RequestedBy = savedWithContract.RequestedBy,
-            RequestedAt = savedWithContract.RequestedAt,
-            CurrentApprovalLevel = savedWithContract.CurrentApprovalLevel,
-            MaxApprovalLevel = savedWithContract.MaxApprovalLevel,
-            ApprovalSteps = savedWithContract.ApprovalSteps.Select(s => new ContractApprovalStepDto
-            {
-                Id = s.Id,
-                StepOrder = s.StepOrder,
-                StepName = s.StepName,
-                ApproverRole = s.ApproverRole,
-                ApproverUserId = s.ApproverUserId,
-                ApproverUserName = s.ApproverUserName,
-                Status = s.Status,
-                Comments = s.Comments,
-                ProcessedAt = s.ProcessedAt,
-                ProcessedBy = s.ProcessedBy,
-                DueDate = s.DueDate
-            }).OrderBy(s => s.StepOrder).ToList()
-        };
+        return MapToDto(savedWithContract);
     }
 
     public async Task<bool> ApproveAsync(int approvalId, string approverId, IReadOnlyCollection<string> approverRoles, string? comments, CancellationToken cancellationToken = default)
@@ -503,6 +478,42 @@ public class ContractApprovalService : IContractApprovalService
         }
     }
     
+    private ContractApprovalDto MapToDto(ContractApproval approval) => new()
+    {
+        Id = approval.Id,
+        ContractId = approval.ContractId,
+        EmployeeId = approval.Contract?.EmployeeId ?? 0,
+        EmployeeName = approval.Contract != null ? GetEmployeeName(approval.Contract) : null,
+        ContractType = approval.Contract?.ContractType,
+        Status = approval.Status,
+        Comments = approval.Comments,
+        RequestedBy = approval.RequestedBy,
+        RequestedAt = approval.RequestedAt,
+        ApprovedBy = approval.ApprovedBy,
+        ApprovedAt = approval.ApprovedAt,
+        RejectedBy = approval.RejectedBy,
+        RejectedAt = approval.RejectedAt,
+        RejectionReason = approval.RejectionReason,
+        CurrentApprovalLevel = approval.CurrentApprovalLevel,
+        MaxApprovalLevel = approval.MaxApprovalLevel,
+        ApprovalSteps = approval.ApprovalSteps.OrderBy(s => s.StepOrder).Select(MapToStepDto).ToList()
+    };
+
+    private static ContractApprovalStepDto MapToStepDto(ContractApprovalStep step) => new()
+    {
+        Id = step.Id,
+        StepOrder = step.StepOrder,
+        StepName = step.StepName,
+        ApproverRole = step.ApproverRole,
+        ApproverUserId = step.ApproverUserId,
+        ApproverUserName = step.ApproverUserName,
+        Status = step.Status,
+        Comments = step.Comments,
+        ProcessedAt = step.ProcessedAt,
+        ProcessedBy = step.ProcessedBy,
+        DueDate = step.DueDate
+    };
+
     /// <summary>
     /// Get employee name from contract
     /// </summary>
@@ -550,6 +561,19 @@ public class ContractApprovalService : IContractApprovalService
         }
     }
 
+    public async Task<PagedResult<ContractApprovalDto>> GetApprovalsAsync(int pageNumber, int pageSize, string? searchTerm = null, string? status = null, CancellationToken cancellationToken = default)
+    {
+        _logger.LogInformation("Getting approvals with status {Status}, page {PageNumber}", status, pageNumber);
+
+        var paged = await _approvalRepository.GetPagedAsync(pageNumber, pageSize, searchTerm, status, cancellationToken);
+        return new PagedResult<ContractApprovalDto>(
+            paged.Items.Select(MapToDto).ToList(),
+            paged.TotalCount,
+            paged.PageNumber,
+            paged.PageSize
+        );
+    }
+
     public async Task<PagedResult<ContractApprovalDto>> GetPendingApprovalsAsync(string approverUserId, int pageNumber, int pageSize, CancellationToken cancellationToken = default)
     {
         return await GetPendingApprovalsAsync(approverUserId, Array.Empty<string>(), pageNumber, pageSize, cancellationToken);
@@ -564,32 +588,7 @@ public class ContractApprovalService : IContractApprovalService
             ? await _approvalRepository.GetPendingForApproverAsync(approverUserId, approverRoles, pageNumber, pageSize, cancellationToken)
             : await _approvalRepository.GetPendingForApproverAsync(approverUserId, pageNumber, pageSize, cancellationToken);
         var mapped = new PagedResult<ContractApprovalDto>(
-            paged.Items.Select(a => new ContractApprovalDto
-            {
-                Id = a.Id,
-                ContractId = a.ContractId,
-                EmployeeId = a.Contract?.EmployeeId ?? 0,
-                Status = a.Status,
-                Comments = a.Comments,
-                RequestedBy = a.RequestedBy,
-                RequestedAt = a.RequestedAt,
-                CurrentApprovalLevel = a.CurrentApprovalLevel,
-                MaxApprovalLevel = a.MaxApprovalLevel,
-                ApprovalSteps = a.ApprovalSteps.OrderBy(s => s.StepOrder).Select(s => new ContractApprovalStepDto
-                {
-                    Id = s.Id,
-                    StepOrder = s.StepOrder,
-                    StepName = s.StepName,
-                    ApproverRole = s.ApproverRole,
-                    ApproverUserId = s.ApproverUserId,
-                    ApproverUserName = s.ApproverUserName,
-                    Status = s.Status,
-                    Comments = s.Comments,
-                    ProcessedAt = s.ProcessedAt,
-                    ProcessedBy = s.ProcessedBy,
-                    DueDate = s.DueDate
-                }).ToList()
-            }).ToList(),
+            paged.Items.Select(MapToDto).ToList(),
             paged.TotalCount,
             paged.PageNumber,
             paged.PageSize
@@ -610,40 +609,8 @@ public class ContractApprovalService : IContractApprovalService
             return null;
         }
 
-        var dto = new ContractApprovalDto
-        {
-            Id = approval.Id,
-            ContractId = approval.ContractId,
-            EmployeeId = approval.Contract?.EmployeeId ?? 0,
-            Status = approval.Status,
-            Comments = approval.Comments,
-            RequestedBy = approval.RequestedBy,
-            RequestedAt = approval.RequestedAt,
-            ApprovedBy = approval.ApprovedBy,
-            ApprovedAt = approval.ApprovedAt,
-            RejectedBy = approval.RejectedBy,
-            RejectedAt = approval.RejectedAt,
-            RejectionReason = approval.RejectionReason,
-            CurrentApprovalLevel = approval.CurrentApprovalLevel,
-            MaxApprovalLevel = approval.MaxApprovalLevel,
-            ApprovalSteps = approval.ApprovalSteps.OrderBy(s => s.StepOrder).Select(s => new ContractApprovalStepDto
-            {
-                Id = s.Id,
-                StepOrder = s.StepOrder,
-                StepName = s.StepName,
-                ApproverRole = s.ApproverRole,
-                ApproverUserId = s.ApproverUserId,
-                ApproverUserName = s.ApproverUserName,
-                Status = s.Status,
-                Comments = s.Comments,
-                ProcessedAt = s.ProcessedAt,
-                ProcessedBy = s.ProcessedBy,
-                DueDate = s.DueDate
-            }).ToList()
-        };
-
         _logger.LogInformation("Successfully retrieved approval {ApprovalId}", approvalId);
-        return dto;
+        return MapToDto(approval);
     }
 
     public async Task<List<ContractApprovalStepDto>> GetApprovalHistoryAsync(int contractId, CancellationToken cancellationToken = default)
@@ -659,20 +626,8 @@ public class ContractApprovalService : IContractApprovalService
 
         var steps = pending.ApprovalSteps
             .OrderBy(s => s.StepOrder)
-            .Select(s => new ContractApprovalStepDto
-            {
-                Id = s.Id,
-                StepOrder = s.StepOrder,
-                StepName = s.StepName,
-                ApproverRole = s.ApproverRole,
-                ApproverUserId = s.ApproverUserId,
-                ApproverUserName = s.ApproverUserName,
-                Status = s.Status,
-                Comments = s.Comments,
-                ProcessedAt = s.ProcessedAt,
-                ProcessedBy = s.ProcessedBy,
-                DueDate = s.DueDate
-            }).ToList();
+            .Select(MapToStepDto)
+            .ToList();
 
         _logger.LogInformation("Found {Count} approval steps for contract {ContractId}", steps.Count, contractId);
         return steps;

@@ -1,120 +1,68 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/approvals/approval-list/approval-list.component.html -->
 <app-base-private-page-container
   [title]="'approvals.title' | translate"
-  [subtitle]="'approvals.subtitle' | translate"
-  icon="approval"
-  [showTabs]="false"
-  [showSearch]="false"
+  [count]="totalItems()"
 >
-  <!-- Filter - configuration-driven -->
-  <app-base-filter-container
-    [title]="'approvals.filter' | translate"
-    icon="filter_list"
-    variant="elevated"
-    [fields]="approvalFilterFields"
-    [value]="approvalFilterValue"
-    (valueChange)="onApprovalFilterChange($event)"
-  ></app-base-filter-container>
-
-  <!-- Statistics -->
-  <div class="statistics-grid" *ngIf="approvals().length > 0">
-    <app-base-card [variant]="'elevated'">
-      <div class="stat-card">
-        <div class="stat-icon warning">
-          <span class="material-icons">pending_actions</span>
-        </div>
-        <div class="stat-content">
-          <div class="stat-value">{{ pendingCount() }}</div>
-          <div class="stat-label">
-            {{ 'approvals.stats.pending' | translate }}
-          </div>
-        </div>
-      </div>
-    </app-base-card>
-    <app-base-card [variant]="'elevated'">
-      <div class="stat-card">
-        <div class="stat-icon success">
-          <span class="material-icons">check_circle</span>
-        </div>
-        <div class="stat-content">
-          <div class="stat-value">{{ approvedCount() }}</div>
-          <div class="stat-label">
-            {{ 'approvals.stats.approved' | translate }}
-          </div>
-        </div>
-      </div>
-    </app-base-card>
-    <app-base-card [variant]="'elevated'">
-      <div class="stat-card">
-        <div class="stat-icon error">
-          <span class="material-icons">cancel</span>
-        </div>
-        <div class="stat-content">
-          <div class="stat-value">{{ rejectedCount() }}</div>
-          <div class="stat-label">
-            {{ 'approvals.stats.rejected' | translate }}
-          </div>
-        </div>
-      </div>
-    </app-base-card>
-  </div>
-
-  <!-- Table -->
-  <app-base-async-state
-    [loading$]="loading$"
-    [data$]="approvalsData$"
-    [loadingMessage]="'approvals.loading' | translate"
-    [emptyTitle]="'approvals.emptyTitle' | translate"
-    [emptyDescription]="'approvals.emptyDescription' | translate"
-    [onRetry]="onRetryLoad"
-  >
-    <app-base-table
-      [data]="approvals()"
-      [columns]="tableColumns"
-      [actions]="tableActions"
-      [config]="{
-        showHeader: true,
-        showFooter: true,
-        showPagination: true,
-        showSearch: false,
-        showActions: true,
-        striped: true,
-        hoverable: true,
-      }"
-      [pageSize]="10"
-      (rowClick)="onRowClick($event)"
+  <div class="list-view">
+    <app-base-async-state
+      [loading$]="loading$"
+      [error$]="error$"
+      [data$]="approvals$"
+      [loadingMessage]="'approvals.loading' | translate"
+      [emptyTitle]="'approvals.emptyTitle' | translate"
+      [emptyDescription]="'approvals.emptyDescription' | translate"
+      [onRetry]="onRetryLoad"
     >
-      <ng-template #cellTemplate let-row="row" let-column="column">
-        <ng-container *ngIf="column.key === 'status'">
-          <app-base-badge
-            [text]="getStatusText(row.status)"
-            [variant]="getStatusVariant(row.status)"
-            size="small"
-          ></app-base-badge>
-        </ng-container>
-        <ng-container *ngIf="column.key === 'priority'">
-          <app-base-badge
-            [text]="row.priority"
-            [variant]="getPriorityVariant(row.priority)"
-            size="small"
-          ></app-base-badge>
-        </ng-container>
-        <ng-container *ngIf="column.key === 'currentStep'">
-          <div class="progress-bar">
-            <div class="progress-track">
-              <div
-                class="progress-fill"
-                [style.width.%]="getProgress(row)"
-              ></div>
+      <app-base-table
+        [data]="(approvals$ | async) || []"
+        [columns]="tableColumns"
+        [actions]="tableActions"
+        [config]="tableConfig"
+        (rowClick)="onRowClick($event)"
+        class="list-table"
+      >
+        <!-- Name Template: employee and contract number -->
+        <ng-template #nameTemplate let-approval="$implicit">
+          <div class="name-text">
+            <div class="name-main">{{ approval.employeeName }}</div>
+            <div class="name-sub">
+              {{ 'contracts.number' | translate: { id: approval.contractId } }}
+              <ng-container *ngIf="approval.contractType">
+                · {{ getTypeLabelKey(approval.contractType) | translate }}
+              </ng-container>
             </div>
-            <span class="progress-text"
-              >{{ row.currentStep }}/{{ row.totalSteps }}</span
-            >
           </div>
-        </ng-container>
-      </ng-template>
-    </app-base-table>
-  </app-base-async-state>
+        </ng-template>
+
+        <ng-template #progressTemplate let-approval="$implicit">
+          <app-approval-progress
+            [step]="approval.currentStep"
+            [total]="approval.totalSteps"
+          ></app-approval-progress>
+        </ng-template>
+
+        <ng-template #priorityTemplate let-approval="$implicit">
+          <app-base-badge
+            [text]="'approvals.priority.' + approval.priority | translate"
+            [variant]="getPriorityVariant(approval.priority)"
+            shape="status"
+          ></app-base-badge>
+        </ng-template>
+      </app-base-table>
+    </app-base-async-state>
+
+    <app-base-pagination
+      *ngIf="totalItems() > 0"
+      [currentPage]="currentPage()"
+      [totalPages]="totalPages()"
+      [totalItems]="totalItems()"
+      [pageSize]="pageSize()"
+      [config]="paginationConfig"
+      [showQuickJump]="false"
+      (pageChange)="onPageChange($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
+    ></app-base-pagination>
+  </div>
 </app-base-private-page-container>
 
 <!-- Approve Dialog -->

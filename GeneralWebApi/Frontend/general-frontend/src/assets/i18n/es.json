@@ -889,9 +889,9 @@
     }
   },
   "contracts": {
-    "title": "Gestión de Contratos",
+    "title": "Contratos",
     "subtitle": "Gestionar y ver todos los contratos del sistema",
-    "searchPlaceholder": "Buscar contratos...",
+    "searchPlaceholder": "Buscar por empleado, tipo o notas",
     "loading": "Cargando contratos...",
     "emptyTitle": "No se encontraron contratos",
     "emptyDescription": "No hay contratos para mostrar en este momento",
@@ -907,6 +907,7 @@
     "types": {
       "indefinite": "Indefinido",
       "fixed": "Término Fijo",
+      "fullTime": "Tiempo Completo",
       "partTime": "Tiempo Parcial",
       "temporary": "Temporal",
       "internship": "Prácticas"
@@ -1050,6 +1051,11 @@
     },
     "delete": {
       "confirmMessage": "¿Está seguro de que desea eliminar el contrato para {{name}}? Esta acción no se puede deshacer."
+    },
+    "number": "Contrato #{{id}}",
+    "filters": {
+      "allTypes": "Todos los tipos",
+      "anyStatus": "Cualquier estado"
     }
   },
   "contractApprovals": {
@@ -1717,22 +1723,14 @@
     "priorityUrgent": "Urgente"
   },
   "approvals": {
-    "title": "Gestión de Aprobaciones",
+    "title": "Mis aprobaciones",
     "subtitle": "Gestionar y revisar aprobaciones pendientes",
     "loading": "Cargando aprobaciones...",
     "emptyTitle": "No hay Aprobaciones",
-    "emptyDescription": "No hay aprobaciones que coincidan con el filtro seleccionado",
-    "filter": "Filtro",
-    "stats": {
-      "pending": "Pendiente",
-      "approved": "Aprobado",
-      "rejected": "Rechazado"
-    },
+    "emptyDescription": "No hay nada pendiente de tu aprobación",
     "columns": {
-      "type": "Tipo",
-      "title": "Título",
-      "requester": "Solicitante",
-      "status": "Estado",
+      "title": "Solicitud",
+      "requestedAt": "Solicitado En",
       "priority": "Prioridad",
       "progress": "Progreso",
       "approver": "Aprobador",
@@ -1743,12 +1741,6 @@
       "approve": "Aprobar",
       "reject": "Rechazar"
     },
-    "filterOptions": {
-      "all": "Todas",
-      "pending": "Pendiente",
-      "approved": "Aprobado",
-      "rejected": "Rechazado"
-    },
     "dialog": {
       "approveTitle": "Aprobar Solicitud",
       "approveMessage": "Por favor proporcione un comentario para esta aprobación:",
@@ -1756,6 +1748,12 @@
       "rejectTitle": "Rechazar Solicitud",
       "rejectMessage": "Por favor proporcione una razón para el rechazo:",
       "rejectPlaceholder": "Ingrese razón de rechazo (requerido)"
+    },
+    "priority": {
+      "low": "Baja",
+      "medium": "Media",
+      "high": "Alta",
+      "urgent": "Urgente"
     }
   },
   "tasks": {
@@ -1796,11 +1794,6 @@
     "loading": "Cargando aprobaciones...",
     "emptyTitle": "No hay Aprobaciones",
     "emptyDescription": "No hay aprobaciones de contratos que coincidan con el filtro seleccionado",
-    "stats": {
-      "pending": "Pendiente",
-      "approved": "Aprobado",
-      "rejected": "Rechazado"
-    },
     "columns": {
       "employee": "Empleado",
       "contractType": "Tipo de Contrato",
@@ -1815,10 +1808,11 @@
       "reject": "Rechazar"
     },
     "filterOptions": {
-      "all": "Todas",
+      "all": "Cualquier estado",
       "pending": "Pendiente",
       "approved": "Aprobado",
-      "rejected": "Rechazado"
+      "rejected": "Rechazado",
+      "cancelled": "Cancelado"
     },
     "dialog": {
       "approveTitle": "Aprobar Contrato",
@@ -1829,7 +1823,8 @@
       "rejectMessage": "¿Rechazar contrato para {{name}}?",
       "rejectLabel": "Razón de Rechazo",
       "rejectPlaceholder": "Por favor proporcione una razón para el rechazo..."
-    }
+    },
+    "searchPlaceholder": "Buscar por empleado o tipo de contrato"
   },
   "contractTemplates": {
     "title": "Plantillas de Contrato",

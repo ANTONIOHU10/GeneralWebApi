@@ -5,6 +5,8 @@ public class ContractApprovalDto
     public int Id { get; set; }
     public int ContractId { get; set; }
     public int EmployeeId { get; set; }
+    public string? EmployeeName { get; set; }
+    public string? ContractType { get; set; }
     public string Status { get; set; } = string.Empty;
     public string? Comments { get; set; }
     public string RequestedBy { get; set; } = string.Empty;

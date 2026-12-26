@@ -46,6 +46,31 @@ public class ContractApprovalRepository : BaseRepository<ContractApproval>, ICon
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<PagedResult<ContractApproval>> GetPagedAsync(int pageNumber, int pageSize, string? searchTerm = null, string? status = null, CancellationToken cancellationToken = default)
+    {
+        var query = GetActiveAndEnabledEntities()
+            .Include(a => a.ApprovalSteps)
+            .Include(a => a.Contract)
+                .ThenInclude(c => c.Employee)
+            .Where(a => !a.Contract.IsDeleted && a.Contract.IsActive);
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+            query = query.Where(a => a.Contract.ContractType.Contains(searchTerm) ||
+                (a.Contract.Employee.FirstName + " " + a.Contract.Employee.LastName).Contains(searchTerm));
+        if (!string.IsNullOrWhiteSpace(status))
+            query = query.Where(a => a.Status == status);
+
+        var totalCount = await query.CountAsync(cancellationToken);
+        var items = await query
+            .OrderByDescending(a => a.RequestedAt)
+            .ThenByDescending(a => a.Id)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        return new PagedResult<ContractApproval>(items, totalCount, pageNumber, pageSize);
+    }
+
     public async Task<PagedResult<ContractApproval>> GetPendingForApproverAsync(string approverUserId, int pageNumber, int pageSize, CancellationToken cancellationToken = default)
     {
         var query = GetActiveAndEnabledEntities()
@@ -54,7 +79,7 @@ public class ContractApprovalRepository : BaseRepository<ContractApproval>, ICon
                 .ThenInclude(c => c.Employee)
             .Where(a => a.Status == "Pending" &&
                 !a.Contract.IsDeleted && a.Contract.IsActive &&
-                a.ApprovalSteps.Any(s => s.Status == "Pending" &&
+                a.ApprovalSteps.Any(s => s.Status == "Pending" && s.StepOrder == a.CurrentApprovalLevel &&
                     (s.ApproverUserId == approverUserId ||
                      (string.IsNullOrEmpty(s.ApproverUserId) && !string.IsNullOrEmpty(s.ApproverRole)))))
             .AsQueryable();
@@ -77,7 +102,7 @@ public class ContractApprovalRepository : BaseRepository<ContractApproval>, ICon
                 .ThenInclude(c => c.Employee)
             .Where(a => a.Status == "Pending" &&
                 !a.Contract.IsDeleted && a.Contract.IsActive &&
-                a.ApprovalSteps.Any(s => s.Status == "Pending" &&
+                a.ApprovalSteps.Any(s => s.Status == "Pending" && s.StepOrder == a.CurrentApprovalLevel &&
                     (s.ApproverUserId == approverUserId ||
                      (string.IsNullOrEmpty(s.ApproverUserId) && !string.IsNullOrEmpty(s.ApproverRole) && approverRoles.Contains(s.ApproverRole)))))
             .AsQueryable();

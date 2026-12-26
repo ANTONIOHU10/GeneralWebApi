@@ -1,0 +1,27 @@
+/* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/contract-approvals/approval-progress/approval-progress.component.scss */
+@use '../../../../styles/core/variable' as *;
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+}
+
+.progress-track {
+  flex: 1;
+  max-width: 80px;
+  height: 4px;
+  border-radius: $border-radius-full;
+  background: var(--background-tertiary);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: $primary-500;
+}
+
+.progress-text {
+  font-size: $font-size-xs;
+  color: var(--text-secondary);
+}

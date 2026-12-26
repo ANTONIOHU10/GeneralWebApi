@@ -1,0 +1,19 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/Shared/components/base/base-view-switch/base-view-switch.component.html -->
+<div class="view-switch" role="group">
+  <button
+    type="button"
+    [class.active]="view() === 'table'"
+    [attr.aria-pressed]="view() === 'table'"
+    (click)="view.set('table')"
+  >
+    {{ 'view.table' | translate }}
+  </button>
+  <button
+    type="button"
+    [class.active]="view() === 'card'"
+    [attr.aria-pressed]="view() === 'card'"
+    (click)="view.set('card')"
+  >
+    {{ 'view.cards' | translate }}
+  </button>
+</div>

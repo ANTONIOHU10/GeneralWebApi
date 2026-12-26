@@ -1,0 +1,27 @@
+/* Path: GeneralWebApi/Frontend/general-frontend/src/app/Shared/components/base/base-view-switch/base-view-switch.component.scss */
+@use '../../../../../styles/core/variable' as *;
+
+.view-switch {
+  display: flex;
+  padding: 2px;
+  border-radius: $border-radius-lg;
+  background: var(--background-tertiary);
+
+  button {
+    min-height: calc(#{$control-height-base} - 4px);
+    padding: 0 $spacing-3;
+    border: none;
+    border-radius: $border-radius-md;
+    background: transparent;
+    font: inherit;
+    font-size: $font-size-sm;
+    color: var(--text-secondary);
+    cursor: pointer;
+
+    &.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: $font-weight-medium;
+    }
+  }
+}

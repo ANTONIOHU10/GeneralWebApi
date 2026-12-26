@@ -816,9 +816,9 @@
     }
   },
   "contracts": {
-    "title": "Contract Management",
+    "title": "Contracts",
     "subtitle": "Manage and view all contracts in the system",
-    "searchPlaceholder": "Search contracts...",
+    "searchPlaceholder": "Search by employee, type or notes",
     "loading": "Loading contracts...",
     "emptyTitle": "No contracts found",
     "emptyDescription": "There are no contracts to display at the moment",
@@ -834,6 +834,7 @@
     "types": {
       "indefinite": "Indefinite",
       "fixed": "Fixed Term",
+      "fullTime": "Full Time",
       "partTime": "Part Time",
       "temporary": "Temporary",
       "internship": "Internship"
@@ -1005,6 +1006,11 @@
     },
     "delete": {
       "confirmMessage": "Are you sure you want to delete the contract for {{name}}? This action cannot be undone."
+    },
+    "number": "Contract #{{id}}",
+    "filters": {
+      "allTypes": "All types",
+      "anyStatus": "Any status"
     }
   },
   "contractApprovals": {
@@ -1013,11 +1019,6 @@
     "loading": "Loading approvals...",
     "emptyTitle": "No Approvals",
     "emptyDescription": "No contract approvals match the selected filter",
-    "stats": {
-      "pending": "Pending",
-      "approved": "Approved",
-      "rejected": "Rejected"
-    },
     "columns": {
       "employee": "Employee",
       "contractType": "Contract Type",
@@ -1032,10 +1033,11 @@
       "reject": "Reject"
     },
     "filterOptions": {
-      "all": "All",
+      "all": "Any status",
       "pending": "Pending",
       "approved": "Approved",
-      "rejected": "Rejected"
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
     },
     "dialog": {
       "approveTitle": "Approve Contract",
@@ -1109,7 +1111,8 @@
         "rejectionReasonRequired": "Rejection Reason Required",
         "rejectionReasonRequiredMessage": "Please provide a reason for rejection"
       }
-    }
+    },
+    "searchPlaceholder": "Search by employee or contract type"
   },
   "contractTemplates": {
     "title": "Contract Templates",
@@ -1966,22 +1969,14 @@
     }
   },
   "approvals": {
-    "title": "Approval Management",
+    "title": "My Approvals",
     "subtitle": "Manage and review pending approvals",
     "loading": "Loading approvals...",
     "emptyTitle": "No Approvals",
-    "emptyDescription": "No approvals match the selected filter",
-    "filter": "Filter",
-    "stats": {
-      "pending": "Pending",
-      "approved": "Approved",
-      "rejected": "Rejected"
-    },
+    "emptyDescription": "Nothing is waiting for your approval",
     "columns": {
-      "type": "Type",
-      "title": "Title",
-      "requester": "Requester",
-      "status": "Status",
+      "title": "Request",
+      "requestedAt": "Requested At",
       "priority": "Priority",
       "progress": "Progress",
       "approver": "Approver",
@@ -1992,12 +1987,6 @@
       "approve": "Approve",
       "reject": "Reject"
     },
-    "filterOptions": {
-      "all": "All",
-      "pending": "Pending",
-      "approved": "Approved",
-      "rejected": "Rejected"
-    },
     "dialog": {
       "approveTitle": "Approve Request",
       "approveMessage": "Please provide a comment for this approval:",
@@ -2005,6 +1994,12 @@
       "rejectTitle": "Reject Request",
       "rejectMessage": "Please provide a reason for rejection:",
       "rejectPlaceholder": "Enter rejection reason (required)"
+    },
+    "priority": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "urgent": "Urgent"
     }
   }
 }

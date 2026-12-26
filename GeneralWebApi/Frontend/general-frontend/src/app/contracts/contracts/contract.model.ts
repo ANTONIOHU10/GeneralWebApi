@@ -71,6 +71,7 @@ export interface UpdateContractRequest {
 export const CONTRACT_TYPES = [
   { value: 'Indefinite', label: 'Indefinite' },
   { value: 'Fixed', label: 'Fixed Term' },
+  { value: 'FullTime', label: 'Full Time' },
   { value: 'PartTime', label: 'Part Time' },
   { value: 'Temporary', label: 'Temporary' },
   { value: 'Internship', label: 'Internship' },

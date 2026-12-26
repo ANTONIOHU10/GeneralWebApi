@@ -322,12 +322,16 @@ export class MyComponent {
 ```
 
 - `actionsMenu: true`：操作收进每行末尾的 `•••` 菜单，不再显示一排图标。
-- `#nameTemplate`：自定义 `templateKey: 'name'` 的列，例如把姓名和邮箱合成一列。
+- `#nameTemplate`：自定义 `templateKey: 'name'` 的列，例如把姓名和邮箱合成一列。可用的模板名是固定的：`name`、`avatar`、`status`、`level`、`isManagement`、`type`、`progress`、`priority`，其他名字（如 `#cellTemplate`）不会显示。
 - `sortColumn` / `sortDirection`：由父组件指定当前排序，适合后端排序。
 
 #### BasePaginationComponent
 
 分页组件，支持多种配置选项。`compact: true` 只显示范围、每页条数和上一页/下一页，适合数据量大的列表。
+
+#### BaseViewSwitchComponent
+
+列表页的“表格 / 卡片”切换：`<app-base-view-switch [(view)]="viewMode">`，`viewMode` 是 `'table' | 'card'` 的 signal。
 
 ```typescript
 import {

@@ -46,7 +46,7 @@ public class ContractSearchDtoValidator : AbstractValidator<ContractSearchDto>
         if (string.IsNullOrEmpty(sortBy))
             return true;
 
-        var validFields = new[] { "ContractType", "StartDate", "EndDate", "Status", "CreatedAt" };
+        var validFields = new[] { "ContractType", "StartDate", "EndDate", "Status", "CreatedAt", "EmployeeName", "Salary" };
         return validFields.Contains(sortBy, StringComparer.OrdinalIgnoreCase);
     }
 }

@@ -1,7 +1,6 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/core/services/contract-approval.service.ts
-import { Injectable, inject } from '@angular/core';
-import { Observable, map, forkJoin, of } from 'rxjs';
-import { catchError, switchMap } from 'rxjs/operators';
+import { Injectable } from '@angular/core';
+import { Observable, map } from 'rxjs';
 import { BaseHttpService } from './base-http.service';
 import {
   ContractApproval,
@@ -13,26 +12,23 @@ import {
 } from 'app/contracts/contract-approvals/contract-approval.model';
 import { ApiResponse } from 'app/contracts/common/api-response';
 import { PagedResult } from 'app/contracts/contracts/contract.model';
-import { ContractService } from './contract.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ContractApprovalService extends BaseHttpService {
   private readonly endpoint = '/contracts';
-  private contractService = inject(ContractService);
 
   // Transform backend data format to frontend format
   private transformBackendApproval(
-    backendApproval: BackendContractApproval,
-    contract?: { employeeName?: string | null; contractType?: string }
+    backendApproval: BackendContractApproval
   ): ContractApproval {
     return {
       id: backendApproval.id,
       contractId: backendApproval.contractId,
       employeeId: backendApproval.employeeId,
-      contractEmployeeName: contract?.employeeName || undefined,
-      contractType: contract?.contractType || undefined,
+      contractEmployeeName: backendApproval.employeeName || undefined,
+      contractType: backendApproval.contractType || undefined,
       status: backendApproval.status as
         | 'Pending'
         | 'Approved'
@@ -52,76 +48,53 @@ export class ContractApprovalService extends BaseHttpService {
     };
   }
 
-  // Get pending approvals with contract information
+  // Get all approvals, filtered by status and employee name or contract type
+  getApprovals(params?: {
+    pageNumber?: number;
+    pageSize?: number;
+    searchTerm?: string;
+    status?: string;
+  }): Observable<ApiResponse<ContractApproval[]>> {
+    return this.getApprovalPage(`${this.endpoint}/approvals`, params);
+  }
+
+  // Get the approvals that are waiting for the current user
   getPendingApprovals(params?: {
     pageNumber?: number;
     pageSize?: number;
   }): Observable<ApiResponse<ContractApproval[]>> {
-    const requestParams = {
+    return this.getApprovalPage(`${this.endpoint}/approvals/pending`, {
       pageNumber: params?.pageNumber || 1,
       pageSize: params?.pageSize || 100,
-    };
+    });
+  }
 
+  private getApprovalPage(
+    url: string,
+    params?: Record<string, string | number | undefined>
+  ): Observable<ApiResponse<ContractApproval[]>> {
     return this.get<ApiResponse<PagedResult<BackendContractApproval>>>(
-      `${this.endpoint}/approvals/pending`,
-      requestParams,
+      url,
+      params,
       { extractData: false }
     ).pipe(
-      switchMap(
-        (response: ApiResponse<PagedResult<BackendContractApproval>>) => {
-          if (!response.data) {
-            throw new Error(response.message || 'Response data is missing');
-          }
-
-          // Store pagination data in local variable to avoid TypeScript errors
-          const paginationData = response.data;
-
-          // Transform approvals
-          const approvals = paginationData.items.map(approval =>
-            this.transformBackendApproval(approval)
-          );
-
-          // Enrich with contract information
-          if (approvals.length === 0) {
-            return of({
-              ...response,
-              data: [],
-              pagination: {
-                totalItems: paginationData.totalCount,
-                currentPage: paginationData.pageNumber,
-                pageSize: paginationData.pageSize,
-                totalPages: paginationData.totalPages,
-              },
-            });
-          }
-
-          return forkJoin(
-            approvals.map(approval =>
-              this.contractService
-                .getContractById(approval.contractId.toString())
-                .pipe(
-                  map(contract => ({
-                    ...approval,
-                    contractEmployeeName: contract.employeeName || undefined,
-                    contractType: contract.contractType || undefined,
-                  })),
-                  catchError(() => of(approval)) // If contract fetch fails, use approval without enrichment
-                )
-            )
-          ).pipe(
-            map(enrichedApprovals => ({
-              ...response,
-              data: enrichedApprovals,
-              pagination: {
-                totalItems: paginationData.totalCount,
-                currentPage: paginationData.pageNumber,
-                pageSize: paginationData.pageSize,
-                totalPages: paginationData.totalPages,
-              },
-            }))
-          );
+      map((response: ApiResponse<PagedResult<BackendContractApproval>>) => {
+        if (!response.data) {
+          throw new Error(response.message || 'Response data is missing');
         }
-      )
+        return {
+          ...response,
+          data: response.data.items.map(approval =>
+            this.transformBackendApproval(approval)
+          ),
+          pagination: {
+            totalItems: response.data.totalCount,
+            currentPage: response.data.pageNumber,
+            pageSize: response.data.pageSize,
+            totalPages: response.data.totalPages,
+          },
+        };
+      })
     );
   }
 
@@ -167,31 +140,12 @@ export class ContractApprovalService extends BaseHttpService {
     );
   }
 
-  // Get approval by ID with contract information
+  // Get approval by ID
   getApprovalById(approvalId: number): Observable<ContractApproval> {
-    return this.get<ApiResponse<BackendContractApproval>>(
-      `${this.endpoint}/approvals/${approvalId}`,
-      undefined,
-      { extractData: false }
+    return this.get<BackendContractApproval>(
+      `${this.endpoint}/approvals/${approvalId}`
     ).pipe(
-      switchMap((response: ApiResponse<BackendContractApproval>) => {
-        if (!response.data) {
-          throw new Error(response.message || 'Response data is missing');
-        }
-        const backendApproval = response.data;
-        // Enrich with contract information
-        return this.contractService
-          .getContractById(backendApproval.contractId.toString())
-          .pipe(
-            map(contract =>
-              this.transformBackendApproval(backendApproval, {
-                employeeName: contract.employeeName,
-                contractType: contract.contractType,
-              })
-            ),
-            catchError(() => of(this.transformBackendApproval(backendApproval))) // If contract fetch fails, use approval without enrichment
-          );
-      })
+      map(backendApproval => this.transformBackendApproval(backendApproval))
     );
   }
 }

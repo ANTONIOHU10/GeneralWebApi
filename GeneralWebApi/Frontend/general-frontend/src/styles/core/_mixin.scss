@@ -449,3 +449,128 @@
 @mixin smooth-transition($properties: all, $duration: 0.3s) {
   transition: $properties $duration ease;
 }
+
+// ===========================================
+// List Page Mixin
+// ===========================================
+
+// Layout shared by the list pages: buttons next to the title, filter bar,
+// table with a two-line first column, and card grid
+@mixin list-page {
+  .page-actions {
+    display: flex;
+    align-items: center;
+    gap: $spacing-2;
+  }
+
+  .list-view {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-5;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacing-2;
+
+    .filter-search {
+      flex: 1 1 260px;
+      max-width: 360px;
+    }
+
+    .filter-select {
+      flex: 0 1 180px;
+      min-width: 140px;
+      // Same height as the search box: only the minimum height counts
+      --control-padding-y-base: 0;
+    }
+
+    app-base-view-switch {
+      margin-left: auto;
+    }
+  }
+
+  // Main text with a smaller line below, and an optional avatar
+  .name-cell {
+    display: flex;
+    align-items: center;
+    gap: $spacing-3;
+    min-width: 0;
+  }
+
+  .name-text {
+    min-width: 0;
+    line-height: 1.4;
+
+    > * {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .name-main {
+    font-weight: $font-weight-medium;
+    color: var(--text-primary);
+  }
+
+  .name-sub {
+    font-size: $font-size-xs;
+    color: var(--text-tertiary);
+  }
+
+  .list-table {
+    width: 100%;
+
+    ::ng-deep .base-table-container {
+      width: 100%;
+      margin-top: 0;
+    }
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: $spacing-4;
+    align-content: start;
+
+    @media (min-width: 1200px) {
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    }
+
+    @media (min-width: 1600px) {
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    }
+  }
+
+  @include mobile-only {
+    .filter-bar {
+      .filter-search {
+        flex-basis: 100%;
+        max-width: none;
+      }
+
+      .filter-select {
+        flex-grow: 1;
+      }
+    }
+
+    // Scroll sideways instead of squeezing the columns
+    .list-table ::ng-deep {
+      .table-wrapper {
+        overflow-x: auto;
+      }
+
+      .base-table {
+        min-width: 720px;
+      }
+    }
+
+    .card-grid {
+      grid-template-columns: 1fr;
+      gap: $spacing-3;
+    }
+  }
+}

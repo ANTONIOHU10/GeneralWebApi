@@ -1,19 +1,18 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/contracts/contract-list/contract-list.component.ts
 import { Component, signal, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Subject, Observable, BehaviorSubject } from 'rxjs';
+import { FormsModule } from '@angular/forms';
+import { Subject, Subscription, Observable, BehaviorSubject } from 'rxjs';
 import {
   takeUntil,
   filter,
   take,
   catchError,
-  map,
   distinctUntilChanged,
 } from 'rxjs/operators';
 import { ContractCardComponent } from '../contract-card/contract-card.component';
 import { AddContractComponent } from '../add-contract/add-contract.component';
 import { ContractDetailComponent } from '../contract-detail/contract-detail.component';
-import { SearchContractComponent } from '../search-contract/search-contract.component';
 import { SubmitContractApprovalComponent } from '../submit-contract-approval/submit-contract-approval.component';
 import {
   BasePrivatePageContainerComponent,
@@ -22,28 +21,41 @@ import {
   BaseTableComponent,
   BaseBadgeComponent,
   BaseButtonComponent,
-  TabItem,
+  BaseSelectComponent,
+  BasePaginationComponent,
+  BaseViewSwitchComponent,
+  PaginationConfig,
+  SearchConfig,
+  SelectOption,
   TableColumn,
   TableAction,
   TableConfig,
-  BadgeVariant,
 } from '../../../Shared/components/base';
-import { Contract } from 'app/contracts/contracts/contract.model';
+import {
+  Contract,
+  CONTRACT_STATUSES,
+  CONTRACT_TYPES,
+} from 'app/contracts/contracts/contract.model';
 import { DialogService, NotificationService } from '../../../Shared/services';
 import { ContractService } from '../../../core/services/contract.service';
 import { of } from 'rxjs';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { TranslationService } from '@core/services/translation.service';
+import {
+  getContractStatusLabelKey,
+  getContractStatusVariant,
+  getContractTypeLabelKey,
+} from '../contract-status';
 
 @Component({
   selector: 'app-contract-list',
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     ContractCardComponent,
     AddContractComponent,
     ContractDetailComponent,
-    SearchContractComponent,
     SubmitContractApprovalComponent,
     BasePrivatePageContainerComponent,
     BaseSearchComponent,
@@ -51,6 +63,9 @@ import { TranslationService } from '@core/services/translation.service';
     BaseTableComponent,
     BaseBadgeComponent,
     BaseButtonComponent,
+    BaseSelectComponent,
+    BasePaginationComponent,
+    BaseViewSwitchComponent,
     TranslatePipe,
   ],
   templateUrl: './contract-list.component.html',
@@ -62,6 +77,7 @@ export class ContractListComponent implements OnInit, OnDestroy {
   private contractService = inject(ContractService);
   private translationService = inject(TranslationService);
   private destroy$ = new Subject<void>();
+  private loadRequest?: Subscription;
 
   // Local state
   contracts$ = new BehaviorSubject<Contract[]>([]);
@@ -69,20 +85,36 @@ export class ContractListComponent implements OnInit, OnDestroy {
   error$ = new BehaviorSubject<string | null>(null);
 
   // Pagination state
-  totalPages$ = new BehaviorSubject<number>(1);
-  currentPage$ = new BehaviorSubject<number>(1);
-  pageSize$ = new BehaviorSubject<number>(5);
+  totalItems = signal(0);
+  totalPages = signal(1);
+  currentPage = signal(1);
+  pageSize = signal(10);
+  paginationConfig: PaginationConfig = {
+    compact: true,
+    pageSizeOptions: [10, 20, 50],
+  };
 
   // Sorting state
   sortBy = signal<string>('startDate');
-  sortDescending = signal<boolean>(false);
+  sortDescending = signal<boolean>(true);
 
   // Local state
-  activeTab = signal<'list' | 'add' | 'search' | 'submit-approval'>('list');
+  activeTab = signal<'list' | 'add' | 'submit-approval'>('list');
   selectedContractForDetail: Contract | null = null;
   isDetailModalOpen = false;
   detailMode: 'edit' | 'view' = 'view';
+
+  // Filters
   searchTerm = signal<string>('');
+  contractType = signal<string>('');
+  status = signal<string>('');
+  searchConfig: SearchConfig = {};
+  typeOptions: SelectOption[] = [];
+  statusOptions: SelectOption[] = [];
+
+  readonly getStatusVariant = getContractStatusVariant;
+  readonly getStatusLabelKey = getContractStatusLabelKey;
+  readonly getTypeLabelKey = getContractTypeLabelKey;
 
   // View mode: 'table' or 'card'
   viewMode = signal<'table' | 'card'>('table');
@@ -92,9 +124,9 @@ export class ContractListComponent implements OnInit, OnDestroy {
   tableActions: TableAction[] = [];
   tableConfig: TableConfig = {
     showHeader: true,
-    showFooter: true,
-    showPagination: true,
-    showSearch: false,
+    showFooter: false, // The page has its own pagination, shared with the cards
+    showPagination: false,
+    showSearch: false, // The filter bar has the search
     showActions: true,
     striped: true,
     hoverable: true,
@@ -103,16 +135,11 @@ export class ContractListComponent implements OnInit, OnDestroy {
     loading: false,
     emptyMessage: 'No contracts found',
     serverSidePagination: true,
+    actionsMenu: true,
   };
 
-  // Convert contracts$ to array for table
-  contractsArray$ = this.contracts$.pipe(map(contracts => contracts || []));
-
-  // Tab configuration - will be initialized in ngOnInit
-  tabs: TabItem[] = [];
-
   ngOnInit() {
-    // Wait for translations to load before initializing tabs and table
+    // Wait for translations to load before initializing the texts
     this.translationService
       .getTranslationsLoaded$()
       .pipe(
@@ -121,7 +148,7 @@ export class ContractListComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$)
       )
       .subscribe(() => {
-        this.initializeTabs();
+        this.initializeTexts();
         this.initializeTable();
       });
 
@@ -129,32 +156,30 @@ export class ContractListComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Initialize tabs with translations
+   * Initialize the search and filters with translations
    */
-  private initializeTabs(): void {
-    this.tabs = [
-      {
-        id: 'list',
-        label: this.translationService.translate('contracts.tabs.list'),
-        icon: 'list',
-      },
-      {
-        id: 'add',
-        label: this.translationService.translate('contracts.tabs.add'),
-        icon: 'add',
-      },
-      {
-        id: 'submit-approval',
-        label: this.translationService.translate(
-          'contracts.tabs.submitApproval'
-        ),
-        icon: 'check_circle',
-      },
-      {
-        id: 'search',
-        label: this.translationService.translate('contracts.tabs.search'),
-        icon: 'search',
-      },
+  private initializeTexts(): void {
+    const t = (key: string) => this.translationService.translate(key);
+    this.searchConfig = {
+      placeholder: t('contracts.searchPlaceholder'),
+      debounceTime: 300,
+      minLength: 1,
+      showClearButton: true,
+      showSearchButton: true,
+    };
+    this.typeOptions = [
+      { value: '', label: t('contracts.filters.allTypes') },
+      ...CONTRACT_TYPES.map(({ value }) => ({
+        value,
+        label: t(this.getTypeLabelKey(value)),
+      })),
+    ];
+    this.statusOptions = [
+      { value: '', label: t('contracts.filters.anyStatus') },
+      ...CONTRACT_STATUSES.map(({ value }) => ({
+        value,
+        label: t(this.getStatusLabelKey(value)),
+      })),
     ];
   }
 
@@ -168,9 +193,10 @@ export class ContractListComponent implements OnInit, OnDestroy {
       {
         key: 'employeeName',
         label: this.translationService.translate('contracts.columns.employee'),
-        width: '180px',
+        width: '28%',
         align: 'left',
-        type: 'text',
+        type: 'custom',
+        templateKey: 'name', // Matches ContentChild reference name
         sortable: true,
       },
       {
@@ -178,15 +204,16 @@ export class ContractListComponent implements OnInit, OnDestroy {
         label: this.translationService.translate(
           'contracts.columns.contractType'
         ),
-        width: '140px',
+        width: '18%',
         align: 'left',
-        type: 'text',
+        type: 'custom',
+        templateKey: 'type',
         sortable: true,
       },
       {
         key: 'startDate',
         label: this.translationService.translate('contracts.columns.startDate'),
-        width: '120px',
+        width: '14%',
         align: 'left',
         type: 'date',
         sortable: true,
@@ -194,7 +221,7 @@ export class ContractListComponent implements OnInit, OnDestroy {
       {
         key: 'endDate',
         label: this.translationService.translate('contracts.columns.endDate'),
-        width: '120px',
+        width: '14%',
         align: 'left',
         type: 'date',
         sortable: true,
@@ -202,8 +229,8 @@ export class ContractListComponent implements OnInit, OnDestroy {
       {
         key: 'status',
         label: this.translationService.translate('contracts.columns.status'),
-        width: '120px',
-        align: 'center',
+        width: '14%',
+        align: 'left',
         type: 'custom',
         templateKey: 'status', // Matches ContentChild reference name
         sortable: true,
@@ -211,7 +238,7 @@ export class ContractListComponent implements OnInit, OnDestroy {
       {
         key: 'salary',
         label: this.translationService.translate('contracts.columns.salary'),
-        width: '120px',
+        width: '12%',
         align: 'right',
         type: 'number',
         sortable: true,
@@ -250,42 +277,17 @@ export class ContractListComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Get status variant for badge
+   * Translation key of the page title
    */
-  getStatusVariant(status: string): BadgeVariant {
-    switch (status?.toLowerCase()) {
-      case 'active':
-        return 'success';
-      case 'expired':
-        return 'warning';
-      case 'terminated':
-        return 'danger';
-      case 'pending':
-        return 'secondary';
+  viewTitle(): string {
+    switch (this.activeTab()) {
+      case 'add':
+        return 'contracts.tabs.add';
+      case 'submit-approval':
+        return 'contracts.tabs.submitApproval';
       default:
-        return 'primary';
+        return 'contracts.title';
     }
-  }
-
-  /**
-   * Toggle between table and card view
-   */
-  toggleViewMode(): void {
-    this.viewMode.set(this.viewMode() === 'table' ? 'card' : 'table');
-  }
-
-  /**
-   * Get view mode icon
-   */
-  getViewModeIcon(): string {
-    return this.viewMode() === 'table' ? 'view_module' : 'table_view';
-  }
-
-  /**
-   * Get view mode label
-   */
-  getViewModeLabel(): string {
-    return this.viewMode() === 'table' ? 'Card View' : 'Table View';
   }
 
   /**
@@ -296,7 +298,7 @@ export class ContractListComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Handle table sort change (not implemented for contracts yet)
+   * Handle table sort change
    */
   onTableSortChange(event: {
     column: string;
@@ -304,16 +306,37 @@ export class ContractListComponent implements OnInit, OnDestroy {
   }): void {
     this.sortBy.set(event.column);
     this.sortDescending.set(event.direction === 'desc');
-    this.currentPage$.next(1);
-    this.loadContracts(this.searchTerm());
+    this.loadFirstPage();
   }
 
-  /**
-   * Handle table page change (not implemented for contracts yet)
-   */
-  onTablePageChange(page: number): void {
-    this.currentPage$.next(page);
-    this.loadContracts(this.searchTerm());
+  onPageChange(page: number): void {
+    this.currentPage.set(page);
+    this.loadContracts();
+  }
+
+  onPageSizeChange(pageSize: number) {
+    this.pageSize.set(pageSize);
+    this.loadFirstPage();
+  }
+
+  onSearchChange(searchTerm: string) {
+    this.searchTerm.set(searchTerm);
+    this.loadFirstPage();
+  }
+
+  onTypeFilterChange(contractType: string) {
+    this.contractType.set(contractType);
+    this.loadFirstPage();
+  }
+
+  onStatusFilterChange(status: string) {
+    this.status.set(status);
+    this.loadFirstPage();
+  }
+
+  private loadFirstPage(): void {
+    this.currentPage.set(1);
+    this.loadContracts();
   }
 
   ngOnDestroy() {
@@ -321,22 +344,22 @@ export class ContractListComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  loadContracts(searchTerm?: string) {
-    console.log('🔄 Loading contracts...');
+  loadContracts() {
     this.loading$.next(true);
     this.error$.next(null);
 
     const params = {
-      pageNumber: this.currentPage$.value,
-      pageSize: this.pageSize$.value,
-      ...(searchTerm && searchTerm.trim()
-        ? { searchTerm: searchTerm.trim() }
-        : {}),
+      pageNumber: this.currentPage(),
+      pageSize: this.pageSize(),
+      searchTerm: this.searchTerm().trim() || undefined,
+      contractType: this.contractType() || undefined,
+      status: this.status() || undefined,
       sortBy: this.sortBy(),
       sortDescending: this.sortDescending(),
     };
 
-    this.contractService
+    this.loadRequest?.unsubscribe(); // Only the latest filters count
+    this.loadRequest = this.contractService
       .getContracts(params)
       .pipe(
         takeUntil(this.destroy$),
@@ -355,37 +378,29 @@ export class ContractListComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response?.data) {
-            this.contracts$.next(response.data);
             const pagination = (
               response as {
-                pagination?: {
-                  totalPages: number;
-                  pageSize: number;
-                  currentPage: number;
-                };
+                pagination?: { totalItems: number; totalPages: number };
               }
             ).pagination;
-            if (pagination) {
-              this.totalPages$.next(pagination.totalPages || 1);
-              this.pageSize$.next(pagination.pageSize || this.pageSize$.value);
-              this.currentPage$.next(
-                pagination.currentPage || this.currentPage$.value
+            this.totalItems.set(pagination?.totalItems ?? response.data.length);
+            this.totalPages.set(pagination?.totalPages || 1);
+
+            // The last row of the last page is gone: show the page before
+            if (!response.data.length && this.currentPage() > 1) {
+              this.onPageChange(
+                Math.min(this.currentPage() - 1, this.totalPages())
               );
+              return;
             }
+            this.contracts$.next(response.data);
             this.loading$.next(false);
-            console.log('✅ Contracts loaded:', response.data.length);
           } else {
             this.contracts$.next([]);
             this.loading$.next(false);
           }
         },
       });
-  }
-
-  onPageSizeChange(pageSize: number) {
-    this.pageSize$.next(pageSize);
-    this.currentPage$.next(1);
-    this.loadContracts(this.searchTerm());
   }
 
   onEditContract(contract: Contract) {
@@ -435,7 +450,7 @@ export class ContractListComponent implements OnInit, OnDestroy {
           .subscribe({
             next: () => {
               // Reload contracts after successful deletion
-              this.loadContracts(this.searchTerm());
+              this.loadContracts();
               this.notificationService.success(
                 'Contract Deleted',
                 `Contract for ${employeeName} has been deleted successfully`,
@@ -474,13 +489,8 @@ export class ContractListComponent implements OnInit, OnDestroy {
     this.setActiveTab('list');
   }
 
-  setActiveTab(tab: 'list' | 'add' | 'search' | 'submit-approval'): void {
+  setActiveTab(tab: 'list' | 'add' | 'submit-approval'): void {
     this.activeTab.set(tab);
-  }
-
-  onTabChange(tabId: string): void {
-    const newTab = tabId as 'list' | 'add' | 'search' | 'submit-approval';
-    this.setActiveTab(newTab);
   }
 
   onApprovalSubmitted(): void {
@@ -490,18 +500,12 @@ export class ContractListComponent implements OnInit, OnDestroy {
     this.setActiveTab('list');
   }
 
-  onSearchChange(searchTerm: string) {
-    this.searchTerm.set(searchTerm);
-    this.currentPage$.next(1);
-    this.loadContracts(searchTerm);
-  }
-
   clearError() {
     this.error$.next(null);
   }
 
   onRetryLoad = () => {
-    this.loadContracts(this.searchTerm());
+    this.loadContracts();
   };
 
   onEmptyActionClick = () => {

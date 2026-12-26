@@ -8,6 +8,7 @@ public interface IContractApprovalService
     Task<ContractApprovalDto> SubmitForApprovalAsync(int contractId, string requestedBy, string? comments, List<ApprovalStepRequest>? customSteps = null, CancellationToken cancellationToken = default);
     Task<bool> ApproveAsync(int approvalId, string approverId, IReadOnlyCollection<string> approverRoles, string? comments, CancellationToken cancellationToken = default);
     Task<bool> RejectAsync(int approvalId, string approverId, IReadOnlyCollection<string> approverRoles, string reason, CancellationToken cancellationToken = default);
+    Task<PagedResult<ContractApprovalDto>> GetApprovalsAsync(int pageNumber, int pageSize, string? searchTerm = null, string? status = null, CancellationToken cancellationToken = default);
     Task<PagedResult<ContractApprovalDto>> GetPendingApprovalsAsync(string approverUserId, int pageNumber, int pageSize, CancellationToken cancellationToken = default);
     Task<PagedResult<ContractApprovalDto>> GetPendingApprovalsAsync(string approverUserId, string[] approverRoles, int pageNumber, int pageSize, CancellationToken cancellationToken = default);
     Task<ContractApprovalDto?> GetApprovalByIdAsync(int approvalId, CancellationToken cancellationToken = default);

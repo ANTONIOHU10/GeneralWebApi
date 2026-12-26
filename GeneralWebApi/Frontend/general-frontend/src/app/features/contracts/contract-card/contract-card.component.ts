@@ -6,8 +6,13 @@ import {
   BaseCardComponent,
   BaseBadgeComponent,
   BaseButtonComponent,
-  BadgeVariant,
 } from '../../../Shared/components/base';
+import { TranslatePipe } from '@core/pipes/translate.pipe';
+import {
+  getContractStatusLabelKey,
+  getContractStatusVariant,
+  getContractTypeLabelKey,
+} from '../contract-status';
 
 /**
  * ContractCardComponent - Display component for contract information
@@ -27,6 +32,7 @@ import {
     BaseCardComponent,
     BaseBadgeComponent,
     BaseButtonComponent,
+    TranslatePipe,
   ],
   templateUrl: './contract-card.component.html',
   styleUrls: ['./contract-card.component.scss'],
@@ -38,6 +44,10 @@ export class ContractCardComponent {
   @Output() edit = new EventEmitter<Contract>();
   @Output() delete = new EventEmitter<Contract>();
   @Output() view = new EventEmitter<Contract>();
+
+  readonly getStatusVariant = getContractStatusVariant;
+  readonly getStatusLabelKey = getContractStatusLabelKey;
+  readonly getTypeLabelKey = getContractTypeLabelKey;
 
   onEdit(): void {
     this.edit.emit(this.contract);
@@ -51,39 +61,9 @@ export class ContractCardComponent {
     this.view.emit(this.contract);
   }
 
-  getStatusVariant(): BadgeVariant {
-    switch (this.contract.status) {
-      case 'Active':
-        return 'success';
-      case 'Expired':
-        return 'warning';
-      case 'Terminated':
-        return 'danger';
-      case 'Pending':
-        return 'info';
-      default:
-        return 'secondary';
-    }
-  }
-
-  getContractTypeLabel(type: string): string {
-    const typeMap: Record<string, string> = {
-      Indefinite: 'Indefinite',
-      Fixed: 'Fixed Term',
-      PartTime: 'Part Time',
-      Temporary: 'Temporary',
-      Internship: 'Internship',
-    };
-    return typeMap[type] || type;
-  }
-
   formatDate(dateString: string | null | undefined): string {
     if (!dateString) return 'N/A';
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
+    return new Date(dateString).toLocaleDateString();
   }
 
   formatCurrency(amount: number | null | undefined): string {

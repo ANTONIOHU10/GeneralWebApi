@@ -776,9 +776,9 @@
     }
   },
   "contracts": {
-    "title": "合同管理",
+    "title": "合同",
     "subtitle": "管理和查看系统中的所有合同",
-    "searchPlaceholder": "搜索合同...",
+    "searchPlaceholder": "搜索员工、类型或备注",
     "loading": "加载合同中...",
     "emptyTitle": "未找到合同",
     "emptyDescription": "目前没有可显示的合同",
@@ -794,6 +794,7 @@
     "types": {
       "indefinite": "无固定期限",
       "fixed": "固定期限",
+      "fullTime": "全职",
       "partTime": "兼职",
       "temporary": "临时",
       "internship": "实习"
@@ -965,6 +966,11 @@
     },
     "delete": {
       "confirmMessage": "您确定要删除 {{name}} 的合同吗？此操作无法撤销。"
+    },
+    "number": "合同 #{{id}}",
+    "filters": {
+      "allTypes": "全部类型",
+      "anyStatus": "全部状态"
     }
   },
   "contractApprovals": {
@@ -973,11 +979,6 @@
     "loading": "加载审批中...",
     "emptyTitle": "没有审批",
     "emptyDescription": "没有符合所选筛选条件的合同审批",
-    "stats": {
-      "pending": "待审批",
-      "approved": "已批准",
-      "rejected": "已拒绝"
-    },
     "columns": {
       "employee": "员工",
       "contractType": "合同类型",
@@ -992,10 +993,11 @@
       "reject": "拒绝"
     },
     "filterOptions": {
-      "all": "全部",
+      "all": "全部状态",
       "pending": "待审批",
       "approved": "已批准",
-      "rejected": "已拒绝"
+      "rejected": "已拒绝",
+      "cancelled": "已取消"
     },
     "dialog": {
       "approveTitle": "批准合同",
@@ -1069,7 +1071,8 @@
         "rejectionReasonRequired": "需要拒绝原因",
         "rejectionReasonRequiredMessage": "请提供拒绝原因"
       }
-    }
+    },
+    "searchPlaceholder": "搜索员工或合同类型"
   },
   "contractTemplates": {
     "title": "合同模板",
@@ -1926,22 +1929,14 @@
     }
   },
   "approvals": {
-    "title": "审批管理",
+    "title": "我的审批",
     "subtitle": "管理和审查待审批事项",
     "loading": "加载审批中...",
     "emptyTitle": "没有审批",
-    "emptyDescription": "没有匹配所选筛选条件的审批",
-    "filter": "筛选",
-    "stats": {
-      "pending": "待审批",
-      "approved": "已批准",
-      "rejected": "已拒绝"
-    },
+    "emptyDescription": "目前没有等待您审批的事项",
     "columns": {
-      "type": "类型",
-      "title": "标题",
-      "requester": "申请人",
-      "status": "状态",
+      "title": "申请",
+      "requestedAt": "申请时间",
       "priority": "优先级",
       "progress": "进度",
       "approver": "审批人",
@@ -1952,12 +1947,6 @@
       "approve": "批准",
       "reject": "拒绝"
     },
-    "filterOptions": {
-      "all": "全部",
-      "pending": "待审批",
-      "approved": "已批准",
-      "rejected": "已拒绝"
-    },
     "dialog": {
       "approveTitle": "批准请求",
       "approveMessage": "请为此批准提供评论：",
@@ -1965,6 +1954,12 @@
       "rejectTitle": "拒绝请求",
       "rejectMessage": "请提供拒绝原因：",
       "rejectPlaceholder": "输入拒绝原因（必填）"
+    },
+    "priority": {
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "urgent": "紧急"
     }
   },
   "notifications": {

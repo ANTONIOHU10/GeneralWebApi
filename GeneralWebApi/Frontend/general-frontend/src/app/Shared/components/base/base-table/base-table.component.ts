@@ -119,6 +119,9 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
   @ContentChild('levelTemplate') levelTemplate?: TemplateRef<unknown>;
   @ContentChild('isManagementTemplate')
   isManagementTemplate?: TemplateRef<unknown>;
+  @ContentChild('typeTemplate') typeTemplate?: TemplateRef<unknown>;
+  @ContentChild('progressTemplate') progressTemplate?: TemplateRef<unknown>;
+  @ContentChild('priorityTemplate') priorityTemplate?: TemplateRef<unknown>;
 
   // Generic template registry for dynamic template lookup
   private templateRegistry = new Map<string, TemplateRef<unknown>>();
@@ -275,6 +278,15 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
     }
     if (this.isManagementTemplate) {
       this.templateRegistry.set('isManagement', this.isManagementTemplate);
+    }
+    if (this.typeTemplate) {
+      this.templateRegistry.set('type', this.typeTemplate);
+    }
+    if (this.progressTemplate) {
+      this.templateRegistry.set('progress', this.progressTemplate);
+    }
+    if (this.priorityTemplate) {
+      this.templateRegistry.set('priority', this.priorityTemplate);
     }
   }
 

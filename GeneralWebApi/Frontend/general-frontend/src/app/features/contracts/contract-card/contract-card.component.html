@@ -9,9 +9,9 @@
   <!-- Status Badge in Header Actions -->
   <div slot="actions">
     <app-base-badge
-      [text]="contract.status"
-      [variant]="getStatusVariant()"
-      size="small"
+      [text]="getStatusLabelKey(contract.status) | translate"
+      [variant]="getStatusVariant(contract.status)"
+      shape="status"
     ></app-base-badge>
   </div>
 
@@ -21,12 +21,14 @@
     <div class="contract-info-header">
       <div class="contract-type-section">
         <h3 class="contract-type">
-          {{ getContractTypeLabel(contract.contractType) }}
+          {{ getTypeLabelKey(contract.contractType) | translate }}
         </h3>
         <p class="employee-name" *ngIf="contract.employeeName">
-          Employee: {{ contract.employeeName }}
+          {{ contract.employeeName }}
         </p>
-        <p class="contract-id">Contract ID: {{ contract.id }}</p>
+        <p class="contract-id">
+          {{ 'contracts.number' | translate: { id: contract.id } }}
+        </p>
       </div>
     </div>
 
@@ -35,14 +37,18 @@
       <div class="date-item">
         <span class="material-icons">event</span>
         <div class="date-details">
-          <span class="date-label">Start Date:</span>
+          <span class="date-label">{{
+            'contracts.columns.startDate' | translate
+          }}</span>
           <span class="date-value">{{ formatDate(contract.startDate) }}</span>
         </div>
       </div>
       <div class="date-item" *ngIf="contract.endDate">
         <span class="material-icons">event_busy</span>
         <div class="date-details">
-          <span class="date-label">End Date:</span>
+          <span class="date-label">{{
+            'contracts.columns.endDate' | translate
+          }}</span>
           <span class="date-value">{{ formatDate(contract.endDate) }}</span>
         </div>
       </div>
@@ -63,7 +69,8 @@
     <div class="renewal-info" *ngIf="contract.renewalReminderDate">
       <span class="material-icons">notifications</span>
       <span class="renewal-text">
-        Renewal reminder: {{ formatDate(contract.renewalReminderDate) }}
+        {{ 'contracts.detail.fields.renewalReminderDate' | translate }}:
+        {{ formatDate(contract.renewalReminderDate) }}
       </span>
     </div>
   </div>
@@ -71,19 +78,19 @@
   <!-- Card Footer with Actions -->
   <div class="contract-card-footer" *ngIf="showActions" slot="footer">
     <app-base-button
-      text="View"
+      [text]="'contracts.actions.view' | translate"
       variant="outline"
       size="small"
       (buttonClick)="onView()"
     ></app-base-button>
     <app-base-button
-      text="Edit"
+      [text]="'contracts.actions.edit' | translate"
       variant="secondary"
       size="small"
       (buttonClick)="onEdit()"
     ></app-base-button>
     <app-base-button
-      text="Delete"
+      [text]="'contracts.actions.delete' | translate"
       variant="danger"
       size="small"
       (buttonClick)="onDelete()"

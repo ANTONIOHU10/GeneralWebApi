@@ -33,6 +33,7 @@ export { BaseTimelineComponent } from './base-timeline/base-timeline.component';
 // Data Display Components
 export { BaseTableComponent } from './base-table/base-table.component';
 export { BasePaginationComponent } from './base-pagination/base-pagination.component';
+export { BaseViewSwitchComponent } from './base-view-switch/base-view-switch.component';
 
 // Feedback Components
 export { BaseLoadingComponent } from './base-loading/base-loading.component';

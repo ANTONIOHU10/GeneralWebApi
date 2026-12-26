@@ -127,6 +127,22 @@ public class ContractApprovalsController : ControllerBase
         }
     }
 
+    [HttpGet("approvals")]
+    [Authorize(Policy = "ManagerOrAdmin")]
+    public async Task<IActionResult> GetApprovals([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, [FromQuery] string? searchTerm = null, [FromQuery] string? status = null)
+    {
+        try
+        {
+            var result = await _approvalService.GetApprovalsAsync(pageNumber, pageSize, searchTerm, status);
+            return Ok(ApiResponse<PagedResult<ContractApprovalDto>>.SuccessResult(result, "Approvals retrieved successfully"));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving approvals");
+            return StatusCode(500, ApiResponse<object>.InternalServerError("An error occurred while retrieving approvals"));
+        }
+    }
+
     [HttpGet("approvals/pending")]
     public async Task<IActionResult> GetPendingApprovals([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
     {
