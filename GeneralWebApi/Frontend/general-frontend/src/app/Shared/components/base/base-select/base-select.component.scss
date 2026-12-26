@@ -37,12 +37,12 @@
   align-items: center;
   justify-content: space-between;
   background: var(--input-bg);
-  border: 1px solid var(--border-secondary);
+  border: 1px solid $control-border;
   border-radius: $border-radius-lg;
-  padding: $spacing-3 $spacing-4;
+  padding: $control-padding-y-base $spacing-4;
   cursor: pointer;
   transition: all $duration-200 $ease-out;
-  min-height: 40px;
+  min-height: $control-height-base;
 
   &:hover {
     border-color: $primary-500;
@@ -51,7 +51,7 @@
   &:focus-within {
     border-color: $primary-500;
     box-shadow: 0 0 0 3px with-alpha($primary-500, 0.1);
-    transform: translateY(-1px);
+    transform: lift(1px);
   }
 
   &.error {
@@ -144,7 +144,7 @@
 @keyframes dropdown-enter {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: lift(8px);
   }
   to {
     opacity: 1;
@@ -285,8 +285,8 @@
 /* Select sizes */
 .base-select-container.small {
   .select-wrapper {
-    padding: $spacing-2 $spacing-3;
-    min-height: 32px;
+    padding: $control-padding-y-sm $spacing-3;
+    min-height: $control-height-sm;
     border-radius: $border-radius-md;
   }
 
@@ -298,7 +298,7 @@
 .base-select-container.large {
   .select-wrapper {
     padding: $spacing-4 $spacing-5;
-    min-height: 48px;
+    min-height: $control-height-lg;
     border-radius: $border-radius-xl;
   }
 

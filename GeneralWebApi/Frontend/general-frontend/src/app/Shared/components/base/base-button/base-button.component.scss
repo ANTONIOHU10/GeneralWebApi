@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: center;
   gap: $spacing-2;
-  padding: $spacing-3 $spacing-6;
+  padding: $control-padding-y-base $button-padding-x-base;
   border: none;
   border-radius: $border-radius-lg;
   font-size: $font-size-base;
@@ -15,7 +15,7 @@
   cursor: pointer;
   transition: all $duration-200 $ease-out;
   position: relative;
-  min-height: 40px;
+  min-height: $control-height-base;
   text-decoration: none;
   outline: none;
   overflow: hidden;
@@ -84,18 +84,18 @@
   background: var(--color-primary-500);
   color: var(--color-white);
   border: 1px solid var(--color-primary-500);
-  box-shadow: 0 2px 8px with-alpha($primary-500, 0.25);
+  box-shadow: 0 2px 8px decor($primary-500, 0.25);
 
   &:hover:not(:disabled) {
     background: var(--color-primary-600);
     border-color: var(--color-primary-600);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px with-alpha($primary-500, 0.35);
+    transform: lift(2px);
+    box-shadow: 0 4px 12px decor($primary-500, 0.35);
   }
 
   &:active:not(:disabled) {
     transform: translateY(0);
-    box-shadow: 0 2px 6px with-alpha($primary-500, 0.3);
+    box-shadow: 0 2px 6px decor($primary-500, 0.3);
   }
 }
 
@@ -103,14 +103,13 @@
   background: var(--color-gray-600);
   color: var(--color-white);
   border: 1px solid var(--color-gray-600);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--shadow-color) 15%, transparent);
+  box-shadow: 0 2px 8px decor(var(--shadow-color), 0.15);
 
   &:hover:not(:disabled) {
     background: var(--color-gray-700);
     border-color: var(--color-gray-700);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px
-      color-mix(in srgb, var(--shadow-color) 20%, transparent);
+    transform: lift(2px);
+    box-shadow: 0 4px 12px decor(var(--shadow-color), 0.2);
   }
 
   &:active:not(:disabled) {
@@ -122,13 +121,13 @@
   background: var(--color-success-500);
   color: var(--color-white);
   border: 1px solid var(--color-success-500);
-  box-shadow: 0 2px 8px with-alpha($success-500, 0.25);
+  box-shadow: 0 2px 8px decor($success-500, 0.25);
 
   &:hover:not(:disabled) {
     background: var(--color-success-600);
     border-color: var(--color-success-600);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px with-alpha($success-500, 0.35);
+    transform: lift(2px);
+    box-shadow: 0 4px 12px decor($success-500, 0.35);
   }
 
   &:active:not(:disabled) {
@@ -140,13 +139,13 @@
   background: var(--color-warning-500);
   color: var(--color-white);
   border: 1px solid var(--color-warning-500);
-  box-shadow: 0 2px 8px with-alpha($warning-500, 0.25);
+  box-shadow: 0 2px 8px decor($warning-500, 0.25);
 
   &:hover:not(:disabled) {
     background: var(--color-warning-600);
     border-color: var(--color-warning-600);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px with-alpha($warning-500, 0.35);
+    transform: lift(2px);
+    box-shadow: 0 4px 12px decor($warning-500, 0.35);
   }
 
   &:active:not(:disabled) {
@@ -158,13 +157,13 @@
   background: var(--color-error-500);
   color: var(--color-white);
   border: 1px solid var(--color-error-500);
-  box-shadow: 0 2px 8px with-alpha($error-500, 0.25);
+  box-shadow: 0 2px 8px decor($error-500, 0.25);
 
   &:hover:not(:disabled) {
     background: var(--color-error-600);
     border-color: var(--color-error-600);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px with-alpha($error-500, 0.35);
+    transform: lift(2px);
+    box-shadow: 0 4px 12px decor($error-500, 0.35);
   }
 
   &:active:not(:disabled) {
@@ -174,15 +173,15 @@
 
 .base-button.outline {
   background: var(--background-primary);
-  border: 2px solid var(--color-primary-500);
-  color: var(--color-primary-500);
-  box-shadow: 0 2px 4px color-mix(in srgb, var(--shadow-color) 5%, transparent);
+  border: var(--button-outline-border);
+  color: var(--button-outline-color);
+  box-shadow: 0 2px 4px decor(var(--shadow-color), 0.05);
 
   &:hover:not(:disabled) {
-    background: var(--color-primary-500);
-    color: var(--color-white);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px with-alpha($primary-500, 0.3);
+    background: var(--button-outline-hover-bg);
+    color: var(--button-outline-hover-color);
+    transform: lift(2px);
+    box-shadow: 0 4px 12px decor($primary-500, 0.3);
 
     .material-icons {
       transform: scale(1.1);
@@ -202,15 +201,15 @@
   &:hover:not(:disabled) {
     background: var(--background-secondary);
     border-color: var(--border-primary);
-    transform: translateY(-1px);
+    transform: lift(1px);
   }
 }
 
 /* Button sizes */
 .base-button.small {
-  padding: $spacing-2 $spacing-4;
+  padding: $control-padding-y-sm $button-padding-x-sm;
   font-size: $font-size-sm;
-  min-height: 32px;
+  min-height: $control-height-sm;
   border-radius: $border-radius-md;
 
   .material-icons {
@@ -221,7 +220,7 @@
 .base-button.large {
   padding: $spacing-4 $spacing-8;
   font-size: $font-size-lg;
-  min-height: 48px;
+  min-height: $control-height-lg;
   border-radius: $border-radius-xl;
 
   .material-icons {
@@ -230,29 +229,29 @@
 }
 
 .base-button.icon-only {
-  padding: $spacing-3;
-  min-width: 40px;
+  padding: $control-padding-y-base;
+  min-width: $control-height-base;
   aspect-ratio: 1;
 
   &.small {
-    padding: $spacing-2;
-    min-width: 32px;
+    padding: $control-padding-y-sm;
+    min-width: $control-height-sm;
   }
 
   &.large {
     padding: $spacing-4;
-    min-width: 48px;
+    min-width: $control-height-lg;
   }
 }
 
 // Responsive design
 @include mobile-only {
   .base-button {
-    padding: $spacing-3 $spacing-5;
+    padding: $control-padding-y-base $spacing-5;
     font-size: $font-size-sm;
 
     &.small {
-      padding: $spacing-2 $spacing-3;
+      padding: $control-padding-y-sm $spacing-3;
       font-size: $font-size-xs;
     }
   }

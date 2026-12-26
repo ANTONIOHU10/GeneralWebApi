@@ -4,7 +4,7 @@
 
 .system-monitor-page {
   min-height: 100%;
-  background: var(--background-secondary);
+  background: var(--page-bg);
   position: relative;
 
   // Page Header
@@ -38,7 +38,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 4px 12px with-alpha($primary-500, 0.3);
+        box-shadow: 0 4px 12px decor($primary-500, 0.3);
 
         .material-icons {
           font-size: 1.75rem;
@@ -215,12 +215,12 @@
             border-radius: $border-radius-lg;
             font-weight: $font-weight-semibold;
             padding: $spacing-3 $spacing-6;
-            box-shadow: 0 4px 12px with-alpha($primary-500, 0.3);
+            box-shadow: 0 4px 12px decor($primary-500, 0.3);
             transition: all $duration-200 $ease-out;
 
             &:hover:not(:disabled) {
-              transform: translateY(-2px);
-              box-shadow: 0 6px 16px with-alpha($primary-500, 0.4);
+              transform: lift(2px);
+              box-shadow: 0 6px 16px decor($primary-500, 0.4);
             }
           }
         }

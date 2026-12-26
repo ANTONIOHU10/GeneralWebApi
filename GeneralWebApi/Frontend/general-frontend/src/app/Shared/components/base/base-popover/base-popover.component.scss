@@ -108,7 +108,7 @@
   &.placement-bottom-end {
     top: 100%;
     margin-top: $spacing-2;
-    transform: translateY(-8px);
+    transform: lift(8px);
 
     &.show {
       transform: translateY(0);

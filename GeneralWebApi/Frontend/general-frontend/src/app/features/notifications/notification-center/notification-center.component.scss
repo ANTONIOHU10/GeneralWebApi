@@ -130,7 +130,7 @@
   &:hover,
   &:focus {
     background-color: var(--bg-tertiary);
-    transform: translateY(-2px);
+    transform: lift(2px);
     box-shadow: var(--shadow-md);
     opacity: 1;
   }
@@ -405,7 +405,7 @@
           min-width: 80px;
 
           &:hover {
-            transform: translateY(-1px);
+            transform: lift(1px);
           }
 
           &:active {

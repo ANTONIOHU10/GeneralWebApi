@@ -13,7 +13,7 @@
 
   &:hover {
     box-shadow: $shadow-lg;
-    transform: translateY(-2px);
+    transform: lift(2px);
   }
 
   // Card Header
@@ -138,7 +138,7 @@
       &.available {
         .status-dot {
           background: $success-500;
-          box-shadow: 0 0 8px with-alpha($success-500, 0.5);
+          box-shadow: 0 0 8px decor($success-500, 0.5);
         }
         .status-text {
           color: $success-600;
@@ -148,7 +148,7 @@
       &.unavailable {
         .status-dot {
           background: $error-500;
-          box-shadow: 0 0 8px with-alpha($error-500, 0.5);
+          box-shadow: 0 0 8px decor($error-500, 0.5);
           animation: none;
         }
         .status-text {

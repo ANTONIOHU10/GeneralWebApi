@@ -91,6 +91,27 @@
           {{ 'settings.appearance' | translate }}
         </h3>
         <div class="settings-item">
+          <span class="settings-label" id="style-label">
+            <span>{{ 'settings.style' | translate }}</span>
+            <span class="settings-description">{{
+              'settings.styleDescription' | translate
+            }}</span>
+          </span>
+          <div class="style-options" role="group" aria-labelledby="style-label">
+            @for (option of themeStyles; track option) {
+              <button
+                class="toggle-button"
+                [class.active]="themeStyle() === option"
+                [attr.aria-pressed]="themeStyle() === option"
+                (click)="onStyleChange(option)"
+                type="button"
+              >
+                {{ 'settings.styles.' + option | translate }}
+              </button>
+            }
+          </div>
+        </div>
+        <div class="settings-item">
           <label for="darkMode" class="settings-label">
             <span>{{ 'settings.darkMode' | translate }}</span>
             <span class="settings-description">{{

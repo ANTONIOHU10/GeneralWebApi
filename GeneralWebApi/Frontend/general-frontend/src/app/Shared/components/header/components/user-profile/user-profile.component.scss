@@ -17,7 +17,7 @@ $user-profile-size: 30px;
 
   &:hover {
     background: var(--background-tertiary);
-    transform: translateY(-2px);
+    transform: lift(2px);
     box-shadow: 0 6px 16px
       color-mix(in srgb, var(--shadow-color) 10%, transparent);
 
@@ -36,7 +36,7 @@ $user-profile-size: 30px;
     align-items: center;
     justify-content: center;
     color: var(--palette-white);
-    box-shadow: 0 4px 12px with-alpha($primary-500, 0.35);
+    box-shadow: 0 4px 12px decor($primary-500, 0.35);
 
     .material-icons {
       font-size: var(--font-size-xl);

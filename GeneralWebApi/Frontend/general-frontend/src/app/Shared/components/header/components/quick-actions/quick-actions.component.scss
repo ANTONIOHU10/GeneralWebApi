@@ -28,7 +28,7 @@
   &:hover {
     background: var(--background-tertiary);
     color: $primary-500;
-    transform: translateY(-2px);
+    transform: lift(2px);
   }
 
   &:active {

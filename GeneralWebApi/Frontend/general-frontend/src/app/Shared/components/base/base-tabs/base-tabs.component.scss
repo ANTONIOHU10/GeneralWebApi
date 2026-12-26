@@ -104,7 +104,7 @@
     font-weight: $font-weight-semibold;
     background: linear-gradient(
       135deg,
-      with-alpha($primary-500, 0.08) 0%,
+      decor($primary-500, 0.08) 0%,
       transparent 100%
     );
 
@@ -163,7 +163,7 @@
     &.active {
       background: linear-gradient(135deg, $primary-500 0%, $primary-600 100%);
       color: var(--color-white);
-      box-shadow: 0 2px 8px with-alpha($primary-500, 0.3);
+      box-shadow: 0 2px 8px decor($primary-500, 0.3);
     }
 
     &:hover:not(.disabled) {
@@ -204,14 +204,14 @@
       background: linear-gradient(135deg, $primary-500 0%, $primary-600 100%);
       color: var(--color-white);
       border-color: $primary-500;
-      box-shadow: 0 4px 12px with-alpha($primary-500, 0.3);
-      transform: translateY(-2px);
+      box-shadow: 0 4px 12px decor($primary-500, 0.3);
+      transform: lift(2px);
     }
 
     &:hover:not(.disabled) {
       background: var(--bg-secondary);
       border-color: $primary-500;
-      transform: translateY(-1px);
+      transform: lift(1px);
       box-shadow: 0 2px 8px
         color-mix(in srgb, var(--shadow-color) 10%, transparent);
     }
@@ -248,7 +248,7 @@
   font-size: $font-size-xs;
   font-weight: $font-weight-bold;
   line-height: 1;
-  box-shadow: 0 1px 3px with-alpha($primary-500, 0.2);
+  box-shadow: 0 1px 3px decor($primary-500, 0.2);
 
   &.badge-number {
     min-width: 20px;

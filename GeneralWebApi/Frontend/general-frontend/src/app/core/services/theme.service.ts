@@ -5,14 +5,14 @@ import { Injectable, signal } from '@angular/core';
  * Available styles. Each one is defined in src/styles/themes/_<name>-style.scss
  * and supports both light and dark mode. The first one is the default.
  */
-export const THEME_STYLES = ['classic'] as const;
+export const THEME_STYLES = ['classic', 'modern'] as const;
 export type ThemeStyle = (typeof THEME_STYLES)[number];
 
 /**
  * Theme Service - the only place that changes the look of the application
  *
  * Two independent choices, stored in the browser:
- * - style: palette, fonts, spacing, radii and shadows (data-style on <html>)
+ * - style: palette, fonts, spacing, sizes, radii and shadows (data-style on <html>)
  * - light or dark mode (data-theme on <html>)
  */
 @Injectable({

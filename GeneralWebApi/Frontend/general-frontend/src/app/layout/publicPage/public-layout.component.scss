@@ -106,7 +106,7 @@
 
             &:hover {
               background-color: var(--primary-color-dark);
-              transform: translateY(-1px);
+              transform: translateY(calc(-1px * var(--decoration)));
               box-shadow: 0 4px 8px
                 color-mix(in srgb, var(--shadow-color) 20%, transparent);
             }

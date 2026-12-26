@@ -33,13 +33,14 @@ GeneralWebApi 采用**分层模块化样式架构**，基于 SCSS 和现代 CSS 
 src/
 ├── styles.scss                  # 全局入口（Angular Material + main.scss）
 └── styles/
-    ├── main.scss                # 导入顺序：风格 → 浅色 → 深色
+    ├── main.scss                # 导入顺序：classic → 浅色 → 深色 → 其他风格
     ├── core/
     │   ├── _variable.scss       # $变量名，只是指向 CSS 变量，不含具体值
     │   ├── _mixin.scss          # 可复用混入
     │   └── _typography.scss     # 排版
     ├── themes/
-    │   ├── _classic-style.scss  # 风格：具体的颜色、字体、间距、圆角、阴影
+    │   ├── _classic-style.scss  # 默认风格：具体的颜色、字体、间距、尺寸、圆角、阴影
+    │   ├── _modern-style.scss   # 现代风格：扁平、紧凑，只写和 classic 不同的值
     │   ├── _light-theme.scss    # 浅色：把色板分配给背景、文字、边框
     │   └── _dark-theme.scss     # 深色：同上
     └── components/              # 布局样式
@@ -55,6 +56,8 @@ src/
 |---|---|---|
 | 随深浅变化的颜色（优先使用） | `var(--bg-surface)`、`var(--text-primary)`、`var(--color-primary-500)` | 在 `_light-theme` / `_dark-theme` 里定义 |
 | 不随深浅变化的颜色 | `$primary-500`、`$white` | `--palette-primary-500`、`--palette-white` |
+| 控件尺寸、侧边栏和顶部栏 | `$control-height-base`、`$sidebar-width` | `--control-height-base`、`--sidebar-width` |
+| 光晕、淡色渐变、悬停上浮 | `decor($primary-500, 0.3)`、`lift(2px)` | 由 `--decoration` 控制：1 显示，0 关闭 |
 | 间距、字号、圆角、阴影 | `$spacing-4`、`$font-size-sm`、`$border-radius-lg`、`$shadow-md` | `--spacing-4`、`--font-size-sm` … |
 
 不要在组件里写具体的颜色、字号、间距或圆角，否则切换风格时这些地方不会变。
@@ -81,7 +84,7 @@ margin: calc(-1 * #{$spacing-2});
 
 | 选择 | 属性 | 决定什么 |
 |---|---|---|
-| 风格 | `data-style="classic"` | 色板、字体、间距、圆角、阴影 |
+| 风格 | `data-style="classic"` / `"modern"` | 色板、字体、间距、尺寸、圆角、阴影 |
 | 深浅 | `data-theme="light"` / `"dark"` | 色板里的哪个颜色用作背景、文字、边框 |
 
 ```
@@ -97,7 +100,7 @@ private themeService = inject(ThemeService);
 
 isDarkMode = this.themeService.isDarkMode; // signal
 this.themeService.toggleDarkMode();
-this.themeService.setStyle('classic');
+this.themeService.setStyle('modern');
 ```
 
 ---
@@ -654,6 +657,8 @@ export class ExampleComponent {}
 1. 复制 `themes/_classic-style.scss`，把 `:root` 改成 `[data-style='<名称>']`，再修改值（没写的变量沿用 classic）
 2. 在 `main.scss` 中，放在 `dark-theme` 之后导入
 3. 在 `theme.service.ts` 的 `THEME_STYLES` 中加上名称
+
+4. 在 `src/assets/i18n/*.json` 的 `settings.styles` 中加上显示名称，设置面板会自动列出
 
 浅色和深色会自动生效。如果深色需要微调，写在 `[data-style='<名称>'][data-theme='dark']` 里。
 

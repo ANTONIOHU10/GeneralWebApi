@@ -421,7 +421,7 @@
 
 // Header Shadow
 @mixin header-shadow {
-  box-shadow: 0 2px 4px color-mix(in srgb, var(--shadow-color) 10%, transparent);
+  box-shadow: 0 2px 4px decor(var(--shadow-color), 0.1);
 }
 
 // Card Shadow

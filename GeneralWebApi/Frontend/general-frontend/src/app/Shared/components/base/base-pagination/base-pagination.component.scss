@@ -88,7 +88,7 @@
   &:hover:not(:disabled) {
     background: var(--bg-secondary);
     border-color: $primary-500;
-    transform: translateY(-2px);
+    transform: lift(2px);
     box-shadow: 0 2px 8px
       color-mix(in srgb, var(--shadow-color) 10%, transparent);
   }
@@ -109,7 +109,7 @@
     color: var(--color-white);
     border-color: $primary-500;
     font-weight: $font-weight-semibold;
-    box-shadow: 0 2px 8px with-alpha($primary-500, 0.3);
+    box-shadow: 0 2px 8px decor($primary-500, 0.3);
   }
 
   &.ellipsis {
@@ -175,11 +175,11 @@
     font-weight: $font-weight-semibold;
     cursor: pointer;
     transition: all $duration-200 $ease-out;
-    box-shadow: 0 2px 4px with-alpha($primary-500, 0.2);
+    box-shadow: 0 2px 4px decor($primary-500, 0.2);
 
     &:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 8px with-alpha($primary-500, 0.3);
+      transform: lift(2px);
+      box-shadow: 0 4px 8px decor($primary-500, 0.3);
     }
 
     &:active:not(:disabled) {

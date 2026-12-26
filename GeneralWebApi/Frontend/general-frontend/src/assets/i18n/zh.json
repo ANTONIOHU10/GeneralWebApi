@@ -177,6 +177,12 @@
   "settings": {
     "title": "设置",
     "appearance": "外观",
+    "style": "界面风格",
+    "styleDescription": "选择整个应用的外观",
+    "styles": {
+      "classic": "经典",
+      "modern": "现代"
+    },
     "darkMode": "深色模式",
     "darkModeDescription": "在浅色和深色主题之间切换",
     "light": "浅色",

@@ -17,6 +17,19 @@
   @return color-mix(in srgb, #{$color} #{$alpha * 100%}, transparent);
 }
 
+// Decoration: glows, tints and hover movement that a flat style turns off with --decoration: 0
+@function decor($color, $alpha) {
+  @return color-mix(
+    in srgb,
+    #{$color} calc(#{$alpha * 100%} * var(--decoration)),
+    transparent
+  );
+}
+
+@function lift($distance) {
+  @return translateY(calc(-1 * #{$distance} * var(--decoration)));
+}
+
 // Color Palette - Primary Colors
 $primary-50: var(--palette-primary-50);
 $primary-100: var(--palette-primary-100);
@@ -199,26 +212,16 @@ $ease-in: cubic-bezier(0.4, 0, 1, 1);
 $ease-out: cubic-bezier(0, 0, 0.2, 1);
 $ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 
-// Component Specific Variables
-$header-height: 64px;
-$sidebar-width: 256px;
-$sidebar-width-collapsed: 64px;
-$footer-height: 48px;
+// Layout Sizes
+$header-height: var(--header-height);
+$sidebar-width: var(--sidebar-width);
 
-// Form Elements
-$input-height: 40px;
-$input-padding-x: $spacing-3;
-$input-padding-y: $spacing-2;
-$input-border-width: 1px;
-$input-border-color: $gray-300;
-$input-border-color-focus: $primary-500;
-$input-border-radius: $border-radius-base;
-
-// Button Variables
-$button-height-sm: 32px;
-$button-height-base: 40px;
-$button-height-lg: 48px;
-$button-padding-x-sm: $spacing-3;
-$button-padding-x-base: $spacing-4;
-$button-padding-x-lg: $spacing-6;
-$button-border-radius: $border-radius-base;
+// Control Sizes (buttons, inputs, selects)
+$control-height-sm: var(--control-height-sm);
+$control-height-base: var(--control-height-base);
+$control-height-lg: var(--control-height-lg);
+$control-padding-y-sm: var(--control-padding-y-sm);
+$control-padding-y-base: var(--control-padding-y-base);
+$button-padding-x-sm: var(--button-padding-x-sm);
+$button-padding-x-base: var(--button-padding-x-base);
+$control-border: var(--control-border);

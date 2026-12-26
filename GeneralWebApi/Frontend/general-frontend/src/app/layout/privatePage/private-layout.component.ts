@@ -19,7 +19,11 @@ import { AuthService } from '@core/services/auth.service';
 import { UserService } from '@core/services/user.service';
 import { EmployeeService } from '@core/services/employee.service';
 import { LocaleService } from '@core/services/locale.service';
-import { ThemeService } from '@core/services/theme.service';
+import {
+  THEME_STYLES,
+  ThemeService,
+  ThemeStyle,
+} from '@core/services/theme.service';
 import { catchError, of, fromEvent, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 
@@ -59,6 +63,8 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
   // User profile modal state
   isUserProfileModalOpen = false;
   isDarkMode = this.themeService.isDarkMode;
+  themeStyle = this.themeService.style;
+  readonly themeStyles = THEME_STYLES;
   isSidebarOpen = this.getInitialSidebarState(); // 根据屏幕尺寸设置初始状态
 
   // Notification center modal state
@@ -229,6 +235,13 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
   onLanguageChange(languageCode: string): void {
     this.localeService.setLanguage(languageCode);
     this.currentLanguage = languageCode;
+  }
+
+  /**
+   * Handle style change
+   */
+  onStyleChange(style: ThemeStyle): void {
+    this.themeService.setStyle(style);
   }
 
   /**

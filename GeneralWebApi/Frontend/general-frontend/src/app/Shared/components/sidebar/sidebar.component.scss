@@ -4,8 +4,9 @@
 
 // Modern Sidebar Component Styles
 .app-sidebar {
-  width: 280px;
-  background: var(--background-primary);
+  width: $sidebar-width;
+  height: 100%;
+  background: var(--sidebar-bg);
   border-right: 1px solid var(--border-secondary);
   display: flex;
   flex-direction: column;
@@ -23,7 +24,7 @@
     height: 200px;
     background: linear-gradient(
       180deg,
-      with-alpha($primary-500, 0.02) 0%,
+      decor($primary-500, 0.02) 0%,
       transparent 100%
     );
     pointer-events: none;
@@ -116,9 +117,9 @@
         padding: $spacing-3 $spacing-3;
         margin-bottom: $spacing-1;
         font-size: $font-size-xs;
-        font-weight: $font-weight-bold;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
+        font-weight: var(--nav-title-weight);
+        text-transform: var(--nav-title-transform);
+        letter-spacing: var(--nav-title-spacing);
         color: var(--text-tertiary);
         cursor: default;
         border-radius: $border-radius-lg;
@@ -133,13 +134,13 @@
           cursor: pointer;
 
           &:hover {
-            background: var(--background-secondary);
+            background: var(--nav-hover-bg);
             color: var(--text-secondary);
           }
 
           &.expanded {
-            color: $primary-600;
-            background: with-alpha($primary-500, 0.08);
+            color: var(--nav-title-open-color);
+            background: var(--nav-title-open-bg);
 
             .nav-arrow {
               color: $primary-500;
@@ -183,7 +184,7 @@
             display: flex;
             align-items: center;
             gap: $spacing-3;
-            padding: $spacing-3 $spacing-4;
+            padding: var(--nav-item-padding);
             color: var(--text-secondary);
             text-decoration: none;
             border-radius: $border-radius-lg;
@@ -208,7 +209,7 @@
               color: var(--text-primary);
 
               &::before {
-                background: var(--background-secondary);
+                background: var(--nav-hover-bg);
               }
 
               .nav-icon {
@@ -218,13 +219,9 @@
             }
 
             &.active {
-              color: $primary-600;
+              color: var(--nav-active-color);
               font-weight: $font-weight-semibold;
-              background: linear-gradient(
-                135deg,
-                with-alpha($primary-500, 0.12) 0%,
-                with-alpha($primary-500, 0.06) 100%
-              );
+              background: var(--nav-active-bg);
 
               // Active indicator
               &::after {
@@ -233,7 +230,7 @@
                 left: 0;
                 top: 50%;
                 transform: translateY(-50%);
-                width: 3px;
+                width: var(--nav-indicator-width);
                 height: 24px;
                 background: linear-gradient(
                   180deg,
@@ -249,9 +246,9 @@
             }
 
             .nav-icon {
-              font-size: 1.375rem;
-              width: 28px;
-              height: 28px;
+              font-size: var(--nav-icon-size);
+              width: var(--nav-icon-box);
+              height: var(--nav-icon-box);
               display: flex;
               align-items: center;
               justify-content: center;

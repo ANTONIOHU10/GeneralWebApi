@@ -4,13 +4,10 @@
 
 // Modern Private Layout Styles
 .app-private-layout {
-  // Layout-level header height that can be customized or toggled
-  --app-header-height: 68px;
-
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: var(--background-secondary);
+  background: var(--page-bg);
   color: var(--text-primary);
   transition: background $duration-300 $ease-out;
   overflow: hidden;
@@ -31,7 +28,7 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: var(--background-secondary);
+    background: var(--page-bg);
     position: relative;
     padding: $spacing-4 $spacing-6 $spacing-5;
 
@@ -45,7 +42,7 @@
       height: 300px;
       background: linear-gradient(
         180deg,
-        with-alpha($primary-500, 0.02) 0%,
+        decor($primary-500, 0.02) 0%,
         transparent 100%
       );
       pointer-events: none;
@@ -250,12 +247,17 @@
           );
           color: var(--palette-white);
           border-color: transparent;
-          box-shadow: 0 4px 12px with-alpha($primary-500, 0.3);
+          box-shadow: 0 4px 12px decor($primary-500, 0.3);
         }
 
         .material-icons {
           font-size: var(--font-size-lg);
         }
+      }
+
+      .style-options {
+        display: flex;
+        gap: $spacing-2;
       }
 
       .settings-checkbox {
@@ -297,11 +299,11 @@
         font-size: $font-size-sm;
         font-weight: $font-weight-medium;
         transition: all $duration-200 $ease-out;
-        box-shadow: 0 2px 8px with-alpha($primary-500, 0.25);
+        box-shadow: 0 2px 8px decor($primary-500, 0.25);
 
         &:hover {
-          transform: translateY(-1px);
-          box-shadow: 0 4px 12px with-alpha($primary-500, 0.35);
+          transform: lift(1px);
+          box-shadow: 0 4px 12px decor($primary-500, 0.35);
         }
 
         &:active {
@@ -324,7 +326,7 @@
   .app-private-layout {
     &__content {
       &::before {
-        background: linear-gradient(180deg, with-alpha($primary-500, 0.03) 0%);
+        background: linear-gradient(180deg, decor($primary-500, 0.03) 0%);
       }
     }
   }

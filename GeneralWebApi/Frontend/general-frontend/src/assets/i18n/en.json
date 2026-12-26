@@ -177,6 +177,12 @@
   "settings": {
     "title": "Settings",
     "appearance": "Appearance",
+    "style": "Style",
+    "styleDescription": "Choose the look of the whole application",
+    "styles": {
+      "classic": "Classic",
+      "modern": "Modern"
+    },
     "darkMode": "Dark Mode",
     "darkModeDescription": "Toggle between light and dark theme",
     "light": "Light",

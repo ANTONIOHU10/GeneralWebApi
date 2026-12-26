@@ -109,11 +109,11 @@
     &.btn-primary {
       background: linear-gradient(135deg, $primary-500 0%, $primary-600 100%);
       color: var(--color-white);
-      box-shadow: 0 2px 8px with-alpha($primary-500, 0.25);
+      box-shadow: 0 2px 8px decor($primary-500, 0.25);
 
       &:hover:not(:disabled) {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px with-alpha($primary-500, 0.35);
+        transform: lift(2px);
+        box-shadow: 0 4px 12px decor($primary-500, 0.35);
       }
 
       &:active:not(:disabled) {

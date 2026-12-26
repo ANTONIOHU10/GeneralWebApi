@@ -29,7 +29,7 @@
   display: flex;
   flex-direction: column;
   background: var(--input-bg);
-  border: 1px solid var(--border-secondary);
+  border: 1px solid $control-border;
   border-radius: $border-radius-lg;
   transition: all $duration-200 $ease-out;
   overflow: hidden;
@@ -37,7 +37,7 @@
   &:focus-within {
     border-color: $primary-500;
     box-shadow: 0 0 0 3px with-alpha($primary-500, 0.1);
-    transform: translateY(-1px);
+    transform: lift(1px);
   }
 
   &.error {
@@ -149,7 +149,7 @@ textarea {
 /* Textarea variants */
 .base-textarea-container.outlined .textarea-wrapper {
   background: var(--input-bg);
-  border: 2px solid var(--border-primary);
+  border: var(--input-outlined-border);
 }
 
 .base-textarea-container.filled .textarea-wrapper {

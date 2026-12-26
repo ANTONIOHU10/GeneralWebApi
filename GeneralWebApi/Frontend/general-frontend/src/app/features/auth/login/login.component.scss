@@ -318,7 +318,7 @@ body.dark-theme .login-container {
     transition: all $duration-300 $ease-in-out;
 
     &:hover {
-      transform: scale(1.05) translateY(-2px);
+      transform: scale(1.05) lift(2px);
       box-shadow: 0 12px 32px
         color-mix(in srgb, var(--shadow-color) 25%, transparent);
     }

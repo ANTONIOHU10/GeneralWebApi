@@ -169,7 +169,7 @@ input {
 /* Datepicker variants */
 .base-datepicker-container.outlined .datepicker-wrapper {
   background: transparent;
-  border: 2px solid var(--border-primary);
+  border: var(--input-outlined-border);
 }
 
 .base-datepicker-container.filled .datepicker-wrapper {

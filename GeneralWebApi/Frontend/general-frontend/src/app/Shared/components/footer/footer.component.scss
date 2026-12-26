@@ -103,7 +103,7 @@
           height: 8px;
           background: $success-500;
           border-radius: $border-radius-full;
-          box-shadow: 0 0 8px with-alpha($success-500, 0.5);
+          box-shadow: 0 0 8px decor($success-500, 0.5);
           animation: status-pulse 2s infinite;
         }
 

@@ -28,8 +28,9 @@
   position: relative;
   display: flex;
   align-items: center;
+  min-height: $control-height-base;
   background: var(--input-bg);
-  border: 1px solid var(--border-secondary);
+  border: 1px solid $control-border;
   border-radius: $border-radius-lg;
   transition: all $duration-200 $ease-out;
   overflow: hidden;
@@ -37,7 +38,7 @@
   &:focus-within {
     border-color: $primary-500;
     box-shadow: 0 0 0 3px with-alpha($primary-500, 0.1);
-    transform: translateY(-1px);
+    transform: lift(1px);
   }
 
   &.error {
@@ -85,7 +86,7 @@ input {
   border: none;
   outline: none;
   background: transparent;
-  padding: $spacing-3 $spacing-4;
+  padding: $control-padding-y-base $spacing-4;
   font-size: $font-size-base;
   color: var(--text-primary);
   transition: all $duration-200 $ease-out;
@@ -205,10 +206,11 @@ input {
 /* Input sizes */
 .base-input-container.small {
   .input-wrapper {
+    min-height: $control-height-sm;
     border-radius: $border-radius-md;
 
     input {
-      padding: $spacing-2 $spacing-3;
+      padding: $control-padding-y-sm $spacing-3;
       font-size: $font-size-sm;
 
       &.with-prefix {
@@ -228,6 +230,7 @@ input {
 
 .base-input-container.large {
   .input-wrapper {
+    min-height: $control-height-lg;
     border-radius: $border-radius-xl;
 
     input {
@@ -252,7 +255,7 @@ input {
 /* Input variants */
 .base-input-container.outlined .input-wrapper {
   background: var(--input-bg);
-  border: 2px solid var(--border-primary);
+  border: var(--input-outlined-border);
 }
 
 .base-input-container.filled .input-wrapper {

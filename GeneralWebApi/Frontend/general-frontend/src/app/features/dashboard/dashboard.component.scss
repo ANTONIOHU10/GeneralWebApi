@@ -55,7 +55,7 @@
   display: flex;
   align-items: center;
   gap: $spacing-4;
-  background: var(--bg-secondary);
+  background: var(--page-bg);
   border-radius: $border-radius-md;
   transition: background-color $duration-200 $ease-in-out;
 }

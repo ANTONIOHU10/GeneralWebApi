@@ -24,7 +24,7 @@ $card-hover-box-shadow:
   &:hover {
     border-color: $primary-500;
     //box-shadow: var(--card-hover-box-shadow);
-    //transform: translateY(-1px);
+    //transform: lift(1px);
   }
 }
 
@@ -90,7 +90,7 @@ $card-hover-box-shadow:
 
   &:hover {
     //box-shadow: 0 8px 20px color-mix(in srgb, var(--shadow-color) 12%, transparent), 0 3px 10px color-mix(in srgb, var(--shadow-color) 14%, transparent);
-    //transform: translateY(-2px);
+    //transform: lift(2px);
   }
 }
 
@@ -100,7 +100,7 @@ $card-hover-box-shadow:
 
   &:hover {
     border-color: $primary-500;
-    box-shadow: 0 4px 12px with-alpha($primary-500, 0.1);
+    box-shadow: 0 4px 12px decor($primary-500, 0.1);
   }
 }
 

@@ -4,14 +4,13 @@
 
 // Modern Header Component Styles
 // Default header tokens
-$header-default-height: 50px;
 $header-action-size: 40px;
 $header-action-size-mobile: 38px;
 $header-action-size-xs: 36px;
 
 .app-header {
   // CSS variable allows runtime overrides from parent layouts
-  --app-header-height: #{$header-default-height};
+  --app-header-height: #{$header-height};
   --header-action-size: #{$header-action-size};
   --header-action-size-mobile: #{$header-action-size-mobile};
   --header-action-size-xs: #{$header-action-size-xs};
@@ -73,7 +72,7 @@ $header-action-size-xs: 36px;
       &:hover {
         background: var(--background-tertiary);
         color: $primary-500;
-        transform: translateY(-2px);
+        transform: lift(2px);
       }
 
       &:active {
@@ -103,15 +102,15 @@ $header-action-size-xs: 36px;
       transition: all $duration-200 $ease-out;
       background: linear-gradient(135deg, $primary-500 0%, $primary-600 100%);
       color: var(--palette-white);
-      box-shadow: 0 4px 12px with-alpha($primary-500, 0.3);
+      box-shadow: 0 4px 12px decor($primary-500, 0.3);
 
       .material-icons {
         font-size: var(--font-size-lg);
       }
 
       &:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 16px with-alpha($primary-500, 0.4);
+        transform: lift(2px);
+        box-shadow: 0 6px 16px decor($primary-500, 0.4);
       }
     }
   }

@@ -81,7 +81,7 @@
 
   &.striped {
     tbody tr:nth-child(even) {
-      background: var(--bg-secondary);
+      background: var(--table-stripe-bg);
     }
   }
 
@@ -121,14 +121,14 @@
 }
 
 .table-header-row {
-  background: var(--bg-secondary);
+  background: var(--table-header-bg);
 
   th {
     padding: $spacing-4 $spacing-5;
-    font-weight: $font-weight-bold;
+    font-weight: var(--table-header-weight);
     font-size: $font-size-sm;
-    color: var(--text-primary);
-    border-bottom: 2px solid var(--border-secondary);
+    color: var(--table-header-color);
+    border-bottom: var(--table-header-line) solid var(--border-secondary);
     cursor: pointer;
     transition: all $duration-200 $ease-out;
     user-select: none;
@@ -136,8 +136,8 @@
     position: sticky;
     top: 0;
     z-index: 10;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    text-transform: var(--table-header-transform);
+    letter-spacing: var(--table-header-spacing);
     overflow: hidden;
     text-overflow: ellipsis;
 
@@ -158,13 +158,12 @@
       cursor: default;
       position: sticky;
       right: 0;
-      background: var(--bg-secondary);
+      background: var(--table-header-bg);
       z-index: 11;
-      box-shadow: -2px 0 4px
-        color-mix(in srgb, var(--shadow-color) 5%, transparent);
+      box-shadow: -2px 0 4px decor(var(--shadow-color), 0.05);
 
       &:hover {
-        background: var(--bg-secondary);
+        background: var(--table-header-bg);
       }
     }
   }
@@ -280,8 +279,7 @@
       right: 0;
       background: var(--bg-surface);
       z-index: 9;
-      box-shadow: -2px 0 4px
-        color-mix(in srgb, var(--shadow-color) 5%, transparent);
+      box-shadow: -2px 0 4px decor(var(--shadow-color), 0.05);
       white-space: nowrap;
       width: auto;
       min-width: 140px;

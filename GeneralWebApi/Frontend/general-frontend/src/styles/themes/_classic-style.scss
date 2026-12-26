@@ -2,7 +2,7 @@
 // Classic Style - Default Look
 // ===========================================
 //
-// A style holds the raw values: color palette, fonts, spacing, radii and shadows.
+// A style holds the raw values: color palette, fonts, spacing, sizes, radii and shadows.
 // It does not know about light and dark: _light-theme.scss and _dark-theme.scss decide
 // which palette color is used for which purpose, for every style.
 //
@@ -150,4 +150,59 @@
     0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
   --shadow-xl:
     0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+
+  // Decoration: 1 = glows, tints and hover movement, 0 = flat
+  --decoration: 1;
+
+  // Layout
+  --header-height: 50px;
+  --sidebar-width: 280px;
+  --page-bg: var(--background-secondary);
+  --sidebar-bg: var(--background-primary);
+
+  // Controls (buttons, inputs, selects)
+  --control-height-sm: 32px;
+  --control-height-base: 40px;
+  --control-height-lg: 48px;
+  --control-padding-y-sm: var(--spacing-2);
+  --control-padding-y-base: var(--spacing-3);
+  --button-padding-x-sm: var(--spacing-4);
+  --button-padding-x-base: var(--spacing-6);
+  --control-border: var(--border-secondary);
+  --input-outlined-border: 2px solid var(--border-primary);
+  --button-outline-border: 2px solid var(--color-primary-500);
+  --button-outline-color: var(--color-primary-500);
+  --button-outline-hover-bg: var(--color-primary-500);
+  --button-outline-hover-color: var(--color-white);
+
+  // Tables
+  --table-header-bg: var(--bg-secondary);
+  --table-header-color: var(--text-primary);
+  --table-header-weight: var(--font-weight-bold);
+  --table-header-transform: uppercase;
+  --table-header-spacing: 0.05em;
+  --table-header-line: 2px;
+  --table-stripe-bg: var(--bg-secondary);
+
+  // Navigation
+  --nav-item-padding: var(--spacing-3) var(--spacing-4);
+  --nav-icon-size: 1.375rem;
+  --nav-icon-box: 28px;
+  --nav-hover-bg: var(--background-secondary);
+  --nav-active-bg: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--palette-primary-500) 12%, transparent) 0%,
+    color-mix(in srgb, var(--palette-primary-500) 6%, transparent) 100%
+  );
+  --nav-active-color: var(--palette-primary-600);
+  --nav-indicator-width: 3px;
+  --nav-title-transform: uppercase;
+  --nav-title-spacing: 0.08em;
+  --nav-title-weight: var(--font-weight-bold);
+  --nav-title-open-bg: color-mix(
+    in srgb,
+    var(--palette-primary-500) 8%,
+    transparent
+  );
+  --nav-title-open-color: var(--palette-primary-600);
 }
