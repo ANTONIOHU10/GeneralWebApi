@@ -45,7 +45,7 @@
       height: 300px;
       background: linear-gradient(
         180deg,
-        rgba($primary-500, 0.02) 0%,
+        with-alpha($primary-500, 0.02) 0%,
         transparent 100%
       );
       pointer-events: none;
@@ -72,7 +72,7 @@
 
       &::-webkit-scrollbar-thumb {
         background: var(--border-secondary);
-        border-radius: 4px;
+        border-radius: var(--border-radius-base);
 
         &:hover {
           background: var(--border-primary);
@@ -182,7 +182,7 @@
       border-bottom: 1px solid var(--border-secondary);
 
       .material-icons {
-        font-size: 1.25rem;
+        font-size: var(--font-size-xl);
         color: $primary-500;
       }
     }
@@ -248,13 +248,13 @@
             $primary-500 0%,
             $primary-600 100%
           );
-          color: white;
+          color: var(--palette-white);
           border-color: transparent;
-          box-shadow: 0 4px 12px rgba($primary-500, 0.3);
+          box-shadow: 0 4px 12px with-alpha($primary-500, 0.3);
         }
 
         .material-icons {
-          font-size: 1.125rem;
+          font-size: var(--font-size-lg);
         }
       }
 
@@ -279,7 +279,7 @@
         &:focus {
           outline: none;
           border-color: $primary-500;
-          box-shadow: 0 0 0 3px rgba($primary-500, 0.1);
+          box-shadow: 0 0 0 3px with-alpha($primary-500, 0.1);
         }
 
         &:hover {
@@ -292,16 +292,16 @@
         border: none;
         border-radius: $border-radius-lg;
         background: linear-gradient(135deg, $primary-500 0%, $primary-600 100%);
-        color: white;
+        color: var(--palette-white);
         cursor: pointer;
         font-size: $font-size-sm;
         font-weight: $font-weight-medium;
         transition: all $duration-200 $ease-out;
-        box-shadow: 0 2px 8px rgba($primary-500, 0.25);
+        box-shadow: 0 2px 8px with-alpha($primary-500, 0.25);
 
         &:hover {
           transform: translateY(-1px);
-          box-shadow: 0 4px 12px rgba($primary-500, 0.35);
+          box-shadow: 0 4px 12px with-alpha($primary-500, 0.35);
         }
 
         &:active {
@@ -324,17 +324,17 @@
   .app-private-layout {
     &__content {
       &::before {
-        background: linear-gradient(180deg, rgba($primary-500, 0.03) 0%);
+        background: linear-gradient(180deg, with-alpha($primary-500, 0.03) 0%);
       }
     }
   }
 
   .settings-panel-content {
     .settings-item {
-      background: rgba(255, 255, 255, 0.02);
+      background: color-mix(in srgb, var(--palette-white) 2%, transparent);
 
       &:hover {
-        background: rgba(255, 255, 255, 0.04);
+        background: color-mix(in srgb, var(--palette-white) 4%, transparent);
       }
     }
   }

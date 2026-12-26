@@ -59,6 +59,7 @@ Things to know:
 - NgRx (`store/`) covers only employee, department and position, through facades. Other features call services directly.
 - Services extend `BaseHttpService`, which unwraps `ApiResponse<T>` to `T`.
 - The API base URL is loaded at startup from `/app-config`, falling back to `environments/*`.
+- Look and light/dark mode are switched only through `ThemeService`. In SCSS, `$primary-500`, `$spacing-4` etc. are CSS variables: use `with-alpha($color, 0.3)`, not `rgba()`, and no hard-coded colors, sizes or radii (see `docs/frontend/STYLE_ARCHITECTURE.md`).
 - Path aliases (`@core`, `@features`, ...) are in `tsconfig.json`. UI strings are in `src/assets/i18n`.
 
 ## Conventions

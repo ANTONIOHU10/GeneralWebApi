@@ -24,21 +24,21 @@
 
     .profile-name {
       margin: 0;
-      font-size: 1.5rem;
-      font-weight: 600;
+      font-size: var(--font-size-2xl);
+      font-weight: var(--font-weight-semibold);
       color: var(--text-primary);
     }
 
     .profile-role {
       margin: 0;
-      font-size: 1rem;
-      font-weight: 500;
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-medium);
       color: var(--text-secondary);
     }
 
     .profile-department {
       margin: 0;
-      font-size: 0.875rem;
+      font-size: var(--font-size-sm);
       color: var(--text-tertiary);
     }
 
@@ -50,7 +50,7 @@
       margin-top: $spacing-1;
 
       .employee-id {
-        font-size: 0.875rem;
+        font-size: var(--font-size-sm);
         color: var(--text-tertiary);
         margin-left: $spacing-2;
       }
@@ -62,7 +62,7 @@
 .detail-container {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: var(--spacing-6);
 }
 
 // Logout section

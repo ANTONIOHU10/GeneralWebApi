@@ -40,7 +40,7 @@
         }
 
         .breadcrumb-icon {
-          font-size: 1.125rem;
+          font-size: var(--font-size-lg);
           opacity: 0.8;
         }
 
@@ -58,7 +58,7 @@
         font-weight: $font-weight-medium;
 
         .breadcrumb-icon {
-          font-size: 1.125rem;
+          font-size: var(--font-size-lg);
           opacity: 0.7;
         }
       }
@@ -72,13 +72,13 @@
         font-weight: $font-weight-semibold;
         background: linear-gradient(
           135deg,
-          rgba($primary-500, 0.1) 0%,
-          rgba($primary-500, 0.05) 100%
+          with-alpha($primary-500, 0.1) 0%,
+          with-alpha($primary-500, 0.05) 100%
         );
         border-radius: $border-radius-lg;
 
         .breadcrumb-icon {
-          font-size: 1.125rem;
+          font-size: var(--font-size-lg);
           color: $primary-500;
         }
 
@@ -89,7 +89,7 @@
 
       .breadcrumb-separator {
         color: var(--text-tertiary);
-        font-size: 1.125rem;
+        font-size: var(--font-size-lg);
         margin: 0 $spacing-1;
         user-select: none;
         opacity: 0.5;
@@ -116,7 +116,7 @@
 
         .breadcrumb-separator {
           margin: 0 2px;
-          font-size: 1rem;
+          font-size: var(--font-size-base);
         }
 
         .breadcrumb-icon {

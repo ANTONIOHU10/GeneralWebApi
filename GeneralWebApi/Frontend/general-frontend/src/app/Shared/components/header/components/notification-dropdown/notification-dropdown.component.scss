@@ -6,7 +6,7 @@
   position: relative;
 
   &.open .notification-btn {
-    background: rgba($primary-500, 0.1);
+    background: with-alpha($primary-500, 0.1);
     color: $primary-500;
   }
 
@@ -14,15 +14,15 @@
   .notification-dropdown {
     position: absolute;
     top: calc(100% + $spacing-3);
-    right: -$spacing-4;
+    right: calc(-1 * #{$spacing-4});
     width: 420px;
     max-width: calc(100vw - $spacing-8);
     background: var(--background-primary);
     border: 1px solid var(--border-secondary);
     border-radius: $border-radius-2xl;
     box-shadow:
-      0 12px 40px rgba(0, 0, 0, 0.15),
-      0 4px 16px rgba(0, 0, 0, 0.1);
+      0 12px 40px color-mix(in srgb, var(--shadow-color) 15%, transparent),
+      0 4px 16px color-mix(in srgb, var(--shadow-color) 10%, transparent);
     z-index: $z-index-dropdown;
     display: flex;
     flex-direction: column;
@@ -46,7 +46,7 @@
         gap: $spacing-2;
 
         .material-icons {
-          font-size: 1.25rem;
+          font-size: var(--font-size-xl);
           color: $primary-500;
         }
 
@@ -61,11 +61,11 @@
       .unread-count {
         font-size: $font-size-xs;
         font-weight: $font-weight-bold;
-        color: white;
+        color: var(--palette-white);
         background: linear-gradient(135deg, $primary-500 0%, $primary-600 100%);
         padding: $spacing-1 $spacing-3;
         border-radius: $border-radius-full;
-        box-shadow: 0 2px 8px rgba($primary-500, 0.3);
+        box-shadow: 0 2px 8px with-alpha($primary-500, 0.3);
       }
     }
 
@@ -110,18 +110,18 @@
         gap: $spacing-2;
         padding: $spacing-3;
         background: linear-gradient(135deg, $primary-500 0%, $primary-600 100%);
-        color: white;
+        color: var(--palette-white);
         border: none;
         border-radius: $border-radius-lg;
         font-size: $font-size-sm;
         font-weight: $font-weight-semibold;
         cursor: pointer;
         transition: all $duration-200 $ease-out;
-        box-shadow: 0 4px 12px rgba($primary-500, 0.3);
+        box-shadow: 0 4px 12px with-alpha($primary-500, 0.3);
 
         &:hover {
           transform: translateY(-2px);
-          box-shadow: 0 6px 16px rgba($primary-500, 0.4);
+          box-shadow: 0 6px 16px with-alpha($primary-500, 0.4);
 
           .material-icons {
             transform: translateX(4px);
@@ -129,7 +129,7 @@
         }
 
         .material-icons {
-          font-size: 1.125rem;
+          font-size: var(--font-size-lg);
           transition: transform $duration-200 $ease-out;
         }
       }
@@ -182,14 +182,14 @@
       height: 18px;
       padding: 0 5px;
       background: linear-gradient(135deg, $error-500 0%, $error-600 100%);
-      color: white;
+      color: var(--palette-white);
       font-size: 0.625rem;
       font-weight: $font-weight-bold;
       border-radius: $border-radius-full;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 8px rgba($error-500, 0.5);
+      box-shadow: 0 2px 8px with-alpha($error-500, 0.5);
       border: 2px solid var(--background-primary);
       animation: pulse-scale 2s infinite;
     }
@@ -241,7 +241,7 @@
   .notification-wrapper {
     .notification-dropdown {
       width: calc(100vw - $spacing-6);
-      right: -$spacing-8;
+      right: calc(-1 * #{$spacing-8});
     }
   }
 }

@@ -5,7 +5,7 @@
 .detail-container {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: var(--spacing-5);
   max-width: 1000px; // 限制最大宽度，提升阅读体验
   margin: 0 auto;
 }
@@ -25,16 +25,16 @@
 
   .notification-header {
     display: flex;
-    gap: 1.5rem;
+    gap: var(--spacing-6);
     align-items: center;
-    padding: 1rem 0;
+    padding: var(--spacing-4) 0;
 
     .notification-header-info {
       flex: 1;
 
       .notification-title {
-        font-size: 1.5rem;
-        margin-bottom: 0.5rem;
+        font-size: var(--font-size-2xl);
+        margin-bottom: var(--spacing-2);
         letter-spacing: -0.02em;
       }
 
@@ -42,12 +42,12 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--spacing-3);
 
         app-base-badge {
           display: block;
           margin: 0 !important;
-          margin-right: 0.75rem !important;
+          margin-right: var(--spacing-3) !important;
 
           &:last-child {
             margin-right: 0 !important;
@@ -68,12 +68,13 @@
   .message-box {
     font-size: 1.1rem;
     line-height: 1.6;
-    padding: 1.5rem;
+    padding: var(--spacing-6);
     background: var(--bg-secondary);
-    border-radius: 12px;
+    border-radius: var(--border-radius-xl);
     border-left: 6px solid var(--color-primary-500);
     position: relative;
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+    box-shadow: inset 0 2px 4px
+      color-mix(in srgb, var(--shadow-color) 2%, transparent);
 
     // 根据类型自动切换边框颜色（通过父级类名或TS逻辑注入）
     &.type-approval {
@@ -95,20 +96,20 @@
 .info-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1.5rem;
-  padding: 0.5rem 0;
+  gap: var(--spacing-6);
+  padding: var(--spacing-2) 0;
 }
 
 .info-item {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--spacing-1);
 
   .info-label {
     text-transform: uppercase;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--text-tertiary, #9e9e9e);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-tertiary);
     letter-spacing: 0.05em;
   }
 
@@ -116,18 +117,18 @@
     font-size: 0.95rem;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--spacing-2);
   }
 }
 
 // 元数据 JSON 区域
 .json-wrapper {
-  background: #2d2d2d; // 采用暗色背景显示代码，更直观
-  border-radius: 8px;
-  padding: 1rem;
+  background: var(--palette-code-bg); // 采用暗色背景显示代码，更直观
+  border-radius: var(--border-radius-lg);
+  padding: var(--spacing-4);
 
   .json-content {
-    color: #e0e0e0;
+    color: var(--palette-code-text);
     font-size: 0.85rem;
     background: transparent;
     padding: 0;
@@ -139,13 +140,13 @@
   display: flex;
   justify-content: space-between; // 左右分开
   align-items: center;
-  margin-top: 1rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--border-light, #f0f0f0);
+  margin-top: var(--spacing-4);
+  padding-top: var(--spacing-6);
+  border-top: 1px solid var(--palette-border-light);
 
   .action-group {
     display: flex;
-    gap: 0.75rem;
+    gap: var(--spacing-3);
   }
 }
 
@@ -158,7 +159,7 @@
 
   .detail-actions {
     flex-direction: column-reverse;
-    gap: 1rem;
+    gap: var(--spacing-4);
 
     app-base-button,
     .action-group {

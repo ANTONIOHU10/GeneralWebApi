@@ -42,7 +42,7 @@
   flex-shrink: 0;
 
   .material-icons {
-    font-size: 1.5rem;
+    font-size: var(--font-size-2xl);
     color: var(--text-secondary);
   }
 }
@@ -94,7 +94,7 @@
 }
 
 .action-icon {
-  font-size: 1.5rem;
+  font-size: var(--font-size-2xl);
   color: var(--text-tertiary);
   cursor: pointer;
   transition: color $duration-200 $ease-in-out;

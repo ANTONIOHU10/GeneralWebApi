@@ -23,8 +23,8 @@
     padding: $spacing-4 $spacing-5;
     background: linear-gradient(
       135deg,
-      rgba($warning-500, 0.1) 0%,
-      rgba($warning-500, 0.02) 100%
+      with-alpha($warning-500, 0.1) 0%,
+      with-alpha($warning-500, 0.02) 100%
     );
     border-bottom: 1px solid var(--border-secondary);
 
@@ -51,8 +51,8 @@
         }
 
         .material-icons {
-          color: white;
-          font-size: 1.5rem;
+          color: var(--palette-white);
+          font-size: var(--font-size-2xl);
         }
       }
 
@@ -102,7 +102,7 @@
         }
 
         .material-icons {
-          font-size: 1.125rem;
+          font-size: var(--font-size-lg);
 
           &.spinning {
             animation: spin 1s linear infinite;
@@ -132,7 +132,7 @@
       letter-spacing: 0.5px;
 
       .material-icons {
-        font-size: 1rem;
+        font-size: var(--font-size-base);
         color: var(--text-tertiary);
       }
     }
@@ -179,7 +179,7 @@
         flex-shrink: 0;
 
         .material-icons {
-          font-size: 1.125rem;
+          font-size: var(--font-size-lg);
           color: var(--text-secondary);
         }
       }
@@ -212,7 +212,7 @@
         .metric-label {
           font-size: $font-size-xs;
           color: var(--text-tertiary);
-          margin-top: 4px;
+          margin-top: var(--spacing-1);
         }
       }
     }
@@ -252,13 +252,13 @@
     align-items: flex-start;
     gap: $spacing-2;
     padding: $spacing-3 $spacing-5;
-    background: rgba($info-500, 0.08);
-    border-top: 1px solid rgba($info-500, 0.2);
+    background: with-alpha($info-500, 0.08);
+    border-top: 1px solid with-alpha($info-500, 0.2);
     color: var(--text-secondary);
     font-size: $font-size-sm;
 
     .material-icons {
-      font-size: 1.125rem;
+      font-size: var(--font-size-lg);
       color: $info-500;
       flex-shrink: 0;
     }
@@ -269,13 +269,13 @@
     align-items: center;
     gap: $spacing-2;
     padding: $spacing-3 $spacing-5;
-    background: rgba($error-500, 0.08);
-    border-top: 1px solid rgba($error-500, 0.2);
+    background: with-alpha($error-500, 0.08);
+    border-top: 1px solid with-alpha($error-500, 0.2);
     color: $error-600;
     font-size: $font-size-sm;
 
     .material-icons {
-      font-size: 1.125rem;
+      font-size: var(--font-size-lg);
     }
   }
 

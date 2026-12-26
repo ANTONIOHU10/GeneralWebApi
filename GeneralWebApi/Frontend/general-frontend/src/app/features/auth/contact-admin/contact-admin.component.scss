@@ -39,7 +39,7 @@
   h2 {
     margin: 0 0 $spacing-2 0;
     font-size: 1.75rem;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
   }
 
@@ -83,7 +83,7 @@
     color: var(--color-primary-600);
 
     .material-icons {
-      font-size: 1.5rem;
+      font-size: var(--font-size-2xl);
     }
   }
 
@@ -93,7 +93,7 @@
     h3 {
       margin: 0 0 $spacing-2 0;
       font-size: $font-size-sm;
-      font-weight: 600;
+      font-weight: var(--font-weight-semibold);
       color: var(--text-secondary);
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -109,7 +109,7 @@
         color: var(--color-primary-600);
         text-decoration: none;
         font-size: $font-size-base;
-        font-weight: 500;
+        font-weight: var(--font-weight-medium);
         transition: color $duration-200 $ease-in-out;
 
         &:hover {
@@ -142,7 +142,7 @@
         }
 
         .material-icons {
-          font-size: 1.125rem;
+          font-size: var(--font-size-lg);
         }
       }
     }

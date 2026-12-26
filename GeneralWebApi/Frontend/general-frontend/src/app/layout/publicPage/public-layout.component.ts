@@ -13,14 +13,10 @@ import { filter } from 'rxjs/operators';
 })
 export class PublicLayoutComponent {
   private router = inject(Router);
-  isDarkMode = false;
   showHeader = true;
   showFooter = true;
 
   constructor() {
-    // Initialize theme from localStorage or system preference
-    this.initializeTheme();
-
     // Check current route and listen for route changes
     this.checkRoute();
     this.router.events
@@ -45,36 +41,5 @@ export class PublicLayoutComponent {
 
     this.showHeader = !isAuthPage;
     this.showFooter = !isAuthPage;
-  }
-
-  /**
-   * Initialize theme based on user preference or system setting
-   */
-  private initializeTheme(): void {
-    const savedTheme = localStorage.getItem('theme');
-    const prefersDark = window.matchMedia(
-      '(prefers-color-scheme: dark)'
-    ).matches;
-
-    this.isDarkMode = savedTheme === 'dark' || (!savedTheme && prefersDark);
-    this.applyTheme();
-  }
-
-  /**
-   * Toggle between light and dark theme
-   */
-  toggleTheme(): void {
-    this.isDarkMode = !this.isDarkMode;
-    this.applyTheme();
-    localStorage.setItem('theme', this.isDarkMode ? 'dark' : 'light');
-  }
-
-  /**
-   * Apply the current theme to the document
-   */
-  private applyTheme(): void {
-    const theme = this.isDarkMode ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', theme);
-    document.body.className = this.isDarkMode ? 'dark-theme' : 'light-theme';
   }
 }

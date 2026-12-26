@@ -68,11 +68,12 @@
       height: 2.5rem;
       border-radius: 50%;
       background-color: var(--color-primary-500);
-      color: white;
+      color: var(--palette-white);
       cursor: pointer;
       transition: all $duration-200 $ease-in-out;
       border: 2px solid white;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 2px 8px
+        color-mix(in srgb, var(--shadow-color) 15%, transparent);
 
       &:hover {
         background-color: var(--color-primary-600);
@@ -90,7 +91,7 @@
       }
 
       .material-icons {
-        font-size: 1.25rem;
+        font-size: var(--font-size-xl);
       }
 
       &[disabled] {
@@ -107,14 +108,15 @@
       height: 1.75rem;
       border-radius: 50%;
       background-color: var(--color-error-500);
-      color: white;
+      color: var(--palette-white);
       border: 2px solid white;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       transition: all $duration-200 $ease-in-out;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 2px 4px
+        color-mix(in srgb, var(--shadow-color) 15%, transparent);
 
       &:hover {
         background-color: var(--color-error-600);
@@ -131,7 +133,7 @@
       }
 
       .material-icons {
-        font-size: 1rem;
+        font-size: var(--font-size-base);
       }
     }
   }
@@ -150,21 +152,21 @@
 
     .employee-name {
       margin: 0;
-      font-size: 1.5rem;
-      font-weight: 600;
+      font-size: var(--font-size-2xl);
+      font-weight: var(--font-weight-semibold);
       color: var(--text-primary);
     }
 
     .employee-position {
       margin: 0;
-      font-size: 1rem;
-      font-weight: 500;
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-medium);
       color: var(--text-secondary);
     }
 
     .employee-department {
       margin: 0;
-      font-size: 0.875rem;
+      font-size: var(--font-size-sm);
       color: var(--text-tertiary);
     }
   }
@@ -200,14 +202,14 @@
     align-items: center;
     gap: $spacing-2;
     margin: 0;
-    font-size: 1.125rem;
-    font-weight: 600;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
     padding-bottom: $spacing-2;
     border-bottom: 1px solid var(--border-secondary);
 
     .material-icons {
-      font-size: 1.25rem;
+      font-size: var(--font-size-xl);
       color: var(--color-primary-500);
     }
   }
@@ -230,16 +232,16 @@
     }
 
     .detail-label {
-      font-weight: 500;
+      font-weight: var(--font-weight-medium);
       color: var(--text-secondary);
-      font-size: 0.875rem;
+      font-size: var(--font-size-sm);
       min-width: 120px;
       flex-shrink: 0;
     }
 
     .detail-value {
       color: var(--text-primary);
-      font-size: 0.875rem;
+      font-size: var(--font-size-sm);
       flex: 1;
 
       a {
@@ -254,7 +256,7 @@
       }
 
       .currency-code {
-        font-size: 0.75rem;
+        font-size: var(--font-size-xs);
         color: var(--text-tertiary);
         margin-left: $spacing-1;
       }

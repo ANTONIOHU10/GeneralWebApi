@@ -56,7 +56,7 @@
 }
 
 .upload-icon {
-  font-size: 3rem;
+  font-size: var(--font-size-5xl);
   color: var(--text-tertiary);
   transition: all $duration-200 $ease-in-out;
 }
@@ -101,7 +101,7 @@
 }
 
 .file-icon {
-  font-size: 1.5rem;
+  font-size: var(--font-size-2xl);
   color: var(--text-tertiary);
 }
 
@@ -139,7 +139,7 @@
   }
 
   .material-icons {
-    font-size: 1rem;
+    font-size: var(--font-size-base);
   }
 }
 
@@ -180,7 +180,7 @@
   gap: $spacing-1;
 
   .material-icons {
-    font-size: 1rem;
+    font-size: var(--font-size-base);
   }
 }
 

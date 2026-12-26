@@ -17,28 +17,28 @@
   &.healthy {
     background: linear-gradient(
       135deg,
-      rgba($success-500, 0.03) 0%,
+      with-alpha($success-500, 0.03) 0%,
       var(--background-primary) 50%
     );
-    border-color: rgba($success-500, 0.2);
+    border-color: with-alpha($success-500, 0.2);
   }
 
   &.warning {
     background: linear-gradient(
       135deg,
-      rgba($warning-500, 0.03) 0%,
+      with-alpha($warning-500, 0.03) 0%,
       var(--background-primary) 50%
     );
-    border-color: rgba($warning-500, 0.2);
+    border-color: with-alpha($warning-500, 0.2);
   }
 
   &.error {
     background: linear-gradient(
       135deg,
-      rgba($error-500, 0.03) 0%,
+      with-alpha($error-500, 0.03) 0%,
       var(--background-primary) 50%
     );
-    border-color: rgba($error-500, 0.2);
+    border-color: with-alpha($error-500, 0.2);
   }
 
   // Status Display Section
@@ -64,7 +64,7 @@
 
         .material-icons {
           font-size: 2.5rem;
-          color: white;
+          color: var(--palette-white);
         }
 
         &.healthy {
@@ -73,7 +73,7 @@
             $success-400 0%,
             $success-600 100%
           );
-          box-shadow: 0 4px 16px rgba($success-500, 0.4);
+          box-shadow: 0 4px 16px with-alpha($success-500, 0.4);
         }
 
         &.warning {
@@ -82,17 +82,17 @@
             $warning-400 0%,
             $warning-600 100%
           );
-          box-shadow: 0 4px 16px rgba($warning-500, 0.4);
+          box-shadow: 0 4px 16px with-alpha($warning-500, 0.4);
         }
 
         &.error {
           background: linear-gradient(135deg, $error-400 0%, $error-600 100%);
-          box-shadow: 0 4px 16px rgba($error-500, 0.4);
+          box-shadow: 0 4px 16px with-alpha($error-500, 0.4);
         }
 
         &.unknown {
           background: linear-gradient(135deg, $gray-400 0%, $gray-600 100%);
-          box-shadow: 0 4px 16px rgba($gray-500, 0.4);
+          box-shadow: 0 4px 16px with-alpha($gray-500, 0.4);
         }
       }
 
@@ -167,7 +167,7 @@
         border-left: 3px solid $success-500;
         .service-indicator {
           color: $success-500;
-          background: rgba($success-500, 0.1);
+          background: with-alpha($success-500, 0.1);
         }
         .service-status {
           color: $success-600;
@@ -178,7 +178,7 @@
         border-left: 3px solid $warning-500;
         .service-indicator {
           color: $warning-500;
-          background: rgba($warning-500, 0.1);
+          background: with-alpha($warning-500, 0.1);
         }
         .service-status {
           color: $warning-600;
@@ -189,7 +189,7 @@
         border-left: 3px solid $error-500;
         .service-indicator {
           color: $error-500;
-          background: rgba($error-500, 0.1);
+          background: with-alpha($error-500, 0.1);
         }
         .service-status {
           color: $error-600;
@@ -200,7 +200,7 @@
         border-left: 3px solid $gray-400;
         .service-indicator {
           color: $gray-500;
-          background: rgba($gray-500, 0.1);
+          background: with-alpha($gray-500, 0.1);
         }
         .service-status {
           color: $gray-500;
@@ -218,7 +218,7 @@
         flex-shrink: 0;
 
         .material-icons {
-          font-size: 1.25rem;
+          font-size: var(--font-size-xl);
           color: var(--text-secondary);
         }
       }
@@ -253,7 +253,7 @@
         flex-shrink: 0;
 
         .material-icons {
-          font-size: 1rem;
+          font-size: var(--font-size-base);
         }
       }
     }
@@ -276,7 +276,7 @@
       color: var(--text-tertiary);
 
       .material-icons {
-        font-size: 1rem;
+        font-size: var(--font-size-base);
       }
     }
 
@@ -299,7 +299,7 @@
         transition: all $duration-150 $ease-out;
 
         .material-icons {
-          font-size: 1rem;
+          font-size: var(--font-size-base);
 
           &.spinning {
             animation: spin 1s linear infinite;
@@ -320,7 +320,7 @@
         &.primary {
           background: $primary-500;
           border-color: $primary-500;
-          color: white;
+          color: var(--palette-white);
 
           &:hover:not(:disabled) {
             background: $primary-600;

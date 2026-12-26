@@ -12,7 +12,7 @@
   border: 1px solid var(--border-secondary);
   border-radius: $border-radius-xl;
   flex-wrap: wrap;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow-color) 5%, transparent);
 }
 
 .pagination-info {
@@ -46,7 +46,7 @@
     &:focus {
       outline: none;
       border-color: $primary-500;
-      box-shadow: 0 0 0 3px rgba($primary-500, 0.1);
+      box-shadow: 0 0 0 3px with-alpha($primary-500, 0.1);
     }
   }
 
@@ -89,7 +89,8 @@
     background: var(--bg-secondary);
     border-color: $primary-500;
     transform: translateY(-2px);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 8px
+      color-mix(in srgb, var(--shadow-color) 10%, transparent);
   }
 
   &:active:not(:disabled) {
@@ -108,7 +109,7 @@
     color: var(--color-white);
     border-color: $primary-500;
     font-weight: $font-weight-semibold;
-    box-shadow: 0 2px 8px rgba($primary-500, 0.3);
+    box-shadow: 0 2px 8px with-alpha($primary-500, 0.3);
   }
 
   &.ellipsis {
@@ -126,7 +127,7 @@
   }
 
   .material-icons {
-    font-size: 1.25rem;
+    font-size: var(--font-size-xl);
     transition: transform $duration-200 $ease-out;
   }
 
@@ -160,7 +161,7 @@
     &:focus {
       outline: none;
       border-color: $primary-500;
-      box-shadow: 0 0 0 3px rgba($primary-500, 0.1);
+      box-shadow: 0 0 0 3px with-alpha($primary-500, 0.1);
     }
   }
 
@@ -174,11 +175,11 @@
     font-weight: $font-weight-semibold;
     cursor: pointer;
     transition: all $duration-200 $ease-out;
-    box-shadow: 0 2px 4px rgba($primary-500, 0.2);
+    box-shadow: 0 2px 4px with-alpha($primary-500, 0.2);
 
     &:hover:not(:disabled) {
       transform: translateY(-2px);
-      box-shadow: 0 4px 8px rgba($primary-500, 0.3);
+      box-shadow: 0 4px 8px with-alpha($primary-500, 0.3);
     }
 
     &:active:not(:disabled) {

@@ -12,23 +12,23 @@
 
 // Approval Information Section
 .approval-section {
-  margin-top: 2rem;
+  margin-top: var(--spacing-8);
   padding: $spacing-2;
   border-top: 1px solid var(--border-primary);
 }
 
 .approval-header {
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--spacing-6);
   h3 {
-    font-size: 1.25rem;
-    font-weight: 600;
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
     margin: 0;
   }
 }
 .approval-loading,
 .approval-empty {
-  padding: 1rem;
+  padding: var(--spacing-4);
   text-align: center;
   color: var(--text-secondary);
   font-style: italic;
@@ -37,16 +37,16 @@
 .approval-steps {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--spacing-4);
 }
 
 .approval-step-item {
   display: flex;
   align-items: flex-start;
-  gap: 1rem;
-  padding: 1rem;
+  gap: var(--spacing-4);
+  padding: var(--spacing-4);
   border: 1px solid var(--border-primary);
-  border-radius: 8px;
+  border-radius: var(--border-radius-lg);
   background: var(--bg-secondary);
 
   &.pending {
@@ -67,7 +67,7 @@
 .step-header {
   display: flex;
   align-items: flex-start;
-  gap: 1rem;
+  gap: var(--spacing-4);
   width: 100%;
 }
 
@@ -82,19 +82,19 @@
   height: 32px;
   border-radius: 50%;
   background: var(--color-primary-500);
-  color: white;
+  color: var(--palette-white);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: bold;
-  font-size: 0.875rem;
+  font-size: var(--font-size-sm);
 }
 
 .step-connector {
   width: 2px;
   height: 40px;
   background: var(--border-primary);
-  margin: 0.5rem 0;
+  margin: var(--spacing-2) 0;
 }
 
 .step-content {
@@ -105,40 +105,40 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 0.75rem;
+  margin-bottom: var(--spacing-3);
 }
 
 .step-name {
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
   color: var(--text-primary);
   margin: 0;
 }
 
 .step-info {
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--spacing-2);
 }
 
 .step-info-item {
-  font-size: 0.875rem;
+  font-size: var(--font-size-sm);
   color: var(--text-secondary);
-  margin-bottom: 0.25rem;
+  margin-bottom: var(--spacing-1);
 
   strong {
     color: var(--text-primary);
-    margin-right: 0.5rem;
+    margin-right: var(--spacing-2);
   }
 }
 
 .role-badge {
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   color: var(--text-tertiary);
   font-style: italic;
 }
 
 .step-processed,
 .step-pending {
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
+  margin-top: var(--spacing-3);
+  padding-top: var(--spacing-3);
   border-top: 1px solid var(--border-primary);
 }

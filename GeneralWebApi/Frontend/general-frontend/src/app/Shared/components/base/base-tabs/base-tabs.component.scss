@@ -104,7 +104,7 @@
     font-weight: $font-weight-semibold;
     background: linear-gradient(
       135deg,
-      rgba($primary-500, 0.08) 0%,
+      with-alpha($primary-500, 0.08) 0%,
       transparent 100%
     );
 
@@ -127,7 +127,7 @@
     gap: $spacing-1;
 
     .tab-icon {
-      font-size: 1rem;
+      font-size: var(--font-size-base);
     }
 
     .tab-badge {
@@ -142,7 +142,7 @@
     gap: $spacing-3;
 
     .tab-icon {
-      font-size: 1.25rem;
+      font-size: var(--font-size-xl);
     }
 
     .tab-badge {
@@ -163,11 +163,11 @@
     &.active {
       background: linear-gradient(135deg, $primary-500 0%, $primary-600 100%);
       color: var(--color-white);
-      box-shadow: 0 2px 8px rgba($primary-500, 0.3);
+      box-shadow: 0 2px 8px with-alpha($primary-500, 0.3);
     }
 
     &:hover:not(.disabled) {
-      background: rgba($primary-500, 0.1);
+      background: with-alpha($primary-500, 0.1);
     }
   }
 
@@ -185,7 +185,7 @@
     }
 
     &:hover:not(.disabled) {
-      border-bottom-color: rgba($primary-500, 0.5);
+      border-bottom-color: with-alpha($primary-500, 0.5);
     }
   }
 
@@ -193,7 +193,8 @@
     border: 1px solid var(--border-secondary);
     border-radius: $border-radius-lg;
     margin-bottom: $spacing-2;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 1px 3px
+      color-mix(in srgb, var(--shadow-color) 5%, transparent);
 
     &::after {
       display: none;
@@ -203,7 +204,7 @@
       background: linear-gradient(135deg, $primary-500 0%, $primary-600 100%);
       color: var(--color-white);
       border-color: $primary-500;
-      box-shadow: 0 4px 12px rgba($primary-500, 0.3);
+      box-shadow: 0 4px 12px with-alpha($primary-500, 0.3);
       transform: translateY(-2px);
     }
 
@@ -211,13 +212,14 @@
       background: var(--bg-secondary);
       border-color: $primary-500;
       transform: translateY(-1px);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 2px 8px
+        color-mix(in srgb, var(--shadow-color) 10%, transparent);
     }
   }
 }
 
 .tab-icon {
-  font-size: 1.125rem;
+  font-size: var(--font-size-lg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -246,7 +248,7 @@
   font-size: $font-size-xs;
   font-weight: $font-weight-bold;
   line-height: 1;
-  box-shadow: 0 1px 3px rgba($primary-500, 0.2);
+  box-shadow: 0 1px 3px with-alpha($primary-500, 0.2);
 
   &.badge-number {
     min-width: 20px;
@@ -258,15 +260,16 @@
   }
 
   .tab-button.active & {
-    background: white;
+    background: var(--palette-white);
     color: $primary-600;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 4px
+      color-mix(in srgb, var(--shadow-color) 10%, transparent);
   }
 
   .tab-button.variant-pills.active &,
   .tab-button.variant-cards.active & {
-    background: rgba(255, 255, 255, 0.2);
-    color: white;
+    background: color-mix(in srgb, var(--palette-white) 20%, transparent);
+    color: var(--palette-white);
   }
 }
 
@@ -285,7 +288,7 @@
     font-size: $font-size-sm;
 
     .tab-icon {
-      font-size: 1rem;
+      font-size: var(--font-size-base);
     }
   }
 }

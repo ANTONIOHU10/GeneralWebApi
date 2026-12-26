@@ -36,13 +36,13 @@
 
   &:focus-within {
     border-color: $primary-500;
-    box-shadow: 0 0 0 3px rgba($primary-500, 0.1);
+    box-shadow: 0 0 0 3px with-alpha($primary-500, 0.1);
     transform: translateY(-1px);
   }
 
   &.error {
     border-color: $error-500;
-    box-shadow: 0 0 0 3px rgba($error-500, 0.1);
+    box-shadow: 0 0 0 3px with-alpha($error-500, 0.1);
   }
 
   &.disabled {
@@ -57,7 +57,7 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 1.25rem;
+  font-size: var(--font-size-xl);
   color: var(--text-tertiary);
   transition: all $duration-200 $ease-out;
   z-index: 1;
@@ -145,7 +145,7 @@ input {
   }
 
   .material-icons {
-    font-size: 1.25rem;
+    font-size: var(--font-size-xl);
   }
 }
 
@@ -175,7 +175,7 @@ input {
   }
 
   .material-icons {
-    font-size: 1rem;
+    font-size: var(--font-size-base);
   }
 }
 
@@ -198,7 +198,7 @@ input {
   transition: color $duration-200 $ease-out;
 
   .material-icons {
-    font-size: 1rem;
+    font-size: var(--font-size-base);
   }
 }
 
@@ -221,7 +221,7 @@ input {
     }
 
     .input-icon {
-      font-size: 1.125rem;
+      font-size: var(--font-size-lg);
     }
   }
 }
@@ -275,11 +275,11 @@ input {
       font-size: $font-size-sm;
 
       &.with-prefix {
-        padding-left: 2.5rem;
+        padding-left: var(--spacing-10);
       }
 
       &.with-suffix {
-        padding-right: 2.5rem;
+        padding-right: var(--spacing-10);
       }
     }
   }

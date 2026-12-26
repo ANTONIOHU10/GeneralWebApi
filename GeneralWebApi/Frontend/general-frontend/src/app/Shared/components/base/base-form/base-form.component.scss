@@ -23,7 +23,7 @@
     z-index: 1000;
     // Use theme gray color (gray-100) with 85% opacity
     // SCSS rgba() function works with color variables
-    background-color: rgba($gray-100, 0.85);
+    background-color: with-alpha($gray-100, 0.85);
     backdrop-filter: blur(2px);
     display: flex;
     align-items: center;
@@ -35,7 +35,7 @@
     margin-bottom: var(--section-gap, 2rem);
 
     &:not(:last-child) {
-      border-bottom: 1px solid var(--border-primary, #e0e0e0);
+      border-bottom: 1px solid var(--border-primary);
       padding-bottom: var(--section-gap, 2rem);
     }
 
@@ -55,26 +55,26 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 1rem;
+      margin-bottom: var(--spacing-4);
 
       .section-title {
         margin: 0;
-        font-size: 1.25rem;
-        font-weight: 600;
-        color: var(--text-primary, #212121);
+        font-size: var(--font-size-xl);
+        font-weight: var(--font-weight-semibold);
+        color: var(--text-primary);
       }
 
       .section-toggle {
-        font-size: 1.5rem;
-        color: var(--text-secondary, #757575);
+        font-size: var(--font-size-2xl);
+        color: var(--text-secondary);
         transition: transform 0.2s ease;
       }
     }
 
     .section-description {
-      margin: 0 0 1rem 0;
-      color: var(--text-secondary, #757575);
-      font-size: 0.875rem;
+      margin: 0 0 var(--spacing-4) 0;
+      color: var(--text-secondary);
+      font-size: var(--font-size-sm);
     }
 
     .section-fields {
@@ -150,11 +150,11 @@
 
   .form-actions {
     display: flex;
-    gap: 1rem;
+    gap: var(--spacing-4);
     justify-content: flex-end;
-    margin-top: 2rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border-primary, #e0e0e0);
+    margin-top: var(--spacing-8);
+    padding-top: var(--spacing-6);
+    border-top: 1px solid var(--border-primary);
 
     @media (max-width: 768px) {
       flex-direction: column-reverse;

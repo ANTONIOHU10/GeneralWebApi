@@ -6,6 +6,7 @@ import { DialogContainerComponent } from './Shared/components/dialog-container/d
 import { TokenService } from './core/services/token.service';
 import { AuthService } from './core/services/auth.service';
 import { ConnectionError } from './core/services/connection.service';
+import { ThemeService } from './core/services/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -32,6 +33,8 @@ export class AppComponent implements OnInit {
   private tokenService = inject(TokenService);
   private authService = inject(AuthService);
   private router = inject(Router);
+  // Created here so that the theme is applied before the first page is shown
+  private themeService = inject(ThemeService);
 
   ngOnInit(): void {
     // Attempt auto-login on app startup

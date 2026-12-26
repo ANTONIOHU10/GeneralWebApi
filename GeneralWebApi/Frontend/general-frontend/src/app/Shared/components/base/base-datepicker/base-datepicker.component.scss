@@ -131,7 +131,7 @@ input {
   transition: color $duration-300 $ease-in-out;
 
   .material-icons {
-    font-size: 1rem;
+    font-size: var(--font-size-base);
   }
 }
 
@@ -146,7 +146,7 @@ input {
 
     .input-icon,
     .calendar-icon {
-      font-size: 1rem;
+      font-size: var(--font-size-base);
     }
   }
 }

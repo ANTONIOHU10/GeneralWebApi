@@ -4,5 +4,5 @@
 .audit-log-detail {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: var(--spacing-6);
 }

@@ -27,7 +27,7 @@
   h2 {
     margin: $spacing-4 0 $spacing-2 0;
     font-size: 1.75rem;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
   }
 

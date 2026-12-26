@@ -3,7 +3,6 @@
 // ===========================================
 
 @use 'variable' as *;
-@use 'sass:color';
 
 // ===========================================
 // Layout Mixins
@@ -237,32 +236,6 @@
   }
 }
 
-// Button Variant
-@mixin button-variant(
-  $background-color,
-  $text-color,
-  $border-color: $background-color,
-  $hover-border-color: $border-color
-) {
-  background-color: $background-color;
-  color: $text-color;
-  border-color: $border-color;
-
-  &:hover:not(:disabled) {
-    background-color: color.adjust($background-color, $lightness: -10%);
-    border-color: color.adjust($hover-border-color, $lightness: -10%);
-  }
-
-  &:active:not(:disabled) {
-    background-color: color.adjust($background-color, $lightness: -15%);
-    border-color: color.adjust($hover-border-color, $lightness: -15%);
-  }
-
-  &:focus {
-    box-shadow: 0 0 0 3px rgba($background-color, 0.3);
-  }
-}
-
 // ===========================================
 // Form Mixins
 // ===========================================
@@ -448,7 +421,7 @@
 
 // Header Shadow
 @mixin header-shadow {
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--shadow-color) 10%, transparent);
 }
 
 // Card Shadow

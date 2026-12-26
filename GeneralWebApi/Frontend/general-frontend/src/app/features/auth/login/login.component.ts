@@ -17,6 +17,7 @@ import {
 } from '@core/services/connection.service';
 import { NotificationService } from '../../../Shared/services/notification.service';
 import { TranslationService } from '@core/services/translation.service';
+import { ThemeService } from '@core/services/theme.service';
 import { firstValueFrom } from 'rxjs';
 import {
   BaseInputComponent,
@@ -47,6 +48,7 @@ export class LoginComponent implements OnInit {
   private translationService = inject(TranslationService);
   private tokenService = inject(TokenService);
   private connectionService = inject(ConnectionService);
+  private themeService = inject(ThemeService);
 
   // Form group
   loginForm!: FormGroup;
@@ -55,44 +57,19 @@ export class LoginComponent implements OnInit {
   loading = signal(false);
 
   // Theme state
-  isDarkMode = false;
+  isDarkMode = this.themeService.isDarkMode;
 
   ngOnInit(): void {
     this.initializeForm();
-    this.initializeTheme();
     // Attempt auto-login if user has valid refresh token
     this.attemptAutoLogin();
-  }
-
-  /**
-   * Initialize theme based on user preference or system setting
-   */
-  private initializeTheme(): void {
-    const savedTheme = localStorage.getItem('theme');
-    const prefersDark = window.matchMedia(
-      '(prefers-color-scheme: dark)'
-    ).matches;
-
-    this.isDarkMode = savedTheme === 'dark' || (!savedTheme && prefersDark);
-    this.applyTheme();
   }
 
   /**
    * Toggle between light and dark theme
    */
   toggleTheme(): void {
-    this.isDarkMode = !this.isDarkMode;
-    this.applyTheme();
-    localStorage.setItem('theme', this.isDarkMode ? 'dark' : 'light');
-  }
-
-  /**
-   * Apply the current theme to the document
-   */
-  private applyTheme(): void {
-    const theme = this.isDarkMode ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', theme);
-    document.body.className = this.isDarkMode ? 'dark-theme' : 'light-theme';
+    this.themeService.toggleDarkMode();
   }
 
   /**

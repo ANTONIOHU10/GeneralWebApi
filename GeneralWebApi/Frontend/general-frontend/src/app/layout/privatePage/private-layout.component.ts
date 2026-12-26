@@ -19,6 +19,7 @@ import { AuthService } from '@core/services/auth.service';
 import { UserService } from '@core/services/user.service';
 import { EmployeeService } from '@core/services/employee.service';
 import { LocaleService } from '@core/services/locale.service';
+import { ThemeService } from '@core/services/theme.service';
 import { catchError, of, fromEvent, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 
@@ -50,13 +51,14 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
   private employeeService = inject(EmployeeService);
   private router = inject(Router);
   private localeService = inject(LocaleService);
+  private themeService = inject(ThemeService);
 
   // Teardown subject for subscriptions
   private destroy$ = new Subject<void>();
 
   // User profile modal state
   isUserProfileModalOpen = false;
-  isDarkMode = false;
+  isDarkMode = this.themeService.isDarkMode;
   isSidebarOpen = this.getInitialSidebarState(); // 根据屏幕尺寸设置初始状态
 
   // Notification center modal state
@@ -80,11 +82,6 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
   // Real user and employee data
   currentEmployee: Employee | null = null;
   currentUser: User | null = null;
-
-  constructor() {
-    // Initialize theme from localStorage or system preference
-    this.initializeTheme();
-  }
 
   /**
    * Initialize component - load current user and employee data
@@ -126,34 +123,10 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Initialize theme based on user preference or system setting
-   */
-  private initializeTheme(): void {
-    const savedTheme = localStorage.getItem('theme');
-    const prefersDark = window.matchMedia(
-      '(prefers-color-scheme: dark)'
-    ).matches;
-
-    this.isDarkMode = savedTheme === 'dark' || (!savedTheme && prefersDark);
-    this.applyTheme();
-  }
-
-  /**
    * Toggle between light and dark theme
    */
   toggleTheme(): void {
-    this.isDarkMode = !this.isDarkMode;
-    this.applyTheme();
-    localStorage.setItem('theme', this.isDarkMode ? 'dark' : 'light');
-  }
-
-  /**
-   * Apply the current theme to the document
-   */
-  private applyTheme(): void {
-    const theme = this.isDarkMode ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', theme);
-    document.body.className = this.isDarkMode ? 'dark-theme' : 'light-theme';
+    this.themeService.toggleDarkMode();
   }
 
   /**

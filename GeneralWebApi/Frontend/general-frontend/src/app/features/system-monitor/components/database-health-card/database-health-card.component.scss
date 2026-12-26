@@ -24,8 +24,8 @@
     padding: $spacing-4 $spacing-5;
     background: linear-gradient(
       135deg,
-      rgba($success-500, 0.08) 0%,
-      rgba($success-500, 0.02) 100%
+      with-alpha($success-500, 0.08) 0%,
+      with-alpha($success-500, 0.02) 100%
     );
     border-bottom: 1px solid var(--border-secondary);
 
@@ -52,8 +52,8 @@
         }
 
         .material-icons {
-          color: white;
-          font-size: 1.5rem;
+          color: var(--palette-white);
+          font-size: var(--font-size-2xl);
         }
       }
 
@@ -103,7 +103,7 @@
         }
 
         .material-icons {
-          font-size: 1.125rem;
+          font-size: var(--font-size-lg);
 
           &.spinning {
             animation: spin 1s linear infinite;
@@ -134,14 +134,14 @@
       letter-spacing: 0.5px;
 
       .material-icons {
-        font-size: 1rem;
+        font-size: var(--font-size-base);
         color: var(--text-tertiary);
       }
 
       &.clickable {
         cursor: pointer;
         padding: $spacing-2;
-        margin: -$spacing-2;
+        margin: calc(-1 * #{$spacing-2});
         margin-bottom: $spacing-2;
         border-radius: $border-radius-base;
         border: none;
@@ -223,7 +223,7 @@
         flex-shrink: 0;
 
         .material-icons {
-          font-size: 1.125rem;
+          font-size: var(--font-size-lg);
           color: var(--text-secondary);
         }
       }
@@ -256,7 +256,7 @@
         .metric-status {
           font-size: $font-size-xs;
           font-weight: $font-weight-medium;
-          margin-top: 4px;
+          margin-top: var(--spacing-1);
         }
       }
     }
@@ -415,7 +415,7 @@
             height: 4px;
             background: var(--background-tertiary);
             border-radius: $border-radius-full;
-            margin-top: 4px;
+            margin-top: var(--spacing-1);
             overflow: hidden;
 
             .table-bar {
@@ -439,12 +439,12 @@
           .table-stat {
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: var(--spacing-1);
             font-size: $font-size-xs;
             color: var(--text-secondary);
 
             .material-icons {
-              font-size: 0.875rem;
+              font-size: var(--font-size-sm);
               color: var(--text-tertiary);
             }
           }
@@ -459,13 +459,13 @@
     align-items: center;
     gap: $spacing-2;
     padding: $spacing-3 $spacing-5;
-    background: rgba($error-500, 0.08);
-    border-top: 1px solid rgba($error-500, 0.2);
+    background: with-alpha($error-500, 0.08);
+    border-top: 1px solid with-alpha($error-500, 0.2);
     color: $error-600;
     font-size: $font-size-sm;
 
     .material-icons {
-      font-size: 1.125rem;
+      font-size: var(--font-size-lg);
     }
   }
 

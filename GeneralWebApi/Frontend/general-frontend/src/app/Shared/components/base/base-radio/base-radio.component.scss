@@ -95,7 +95,7 @@
 
   &:checked + .radio-dot {
     border-color: $primary-500;
-    box-shadow: 0 0 0 4px rgba($primary-500, 0.2);
+    box-shadow: 0 0 0 4px with-alpha($primary-500, 0.2);
 
     .radio-inner-dot {
       transform: scale(1);
@@ -115,11 +115,11 @@
   background: var(--bg-surface);
   transition: all $duration-200 $ease-out;
   flex-shrink: 0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow-color) 10%, transparent);
 
   &:hover:not(.disabled) {
     border-color: $primary-500;
-    background: rgba($primary-500, 0.08);
+    background: with-alpha($primary-500, 0.08);
     transform: scale(1.1);
   }
 }
@@ -162,7 +162,7 @@
   transition: color $duration-200 $ease-out;
 
   .material-icons {
-    font-size: 1rem;
+    font-size: var(--font-size-base);
   }
 }
 

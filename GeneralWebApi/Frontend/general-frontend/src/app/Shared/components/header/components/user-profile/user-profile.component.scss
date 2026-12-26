@@ -18,7 +18,8 @@ $user-profile-size: 30px;
   &:hover {
     background: var(--background-tertiary);
     transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 6px 16px
+      color-mix(in srgb, var(--shadow-color) 10%, transparent);
 
     .profile-arrow {
       transform: rotate(180deg);
@@ -34,11 +35,11 @@ $user-profile-size: 30px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
-    box-shadow: 0 4px 12px rgba($primary-500, 0.35);
+    color: var(--palette-white);
+    box-shadow: 0 4px 12px with-alpha($primary-500, 0.35);
 
     .material-icons {
-      font-size: 1.25rem;
+      font-size: var(--font-size-xl);
     }
   }
 
@@ -61,7 +62,7 @@ $user-profile-size: 30px;
   }
 
   .profile-arrow {
-    font-size: 1.25rem;
+    font-size: var(--font-size-xl);
     color: var(--text-tertiary);
     transition: transform $duration-200 $ease-out;
     margin-left: $spacing-1;

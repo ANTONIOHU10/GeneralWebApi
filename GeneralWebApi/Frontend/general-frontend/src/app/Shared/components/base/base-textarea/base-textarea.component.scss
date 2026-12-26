@@ -36,13 +36,13 @@
 
   &:focus-within {
     border-color: $primary-500;
-    box-shadow: 0 0 0 3px rgba($primary-500, 0.1);
+    box-shadow: 0 0 0 3px with-alpha($primary-500, 0.1);
     transform: translateY(-1px);
   }
 
   &.error {
     border-color: $error-500;
-    box-shadow: 0 0 0 3px rgba($error-500, 0.1);
+    box-shadow: 0 0 0 3px with-alpha($error-500, 0.1);
   }
 
   &.disabled {
@@ -95,7 +95,7 @@ textarea {
   border-radius: $border-radius-md;
   pointer-events: none;
   font-weight: $font-weight-medium;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow-color) 10%, transparent);
 }
 
 .textarea-hint {
@@ -117,7 +117,7 @@ textarea {
   transition: color $duration-200 $ease-out;
 
   .material-icons {
-    font-size: 1rem;
+    font-size: var(--font-size-base);
   }
 }
 

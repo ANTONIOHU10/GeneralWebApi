@@ -45,7 +45,7 @@
   }
 
   .breadcrumb-icon {
-    font-size: 16px;
+    font-size: var(--font-size-base);
     line-height: 1;
   }
 }
@@ -60,7 +60,7 @@
   font-weight: $font-weight-semibold;
 
   .breadcrumb-icon {
-    font-size: 16px;
+    font-size: var(--font-size-base);
     line-height: 1;
   }
 }
@@ -73,7 +73,7 @@
   margin: 0 $spacing-1;
 
   .material-icons {
-    font-size: 18px;
+    font-size: var(--font-size-lg);
   }
 }
 

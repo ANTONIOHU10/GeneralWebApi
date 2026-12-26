@@ -2,7 +2,7 @@
 <div class="app-private-layout">
   <!-- Header Section -->
   <app-header
-    [isDarkMode]="isDarkMode"
+    [isDarkMode]="isDarkMode()"
     [showSidebarToggle]="true"
     [brandTitle]="'GeneralWebApi'"
     (themeToggle)="toggleTheme()"
@@ -99,15 +99,15 @@
           </label>
           <button
             class="toggle-button"
-            [class.active]="isDarkMode"
+            [class.active]="isDarkMode()"
             (click)="toggleTheme()"
             type="button"
           >
             <span class="material-icons">{{
-              isDarkMode ? 'dark_mode' : 'light_mode'
+              isDarkMode() ? 'dark_mode' : 'light_mode'
             }}</span>
             <span>{{
-              isDarkMode
+              isDarkMode()
                 ? ('settings.dark' | translate)
                 : ('settings.light' | translate)
             }}</span>

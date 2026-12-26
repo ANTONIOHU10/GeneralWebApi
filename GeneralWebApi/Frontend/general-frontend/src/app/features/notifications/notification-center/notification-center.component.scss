@@ -13,8 +13,8 @@
 .statistics-section {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 1rem;
-  margin: 1.5rem 0;
+  gap: var(--spacing-4);
+  margin: var(--spacing-6) 0;
 
   @include mobile-only {
     grid-template-columns: 1fr;
@@ -25,7 +25,7 @@
 .stat-card {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--spacing-4);
 }
 
 .stat-icon {
@@ -38,8 +38,8 @@
   flex-shrink: 0;
 
   .material-icons {
-    color: white;
-    font-size: 1.5rem;
+    color: var(--palette-white);
+    font-size: var(--font-size-2xl);
   }
 
   &.primary {
@@ -57,7 +57,7 @@
 
 .stat-content {
   .stat-value {
-    font-size: 1.5rem;
+    font-size: var(--font-size-2xl);
     font-weight: $font-weight-bold;
     color: var(--text-primary);
     line-height: 1.2;
@@ -163,7 +163,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
+    color: var(--palette-white);
     box-shadow: var(--shadow-md);
     transition: all $duration-300 $ease-in-out;
     position: relative;
@@ -188,8 +188,8 @@
       border-radius: 50%;
 
       .material-icons {
-        font-size: 1.25rem;
-        color: white;
+        font-size: var(--font-size-xl);
+        color: var(--palette-white);
         z-index: 2;
       }
     }
@@ -201,27 +201,51 @@
 
     // Type-specific icon colors
     &.icon-approval {
-      background: linear-gradient(135deg, #4caf50, #2e7d32);
+      background: linear-gradient(
+        135deg,
+        var(--palette-success-500),
+        var(--palette-success-800)
+      );
     }
 
     &.icon-task {
-      background: linear-gradient(135deg, #2196f3, #1565c0);
+      background: linear-gradient(
+        135deg,
+        var(--palette-primary-500),
+        var(--palette-primary-800)
+      );
     }
 
     &.icon-contract {
-      background: linear-gradient(135deg, #ff9800, #e65100);
+      background: linear-gradient(
+        135deg,
+        var(--palette-warning-500),
+        var(--palette-warning-900)
+      );
     }
 
     &.icon-system {
-      background: linear-gradient(135deg, #9c27b0, #6a1b9a);
+      background: linear-gradient(
+        135deg,
+        var(--palette-secondary-500),
+        var(--palette-secondary-800)
+      );
     }
 
     &.icon-audit {
-      background: linear-gradient(135deg, #f44336, #c62828);
+      background: linear-gradient(
+        135deg,
+        var(--palette-error-500),
+        var(--palette-error-800)
+      );
     }
 
     &.icon-employee {
-      background: linear-gradient(135deg, #00bcd4, #00838f);
+      background: linear-gradient(
+        135deg,
+        var(--palette-accent-500),
+        var(--palette-accent-800)
+      );
     }
   }
 
@@ -344,7 +368,7 @@
           transition: color $duration-300 $ease-in-out;
 
           .material-icons {
-            font-size: 1rem;
+            font-size: var(--font-size-base);
             opacity: 0.7;
           }
 
@@ -396,8 +420,9 @@
 
             &:hover {
               background-color: $success-500;
-              color: white;
-              box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+              color: var(--palette-white);
+              box-shadow: 0 2px 8px
+                color-mix(in srgb, var(--palette-success-500) 30%, transparent);
             }
 
             &:focus-visible {
@@ -414,8 +439,9 @@
 
             &:hover {
               background-color: $warning-500;
-              color: white;
-              box-shadow: 0 2px 8px rgba(255, 152, 0, 0.3);
+              color: var(--palette-white);
+              box-shadow: 0 2px 8px
+                color-mix(in srgb, var(--palette-warning-500) 30%, transparent);
             }
 
             &:focus-visible {
@@ -481,7 +507,7 @@
       height: 2.5rem;
 
       .material-icons {
-        font-size: 1.25rem;
+        font-size: var(--font-size-xl);
       }
     }
 

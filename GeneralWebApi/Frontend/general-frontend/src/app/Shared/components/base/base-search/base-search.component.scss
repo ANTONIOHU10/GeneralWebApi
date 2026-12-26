@@ -42,7 +42,7 @@
 .search-input {
   flex: 1;
   padding: $spacing-3 $spacing-4;
-  padding-right: 80px; // Space for icons
+  padding-right: var(--spacing-20); // Space for icons
   border: none;
   background: transparent;
   color: var(--text-primary);
@@ -74,7 +74,7 @@
   transition: all $duration-200 $ease-in-out;
 
   .material-icons {
-    font-size: 18px;
+    font-size: var(--font-size-lg);
     color: var(--text-secondary);
     transition: all $duration-200 $ease-in-out;
   }
@@ -101,7 +101,7 @@
   right: 40px; // Position left of search icon
 
   .material-icons {
-    font-size: 16px;
+    font-size: var(--font-size-base);
   }
 }
 
@@ -121,7 +121,7 @@
       right: $spacing-2;
 
       .material-icons {
-        font-size: 16px;
+        font-size: var(--font-size-base);
       }
     }
 
@@ -144,7 +144,7 @@
       right: $spacing-4;
 
       .material-icons {
-        font-size: 20px;
+        font-size: var(--font-size-xl);
       }
     }
 

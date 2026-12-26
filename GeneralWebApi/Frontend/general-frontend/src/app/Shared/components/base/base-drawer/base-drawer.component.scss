@@ -79,7 +79,7 @@
     gap: $spacing-3;
 
     .drawer-icon {
-      font-size: 1.5rem;
+      font-size: var(--font-size-2xl);
       color: var(--color-primary-500);
     }
 

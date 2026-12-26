@@ -38,11 +38,11 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 4px 12px rgba($primary-500, 0.3);
+        box-shadow: 0 4px 12px with-alpha($primary-500, 0.3);
 
         .material-icons {
           font-size: 1.75rem;
-          color: white;
+          color: var(--palette-white);
         }
       }
 
@@ -76,7 +76,7 @@
         color: var(--text-secondary);
 
         .material-icons {
-          font-size: 1rem;
+          font-size: var(--font-size-base);
           color: $success-500;
 
           &.pulse {
@@ -129,7 +129,7 @@
       color: var(--text-tertiary);
 
       .material-icons {
-        font-size: 1rem;
+        font-size: var(--font-size-base);
         color: $info-500;
       }
     }
@@ -142,7 +142,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(255, 255, 255, 0.95);
+    background: color-mix(in srgb, var(--palette-white) 95%, transparent);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -170,7 +170,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(255, 255, 255, 0.98);
+    background: color-mix(in srgb, var(--palette-white) 98%, transparent);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -189,8 +189,8 @@
         border-radius: $border-radius-2xl;
         border: 1px solid var(--border-secondary);
         box-shadow:
-          0 12px 32px rgba(0, 0, 0, 0.12),
-          0 4px 16px rgba(0, 0, 0, 0.08);
+          0 12px 32px color-mix(in srgb, var(--shadow-color) 12%, transparent),
+          0 4px 16px color-mix(in srgb, var(--shadow-color) 8%, transparent);
 
         .error-icon .material-icons {
           font-size: 4rem;
@@ -215,12 +215,12 @@
             border-radius: $border-radius-lg;
             font-weight: $font-weight-semibold;
             padding: $spacing-3 $spacing-6;
-            box-shadow: 0 4px 12px rgba($primary-500, 0.3);
+            box-shadow: 0 4px 12px with-alpha($primary-500, 0.3);
             transition: all $duration-200 $ease-out;
 
             &:hover:not(:disabled) {
               transform: translateY(-2px);
-              box-shadow: 0 6px 16px rgba($primary-500, 0.4);
+              box-shadow: 0 6px 16px with-alpha($primary-500, 0.4);
             }
           }
         }
@@ -281,7 +281,7 @@
           height: 44px;
 
           .material-icons {
-            font-size: 1.5rem;
+            font-size: var(--font-size-2xl);
           }
         }
 

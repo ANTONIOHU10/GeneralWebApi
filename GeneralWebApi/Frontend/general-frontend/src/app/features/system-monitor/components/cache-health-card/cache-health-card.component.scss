@@ -24,8 +24,8 @@
     padding: $spacing-4 $spacing-5;
     background: linear-gradient(
       135deg,
-      rgba($info-500, 0.08) 0%,
-      rgba($info-500, 0.02) 100%
+      with-alpha($info-500, 0.08) 0%,
+      with-alpha($info-500, 0.02) 100%
     );
     border-bottom: 1px solid var(--border-secondary);
 
@@ -48,8 +48,8 @@
         }
 
         .material-icons {
-          color: white;
-          font-size: 1.5rem;
+          color: var(--palette-white);
+          font-size: var(--font-size-2xl);
         }
       }
 
@@ -99,7 +99,7 @@
         }
 
         .material-icons {
-          font-size: 1.125rem;
+          font-size: var(--font-size-lg);
 
           &.spinning {
             animation: spin 1s linear infinite;
@@ -138,7 +138,7 @@
       &.available {
         .status-dot {
           background: $success-500;
-          box-shadow: 0 0 8px rgba($success-500, 0.5);
+          box-shadow: 0 0 8px with-alpha($success-500, 0.5);
         }
         .status-text {
           color: $success-600;
@@ -148,7 +148,7 @@
       &.unavailable {
         .status-dot {
           background: $error-500;
-          box-shadow: 0 0 8px rgba($error-500, 0.5);
+          box-shadow: 0 0 8px with-alpha($error-500, 0.5);
           animation: none;
         }
         .status-text {
@@ -165,7 +165,7 @@
       font-weight: $font-weight-medium;
 
       .material-icons {
-        font-size: 1rem;
+        font-size: var(--font-size-base);
       }
 
       &.passed {
@@ -244,7 +244,7 @@
           display: block;
           font-size: $font-size-xs;
           color: var(--text-secondary);
-          margin-top: 4px;
+          margin-top: var(--spacing-1);
         }
       }
     }
@@ -273,7 +273,7 @@
       letter-spacing: 0.5px;
 
       .material-icons {
-        font-size: 1rem;
+        font-size: var(--font-size-base);
         color: var(--text-tertiary);
       }
     }
@@ -300,7 +300,7 @@
           color: var(--text-primary);
 
           .material-icons {
-            font-size: 1rem;
+            font-size: var(--font-size-base);
             color: var(--text-tertiary);
           }
         }
@@ -407,7 +407,7 @@
       color: var(--text-secondary);
 
       .material-icons {
-        font-size: 1.125rem;
+        font-size: var(--font-size-lg);
       }
 
       &.enabled {
@@ -426,20 +426,20 @@
     font-size: $font-size-sm;
 
     .material-icons {
-      font-size: 1.125rem;
+      font-size: var(--font-size-lg);
       flex-shrink: 0;
     }
   }
 
   .info-banner {
-    background: rgba($info-500, 0.08);
-    border-top: 1px solid rgba($info-500, 0.2);
+    background: with-alpha($info-500, 0.08);
+    border-top: 1px solid with-alpha($info-500, 0.2);
     color: $info-600;
   }
 
   .error-banner {
-    background: rgba($error-500, 0.08);
-    border-top: 1px solid rgba($error-500, 0.2);
+    background: with-alpha($error-500, 0.08);
+    border-top: 1px solid with-alpha($error-500, 0.2);
     color: $error-600;
   }
 

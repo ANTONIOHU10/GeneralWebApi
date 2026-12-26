@@ -23,18 +23,18 @@ $header-title-font-size: $font-size-xl;
     align-items: center;
     justify-content: center;
     transition: all $duration-200 $ease-out;
-    box-shadow: 0 4px 12px rgba($primary-500, 0.3);
+    box-shadow: 0 4px 12px with-alpha($primary-500, 0.3);
     cursor: pointer;
 
     &:hover {
       transform: scale(1.05) rotate(-3deg);
-      box-shadow: 0 6px 16px rgba($primary-500, 0.4);
+      box-shadow: 0 6px 16px with-alpha($primary-500, 0.4);
     }
 
     .logo-text {
       font-size: $font-size-sm;
       font-weight: $font-weight-bold;
-      color: white;
+      color: var(--palette-white);
       letter-spacing: -0.5px;
     }
   }

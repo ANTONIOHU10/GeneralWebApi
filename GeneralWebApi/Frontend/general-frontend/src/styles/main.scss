@@ -7,7 +7,8 @@
 @use 'core/mixin' as *;
 @use 'core/typography';
 
-// Import Theme Styles
+// Import Theme Styles: the look (style) first, then its light and dark mode
+@use 'themes/classic-style';
 @use 'themes/light-theme';
 @use 'themes/dark-theme';
 
@@ -43,7 +44,7 @@
 }
 
 html {
-  font-size: 16px;
+  font-size: var(--font-size-base);
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
@@ -61,6 +62,13 @@ body {
   transition:
     background-color $duration-300 $ease-in-out,
     color $duration-300 $ease-in-out;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: $font-family-control;
 }
 
 // ===========================================

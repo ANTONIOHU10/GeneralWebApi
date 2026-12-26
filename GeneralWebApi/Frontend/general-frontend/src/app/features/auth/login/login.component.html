@@ -1,22 +1,22 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/auth/login/login.component.html -->
-<div class="login-container theme-transition" [class.dark-theme]="isDarkMode">
+<div class="login-container theme-transition" [class.dark-theme]="isDarkMode()">
   <!-- Theme Toggle Button -->
   <button
     class="theme-toggle-button"
     (click)="toggleTheme()"
     [attr.aria-label]="
-      isDarkMode
+      isDarkMode()
         ? ('login.switchToLightMode' | translate)
         : ('login.switchToDarkMode' | translate)
     "
     [title]="
-      isDarkMode
+      isDarkMode()
         ? ('login.switchToLightMode' | translate)
         : ('login.switchToDarkMode' | translate)
     "
   >
     <span class="material-icons">{{
-      isDarkMode ? 'light_mode' : 'dark_mode'
+      isDarkMode() ? 'light_mode' : 'dark_mode'
     }}</span>
   </button>
 

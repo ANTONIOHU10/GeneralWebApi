@@ -76,7 +76,7 @@
             margin: 0;
             color: var(--text-secondary);
             font-size: $font-size-sm;
-            margin-left: 2rem;
+            margin-left: var(--spacing-8);
           }
         }
       }

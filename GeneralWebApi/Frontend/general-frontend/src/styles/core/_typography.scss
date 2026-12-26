@@ -7,7 +7,7 @@
 
 // Base Typography
 html {
-  font-size: 16px; // Base font size for rem calculations
+  font-size: var(--font-size-base); // Base font size for rem calculations
   line-height: $line-height-normal;
 }
 
@@ -228,7 +228,7 @@ time {
 // Responsive Typography
 @include mobile-only {
   html {
-    font-size: 14px;
+    font-size: var(--font-size-sm);
   }
 
   h1 {

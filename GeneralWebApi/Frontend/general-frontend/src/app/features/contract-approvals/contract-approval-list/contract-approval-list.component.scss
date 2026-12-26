@@ -4,14 +4,14 @@
 .statistics-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1rem;
-  margin: 1.5rem 0;
+  gap: var(--spacing-4);
+  margin: var(--spacing-6) 0;
 }
 
 .stat-card {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--spacing-4);
 }
 
 .stat-icon {
@@ -23,7 +23,7 @@
   justify-content: center;
 
   .material-icons {
-    color: white;
+    color: var(--palette-white);
   }
 
   &.warning {
@@ -41,12 +41,12 @@
 
 .stat-content {
   .stat-value {
-    font-size: 1.5rem;
+    font-size: var(--font-size-2xl);
     font-weight: bold;
   }
 
   .stat-label {
-    font-size: 0.875rem;
+    font-size: var(--font-size-sm);
     color: var(--text-secondary);
   }
 }
@@ -54,14 +54,14 @@
 .progress-bar {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--spacing-2);
 }
 
 .progress-track {
   flex: 1;
   height: 8px;
   background: var(--bg-tertiary);
-  border-radius: 4px;
+  border-radius: var(--border-radius-base);
   overflow: hidden;
 }
 
@@ -72,6 +72,6 @@
 }
 
 .progress-text {
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   color: var(--text-secondary);
 }

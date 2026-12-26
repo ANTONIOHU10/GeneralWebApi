@@ -20,7 +20,7 @@ GeneralWebApi 采用**分层模块化样式架构**，基于 SCSS 和现代 CSS 
 
 - **🎯 模块化**：每个功能模块独立，职责清晰
 - **🔄 可复用**：通过混入和工具类实现代码复用
-- **🎨 主题化**：支持明暗主题无缝切换
+- **🎨 主题化**：风格和明暗可以分别切换
 - **📱 响应式**：内置响应式断点和适配
 - **♿ 可访问**：遵循无障碍设计标准
 - **⚡ 性能优化**：最小化CSS体积，优化加载速度
@@ -30,167 +30,74 @@ GeneralWebApi 采用**分层模块化样式架构**，基于 SCSS 和现代 CSS 
 ## 📁 文件结构
 
 ```
-src/styles/
-├── main.scss                    # 🎯 主入口文件
-├── core/                        # 🔧 核心系统
-│   ├── _variable.scss           # 设计令牌（颜色、间距、字体等）
-│   ├── _mixin.scss             # 可复用混入函数
-│   └── _typography.scss        # 排版系统
-├── themes/                      # 🎨 主题系统
-│   ├── _light-theme.scss       # 明亮主题
-│   └── _dark-theme.scss        # 暗黑主题
-├── components/                  # 🧩 组件样式
-│   ├── _page-layout.scss       # 页面布局组件
-│   ├── _forms.scss             # 表单组件
-│   ├── _buttons.scss           # 按钮组件
-│   ├── _status.scss            # 状态指示器
-│   ├── _layout.scss            # 布局组件
-│   └── _component-guidelines.scss # 组件开发指南
-└── utilities/                   # ⚡ 工具类
-    └── _utilities.scss         # 通用工具类
+src/
+├── styles.scss                  # 全局入口（Angular Material + main.scss）
+└── styles/
+    ├── main.scss                # 导入顺序：风格 → 浅色 → 深色
+    ├── core/
+    │   ├── _variable.scss       # $变量名，只是指向 CSS 变量，不含具体值
+    │   ├── _mixin.scss          # 可复用混入
+    │   └── _typography.scss     # 排版
+    ├── themes/
+    │   ├── _classic-style.scss  # 风格：具体的颜色、字体、间距、圆角、阴影
+    │   ├── _light-theme.scss    # 浅色：把色板分配给背景、文字、边框
+    │   └── _dark-theme.scss     # 深色：同上
+    └── components/              # 布局样式
 ```
 
 ---
 
 ## 🎨 设计系统
 
-### 设计令牌（Design Tokens）
+所有具体的值都在 `themes/_classic-style.scss`，组件里用 `core/_variable.scss` 的 `$` 名字，或直接用 `var(--...)`：
 
-设计令牌是设计系统的原子单位，定义在 `core/_variable.scss` 中：
+| 类型 | 组件里写 | 实际的 CSS 变量 |
+|---|---|---|
+| 随深浅变化的颜色（优先使用） | `var(--bg-surface)`、`var(--text-primary)`、`var(--color-primary-500)` | 在 `_light-theme` / `_dark-theme` 里定义 |
+| 不随深浅变化的颜色 | `$primary-500`、`$white` | `--palette-primary-500`、`--palette-white` |
+| 间距、字号、圆角、阴影 | `$spacing-4`、`$font-size-sm`、`$border-radius-lg`、`$shadow-md` | `--spacing-4`、`--font-size-sm` … |
 
-#### 颜色系统
+不要在组件里写具体的颜色、字号、间距或圆角，否则切换风格时这些地方不会变。
 
-```scss
-// 主色调
-$primary-50: #e3f2fd;
-$primary-500: #2196f3; // 主色
-$primary-900: #0d47a1;
-
-// 中性色
-$white: #ffffff;
-$gray-50: #fafafa;
-$gray-500: #9e9e9e;
-$gray-900: #212121;
-$black: #000000;
-
-// 语义色
-$success-500: #4caf50;
-$warning-500: #ff9800;
-$error-500: #f44336;
-$info-500: #2196f3;
-```
-
-#### 间距系统
+`$` 变量的值要到浏览器里才知道，所以编译时不能拿它计算：
 
 ```scss
-$spacing-1: 0.25rem; // 4px
-$spacing-2: 0.5rem; // 8px
-$spacing-3: 0.75rem; // 12px
-$spacing-4: 1rem; // 16px
-$spacing-6: 1.5rem; // 24px
-$spacing-8: 2rem; // 32px
+// ❌ 无效的 CSS
+box-shadow: 0 2px 8px rgba($primary-500, 0.3);
+margin: -$spacing-2;
+
+// ✅
+box-shadow: 0 2px 8px with-alpha($primary-500, 0.3);
+margin: calc(-1 * #{$spacing-2});
 ```
 
-#### 字体系统
-
-```scss
-$font-family-primary:
-  'Inter',
-  -apple-system,
-  BlinkMacSystemFont,
-  sans-serif;
-$font-size-xs: 0.75rem; // 12px
-$font-size-sm: 0.875rem; // 14px
-$font-size-base: 1rem; // 16px
-$font-size-lg: 1.125rem; // 18px
-$font-size-xl: 1.25rem; // 20px
-$font-size-2xl: 1.5rem; // 24px
-```
-
-#### 圆角系统
-
-```scss
-$border-radius-sm: 0.25rem; // 4px
-$border-radius-base: 0.375rem; // 6px
-$border-radius-lg: 0.5rem; // 8px
-$border-radius-xl: 0.75rem; // 12px
-$border-radius-full: 9999px; // 圆形
-```
-
-#### 阴影系统
-
-```scss
-$shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-$shadow-base: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
-$shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-$shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-```
+断点（`$breakpoint-*`）仍是固定值，因为媒体查询不能读取 CSS 变量。
 
 ---
 
 ## 🌓 主题系统
 
-### CSS 变量映射
+外观由两个互相独立的选择组成，都是 `<html>` 上的属性：
 
-主题系统通过 CSS 变量实现，支持明暗主题无缝切换：
+| 选择 | 属性 | 决定什么 |
+|---|---|---|
+| 风格 | `data-style="classic"` | 色板、字体、间距、圆角、阴影 |
+| 深浅 | `data-theme="light"` / `"dark"` | 色板里的哪个颜色用作背景、文字、边框 |
 
-#### 明亮主题 (`_light-theme.scss`)
-
-```scss
-:root {
-  // 主色调
-  --color-primary-500: #{$primary-500};
-  --color-primary-600: #{$primary-600};
-
-  // 背景色
-  --bg-primary: #{$white};
-  --bg-surface: #{$white};
-  --bg-secondary: #{$gray-50};
-
-  // 文字颜色
-  --text-primary: #{$gray-900};
-  --text-secondary: #{$gray-600};
-  --text-muted: #{$gray-500};
-
-  // 边框颜色
-  --border-primary: #{$gray-200};
-  --border-secondary: #{$gray-300};
-}
+```
+组件 background: var(--bg-surface)
+  → 深浅层  --bg-surface: var(--palette-gray-800)
+  → 风格层  --palette-gray-800: #424242
 ```
 
-#### 暗黑主题 (`_dark-theme.scss`)
-
-```scss
-[data-theme='dark'] {
-  // 主色调
-  --color-primary-500: #{$primary-400};
-  --color-primary-600: #{$primary-300};
-
-  // 背景色
-  --bg-primary: #{$gray-900};
-  --bg-surface: #{$gray-800};
-  --bg-secondary: #{$gray-700};
-
-  // 文字颜色
-  --text-primary: #{$gray-100};
-  --text-secondary: #{$gray-300};
-  --text-muted: #{$gray-400};
-
-  // 边框颜色
-  --border-primary: #{$gray-600};
-  --border-secondary: #{$gray-500};
-}
-```
-
-### 主题切换
+切换只通过 `ThemeService`（`core/services/theme.service.ts`），它会保存选择，并在启动时恢复：
 
 ```typescript
-// 切换主题
-function toggleTheme() {
-  const currentTheme = document.documentElement.getAttribute('data-theme');
-  const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', newTheme);
-}
+private themeService = inject(ThemeService);
+
+isDarkMode = this.themeService.isDarkMode; // signal
+this.themeService.toggleDarkMode();
+this.themeService.setStyle('classic');
 ```
 
 ---
@@ -280,7 +187,7 @@ function toggleTheme() {
   &:focus {
     outline: none;
     border-color: var(--color-primary-500);
-    box-shadow: 0 0 0 3px rgba(var(--color-primary-500), 0.1);
+    box-shadow: 0 0 0 3px with-alpha(var(--color-primary-500), 0.1);
   }
 }
 ```
@@ -742,12 +649,13 @@ export class ExampleComponent {}
 3. 遵循现有命名规范
 4. 添加响应式支持
 
-### 添加新主题
+### 添加新风格
 
-1. 在 `themes/` 目录创建主题文件
-2. 定义完整的CSS变量映射
-3. 在 `main.scss` 中导入
-4. 更新主题切换逻辑
+1. 复制 `themes/_classic-style.scss`，把 `:root` 改成 `[data-style='<名称>']`，再修改值（没写的变量沿用 classic）
+2. 在 `main.scss` 中，放在 `dark-theme` 之后导入
+3. 在 `theme.service.ts` 的 `THEME_STYLES` 中加上名称
+
+浅色和深色会自动生效。如果深色需要微调，写在 `[data-style='<名称>'][data-theme='dark']` 里。
 
 ### 添加新工具类
 
@@ -777,5 +685,5 @@ export class ExampleComponent {}
 
 ---
 
-_最后更新：2024年12月_
+_最后更新：2026年12月_
 

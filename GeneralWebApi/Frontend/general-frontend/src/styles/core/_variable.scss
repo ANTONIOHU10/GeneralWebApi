@@ -2,149 +2,169 @@
 // SCSS Variables - Core Design System
 // ===========================================
 
-// we use the variables for 2 purposes:
-// 1. for the global styles -> to maintain the consistency of the global styles for light and dark mode
-// 2. for the angular material theme styles
+// The values that make up the look (colors, fonts, spacing, radii, shadows) are CSS
+// variables, defined once per style in themes/_classic-style.scss. The names below only
+// point to them, so changing data-style on <html> changes every component at once.
+//
+// Because the values are not known at compile time:
+// - use with-alpha($primary-500, 0.3) instead of rgba($primary-500, 0.3)
+// - use calc(-1 * #{$spacing-2}) instead of -$spacing-2
+//
+// Breakpoints must stay plain values: media queries cannot read CSS variables.
+
+// Semi-transparent version of a color that is only known in the browser
+@function with-alpha($color, $alpha) {
+  @return color-mix(in srgb, #{$color} #{$alpha * 100%}, transparent);
+}
 
 // Color Palette - Primary Colors
-$primary-50: #e3f2fd;
-$primary-100: #bbdefb;
-$primary-200: #90caf9;
-$primary-300: #64b5f6;
-$primary-400: #42a5f5;
-$primary-500: #2196f3; // Main primary color
-$primary-600: #1e88e5;
-$primary-700: #1976d2;
-$primary-800: #1565c0;
-$primary-900: #0d47a1;
+$primary-50: var(--palette-primary-50);
+$primary-100: var(--palette-primary-100);
+$primary-200: var(--palette-primary-200);
+$primary-300: var(--palette-primary-300);
+$primary-400: var(--palette-primary-400);
+$primary-500: var(--palette-primary-500); // Main primary color
+$primary-600: var(--palette-primary-600);
+$primary-700: var(--palette-primary-700);
+$primary-800: var(--palette-primary-800);
+$primary-900: var(--palette-primary-900);
 
 // Color Palette - Secondary Colors
-$secondary-50: #f3e5f5;
-$secondary-100: #e1bee7;
-$secondary-200: #ce93d8;
-$secondary-300: #ba68c8;
-$secondary-400: #ab47bc;
-$secondary-500: #9c27b0; // Main secondary color
-$secondary-600: #8e24aa;
-$secondary-700: #7b1fa2;
-$secondary-800: #6a1b9a;
-$secondary-900: #4a148c;
+$secondary-50: var(--palette-secondary-50);
+$secondary-100: var(--palette-secondary-100);
+$secondary-200: var(--palette-secondary-200);
+$secondary-300: var(--palette-secondary-300);
+$secondary-400: var(--palette-secondary-400);
+$secondary-500: var(--palette-secondary-500); // Main secondary color
+$secondary-600: var(--palette-secondary-600);
+$secondary-700: var(--palette-secondary-700);
+$secondary-800: var(--palette-secondary-800);
+$secondary-900: var(--palette-secondary-900);
 
 // Neutral Colors
-$white: #ffffff;
-$gray-50: #fafafa;
-$gray-100: #f5f5f5;
-$gray-200: #eeeeee;
-$gray-300: #e0e0e0;
-$gray-400: #bdbdbd;
-$gray-500: #9e9e9e;
-$gray-600: #757575;
-$gray-700: #616161;
-$gray-800: #424242;
-$gray-900: #212121;
-$black: #000000;
+$white: var(--palette-white);
+$gray-50: var(--palette-gray-50);
+$gray-100: var(--palette-gray-100);
+$gray-200: var(--palette-gray-200);
+$gray-300: var(--palette-gray-300);
+$gray-400: var(--palette-gray-400);
+$gray-500: var(--palette-gray-500);
+$gray-600: var(--palette-gray-600);
+$gray-700: var(--palette-gray-700);
+$gray-800: var(--palette-gray-800);
+$gray-900: var(--palette-gray-900);
+$black: var(--palette-black);
 
 // Semantic Colors (ensure 50/100/200/400/500/600/700 exist for themes)
 // success
-$success-50: #e8f5e9;
-$success-100: #c8e6c9;
-$success-400: #66bb6a;
-$success-500: #4caf50;
-$success-600: #43a047;
-$success-700: #388e3c;
+$success-50: var(--palette-success-50);
+$success-100: var(--palette-success-100);
+$success-400: var(--palette-success-400);
+$success-500: var(--palette-success-500);
+$success-600: var(--palette-success-600);
+$success-700: var(--palette-success-700);
+$success-800: var(--palette-success-800);
 
 // warning
-$warning-50: #fff8e1;
-$warning-100: #ffecb3;
-$warning-400: #ffa726;
-$warning-500: #ff9800;
-$warning-600: #fb8c00;
-$warning-700: #f57c00;
+$warning-50: var(--palette-warning-50);
+$warning-100: var(--palette-warning-100);
+$warning-400: var(--palette-warning-400);
+$warning-500: var(--palette-warning-500);
+$warning-600: var(--palette-warning-600);
+$warning-700: var(--palette-warning-700);
+$warning-900: var(--palette-warning-900);
 
 // error
-$error-50: #ffebee;
-$error-100: #ffcdd2;
-$error-200: #ef9a9a;
-$error-400: #ef5350;
-$error-500: #f44336;
-$error-600: #e53935;
-$error-700: #d32f2f;
+$error-50: var(--palette-error-50);
+$error-100: var(--palette-error-100);
+$error-200: var(--palette-error-200);
+$error-400: var(--palette-error-400);
+$error-500: var(--palette-error-500);
+$error-600: var(--palette-error-600);
+$error-700: var(--palette-error-700);
+$error-800: var(--palette-error-800);
 
 // info
-$info-50: #e3f2fd;
-$info-100: #bbdefb;
-$info-400: #42a5f5;
-$info-500: #2196f3;
-$info-600: #1e88e5;
-$info-700: #1976d2;
+$info-50: var(--palette-info-50);
+$info-100: var(--palette-info-100);
+$info-400: var(--palette-info-400);
+$info-500: var(--palette-info-500);
+$info-600: var(--palette-info-600);
+$info-700: var(--palette-info-700);
+$accent-500: var(--palette-accent-500);
+$accent-800: var(--palette-accent-800);
+$brand-400: var(--palette-brand-400);
+$brand-500: var(--palette-brand-500);
+$brand-600: var(--palette-brand-600);
+$brand-700: var(--palette-brand-700);
+$brand-800: var(--palette-brand-800);
+$page-from: var(--palette-page-from);
+$page-to: var(--palette-page-to);
+$code-bg: var(--palette-code-bg);
+$code-text: var(--palette-code-text);
+$border-light: var(--palette-border-light);
 
 // Typography
-$font-family-primary: 'Roboto', 'Helvetica Neue', sans-serif;
-$font-family-secondary: 'Inter', 'Segoe UI', sans-serif;
-$font-family-mono: 'Fira Code', 'Consolas', monospace;
+$font-family-primary: var(--font-family-primary);
+$font-family-secondary: var(--font-family-secondary);
+$font-family-control: var(--font-family-control);
+$font-family-mono: var(--font-family-mono);
 
 // Font Sizes
-$font-size-xs: 0.75rem; // 12px
-$font-size-sm: 0.875rem; // 14px
-$font-size-base: 1rem; // 16px
-$font-size-lg: 1.125rem; // 18px
-$font-size-xl: 1.25rem; // 20px
-$font-size-2xl: 1.5rem; // 24px
-$font-size-3xl: 1.875rem; // 30px
-$font-size-4xl: 2.25rem; // 36px
-$font-size-5xl: 3rem; // 48px
+$font-size-xs: var(--font-size-xs);
+$font-size-sm: var(--font-size-sm);
+$font-size-base: var(--font-size-base);
+$font-size-lg: var(--font-size-lg);
+$font-size-xl: var(--font-size-xl);
+$font-size-2xl: var(--font-size-2xl);
+$font-size-3xl: var(--font-size-3xl);
+$font-size-4xl: var(--font-size-4xl);
+$font-size-5xl: var(--font-size-5xl);
 
 // Font Weights
-$font-weight-light: 300;
-$font-weight-normal: 400;
-$font-weight-medium: 500;
-$font-weight-semibold: 600;
-$font-weight-bold: 700;
+$font-weight-light: var(--font-weight-light);
+$font-weight-normal: var(--font-weight-normal);
+$font-weight-medium: var(--font-weight-medium);
+$font-weight-semibold: var(--font-weight-semibold);
+$font-weight-bold: var(--font-weight-bold);
 
 // Line Heights
-$line-height-tight: 1.25;
-$line-height-normal: 1.5;
-$line-height-relaxed: 1.75;
+$line-height-tight: var(--line-height-tight);
+$line-height-normal: var(--line-height-normal);
+$line-height-relaxed: var(--line-height-relaxed);
 
 // Spacing Scale
 $spacing-0: 0;
-$spacing-1: 0.25rem; // 4px
-$spacing-2: 0.5rem; // 8px
-$spacing-3: 0.75rem; // 12px
-$spacing-4: 1rem; // 16px
-$spacing-5: 1.25rem; // 20px
-$spacing-6: 1.5rem; // 24px
-$spacing-8: 2rem; // 32px
-$spacing-10: 2.5rem; // 40px
-$spacing-12: 3rem; // 48px
-$spacing-16: 4rem; // 64px
-$spacing-20: 5rem; // 80px
-$spacing-24: 6rem; // 96px
+$spacing-1: var(--spacing-1);
+$spacing-2: var(--spacing-2);
+$spacing-3: var(--spacing-3);
+$spacing-4: var(--spacing-4);
+$spacing-5: var(--spacing-5);
+$spacing-6: var(--spacing-6);
+$spacing-8: var(--spacing-8);
+$spacing-10: var(--spacing-10);
+$spacing-12: var(--spacing-12);
+$spacing-16: var(--spacing-16);
+$spacing-20: var(--spacing-20);
+$spacing-24: var(--spacing-24);
 
 // Border Radius
 $border-radius-none: 0;
-$border-radius-sm: 0.125rem; // 2px
-$border-radius-base: 0.25rem; // 4px
-$border-radius-md: 0.375rem; // 6px
-$border-radius-lg: 0.5rem; // 8px
-$border-radius-xl: 0.75rem; // 12px
-$border-radius-2xl: 1rem; // 16px
-$border-radius-full: 9999px;
+$border-radius-sm: var(--border-radius-sm);
+$border-radius-base: var(--border-radius-base);
+$border-radius-md: var(--border-radius-md);
+$border-radius-lg: var(--border-radius-lg);
+$border-radius-xl: var(--border-radius-xl);
+$border-radius-2xl: var(--border-radius-2xl);
+$border-radius-full: var(--border-radius-full);
 
 // Shadows
-$shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-$shadow-base:
-  0 1px 3px 0 rgba(0, 0, 0, 0.1),
-  0 1px 2px 0 rgba(0, 0, 0, 0.06);
-$shadow-md:
-  0 4px 6px -1px rgba(0, 0, 0, 0.1),
-  0 2px 4px -1px rgba(0, 0, 0, 0.06);
-$shadow-lg:
-  0 10px 15px -3px rgba(0, 0, 0, 0.1),
-  0 4px 6px -2px rgba(0, 0, 0, 0.05);
-$shadow-xl:
-  0 20px 25px -5px rgba(0, 0, 0, 0.1),
-  0 10px 10px -5px rgba(0, 0, 0, 0.04);
+$shadow-color: var(--shadow-color);
+$shadow-sm: var(--shadow-sm);
+$shadow-base: var(--shadow-base);
+$shadow-md: var(--shadow-md);
+$shadow-lg: var(--shadow-lg);
+$shadow-xl: var(--shadow-xl);
 
 // Breakpoints
 $breakpoint-sm: 640px;

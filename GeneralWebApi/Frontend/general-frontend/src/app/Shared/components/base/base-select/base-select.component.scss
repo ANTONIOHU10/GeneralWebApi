@@ -50,13 +50,13 @@
 
   &:focus-within {
     border-color: $primary-500;
-    box-shadow: 0 0 0 3px rgba($primary-500, 0.1);
+    box-shadow: 0 0 0 3px with-alpha($primary-500, 0.1);
     transform: translateY(-1px);
   }
 
   &.error {
     border-color: $error-500;
-    box-shadow: 0 0 0 3px rgba($error-500, 0.1);
+    box-shadow: 0 0 0 3px with-alpha($error-500, 0.1);
   }
 
   &.disabled {
@@ -77,7 +77,7 @@
 }
 
 .option-icon {
-  font-size: 1.25rem;
+  font-size: var(--font-size-xl);
   color: var(--text-tertiary);
   transition: color $duration-200 $ease-out;
 }
@@ -94,7 +94,7 @@
 }
 
 .select-arrow {
-  font-size: 1.25rem;
+  font-size: var(--font-size-xl);
   color: var(--text-tertiary);
   transition: transform $duration-200 $ease-out;
 
@@ -112,8 +112,8 @@
   border: 1px solid var(--border-secondary);
   border-radius: $border-radius-xl;
   box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.12),
-    0 4px 8px rgba(0, 0, 0, 0.08);
+    0 8px 24px color-mix(in srgb, var(--shadow-color) 12%, transparent),
+    0 4px 8px color-mix(in srgb, var(--shadow-color) 8%, transparent);
   z-index: 10000;
   /* Cap height to viewport so dropdown never overflows screen; single scroll area with viewport margin */
   max-height: min(200px, 50vh);
@@ -169,7 +169,7 @@
     &:focus {
       outline: none;
       border-color: $primary-500;
-      box-shadow: 0 0 0 2px rgba($primary-500, 0.1);
+      box-shadow: 0 0 0 2px with-alpha($primary-500, 0.1);
     }
   }
 }
@@ -219,8 +219,8 @@
   &.selected {
     background: linear-gradient(
       135deg,
-      rgba($primary-500, 0.12) 0%,
-      rgba($primary-500, 0.06) 100%
+      with-alpha($primary-500, 0.12) 0%,
+      with-alpha($primary-500, 0.06) 100%
     );
     color: $primary-700;
     font-weight: $font-weight-semibold;
@@ -234,7 +234,7 @@
   }
 
   .option-icon {
-    font-size: 1.25rem;
+    font-size: var(--font-size-xl);
     color: var(--text-tertiary);
   }
 
@@ -247,7 +247,7 @@
   }
 
   .check-icon {
-    font-size: 1.125rem;
+    font-size: var(--font-size-lg);
     color: $primary-500;
   }
 }
@@ -278,7 +278,7 @@
   transition: color $duration-200 $ease-out;
 
   .material-icons {
-    font-size: 1rem;
+    font-size: var(--font-size-base);
   }
 }
 
