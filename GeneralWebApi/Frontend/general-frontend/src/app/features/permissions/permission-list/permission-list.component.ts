@@ -8,6 +8,8 @@ import {
   computed,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import {
   first,
@@ -20,38 +22,73 @@ import {
   BasePrivatePageContainerComponent,
   BaseAsyncStateComponent,
   BaseTableComponent,
-  BaseCardComponent,
-  BaseBadgeComponent,
+  BaseButtonComponent,
   BaseSearchComponent,
+  BaseSelectComponent,
+  SearchConfig,
+  SelectOption,
   TableColumn,
-  TableAction,
-  BadgeVariant,
-  TabItem,
+  TableConfig,
 } from '../../../Shared/components/base';
+import { LocalList } from '../../../Shared/utils/local-list';
 import { NotificationService } from '../../../Shared/services';
 import { TranslationService } from '@core/services/translation.service';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
-import {
-  Permission,
-  PERMISSION_MODULES,
-} from '../../../permissions/permission.model';
 import {
   PermissionService,
   PermissionList as BackendPermissionList,
 } from '../../../core/services/permission.service';
 import { AddPermissionComponent } from '../add-permission/add-permission.component';
 
+interface PermissionRow {
+  id: number;
+  name: string;
+  description: string;
+  module: string; // Same for "Employee" and "Employees"
+  moduleLabel: string;
+  action: string;
+  actionLabel: string;
+  roleCount: number;
+}
+
+// Titles of the modules that have a page
+const MODULE_TITLES: Record<string, string> = {
+  employee: 'employees.title',
+  department: 'departments.title',
+  position: 'positions.title',
+  contract: 'contracts.title',
+  user: 'users.title',
+  role: 'roles.title',
+  permission: 'permissions.title',
+  system: 'permissions.type.system',
+};
+
+const ACTIONS = [
+  'create',
+  'read',
+  'update',
+  'delete',
+  'assign',
+  'approve',
+  'export',
+  'admin',
+  'config',
+  'audit',
+  'manage',
+];
+
 @Component({
   selector: 'app-permission-list',
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     BasePrivatePageContainerComponent,
     BaseAsyncStateComponent,
     BaseTableComponent,
-    BaseCardComponent,
-    BaseBadgeComponent,
+    BaseButtonComponent,
     BaseSearchComponent,
+    BaseSelectComponent,
     AddPermissionComponent,
     TranslatePipe,
   ],
@@ -64,104 +101,53 @@ export class PermissionListComponent implements OnInit, OnDestroy {
   private translationService = inject(TranslationService);
   private destroy$ = new Subject<void>();
 
-  permissions = signal<Permission[]>([]);
+  // All permissions are loaded at once and shown without pages
+  module = signal('');
+  action = signal('');
+  list = new LocalList<PermissionRow>(
+    permission =>
+      `${permission.name} ${permission.description} ${permission.moduleLabel}`,
+    permission =>
+      (!this.module() || permission.module === this.module()) &&
+      (!this.action() || permission.action === this.action())
+  );
+  page$ = toObservable(this.list.filtered);
   loading$ = new BehaviorSubject<boolean>(false);
-  permissionsData$ = new BehaviorSubject<Permission[] | null>(null);
-  searchTerm = signal<string>('');
-  activeFilter = signal<string>('all');
-  activeTab = signal<'list' | 'add'>('list');
+  error$ = new BehaviorSubject<string | null>(null);
 
-  tabs: TabItem[] = [];
-
-  // Computed statistics
-  totalCount = computed(() => this.permissions().length);
-  moduleCounts = computed(() => {
-    const counts: Record<string, number> = {};
-    PERMISSION_MODULES.forEach(module => {
-      counts[module] = this.permissions().filter(
-        p => p.module === module
-      ).length;
-    });
-    return counts;
+  // Permissions of each module, by the name of the module
+  groups = computed(() => {
+    const groups = new Map<string, PermissionRow[]>();
+    for (const permission of this.list.filtered()) {
+      const label = permission.moduleLabel;
+      groups.set(label, [...(groups.get(label) ?? []), permission]);
+    }
+    return [...groups]
+      .map(([label, permissions]) => ({ label, permissions }))
+      .sort((a, b) => a.label.localeCompare(b.label));
   });
 
+  activeTab = signal<'list' | 'add'>('list');
+  searchConfig: SearchConfig = {};
+  moduleOptions = signal<SelectOption[]>([]);
+  actionOptions = signal<SelectOption[]>([]);
+
   tableColumns: TableColumn[] = [];
-  tableActions: TableAction[] = [];
+  tableConfig: TableConfig = {
+    showHeader: true,
+    showFooter: false,
+    showPagination: false,
+    showSearch: false, // The filter bar has the search
+    showActions: false,
+    striped: true,
+    hoverable: true,
+    serverSidePagination: true, // Show all rows
+  };
 
-  /**
-   * Initialize tabs and table config with translations
-   */
-  private initializeTableConfig(): void {
-    this.tabs = [
-      {
-        id: 'list',
-        label: this.translationService.translate('permissions.tabs.list'),
-        icon: 'list',
-      },
-      {
-        id: 'add',
-        label: this.translationService.translate('permissions.tabs.add'),
-        icon: 'add',
-      },
-    ];
-
-    this.tableColumns = [
-      {
-        key: 'name',
-        label: this.translationService.translate('permissions.columns.name'),
-        sortable: true,
-        width: '200px',
-      },
-      {
-        key: 'description',
-        label: this.translationService.translate(
-          'permissions.columns.description'
-        ),
-        sortable: true,
-        width: '200px',
-      },
-      {
-        key: 'category',
-        label: this.translationService.translate(
-          'permissions.columns.category'
-        ),
-        sortable: true,
-        width: '120px',
-      },
-      {
-        key: 'module',
-        label: this.translationService.translate('permissions.columns.module'),
-        sortable: true,
-        width: '120px',
-      },
-      {
-        key: 'roleCount',
-        label: this.translationService.translate('permissions.columns.roles'),
-        sortable: true,
-        type: 'number',
-        width: '100px',
-      },
-      {
-        key: 'isSystemPermission',
-        label: this.translationService.translate('permissions.columns.type'),
-        sortable: true,
-        width: '100px',
-      },
-    ];
-
-    this.tableActions = [
-      {
-        label: this.translationService.translate('common.view'),
-        icon: 'visibility',
-        variant: 'ghost',
-        showLabel: false,
-        onClick: item => this.onView(item as Permission),
-      },
-    ];
-  }
+  private permissions: BackendPermissionList[] = [];
 
   ngOnInit(): void {
-    // Wait for translations to load before initializing table config
+    // Wait for translations to load before initializing the texts
     this.translationService
       .getTranslationsLoaded$()
       .pipe(
@@ -170,9 +156,11 @@ export class PermissionListComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$)
       )
       .subscribe(() => {
-        this.initializeTableConfig();
-        this.loadPermissions();
+        this.initializeTexts();
+        this.updateRows();
       });
+
+    this.loadPermissions();
   }
 
   ngOnDestroy(): void {
@@ -180,113 +168,132 @@ export class PermissionListComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  /**
+   * Initialize the search and table columns with translations
+   */
+  private initializeTexts(): void {
+    const t = (key: string) => this.translationService.translate(key);
+    this.searchConfig = {
+      placeholder: t('permissions.searchPlaceholder'),
+      debounceTime: 300,
+      minLength: 1,
+      showClearButton: true,
+      showSearchButton: true,
+    };
+
+    this.tableColumns = [
+      {
+        key: 'name',
+        label: this.translationService.translate('permissions.columns.name'),
+        width: '28%',
+        type: 'code',
+        sortable: true,
+      },
+      {
+        key: 'description',
+        label: this.translationService.translate(
+          'permissions.columns.description'
+        ),
+        width: '42%',
+        type: 'text',
+        muted: true,
+        sortable: false,
+      },
+      {
+        key: 'actionLabel',
+        label: this.translationService.translate(
+          'permissions.columns.category'
+        ),
+        width: '16%',
+        type: 'text',
+        sortable: true,
+      },
+      {
+        key: 'roleCount',
+        label: this.translationService.translate('permissions.columns.roles'),
+        width: '14%',
+        align: 'right',
+        type: 'number',
+        sortable: true,
+      },
+    ];
+  }
+
+  /**
+   * Translate the loaded permissions and collect the filter options
+   */
+  private updateRows(): void {
+    const t = (key: string) => this.translationService.translate(key);
+    const rows = this.permissions.map(permission => {
+      const resource = permission.resource || permission.name.split('.')[0];
+      const module = resource.toLowerCase().replace(/s$/, '');
+      const action = permission.action?.toLowerCase() ?? '';
+      return {
+        id: permission.id,
+        name: permission.name,
+        description: permission.description,
+        module,
+        moduleLabel: MODULE_TITLES[module]
+          ? t(MODULE_TITLES[module])
+          : resource,
+        action,
+        actionLabel: ACTIONS.includes(action)
+          ? t(`permissions.actions.${action}`)
+          : permission.action,
+        roleCount: permission.roleCount || 0,
+      };
+    });
+    this.list.all.set(rows);
+
+    const options = (allKey: string, entries: [string, string][]) => [
+      { value: '', label: t(allKey) },
+      ...[...new Map(entries)]
+        .filter(([value]) => value)
+        .map(([value, label]) => ({ value, label }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+    ];
+    this.moduleOptions.set(
+      options(
+        'permissions.filters.allModules',
+        rows.map(row => [row.module, row.moduleLabel])
+      )
+    );
+    this.actionOptions.set(
+      options(
+        'permissions.filters.allCategories',
+        rows.map(row => [row.action, row.actionLabel])
+      )
+    );
+  }
+
   loadPermissions(): void {
     this.loading$.next(true);
-    const search = this.searchTerm();
-    const filter = this.activeFilter();
-
-    // Build search params
-    const searchParams: any = {};
-    if (search) {
-      searchParams.name = search;
-    }
-    if (filter !== 'all') {
-      searchParams.resource = filter;
-    }
-
+    this.error$.next(null);
     this.permissionService
-      .getPermissions(searchParams)
+      .getPermissions()
       .pipe(
         first(),
         catchError(err => {
-          this.loading$.next(false);
+          const message =
+            err.message ||
+            this.translationService.translate('permissions.loadingFailed');
+          this.error$.next(message);
           this.notificationService.error(
             this.translationService.translate('common.error'),
-            err.message ||
-              this.translationService.translate('permissions.loadingFailed'),
+            message,
             { duration: 5000 }
           );
-          return of([]);
+          return of([] as BackendPermissionList[]);
         })
       )
-      .subscribe((backendPermissions: BackendPermissionList[]) => {
-        // Transform backend permissions to frontend Permission format
-        const transformedPermissions: Permission[] = backendPermissions.map(
-          perm => {
-            // Extract module from resource (e.g., "Employees" from "Employees.View")
-            const module = perm.resource || perm.name.split('.')[0] || 'System';
-            // Build normalized name from name
-            const normalizedName = perm.name.toUpperCase().replace(/\./g, '_');
-
-            return {
-              id: perm.id.toString(),
-              name: perm.name,
-              normalizedName: normalizedName,
-              description: perm.description || null,
-              category: perm.category,
-              module: module,
-              isSystemPermission: true, // Backend doesn't have this field, default to true
-              roleCount: perm.roleCount || 0,
-              createdAt: perm.createdAt,
-              updatedAt: null,
-            };
-          }
-        );
-
-        // Apply client-side filtering for search (if needed)
-        let filtered = transformedPermissions;
-        if (search) {
-          filtered = filtered.filter(
-            p =>
-              p.name.toLowerCase().includes(search.toLowerCase()) ||
-              p.description?.toLowerCase().includes(search.toLowerCase()) ||
-              p.module.toLowerCase().includes(search.toLowerCase()) ||
-              p.category.toLowerCase().includes(search.toLowerCase())
-          );
-        }
-
-        this.permissions.set(filtered);
-        this.permissionsData$.next(filtered);
+      .subscribe((permissions: BackendPermissionList[]) => {
+        this.permissions = permissions;
+        this.updateRows();
         this.loading$.next(false);
       });
   }
 
-  onSearchChange(searchTerm: string): void {
-    this.searchTerm.set(searchTerm);
-    this.loadPermissions();
-  }
-
-  onFilterChange(module: string): void {
-    this.activeFilter.set(module);
-    this.loadPermissions();
-  }
-
-  getTypeVariant(isSystemPermission: boolean): BadgeVariant {
-    return isSystemPermission ? 'primary' : 'secondary';
-  }
-
-  getCategoryVariant(category: string): BadgeVariant {
-    if (category === 'Delete') return 'danger';
-    if (category === 'Create' || category === 'Approve') return 'success';
-    if (category === 'Update') return 'warning';
-    return 'info';
-  }
-
-  onView(permission: Permission): void {
-    // Could open a detail modal if needed
-    this.notificationService.info(
-      this.translationService.translate('permissions.details.title'),
-      `${permission.name}: ${permission.description}`,
-      { duration: 3000 }
-    );
-  }
-
-  onRowClick = (item: unknown) => this.onView(item as Permission);
   onRetryLoad = () => this.loadPermissions();
-
-  onTabChange(tabId: string): void {
-    this.activeTab.set(tabId as 'list' | 'add');
-  }
 
   onPermissionCreated(): void {
     this.loadPermissions();

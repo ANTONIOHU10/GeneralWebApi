@@ -84,6 +84,24 @@ public sealed class ContractSearchTests : IDisposable
     }
 
     [Fact]
+    public async Task Approvals_AreFilteredByContractType()
+    {
+        var result = await _approvals.GetPagedAsync(1, 10, contractType: "Fixed");
+
+        result.Items.Select(a => a.Id).Should().BeEquivalentTo([2, 3]);
+    }
+
+    [Fact]
+    public async Task ApprovalCounts_UseTheSameFiltersAsTheList()
+    {
+        // The rejected approval of the deleted contract is not counted
+        (await _approvals.GetStatusCountsAsync()).Should().BeEquivalentTo(
+            new Dictionary<string, int> { ["Pending"] = 1, ["Rejected"] = 1, ["Approved"] = 1 });
+        (await _approvals.GetStatusCountsAsync("Rossi", "Fixed")).Should().BeEquivalentTo(
+            new Dictionary<string, int> { ["Approved"] = 1 });
+    }
+
+    [Fact]
     public async Task PendingApprovals_OnlyIncludeTheStepThatIsDue()
     {
         var approval = await _context.Set<ContractApproval>().Include(a => a.ApprovalSteps).SingleAsync(a => a.Id == 1);

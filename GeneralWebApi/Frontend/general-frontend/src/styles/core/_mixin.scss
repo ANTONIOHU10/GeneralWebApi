@@ -521,6 +521,15 @@
     color: var(--text-tertiary);
   }
 
+  // Labels such as a role: plain color without border and shadow
+  .list-table app-base-badge ::ng-deep .base-badge:not(.status) {
+    padding: 1px $spacing-2;
+    border-color: transparent;
+    box-shadow: none;
+    font-weight: $font-weight-medium;
+    line-height: 1.5;
+  }
+
   .list-table {
     width: 100%;
 

@@ -179,14 +179,33 @@
     flex: 1;
   }
 
+  // Keep the label above the right aligned values
+  .align-right & {
+    flex-direction: row-reverse;
+  }
+
   .sort-icon {
     font-size: var(--font-size-lg);
     color: var(--text-tertiary);
+    opacity: 0;
     transition: all $duration-200 $ease-out;
+
+    // Shown for the sorted column, and when pointing at another one
+    th:hover &,
+    th:focus-within &,
+    th:focus-visible &,
+    &.active {
+      opacity: 1;
+    }
 
     &.active {
       color: $primary-500;
       transform: scale(1.2);
+    }
+
+    // No pointer to discover it with
+    @media (hover: none) {
+      opacity: 1;
     }
   }
 }
@@ -194,7 +213,6 @@
 .table-body {
   tr {
     transition: all $duration-200 $ease-out;
-    cursor: pointer;
     border-bottom: 1px solid var(--border-secondary);
 
     &:hover {
@@ -203,6 +221,10 @@
       td.actions-cell {
         background: var(--bg-hover, var(--bg-surface));
       }
+    }
+
+    &.clickable {
+      cursor: pointer;
     }
 
     &.selected {
@@ -232,6 +254,22 @@
     font-size: $font-size-sm;
     line-height: 1.6;
     max-width: 0; // Required for text-overflow to work with table-layout: fixed
+
+    &.type-number,
+    &.type-currency,
+    &.type-date {
+      font-variant-numeric: tabular-nums;
+    }
+
+    &.type-code {
+      font-family: $font-family-mono;
+      font-size: $font-size-xs;
+    }
+
+    .empty,
+    &.muted {
+      color: var(--text-secondary);
+    }
 
     // For custom templates (like avatar, badge), don't apply any overflow restrictions
     > ng-container,

@@ -1,9 +1,15 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/contract-approvals/contract-approval-list/contract-approval-list.component.html -->
 <app-base-private-page-container
   [title]="'contractApprovals.title' | translate"
-  [count]="totalItems()"
 >
   <div class="list-view">
+    <app-base-tabs
+      variant="underline"
+      [tabs]="statusTabs()"
+      [activeTabId]="status()"
+      (tabChange)="onStatusChange($event)"
+    ></app-base-tabs>
+
     <div class="filter-bar">
       <app-base-search
         [config]="searchConfig"
@@ -14,11 +20,11 @@
       ></app-base-search>
       <app-base-select
         class="filter-select"
-        selectId="contract-approval-status"
-        [options]="statusOptions"
-        [placeholder]="'contractApprovals.filterOptions.all' | translate"
-        [ngModel]="status()"
-        (ngModelChange)="onStatusFilterChange($event)"
+        selectId="contract-approval-type"
+        [options]="typeOptions"
+        [placeholder]="'contracts.filters.allTypes' | translate"
+        [ngModel]="contractType()"
+        (ngModelChange)="onTypeFilterChange($event)"
       ></app-base-select>
     </div>
 
@@ -39,12 +45,23 @@
         (rowClick)="onRowClick($event)"
         class="list-table"
       >
-        <!-- Name Template: employee and contract number -->
+        <!-- Name Template: avatar, employee and request number -->
         <ng-template #nameTemplate let-approval="$implicit">
-          <div class="name-text">
-            <div class="name-main">{{ approval.contractEmployeeName }}</div>
-            <div class="name-sub">
-              {{ 'contracts.number' | translate: { id: approval.contractId } }}
+          <div class="name-cell">
+            <app-base-avatar
+              [fallbackText]="getInitials(approval.contractEmployeeName)"
+              [alt]="approval.contractEmployeeName || ''"
+              size="small"
+              shape="circle"
+            ></app-base-avatar>
+            <div class="name-text">
+              <div class="name-main">{{ approval.contractEmployeeName }}</div>
+              <div class="name-sub">
+                {{
+                  'contractApprovals.requestNumber'
+                    | translate: { id: approval.id }
+                }}
+              </div>
             </div>
           </div>
         </ng-template>
@@ -63,7 +80,7 @@
 
         <ng-template #progressTemplate let-approval="$implicit">
           <app-approval-progress
-            [step]="approval.currentApprovalLevel"
+            [done]="getFinishedSteps(approval)"
             [total]="approval.maxApprovalLevel"
           ></app-approval-progress>
         </ng-template>

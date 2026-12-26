@@ -59,7 +59,19 @@
     "username": "用户名",
     "password": "密码",
     "email": "邮箱",
-    "forgotPassword": "忘记密码？",
+    "forgotPassword": {
+      "title": "忘记密码",
+      "description": "请输入您的邮箱地址，我们将向您发送密码重置链接。",
+      "sendResetLink": "发送重置链接",
+      "backToLogin": "返回登录",
+      "emailSent": "邮件已发送",
+      "checkEmail": "如果该邮箱存在，我们已向您发送了密码重置链接。请检查您的邮箱。",
+      "checkEmailMessage": "请检查您的邮箱并点击重置链接来重置您的密码。",
+      "success": "请求成功",
+      "error": "请求失败",
+      "validationError": "验证错误",
+      "pleaseEnterEmail": "请输入有效的邮箱地址"
+    },
     "rememberMe": "记住我",
     "loginSuccess": "登录成功",
     "loginFailed": "登录失败",
@@ -125,19 +137,6 @@
         "number": "密码必须包含至少一个数字 (0-9)",
         "special": "密码必须包含至少一个特殊符号 (@$!%*?&)"
       }
-    },
-    "forgotPassword": {
-      "title": "忘记密码",
-      "description": "请输入您的邮箱地址，我们将向您发送密码重置链接。",
-      "sendResetLink": "发送重置链接",
-      "backToLogin": "返回登录",
-      "emailSent": "邮件已发送",
-      "checkEmail": "如果该邮箱存在，我们已向您发送了密码重置链接。请检查您的邮箱。",
-      "checkEmailMessage": "请检查您的邮箱并点击重置链接来重置您的密码。",
-      "success": "请求成功",
-      "error": "请求失败",
-      "validationError": "验证错误",
-      "pleaseEnterEmail": "请输入有效的邮箱地址"
     },
     "resetPassword": {
       "title": "重置密码",
@@ -285,27 +284,67 @@
   },
   "notifications": {
     "title": "通知",
+    "subtitle": "查看和管理您的通知",
+    "loading": "加载通知中...",
+    "emptyTitle": "没有通知",
+    "emptyDescription": "您目前没有任何通知",
+    "noMatchFilters": "没有匹配筛选条件的通知",
+    "noMatchFiltersDescription": "尝试调整筛选条件以查看更多通知",
+    "totalNotifications": "通知总数",
+    "unread": "未读",
     "unreadCount": "{{count}} 条未读通知",
     "allCaughtUp": "全部已读！",
     "markAllRead": "全部标记为已读",
-    "totalNotifications": "总通知数",
-    "unread": "未读",
+    "new": "新",
     "urgentHigh": "紧急和高优先级",
-    "filters": "筛选",
-    "allTypes": "所有类型",
-    "allStatus": "所有状态",
-    "allPriorities": "所有优先级",
-    "clearFilters": "清除筛选",
+    "read": "已读",
+    "archived": "已归档",
+    "deleteNotification": "删除通知",
+    "filters": {
+      "title": "筛选",
+      "type": "类型",
+      "status": "状态",
+      "priority": "优先级",
+      "clearFilters": "清除筛选",
+      "allTypes": "所有类型",
+      "allStatus": "所有状态",
+      "allPriorities": "所有优先级"
+    },
+    "types": {
+      "approval": "审批",
+      "task": "任务",
+      "contract": "合同",
+      "system": "系统",
+      "audit": "审计",
+      "employee": "员工"
+    },
+    "priorities": {
+      "urgent": "紧急",
+      "high": "高",
+      "medium": "中",
+      "low": "低"
+    },
     "noNotifications": "没有通知",
     "noNotificationsDescription": "您已全部读完！没有新通知。",
-    "noMatchFilters": "没有匹配筛选条件的通知",
-    "noMatchFiltersDescription": "尝试调整筛选条件以查看更多通知",
-    "loading": "加载通知中...",
-    "read": "已读",
-    "unread": "未读",
-    "new": "新",
     "viewDetails": "查看详情",
-    "deleteNotification": "删除通知"
+    "readAt": "已读时间",
+    "detail": {
+      "title": "通知详情",
+      "notificationInfo": "通知信息",
+      "basicInfo": "基本信息",
+      "message": "消息",
+      "createdAt": "创建时间",
+      "timeAgo": "时间",
+      "metadata": "元数据",
+      "source": "来源",
+      "sourceType": "来源类型",
+      "sourceId": "来源ID",
+      "additionalData": "附加数据",
+      "error": {
+        "title": "加载通知错误",
+        "message": "加载通知详情失败，请重试。"
+      }
+    }
   },
   "errors": {
     "generic": "发生错误",
@@ -971,7 +1010,8 @@
     "filters": {
       "allTypes": "全部类型",
       "anyStatus": "全部状态"
-    }
+    },
+    "noEndDate": "无结束日期"
   },
   "contractApprovals": {
     "title": "合同审批",
@@ -993,7 +1033,6 @@
       "reject": "拒绝"
     },
     "filterOptions": {
-      "all": "全部状态",
       "pending": "待审批",
       "approved": "已批准",
       "rejected": "已拒绝",
@@ -1072,7 +1111,10 @@
         "rejectionReasonRequiredMessage": "请提供拒绝原因"
       }
     },
-    "searchPlaceholder": "搜索员工或合同类型"
+    "searchPlaceholder": "搜索员工或合同类型",
+    "requestNumber": "申请 #{{id}}",
+    "progressOf": "{{done}} / {{total}}",
+    "allStatuses": "全部"
   },
   "contractTemplates": {
     "title": "合同模板",
@@ -1247,17 +1289,128 @@
     }
   },
   "users": {
+    "title": "用户",
+    "subtitle": "管理系统用户及其访问权限",
+    "searchPlaceholder": "搜索姓名、用户名或邮箱",
+    "loading": "加载用户中...",
+    "emptyTitle": "没有用户",
+    "emptyDescription": "未找到用户",
+    "tabs": {
+      "list": "用户列表",
+      "add": "添加用户"
+    },
+    "status": {
+      "active": "活跃",
+      "inactive": "非活跃"
+    },
     "add": {
-      "title": "添加新用户",
-      "subtitle": "在系统中创建新用户账户",
-      "cardTitle": "用户信息"
+      "cardTitle": "用户信息",
+      "sections": {
+        "userInfo": "用户信息",
+        "userInfoDescription": "输入用户基本信息",
+        "accountSettings": "账户设置",
+        "accountSettingsDescription": "配置账户设置"
+      },
+      "fields": {
+        "username": "用户名",
+        "usernamePlaceholder": "输入用户名",
+        "email": "邮箱",
+        "emailPlaceholder": "输入邮箱",
+        "firstName": "名",
+        "firstNamePlaceholder": "输入名",
+        "lastName": "姓",
+        "lastNamePlaceholder": "输入姓",
+        "phone": "电话号码",
+        "phonePlaceholder": "输入电话号码",
+        "password": "密码",
+        "passwordPlaceholder": "输入密码",
+        "confirmPassword": "确认密码",
+        "confirmPasswordPlaceholder": "确认密码",
+        "roles": "角色",
+        "rolesPlaceholder": "选择角色",
+        "isActive": "活跃"
+      },
+      "submitButton": "创建用户",
+      "confirmTitle": "确认创建",
+      "confirmMessage": "您确定要创建用户 {{name}} 吗？"
+    },
+    "detail": {
+      "title": {
+        "edit": "编辑用户",
+        "view": "用户详情"
+      },
+      "sections": {
+        "userInformation": "用户信息",
+        "accountSettings": "账户设置"
+      },
+      "fields": {
+        "username": "用户名",
+        "usernamePlaceholder": "输入用户名",
+        "email": "邮箱",
+        "emailPlaceholder": "输入邮箱",
+        "firstName": "名",
+        "firstNamePlaceholder": "输入名",
+        "lastName": "姓",
+        "lastNamePlaceholder": "输入姓",
+        "phoneNumber": "电话号码",
+        "phoneNumberPlaceholder": "输入电话号码",
+        "roles": "角色",
+        "rolesPlaceholder": "选择角色",
+        "active": "活跃"
+      },
+      "viewFields": {
+        "username": "用户名",
+        "email": "邮箱",
+        "firstName": "名",
+        "lastName": "姓",
+        "phoneNumber": "电话号码",
+        "status": "状态",
+        "emailConfirmed": "邮箱已确认",
+        "roles": "角色",
+        "createdAt": "创建时间",
+        "updatedAt": "更新时间",
+        "lastLogin": "最后登录",
+        "lockoutEnd": "锁定结束"
+      },
+      "options": {
+        "yes": "是",
+        "no": "否",
+        "active": "活跃",
+        "inactive": "非活跃"
+      },
+      "buttons": {
+        "updateUser": "更新用户",
+        "cancel": "取消"
+      },
+      "confirm": {
+        "title": "确认更新",
+        "message": "更新用户 \"{{name}}\" 吗？",
+        "confirmText": "更新",
+        "cancelText": "取消"
+      },
+      "notifications": {
+        "updateSuccess": "用户已更新",
+        "updateSuccessMessage": "用户 \"{{name}}\" 已成功更新！",
+        "updateFailed": "更新用户失败",
+        "updateFailedMessage": "更新用户失败。"
+      }
+    },
+    "filters": {
+      "allRoles": "全部角色"
+    },
+    "columns": {
+      "user": "用户",
+      "username": "用户名",
+      "role": "角色",
+      "department": "部门",
+      "createdAt": "创建时间"
     },
     "delete": {
-      "confirmMessage": "删除用户 \"{{name}}\" 吗？此操作无法撤销。"
+      "confirmMessage": "确定要删除用户 {{name}} 吗？此操作无法撤销。"
     }
   },
   "roles": {
-    "title": "角色管理",
+    "title": "角色",
     "subtitle": "管理用户角色及其权限",
     "list": "角色列表",
     "add": {
@@ -1271,13 +1424,8 @@
     "loading": "加载角色中...",
     "emptyTitle": "没有角色",
     "emptyDescription": "未找到角色",
-    "stats": {
-      "totalRoles": "角色总数",
-      "systemRoles": "系统角色",
-      "customRoles": "自定义角色"
-    },
     "columns": {
-      "name": "角色名称",
+      "name": "角色",
       "description": "描述",
       "permissions": "权限",
       "users": "用户",
@@ -1312,7 +1460,6 @@
       "system": "系统",
       "custom": "自定义"
     },
-    "morePermissions": "+{{count}} 更多",
     "delete": {
       "confirmMessage": "删除角色 \"{{name}}\" 吗？此操作无法撤销。"
     },
@@ -1362,29 +1509,23 @@
     }
   },
   "permissions": {
-    "title": "权限管理",
+    "title": "权限",
     "subtitle": "查看和管理系统权限",
     "searchPlaceholder": "搜索权限...",
     "loading": "加载权限中...",
     "loadingFailed": "加载权限失败",
     "emptyTitle": "没有权限",
     "emptyDescription": "未找到权限",
-    "filterByModule": "按模块筛选",
-    "filterAll": "全部",
     "tabs": {
       "list": "权限列表",
       "add": "添加权限"
     },
-    "stats": {
-      "totalPermissions": "权限总数"
-    },
     "columns": {
-      "name": "权限名称",
+      "name": "权限",
       "description": "描述",
       "category": "类别",
       "module": "模块",
-      "roles": "角色",
-      "type": "类型"
+      "roles": "角色"
     },
     "form": {
       "resource": "资源",
@@ -1413,9 +1554,6 @@
       "contractManagement": "合同管理",
       "systemAdministration": "系统管理",
       "userManagement": "用户管理"
-    },
-    "details": {
-      "title": "权限详情"
     },
     "type": {
       "system": "系统",
@@ -1447,12 +1585,16 @@
       "messages": {
         "selectResourceAction": "请选择资源和操作以生成权限名称"
       }
+    },
+    "filters": {
+      "allModules": "全部模块",
+      "allCategories": "全部类别"
     }
   },
   "departments": {
-    "title": "部门管理",
+    "title": "部门",
     "subtitle": "管理和查看系统中的所有部门",
-    "searchPlaceholder": "搜索部门...",
+    "searchPlaceholder": "搜索名称或代码",
     "loading": "加载部门中...",
     "emptyTitle": "未找到部门",
     "emptyDescription": "目前没有可显示的部门",
@@ -1550,12 +1692,17 @@
         "confirmText": "更新",
         "cancelText": "取消"
       }
-    }
+    },
+    "filters": {
+      "allLevels": "全部级别"
+    },
+    "levelNumber": "{{level}} 级",
+    "topLevel": "顶级部门"
   },
   "positions": {
-    "title": "职位管理",
+    "title": "职位",
     "subtitle": "管理和查看系统中的所有职位",
-    "searchPlaceholder": "搜索职位...",
+    "searchPlaceholder": "搜索名称或代码",
     "loading": "加载职位中...",
     "emptyTitle": "未找到职位",
     "emptyDescription": "目前没有可显示的职位",
@@ -1565,10 +1712,10 @@
       "name": "名称",
       "description": "描述",
       "department": "部门",
-      "isManagement": "管理层",
       "level": "级别",
-      "minSalary": "最低薪资",
-      "maxSalary": "最高薪资"
+      "title": "职位",
+      "roleType": "岗位类型",
+      "salaryRange": "薪资范围"
     },
     "tabs": {
       "list": "职位列表",
@@ -1579,8 +1726,6 @@
       "confirmTitle": "确认删除",
       "confirmMessage": "您确定要删除职位 {{name}} 吗？此操作无法撤销。"
     },
-    "yes": "是",
-    "no": "否",
     "search": {
       "title": "搜索职位",
       "subtitle": "按各种条件搜索和筛选职位",
@@ -1682,119 +1827,14 @@
         "confirmText": "更新",
         "cancelText": "取消"
       }
-    }
-  },
-  "users": {
-    "title": "用户管理",
-    "subtitle": "管理系统用户及其访问权限",
-    "searchPlaceholder": "搜索用户...",
-    "loading": "加载用户中...",
-    "emptyTitle": "没有用户",
-    "emptyDescription": "未找到用户",
-    "stats": {
-      "active": "活跃",
-      "inactive": "非活跃",
-      "locked": "已锁定"
     },
-    "tabs": {
-      "list": "用户列表",
-      "add": "添加用户"
+    "filters": {
+      "allDepartments": "全部部门",
+      "allRoles": "全部岗位类型"
     },
-    "status": {
-      "active": "活跃",
-      "inactive": "非活跃"
-    },
-    "add": {
-      "cardTitle": "用户信息",
-      "sections": {
-        "userInfo": "用户信息",
-        "userInfoDescription": "输入用户基本信息",
-        "accountSettings": "账户设置",
-        "accountSettingsDescription": "配置账户设置"
-      },
-      "fields": {
-        "username": "用户名",
-        "usernamePlaceholder": "输入用户名",
-        "email": "邮箱",
-        "emailPlaceholder": "输入邮箱",
-        "firstName": "名",
-        "firstNamePlaceholder": "输入名",
-        "lastName": "姓",
-        "lastNamePlaceholder": "输入姓",
-        "phone": "电话号码",
-        "phonePlaceholder": "输入电话号码",
-        "password": "密码",
-        "passwordPlaceholder": "输入密码",
-        "confirmPassword": "确认密码",
-        "confirmPasswordPlaceholder": "确认密码",
-        "roles": "角色",
-        "rolesPlaceholder": "选择角色",
-        "isActive": "活跃"
-      },
-      "submitButton": "创建用户",
-      "confirmTitle": "确认创建",
-      "confirmMessage": "您确定要创建用户 {{name}} 吗？"
-    },
-    "detail": {
-      "title": {
-        "edit": "编辑用户",
-        "view": "用户详情"
-      },
-      "sections": {
-        "userInformation": "用户信息",
-        "accountSettings": "账户设置"
-      },
-      "fields": {
-        "username": "用户名",
-        "usernamePlaceholder": "输入用户名",
-        "email": "邮箱",
-        "emailPlaceholder": "输入邮箱",
-        "firstName": "名",
-        "firstNamePlaceholder": "输入名",
-        "lastName": "姓",
-        "lastNamePlaceholder": "输入姓",
-        "phoneNumber": "电话号码",
-        "phoneNumberPlaceholder": "输入电话号码",
-        "roles": "角色",
-        "rolesPlaceholder": "选择角色",
-        "active": "活跃"
-      },
-      "viewFields": {
-        "username": "用户名",
-        "email": "邮箱",
-        "firstName": "名",
-        "lastName": "姓",
-        "phoneNumber": "电话号码",
-        "status": "状态",
-        "emailConfirmed": "邮箱已确认",
-        "roles": "角色",
-        "createdAt": "创建时间",
-        "updatedAt": "更新时间",
-        "lastLogin": "最后登录",
-        "lockoutEnd": "锁定结束"
-      },
-      "options": {
-        "yes": "是",
-        "no": "否",
-        "active": "活跃",
-        "inactive": "非活跃"
-      },
-      "buttons": {
-        "updateUser": "更新用户",
-        "cancel": "取消"
-      },
-      "confirm": {
-        "title": "确认更新",
-        "message": "更新用户 \"{{name}}\" 吗？",
-        "confirmText": "更新",
-        "cancelText": "取消"
-      },
-      "notifications": {
-        "updateSuccess": "用户已更新",
-        "updateSuccessMessage": "用户 \"{{name}}\" 已成功更新！",
-        "updateFailed": "更新用户失败",
-        "updateFailedMessage": "更新用户失败。"
-      }
+    "roleTypes": {
+      "management": "管理岗",
+      "individual": "非管理岗"
     }
   },
   "auditLogs": {
@@ -1935,12 +1975,11 @@
     "emptyTitle": "没有审批",
     "emptyDescription": "目前没有等待您审批的事项",
     "columns": {
-      "title": "申请",
       "requestedAt": "申请时间",
-      "priority": "优先级",
       "progress": "进度",
-      "approver": "审批人",
-      "dueDate": "截止日期"
+      "dueDate": "截止日期",
+      "employee": "员工",
+      "step": "步骤"
     },
     "actions": {
       "view": "查看",
@@ -1955,75 +1994,11 @@
       "rejectMessage": "请提供拒绝原因：",
       "rejectPlaceholder": "输入拒绝原因（必填）"
     },
-    "priority": {
-      "low": "低",
-      "medium": "中",
-      "high": "高",
-      "urgent": "紧急"
-    }
-  },
-  "notifications": {
-    "title": "通知",
-    "subtitle": "查看和管理您的通知",
-    "loading": "加载通知中...",
-    "emptyTitle": "没有通知",
-    "emptyDescription": "您目前没有任何通知",
-    "noMatchFilters": "没有匹配筛选条件的通知",
-    "noMatchFiltersDescription": "尝试调整筛选条件以查看更多通知",
-    "totalNotifications": "通知总数",
-    "unread": "未读",
-    "unreadCount": "{{count}} 条未读通知",
-    "allCaughtUp": "全部已读！",
-    "markAllRead": "全部标记为已读",
-    "new": "新",
-    "urgentHigh": "紧急和高优先级",
-    "read": "已读",
-    "archived": "已归档",
-    "deleteNotification": "删除通知",
-    "filters": {
-      "title": "筛选",
-      "type": "类型",
-      "status": "状态",
-      "priority": "优先级",
-      "clearFilters": "清除筛选",
-      "allTypes": "所有类型",
-      "allStatus": "所有状态",
-      "allPriorities": "所有优先级"
-    },
-    "types": {
-      "approval": "审批",
-      "task": "任务",
-      "contract": "合同",
-      "system": "系统",
-      "audit": "审计",
-      "employee": "员工"
-    },
-    "priorities": {
-      "urgent": "紧急",
-      "high": "高",
-      "medium": "中",
-      "low": "低"
-    },
-    "noNotifications": "没有通知",
-    "noNotificationsDescription": "您已全部读完！没有新通知。",
-    "viewDetails": "查看详情",
-    "readAt": "已读时间",
-    "detail": {
-      "title": "通知详情",
-      "notificationInfo": "通知信息",
-      "basicInfo": "基本信息",
-      "message": "消息",
-      "createdAt": "创建时间",
-      "timeAgo": "时间",
-      "metadata": "元数据",
-      "source": "来源",
-      "sourceType": "来源类型",
-      "sourceId": "来源ID",
-      "additionalData": "附加数据",
-      "error": {
-        "title": "加载通知错误",
-        "message": "加载通知详情失败，请重试。"
-      }
+    "searchPlaceholder": "搜索员工",
+    "due": {
+      "today": "今天",
+      "oneDayLate": "逾期 1 天",
+      "daysLate": "逾期 {{count}} 天"
     }
   }
 }

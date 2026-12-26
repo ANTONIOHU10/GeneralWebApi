@@ -70,6 +70,10 @@ export const positionReducer = createReducer(
   on(PositionActions.createPositionSuccess, (state, { position }) => ({
     ...state,
     positions: [...state.positions, position],
+    pagination: {
+      ...state.pagination,
+      totalItems: state.pagination.totalItems + 1,
+    },
     operationInProgress: {
       loading: false,
       operation: null,

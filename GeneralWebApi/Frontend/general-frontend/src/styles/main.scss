@@ -45,7 +45,8 @@
 }
 
 html {
-  font-size: var(--font-size-base);
+  // The rem unit: the same for every style, the style sets the text sizes
+  font-size: 100%;
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;

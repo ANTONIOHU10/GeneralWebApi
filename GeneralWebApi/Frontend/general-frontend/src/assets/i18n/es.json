@@ -59,7 +59,19 @@
     "username": "Nombre de usuario",
     "password": "Contraseña",
     "email": "Correo electrónico",
-    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "forgotPassword": {
+      "title": "Olvidé mi contraseña",
+      "description": "Ingresa tu dirección de correo electrónico y te enviaremos un enlace para restablecer tu contraseña.",
+      "sendResetLink": "Enviar enlace de restablecimiento",
+      "backToLogin": "Volver al inicio de sesión",
+      "emailSent": "Correo enviado",
+      "checkEmail": "Si el correo existe, te hemos enviado un enlace para restablecer tu contraseña. Por favor, revisa tu correo.",
+      "checkEmailMessage": "Por favor, revisa tu correo y haz clic en el enlace de restablecimiento para restablecer tu contraseña.",
+      "success": "Solicitud exitosa",
+      "error": "Solicitud fallida",
+      "validationError": "Error de validación",
+      "pleaseEnterEmail": "Por favor, ingresa una dirección de correo electrónico válida"
+    },
     "rememberMe": "Recordarme",
     "loginSuccess": "Inicio de sesión exitoso",
     "loginFailed": "Error al iniciar sesión",
@@ -125,19 +137,6 @@
         "number": "La contraseña debe contener al menos un número (0-9)",
         "special": "La contraseña debe contener al menos un símbolo especial (@$!%*?&)"
       }
-    },
-    "forgotPassword": {
-      "title": "Olvidé mi contraseña",
-      "description": "Ingresa tu dirección de correo electrónico y te enviaremos un enlace para restablecer tu contraseña.",
-      "sendResetLink": "Enviar enlace de restablecimiento",
-      "backToLogin": "Volver al inicio de sesión",
-      "emailSent": "Correo enviado",
-      "checkEmail": "Si el correo existe, te hemos enviado un enlace para restablecer tu contraseña. Por favor, revisa tu correo.",
-      "checkEmailMessage": "Por favor, revisa tu correo y haz clic en el enlace de restablecimiento para restablecer tu contraseña.",
-      "success": "Solicitud exitosa",
-      "error": "Solicitud fallida",
-      "validationError": "Error de validación",
-      "pleaseEnterEmail": "Por favor, ingresa una dirección de correo electrónico válida"
     },
     "resetPassword": {
       "title": "Restablecer contraseña",
@@ -473,10 +472,10 @@
       "status": "Estado",
       "email": "Correo electrónico",
       "phone": "Teléfono",
-      "employeeNumber": "Número de Empleado",
+      "employeeNumber": "Número de empleado",
       "firstName": "Nombre",
       "lastName": "Apellido",
-      "hireDate": "Fecha de Contratación"
+      "hireDate": "Fecha de contratación"
     },
     "actions": {
       "view": "Ver",
@@ -485,7 +484,7 @@
     },
     "tabs": {
       "list": "Lista de Empleados",
-      "add": "Agregar Empleado",
+      "add": "Agregar empleado",
       "search": "Buscar",
       "reports": "Informes",
       "settings": "Configuración"
@@ -796,10 +795,10 @@
     }
   },
   "departments": {
-    "title": "Gestión de Departamentos",
+    "title": "Departamentos",
     "subtitle": "Gestionar estructura de departamentos",
     "search": "Buscar departamentos",
-    "searchPlaceholder": "Buscar departamentos...",
+    "searchPlaceholder": "Buscar por nombre o código",
     "newDepartment": "Nuevo Departamento",
     "editDepartment": "Editar Departamento",
     "departmentDetails": "Detalles del Departamento",
@@ -813,17 +812,17 @@
     "confirmUpdateTitle": "Confirmar Actualización",
     "tabs": {
       "list": "Lista de Departamentos",
-      "add": "Agregar Departamento",
+      "add": "Agregar departamento",
       "search": "Buscar"
     },
     "columns": {
       "code": "Código",
       "name": "Nombre",
       "description": "Descripción",
-      "parentDepartment": "Departamento Padre",
+      "parentDepartment": "Departamento padre",
       "level": "Nivel",
       "path": "Ruta",
-      "createdAt": "Fecha de Creación"
+      "createdAt": "Fecha de creación"
     },
     "add": {
       "cardTitle": "Información del Departamento",
@@ -886,7 +885,12 @@
       "created": "Departamento creado exitosamente",
       "updated": "Departamento actualizado exitosamente",
       "deleted": "Departamento eliminado exitosamente"
-    }
+    },
+    "filters": {
+      "allLevels": "Todos los niveles"
+    },
+    "levelNumber": "Nivel {{level}}",
+    "topLevel": "Nivel superior"
   },
   "contracts": {
     "title": "Contratos",
@@ -898,9 +902,9 @@
     "emptyActionText": "Agregar Primer Contrato",
     "columns": {
       "employee": "Empleado",
-      "contractType": "Tipo de Contrato",
-      "startDate": "Fecha de Inicio",
-      "endDate": "Fecha de Fin",
+      "contractType": "Tipo de contrato",
+      "startDate": "Fecha de inicio",
+      "endDate": "Fecha de fin",
       "status": "Estado",
       "salary": "Salario"
     },
@@ -925,7 +929,7 @@
     },
     "tabs": {
       "list": "Lista de Contratos",
-      "add": "Agregar Contrato",
+      "add": "Agregar contrato",
       "search": "Buscar Contratos",
       "submitApproval": "Enviar para Aprobación"
     },
@@ -1056,26 +1060,22 @@
     "filters": {
       "allTypes": "Todos los tipos",
       "anyStatus": "Cualquier estado"
-    }
+    },
+    "noEndDate": "Sin fecha de fin"
   },
   "contractApprovals": {
-    "title": "Aprobaciones de Contratos",
+    "title": "Aprobaciones de contratos",
     "subtitle": "Gestionar y revisar solicitudes de aprobación de contratos",
     "loading": "Cargando aprobaciones...",
-    "emptyTitle": "Sin Aprobaciones",
+    "emptyTitle": "No hay Aprobaciones",
     "emptyDescription": "No hay aprobaciones de contratos que coincidan con el filtro seleccionado",
-    "stats": {
-      "pending": "Pendiente",
-      "approved": "Aprobado",
-      "rejected": "Rechazado"
-    },
     "columns": {
       "employee": "Empleado",
-      "contractType": "Tipo de Contrato",
+      "contractType": "Tipo de contrato",
       "status": "Estado",
       "progress": "Progreso",
-      "requestedBy": "Solicitado Por",
-      "requestedAt": "Solicitado En"
+      "requestedBy": "Solicitado por",
+      "requestedAt": "Solicitado el"
     },
     "actions": {
       "view": "Ver",
@@ -1083,88 +1083,33 @@
       "reject": "Rechazar"
     },
     "filterOptions": {
-      "all": "Todos",
       "pending": "Pendiente",
       "approved": "Aprobado",
-      "rejected": "Rechazado"
+      "rejected": "Rechazado",
+      "cancelled": "Cancelado"
     },
     "dialog": {
       "approveTitle": "Aprobar Contrato",
-      "approveMessage": "¿Aprobar el contrato para {{name}}?",
+      "approveMessage": "¿Aprobar contrato para {{name}}?",
+      "approveLabel": "Comentarios (Opcional)",
+      "approvePlaceholder": "Ingrese comentarios de aprobación...",
       "rejectTitle": "Rechazar Contrato",
-      "rejectMessage": "¿Rechazar el contrato para {{name}}?"
+      "rejectMessage": "¿Rechazar contrato para {{name}}?",
+      "rejectLabel": "Razón de Rechazo",
+      "rejectPlaceholder": "Por favor proporcione una razón para el rechazo..."
     },
-    "detail": {
-      "title": "Detalles de Aprobación de Contrato",
-      "sections": {
-        "approvalInformation": "Información de Aprobación",
-        "approvalSteps": "Pasos de Aprobación"
-      },
-      "fields": {
-        "approvalId": "ID de Aprobación",
-        "contractId": "ID de Contrato",
-        "employeeId": "ID de Empleado",
-        "employeeName": "Nombre del Empleado",
-        "contractType": "Tipo de Contrato",
-        "status": "Estado",
-        "progress": "Progreso",
-        "requestedBy": "Solicitado Por",
-        "requestedAt": "Solicitado En",
-        "approvedBy": "Aprobado Por",
-        "approvedAt": "Aprobado En",
-        "rejectedBy": "Rechazado Por",
-        "rejectedAt": "Rechazado En",
-        "rejectionReason": "Razón de Rechazo",
-        "comments": "Comentarios",
-        "steps": "Pasos"
-      },
-      "steps": {
-        "role": "Rol",
-        "approver": "Aprobador",
-        "due": "Fecha de Vencimiento",
-        "processed": "Procesado"
-      },
-      "buttons": {
-        "approve": "Aprobar",
-        "reject": "Rechazar"
-      },
-      "approveDialog": {
-        "title": "Aprobar Contrato",
-        "message": "¿Aprobar el contrato para {{name}}?",
-        "label": "Comentarios (Opcional)",
-        "placeholder": "Ingrese comentarios de aprobación...",
-        "confirmText": "Aprobar",
-        "cancelText": "Cancelar"
-      },
-      "rejectDialog": {
-        "title": "Rechazar Contrato",
-        "message": "¿Rechazar el contrato para {{name}}?",
-        "label": "Razón de Rechazo",
-        "placeholder": "Por favor proporcione una razón para el rechazo...",
-        "confirmText": "Rechazar",
-        "cancelText": "Cancelar"
-      },
-      "notifications": {
-        "approveSuccess": "Aprobado",
-        "approveSuccessMessage": "El contrato para {{name}} ha sido aprobado",
-        "approveFailed": "Error al Aprobar",
-        "approveFailedMessage": "Error al aprobar el contrato",
-        "rejectSuccess": "Rechazado",
-        "rejectSuccessMessage": "El contrato para {{name}} ha sido rechazado",
-        "rejectFailed": "Error al Rechazar",
-        "rejectFailedMessage": "Error al rechazar el contrato",
-        "rejectionReasonRequired": "Razón de Rechazo Requerida",
-        "rejectionReasonRequiredMessage": "Por favor proporcione una razón para el rechazo"
-      }
-    }
+    "searchPlaceholder": "Buscar por empleado o tipo de contrato",
+    "requestNumber": "Solicitud #{{id}}",
+    "progressOf": "{{done}} de {{total}}",
+    "allStatuses": "Todas"
   },
   "contractTemplates": {
     "title": "Plantillas de Contrato",
-    "subtitle": "Gestione plantillas de contrato para creación rápida",
+    "subtitle": "Gestionar plantillas de contrato para creación rápida de contratos",
     "searchPlaceholder": "Buscar plantillas...",
     "loading": "Cargando plantillas...",
-    "emptyTitle": "Sin Plantillas",
-    "emptyDescription": "No hay plantillas que coincidan con el filtro seleccionado",
+    "emptyTitle": "No hay Plantillas",
+    "emptyDescription": "No hay plantillas de contrato que coincidan con el filtro seleccionado",
     "tabs": {
       "list": "Lista de Plantillas",
       "add": "Agregar Plantilla"
@@ -1176,7 +1121,8 @@
       "category": "Categoría",
       "usageCount": "Uso",
       "status": "Estado",
-      "default": "Predeterminado"
+      "default": "Predeterminado",
+      "version": "Versión"
     },
     "stats": {
       "active": "Activo",
@@ -1189,7 +1135,7 @@
       "default": "Predeterminado"
     },
     "filterOptions": {
-      "all": "Todos",
+      "all": "Todas",
       "active": "Activo",
       "inactive": "Inactivo",
       "default": "Predeterminado"
@@ -1199,6 +1145,51 @@
       "edit": "Editar",
       "delete": "Eliminar",
       "duplicate": "Duplicar"
+    },
+    "add": {
+      "cardTitle": "Información de Plantilla"
+    },
+    "delete": {
+      "confirmTitle": "Eliminar Plantilla",
+      "confirmMessage": "¿Eliminar plantilla \"{{name}}\"? Esta acción no se puede deshacer.",
+      "confirmText": "Eliminar",
+      "cancelText": "Cancelar"
+    },
+    "detail": {
+      "title": {
+        "edit": "Editar Plantilla",
+        "view": "Detalles de Plantilla"
+      },
+      "sections": {
+        "templateInformation": "Información de Plantilla",
+        "templateInformationDescription": "Información básica de la plantilla",
+        "templateContent": "Contenido de Plantilla",
+        "templateContentDescription": "Contenido y variables de la plantilla",
+        "settings": "Configuración",
+        "settingsDescription": "Configuración de la plantilla"
+      },
+      "fields": {
+        "name": "Nombre de Plantilla",
+        "namePlaceholder": "Ingrese nombre de plantilla",
+        "description": "Descripción",
+        "descriptionPlaceholder": "Ingrese descripción de plantilla",
+        "contractType": "Tipo de Contrato",
+        "contractTypePlaceholder": "Seleccione tipo de contrato",
+        "category": "Categoría",
+        "categoryPlaceholder": "Seleccione categoría",
+        "templateContent": "Contenido de Plantilla",
+        "templateContentPlaceholder": "Ingrese contenido de plantilla (admite variables como {{employeeName}})",
+        "variables": "Variables (JSON)",
+        "legalRequirements": "Requisitos Legales",
+        "legalRequirementsPlaceholder": "Ingrese requisitos legales o notas de cumplimiento",
+        "tags": "Etiquetas (array JSON)",
+        "isActive": "Activo",
+        "isDefault": "Establecer como Predeterminado"
+      },
+      "buttons": {
+        "updateTemplate": "Actualizar Plantilla",
+        "cancel": "Cancelar"
+      }
     }
   },
   "contractReminders": {
@@ -1233,7 +1224,7 @@
     }
   },
   "roles": {
-    "title": "Gestión de Roles",
+    "title": "Roles",
     "subtitle": "Gestionar roles de usuario y sus permisos",
     "list": "Lista de Roles",
     "add": {
@@ -1247,18 +1238,13 @@
     "loading": "Cargando roles...",
     "emptyTitle": "No hay Roles",
     "emptyDescription": "No se encontraron roles",
-    "stats": {
-      "totalRoles": "Total de Roles",
-      "systemRoles": "Roles del Sistema",
-      "customRoles": "Roles Personalizados"
-    },
     "columns": {
-      "name": "Nombre del Rol",
+      "name": "Rol",
       "description": "Descripción",
       "permissions": "Permisos",
       "users": "Usuarios",
       "type": "Tipo",
-      "createdAt": "Creado en"
+      "createdAt": "Creado el"
     },
     "form": {
       "roleInformation": "Información del Rol",
@@ -1282,13 +1268,12 @@
     "update": "Actualizar Rol",
     "tabs": {
       "list": "Lista de Roles",
-      "add": "Agregar Rol"
+      "add": "Agregar rol"
     },
     "type": {
       "system": "Sistema",
       "custom": "Personalizado"
     },
-    "morePermissions": "+{{count}} más",
     "detail": {
       "title": {
         "edit": "Editar Rol",
@@ -1336,31 +1321,25 @@
     }
   },
   "permissions": {
-    "title": "Gestión de Permisos",
+    "title": "Permisos",
     "subtitle": "Ver y gestionar permisos del sistema",
     "searchPlaceholder": "Buscar permisos...",
     "loading": "Cargando permisos...",
     "emptyTitle": "Sin Permisos",
     "emptyDescription": "No se encontraron permisos",
-    "filterByModule": "Filtrar por Módulo",
-    "filterAll": "Todos",
     "tabs": {
       "list": "Lista de Permisos",
-      "add": "Agregar Permiso"
+      "add": "Agregar permiso"
     },
     "add": {
       "cardTitle": "Información del Permiso"
     },
-    "stats": {
-      "totalPermissions": "Total de Permisos"
-    },
     "columns": {
-      "name": "Nombre del Permiso",
+      "name": "Permiso",
       "description": "Descripción",
       "category": "Categoría",
       "module": "Módulo",
-      "roles": "Roles",
-      "type": "Tipo"
+      "roles": "Roles"
     },
     "form": {
       "resource": "Recurso",
@@ -1389,12 +1368,16 @@
       "contractManagement": "Gestión de Contratos",
       "systemAdministration": "Administración del Sistema",
       "userManagement": "Gestión de Usuarios"
+    },
+    "filters": {
+      "allModules": "Todos los módulos",
+      "allCategories": "Todas las categorías"
     }
   },
   "positions": {
-    "title": "Gestión de Posiciones",
+    "title": "Posiciones",
     "subtitle": "Gestionar y ver todas las posiciones del sistema",
-    "searchPlaceholder": "Buscar posiciones...",
+    "searchPlaceholder": "Buscar por título o código",
     "loading": "Cargando posiciones...",
     "emptyTitle": "No se encontraron posiciones",
     "emptyDescription": "No hay posiciones para mostrar en este momento",
@@ -1404,14 +1387,14 @@
       "name": "Nombre",
       "description": "Descripción",
       "department": "Departamento",
-      "isManagement": "Gerencial",
       "level": "Nivel",
-      "minSalary": "Salario Mínimo",
-      "maxSalary": "Salario Máximo"
+      "title": "Título",
+      "roleType": "Tipo de rol",
+      "salaryRange": "Rango salarial"
     },
     "tabs": {
       "list": "Lista de Posiciones",
-      "add": "Agregar Posición",
+      "add": "Agregar posición",
       "search": "Buscar Posición"
     },
     "delete": {
@@ -1466,8 +1449,6 @@
         "updateFailedMessage": "Error al actualizar la posición"
       }
     },
-    "yes": "Sí",
-    "no": "No",
     "search": {
       "title": "Buscar Posición",
       "subtitle": "Buscar y filtrar posiciones por varios criterios",
@@ -1476,23 +1457,26 @@
       "loadingMessage": "Cargando posiciones...",
       "emptyTitle": "No se encontraron posiciones",
       "emptyDescription": "No hay posiciones que coincidan con su criterio de búsqueda"
+    },
+    "filters": {
+      "allDepartments": "Todos los departamentos",
+      "allRoles": "Todos los tipos de rol"
+    },
+    "roleTypes": {
+      "management": "Directivo",
+      "individual": "Individual"
     }
   },
   "users": {
-    "title": "Gestión de Usuarios",
+    "title": "Usuarios",
     "subtitle": "Gestionar usuarios del sistema y su acceso",
-    "searchPlaceholder": "Buscar usuarios...",
+    "searchPlaceholder": "Buscar por nombre, usuario o correo",
     "loading": "Cargando usuarios...",
     "emptyTitle": "No hay Usuarios",
     "emptyDescription": "No se encontraron usuarios",
-    "stats": {
-      "active": "Activo",
-      "inactive": "Inactivo",
-      "locked": "Bloqueado"
-    },
     "tabs": {
       "list": "Lista de Usuarios",
-      "add": "Agregar Usuario"
+      "add": "Agregar usuario"
     },
     "status": {
       "active": "Activo",
@@ -1591,7 +1575,17 @@
       }
     },
     "delete": {
-      "confirmMessage": "¿Está seguro de que desea eliminar {{name}}? Esta acción no se puede deshacer."
+      "confirmMessage": "¿Está seguro de que desea eliminar el usuario {{name}}? Esta acción no se puede deshacer."
+    },
+    "filters": {
+      "allRoles": "Todos los roles"
+    },
+    "columns": {
+      "user": "Usuario",
+      "username": "Nombre de usuario",
+      "role": "Rol",
+      "department": "Departamento",
+      "createdAt": "Creado el"
     }
   },
   "auditLogs": {
@@ -1695,69 +1689,6 @@
   },
   "tasks": {
     "title": "Mis Tareas",
-    "subtitle": "Gestiona tu lista personal de tareas",
-    "loading": "Cargando tareas...",
-    "emptyTitle": "No se encontraron tareas",
-    "emptyDescription": "Aún no tienes tareas. ¡Crea tu primera tarea para comenzar!",
-    "emptyActionText": "Crear Primera Tarea",
-    "newTask": "Nueva Tarea",
-    "editTask": "Editar Tarea",
-    "createNewTask": "Crear Nueva Tarea",
-    "updateTask": "Actualizar Tarea",
-    "createTask": "Crear Tarea",
-    "deleteTask": "Eliminar tarea",
-    "titleLabel": "Título",
-    "titlePlaceholder": "Ingrese el título de la tarea",
-    "descriptionLabel": "Descripción",
-    "descriptionPlaceholder": "Ingrese la descripción de la tarea (opcional)",
-    "status": "Estado",
-    "priority": "Prioridad",
-    "statusAll": "Todas",
-    "statusPending": "Pendiente",
-    "statusInProgress": "En Progreso",
-    "statusCompleted": "Completada",
-    "statusCancelled": "Cancelada",
-    "priorityLow": "Baja",
-    "priorityMedium": "Media",
-    "priorityHigh": "Alta",
-    "priorityUrgent": "Urgente"
-  },
-  "approvals": {
-    "title": "Mis aprobaciones",
-    "subtitle": "Gestionar y revisar aprobaciones pendientes",
-    "loading": "Cargando aprobaciones...",
-    "emptyTitle": "No hay Aprobaciones",
-    "emptyDescription": "No hay nada pendiente de tu aprobación",
-    "columns": {
-      "title": "Solicitud",
-      "requestedAt": "Solicitado En",
-      "priority": "Prioridad",
-      "progress": "Progreso",
-      "approver": "Aprobador",
-      "dueDate": "Fecha de Vencimiento"
-    },
-    "actions": {
-      "view": "Ver",
-      "approve": "Aprobar",
-      "reject": "Rechazar"
-    },
-    "dialog": {
-      "approveTitle": "Aprobar Solicitud",
-      "approveMessage": "Por favor proporcione un comentario para esta aprobación:",
-      "approvePlaceholder": "Ingrese comentario de aprobación (opcional)",
-      "rejectTitle": "Rechazar Solicitud",
-      "rejectMessage": "Por favor proporcione una razón para el rechazo:",
-      "rejectPlaceholder": "Ingrese razón de rechazo (requerido)"
-    },
-    "priority": {
-      "low": "Baja",
-      "medium": "Media",
-      "high": "Alta",
-      "urgent": "Urgente"
-    }
-  },
-  "tasks": {
-    "title": "Mis Tareas",
     "subtitle": "Gestiona tu lista de tareas personales",
     "loading": "Cargando tareas...",
     "emptyTitle": "No se encontraron tareas",
@@ -1788,131 +1719,37 @@
       "confirmMessage": "¿Está seguro de que desea eliminar la tarea \"{{title}}\"? Esta acción no se puede deshacer."
     }
   },
-  "contractApprovals": {
-    "title": "Aprobaciones de Contratos",
-    "subtitle": "Gestionar y revisar solicitudes de aprobación de contratos",
+  "approvals": {
+    "title": "Mis aprobaciones",
+    "subtitle": "Gestionar y revisar aprobaciones pendientes",
     "loading": "Cargando aprobaciones...",
     "emptyTitle": "No hay Aprobaciones",
-    "emptyDescription": "No hay aprobaciones de contratos que coincidan con el filtro seleccionado",
+    "emptyDescription": "No hay nada pendiente de tu aprobación",
     "columns": {
-      "employee": "Empleado",
-      "contractType": "Tipo de Contrato",
-      "status": "Estado",
+      "requestedAt": "Solicitado el",
       "progress": "Progreso",
-      "requestedBy": "Solicitado Por",
-      "requestedAt": "Solicitado En"
+      "dueDate": "Vence",
+      "employee": "Empleado",
+      "step": "Paso"
     },
     "actions": {
       "view": "Ver",
       "approve": "Aprobar",
       "reject": "Rechazar"
     },
-    "filterOptions": {
-      "all": "Cualquier estado",
-      "pending": "Pendiente",
-      "approved": "Aprobado",
-      "rejected": "Rechazado",
-      "cancelled": "Cancelado"
-    },
     "dialog": {
-      "approveTitle": "Aprobar Contrato",
-      "approveMessage": "¿Aprobar contrato para {{name}}?",
-      "approveLabel": "Comentarios (Opcional)",
-      "approvePlaceholder": "Ingrese comentarios de aprobación...",
-      "rejectTitle": "Rechazar Contrato",
-      "rejectMessage": "¿Rechazar contrato para {{name}}?",
-      "rejectLabel": "Razón de Rechazo",
-      "rejectPlaceholder": "Por favor proporcione una razón para el rechazo..."
+      "approveTitle": "Aprobar Solicitud",
+      "approveMessage": "Por favor proporcione un comentario para esta aprobación:",
+      "approvePlaceholder": "Ingrese comentario de aprobación (opcional)",
+      "rejectTitle": "Rechazar Solicitud",
+      "rejectMessage": "Por favor proporcione una razón para el rechazo:",
+      "rejectPlaceholder": "Ingrese razón de rechazo (requerido)"
     },
-    "searchPlaceholder": "Buscar por empleado o tipo de contrato"
-  },
-  "contractTemplates": {
-    "title": "Plantillas de Contrato",
-    "subtitle": "Gestionar plantillas de contrato para creación rápida de contratos",
-    "searchPlaceholder": "Buscar plantillas...",
-    "loading": "Cargando plantillas...",
-    "emptyTitle": "No hay Plantillas",
-    "emptyDescription": "No hay plantillas de contrato que coincidan con el filtro seleccionado",
-    "tabs": {
-      "list": "Lista de Plantillas",
-      "add": "Agregar Plantilla"
-    },
-    "columns": {
-      "name": "Nombre",
-      "description": "Descripción",
-      "contractType": "Tipo",
-      "category": "Categoría",
-      "usageCount": "Uso",
-      "status": "Estado",
-      "default": "Predeterminado",
-      "version": "Versión"
-    },
-    "stats": {
-      "active": "Activo",
-      "inactive": "Inactivo",
-      "default": "Predeterminado"
-    },
-    "status": {
-      "active": "Activo",
-      "inactive": "Inactivo",
-      "default": "Predeterminado"
-    },
-    "filterOptions": {
-      "all": "Todas",
-      "active": "Activo",
-      "inactive": "Inactivo",
-      "default": "Predeterminado"
-    },
-    "actions": {
-      "view": "Ver",
-      "edit": "Editar",
-      "delete": "Eliminar",
-      "duplicate": "Duplicar"
-    },
-    "add": {
-      "cardTitle": "Información de Plantilla"
-    },
-    "delete": {
-      "confirmTitle": "Eliminar Plantilla",
-      "confirmMessage": "¿Eliminar plantilla \"{{name}}\"? Esta acción no se puede deshacer.",
-      "confirmText": "Eliminar",
-      "cancelText": "Cancelar"
-    },
-    "detail": {
-      "title": {
-        "edit": "Editar Plantilla",
-        "view": "Detalles de Plantilla"
-      },
-      "sections": {
-        "templateInformation": "Información de Plantilla",
-        "templateInformationDescription": "Información básica de la plantilla",
-        "templateContent": "Contenido de Plantilla",
-        "templateContentDescription": "Contenido y variables de la plantilla",
-        "settings": "Configuración",
-        "settingsDescription": "Configuración de la plantilla"
-      },
-      "fields": {
-        "name": "Nombre de Plantilla",
-        "namePlaceholder": "Ingrese nombre de plantilla",
-        "description": "Descripción",
-        "descriptionPlaceholder": "Ingrese descripción de plantilla",
-        "contractType": "Tipo de Contrato",
-        "contractTypePlaceholder": "Seleccione tipo de contrato",
-        "category": "Categoría",
-        "categoryPlaceholder": "Seleccione categoría",
-        "templateContent": "Contenido de Plantilla",
-        "templateContentPlaceholder": "Ingrese contenido de plantilla (admite variables como {{employeeName}})",
-        "variables": "Variables (JSON)",
-        "legalRequirements": "Requisitos Legales",
-        "legalRequirementsPlaceholder": "Ingrese requisitos legales o notas de cumplimiento",
-        "tags": "Etiquetas (array JSON)",
-        "isActive": "Activo",
-        "isDefault": "Establecer como Predeterminado"
-      },
-      "buttons": {
-        "updateTemplate": "Actualizar Plantilla",
-        "cancel": "Cancelar"
-      }
+    "searchPlaceholder": "Buscar por empleado",
+    "due": {
+      "today": "Hoy",
+      "oneDayLate": "1 día de retraso",
+      "daysLate": "{{count}} días de retraso"
     }
   }
 }

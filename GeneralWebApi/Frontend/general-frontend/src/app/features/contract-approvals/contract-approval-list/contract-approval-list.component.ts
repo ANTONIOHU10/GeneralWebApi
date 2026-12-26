@@ -20,6 +20,8 @@ import {
   BasePrivatePageContainerComponent,
   BaseAsyncStateComponent,
   BaseTableComponent,
+  BaseTabsComponent,
+  BaseAvatarComponent,
   BaseBadgeComponent,
   BasePaginationComponent,
   BaseSearchComponent,
@@ -27,6 +29,7 @@ import {
   PaginationConfig,
   SearchConfig,
   SelectOption,
+  TabItem,
   TableColumn,
   TableAction,
   TableConfig,
@@ -47,8 +50,11 @@ import {
   APPROVAL_STATUSES,
   getApprovalStatusLabelKey,
   getApprovalStatusVariant,
+  getFinishedSteps,
 } from '../approval-status';
 import { getContractTypeLabelKey } from '../../contracts/contract-status';
+import { CONTRACT_TYPES } from 'app/contracts/contracts/contract.model';
+import { getInitials } from '../../../Shared/utils/initials';
 
 @Component({
   selector: 'app-contract-approval-list',
@@ -59,6 +65,8 @@ import { getContractTypeLabelKey } from '../../contracts/contract-status';
     BasePrivatePageContainerComponent,
     BaseAsyncStateComponent,
     BaseTableComponent,
+    BaseTabsComponent,
+    BaseAvatarComponent,
     BaseBadgeComponent,
     BasePaginationComponent,
     BaseSearchComponent,
@@ -77,6 +85,7 @@ export class ContractApprovalListComponent implements OnInit, OnDestroy {
   private translationService = inject(TranslationService);
   private destroy$ = new Subject<void>();
   private loadRequest?: Subscription;
+  private countRequest?: Subscription;
 
   approvals$ = new BehaviorSubject<ContractApproval[]>([]);
   loading$ = new BehaviorSubject<boolean>(false);
@@ -84,13 +93,33 @@ export class ContractApprovalListComponent implements OnInit, OnDestroy {
 
   // Filters
   searchTerm = signal('');
-  status = signal('Pending');
+  contractType = signal('');
+  status = signal('Pending'); // 'All' or one of the statuses
   searchConfig: SearchConfig = {};
-  statusOptions: SelectOption[] = [];
+  typeOptions: SelectOption[] = [];
+
+  // Tabs with the number of approvals of each status
+  private statusLabels = signal<Record<string, string>>({});
+  private statusCounts = signal<Record<string, number> | null>(null);
+  statusTabs = computed<TabItem[]>(() => {
+    const counts = this.statusCounts();
+    return Object.entries(this.statusLabels()).map(([id, label]) => ({
+      id,
+      label,
+      badge:
+        counts === null
+          ? undefined
+          : id === 'All'
+            ? Object.values(counts).reduce((sum, count) => sum + count, 0)
+            : (counts[id] ?? 0),
+    }));
+  });
 
   readonly getStatusVariant = getApprovalStatusVariant;
   readonly getStatusLabelKey = getApprovalStatusLabelKey;
   readonly getTypeLabelKey = getContractTypeLabelKey;
+  readonly getFinishedSteps = getFinishedSteps;
+  readonly getInitials = getInitials;
 
   selectedApproval: ContractApproval | null = null;
   isDetailModalOpen = false;
@@ -120,7 +149,7 @@ export class ContractApprovalListComponent implements OnInit, OnDestroy {
   };
 
   /**
-   * Initialize the search and filter with translations
+   * Initialize the search, filter and tabs with translations
    */
   private initializeTexts(): void {
     const t = (key: string) => this.translationService.translate(key);
@@ -131,13 +160,22 @@ export class ContractApprovalListComponent implements OnInit, OnDestroy {
       showClearButton: true,
       showSearchButton: true,
     };
-    this.statusOptions = [
-      { value: '', label: t('contractApprovals.filterOptions.all') },
-      ...APPROVAL_STATUSES.map(value => ({
+    this.typeOptions = [
+      { value: '', label: t('contracts.filters.allTypes') },
+      ...CONTRACT_TYPES.map(({ value }) => ({
         value,
-        label: t(this.getStatusLabelKey(value)),
+        label: t(this.getTypeLabelKey(value)),
       })),
     ];
+    this.statusLabels.set({
+      ...Object.fromEntries(
+        APPROVAL_STATUSES.map(value => [
+          value,
+          t(this.getStatusLabelKey(value)),
+        ])
+      ),
+      All: t('contractApprovals.allStatuses'),
+    });
   }
 
   /**
@@ -249,6 +287,7 @@ export class ContractApprovalListComponent implements OnInit, OnDestroy {
   loadApprovals(): void {
     this.loading$.next(true);
     this.error$.next(null);
+    this.loadStatusCounts();
 
     this.loadRequest?.unsubscribe(); // Only the latest filters count
     this.loadRequest = this.contractApprovalService
@@ -256,7 +295,8 @@ export class ContractApprovalListComponent implements OnInit, OnDestroy {
         pageNumber: this.currentPage(),
         pageSize: this.pageSize(),
         searchTerm: this.searchTerm().trim() || undefined,
-        status: this.status() || undefined,
+        status: this.status() === 'All' ? undefined : this.status(),
+        contractType: this.contractType() || undefined,
       })
       .pipe(
         takeUntil(this.destroy$),
@@ -299,6 +339,20 @@ export class ContractApprovalListComponent implements OnInit, OnDestroy {
       });
   }
 
+  private loadStatusCounts(): void {
+    this.countRequest?.unsubscribe();
+    this.countRequest = this.contractApprovalService
+      .getStatusCounts({
+        searchTerm: this.searchTerm().trim() || undefined,
+        contractType: this.contractType() || undefined,
+      })
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(() => of(null)) // The tabs also work without numbers
+      )
+      .subscribe(counts => this.statusCounts.set(counts));
+  }
+
   private loadFirstPage(): void {
     this.currentPage.set(1);
     this.loadApprovals();
@@ -309,8 +363,13 @@ export class ContractApprovalListComponent implements OnInit, OnDestroy {
     this.loadFirstPage();
   }
 
-  onStatusFilterChange(status: string): void {
+  onStatusChange(status: string): void {
     this.status.set(status);
+    this.loadFirstPage();
+  }
+
+  onTypeFilterChange(contractType: string): void {
+    this.contractType.set(contractType);
     this.loadFirstPage();
   }
 

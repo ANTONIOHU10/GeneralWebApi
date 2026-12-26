@@ -7,7 +7,7 @@
 
 // Base Typography
 html {
-  font-size: var(--font-size-base); // Base font size for rem calculations
+  font-size: 100%; // Base font size for rem calculations
   line-height: $line-height-normal;
 }
 

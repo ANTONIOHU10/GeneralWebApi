@@ -54,8 +54,20 @@ export class ContractApprovalService extends BaseHttpService {
     pageSize?: number;
     searchTerm?: string;
     status?: string;
+    contractType?: string;
   }): Observable<ApiResponse<ContractApproval[]>> {
     return this.getApprovalPage(`${this.endpoint}/approvals`, params);
+  }
+
+  // Number of approvals per status, for the same search and contract type
+  getStatusCounts(params?: {
+    searchTerm?: string;
+    contractType?: string;
+  }): Observable<Record<string, number>> {
+    return this.get<Record<string, number>>(
+      `${this.endpoint}/approvals/status-counts`,
+      params
+    );
   }
 
   // Get the approvals that are waiting for the current user

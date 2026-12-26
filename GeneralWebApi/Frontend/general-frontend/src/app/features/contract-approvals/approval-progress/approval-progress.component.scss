@@ -7,21 +7,25 @@
   gap: $spacing-2;
 }
 
-.progress-track {
-  flex: 1;
-  max-width: 80px;
-  height: 4px;
-  border-radius: $border-radius-full;
-  background: var(--background-tertiary);
-  overflow: hidden;
+.segments {
+  display: flex;
+  gap: 3px;
 }
 
-.progress-fill {
-  height: 100%;
-  background: $primary-500;
+.segment {
+  width: 20px;
+  height: 4px;
+  border-radius: $border-radius-full;
+  background: var(--border-primary);
+
+  &.done {
+    background: $primary-600;
+  }
 }
 
 .progress-text {
   font-size: $font-size-xs;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   color: var(--text-secondary);
 }

@@ -40,7 +40,7 @@
 
       <!-- Tab Badge -->
       <span
-        *ngIf="displayShowBadges && tab.badge"
+        *ngIf="displayShowBadges && tab.badge !== undefined && tab.badge !== ''"
         class="tab-badge"
         [class.badge-number]="typeof tab.badge === 'number'"
         [class.badge-text]="typeof tab.badge === 'string'"

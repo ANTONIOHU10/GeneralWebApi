@@ -1,13 +1,7 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/roles/role-list/role-list.component.ts
-import {
-  Component,
-  OnInit,
-  OnDestroy,
-  inject,
-  signal,
-  computed,
-} from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, Subject } from 'rxjs';
 import {
   first,
@@ -20,14 +14,16 @@ import {
   BasePrivatePageContainerComponent,
   BaseAsyncStateComponent,
   BaseTableComponent,
-  BaseCardComponent,
-  BaseBadgeComponent,
+  BaseButtonComponent,
+  BasePaginationComponent,
   BaseSearchComponent,
-  TabItem,
+  PaginationConfig,
+  SearchConfig,
   TableColumn,
   TableAction,
-  BadgeVariant,
+  TableConfig,
 } from '../../../Shared/components/base';
+import { LocalList } from '../../../Shared/utils/local-list';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { TranslationService } from '@core/services/translation.service';
 import { NotificationService, DialogService } from '../../../Shared/services';
@@ -40,6 +36,8 @@ import {
 } from '../../../core/services/role.service';
 import { of } from 'rxjs';
 
+type RoleRow = Role & { permissionCount: number };
+
 @Component({
   selector: 'app-role-list',
   standalone: true,
@@ -48,8 +46,8 @@ import { of } from 'rxjs';
     BasePrivatePageContainerComponent,
     BaseAsyncStateComponent,
     BaseTableComponent,
-    BaseCardComponent,
-    BaseBadgeComponent,
+    BaseButtonComponent,
+    BasePaginationComponent,
     BaseSearchComponent,
     RoleDetailComponent,
     AddRoleComponent,
@@ -65,32 +63,44 @@ export class RoleListComponent implements OnInit, OnDestroy {
   private translationService = inject(TranslationService);
   private destroy$ = new Subject<void>();
 
-  roles = signal<Role[]>([]);
+  // All roles are loaded at once
+  list = new LocalList<RoleRow>(
+    role => `${role.name} ${role.description ?? ''}`
+  );
+  page$ = toObservable(this.list.page);
   loading$ = new BehaviorSubject<boolean>(false);
-  rolesData$ = new BehaviorSubject<Role[] | null>(null);
-  searchTerm = signal<string>('');
+  error$ = new BehaviorSubject<string | null>(null);
+
   activeTab = signal<'list' | 'add'>('list');
+  searchConfig: SearchConfig = {};
+  paginationConfig: PaginationConfig = {
+    compact: true,
+    pageSizeOptions: [10, 20, 50],
+  };
 
   selectedRole: Role | null = null;
   isDetailModalOpen = false;
   detailMode: 'edit' | 'view' = 'view';
 
-  tabs: TabItem[] = [];
-
-  // Computed statistics
-  totalCount = computed(() => this.roles().length);
-  systemRoleCount = computed(
-    () => this.roles().filter(r => r.isSystemRole).length
-  );
-  customRoleCount = computed(
-    () => this.roles().filter(r => !r.isSystemRole).length
-  );
-
   tableColumns: TableColumn[] = [];
   tableActions: TableAction[] = [];
+  tableConfig: TableConfig = {
+    showHeader: true,
+    showFooter: false, // The page has its own pagination
+    showPagination: false,
+    showSearch: false, // The filter bar has the search
+    showActions: true,
+    striped: true,
+    hoverable: true,
+    bordered: false,
+    size: 'medium',
+    loading: false,
+    serverSidePagination: true,
+    actionsMenu: true,
+  };
 
   ngOnInit(): void {
-    // Wait for translations to load before initializing tabs and table
+    // Wait for translations to load before initializing the texts
     this.translationService
       .getTranslationsLoaded$()
       .pipe(
@@ -99,7 +109,7 @@ export class RoleListComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$)
       )
       .subscribe(() => {
-        this.initializeTabs();
+        this.initializeTexts();
         this.initializeTable();
       });
 
@@ -112,21 +122,17 @@ export class RoleListComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Initialize tabs with translations
+   * Initialize the search with translations
    */
-  private initializeTabs(): void {
-    this.tabs = [
-      {
-        id: 'list',
-        label: this.translationService.translate('roles.tabs.list'),
-        icon: 'list',
-      },
-      {
-        id: 'add',
-        label: this.translationService.translate('roles.tabs.add'),
-        icon: 'add',
-      },
-    ];
+  private initializeTexts(): void {
+    const t = (key: string) => this.translationService.translate(key);
+    this.searchConfig = {
+      placeholder: t('roles.searchPlaceholder'),
+      debounceTime: 300,
+      minLength: 1,
+      showClearButton: true,
+      showSearchButton: true,
+    };
   }
 
   /**
@@ -137,40 +143,33 @@ export class RoleListComponent implements OnInit, OnDestroy {
       {
         key: 'name',
         label: this.translationService.translate('roles.columns.name'),
+        width: '44%',
+        type: 'custom',
+        templateKey: 'name', // Matches ContentChild reference name
         sortable: true,
-        width: '150px',
       },
       {
-        key: 'description',
-        label: this.translationService.translate('roles.columns.description'),
-        sortable: true,
-        width: '200px',
-      },
-      {
-        key: 'permissions',
+        key: 'permissionCount',
         label: this.translationService.translate('roles.columns.permissions'),
-        sortable: false,
-        width: '200px',
+        width: '18%',
+        type: 'number',
+        align: 'right',
+        sortable: true,
       },
       {
         key: 'userCount',
         label: this.translationService.translate('roles.columns.users'),
-        sortable: true,
+        width: '18%',
         type: 'number',
-        width: '100px',
-      },
-      {
-        key: 'isSystemRole',
-        label: this.translationService.translate('roles.columns.type'),
+        align: 'right',
         sortable: true,
-        width: '100px',
       },
       {
         key: 'createdAt',
         label: this.translationService.translate('roles.columns.createdAt'),
-        sortable: true,
+        width: '20%',
         type: 'date',
-        width: '150px',
+        sortable: true,
       },
     ];
 
@@ -203,50 +202,38 @@ export class RoleListComponent implements OnInit, OnDestroy {
 
   loadRoles(): void {
     this.loading$.next(true);
-    const search = this.searchTerm();
-    const searchParams = search ? { name: search } : undefined;
-
+    this.error$.next(null);
     this.roleService
-      .getRoles(searchParams)
+      .getRoles()
       .pipe(
         first(),
         catchError(err => {
-          this.loading$.next(false);
-          this.notificationService.error(
-            'Load Failed',
-            err.message || 'Failed to load roles',
-            { duration: 5000 }
-          );
-          return of([]);
+          const message = err.message || 'Failed to load roles';
+          this.error$.next(message);
+          this.notificationService.error('Load Failed', message, {
+            duration: 5000,
+          });
+          return of([] as BackendRoleList[]);
         })
       )
       .subscribe((backendRoles: BackendRoleList[]) => {
         // Transform backend roles to frontend Role format
-        const transformedRoles: Role[] = backendRoles.map(role => ({
-          id: role.id.toString(),
-          name: role.name,
-          normalizedName: role.name.toUpperCase(),
-          description: role.description || null,
-          permissions: [], // Will be loaded separately if needed
-          userCount: role.employeeCount,
-          isSystemRole: false, // Backend doesn't have this field, default to false
-          createdAt: role.createdAt,
-          updatedAt: null,
-        }));
-
-        this.roles.set(transformedRoles);
-        this.rolesData$.next(transformedRoles);
+        this.list.all.set(
+          backendRoles.map(role => ({
+            id: role.id.toString(),
+            name: role.name,
+            normalizedName: role.name.toUpperCase(),
+            description: role.description || null,
+            permissions: [], // Loaded by the detail window
+            permissionCount: role.permissionCount,
+            userCount: role.employeeCount,
+            isSystemRole: false, // Backend doesn't have this field, default to false
+            createdAt: role.createdAt,
+            updatedAt: null,
+          }))
+        );
         this.loading$.next(false);
       });
-  }
-
-  onSearchChange(searchTerm: string): void {
-    this.searchTerm.set(searchTerm);
-    this.loadRoles();
-  }
-
-  getTypeVariant(isSystemRole: boolean): BadgeVariant {
-    return isSystemRole ? 'primary' : 'secondary';
   }
 
   onView(role: Role): void {
@@ -295,9 +282,9 @@ export class RoleListComponent implements OnInit, OnDestroy {
           )
           .subscribe(success => {
             if (success) {
-              const updated = this.roles().filter(r => r.id !== role.id);
-              this.roles.set(updated);
-              this.rolesData$.next(updated);
+              this.list.all.update(roles =>
+                roles.filter(r => r.id !== role.id)
+              );
               this.notificationService.success(
                 'Deleted',
                 `Role "${role.name}" has been deleted`,
@@ -306,10 +293,6 @@ export class RoleListComponent implements OnInit, OnDestroy {
             }
           });
       });
-  }
-
-  onTabChange(tabId: string): void {
-    this.activeTab.set(tabId as 'list' | 'add');
   }
 
   onRoleCreated(): void {

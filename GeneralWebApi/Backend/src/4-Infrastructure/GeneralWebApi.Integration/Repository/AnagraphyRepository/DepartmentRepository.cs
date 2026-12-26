@@ -29,7 +29,7 @@ public class DepartmentRepository : BaseRepository<Department>, IDepartmentRepos
             .Include(d => d.ParentDepartment)
             .AsQueryable();
         dataQuery = ApplySearchFilters(dataQuery, searchTerm, parentDepartmentId, level, name, code, description);
-        dataQuery = ApplySorting(dataQuery, sortBy, sortDescending);
+        dataQuery = ApplySorting(dataQuery, sortBy, sortDescending).ThenBy(d => d.Id);
 
         var departments = await dataQuery
             .Skip((pageNumber - 1) * pageSize)
@@ -99,7 +99,7 @@ public class DepartmentRepository : BaseRepository<Department>, IDepartmentRepos
         return query;
     }
 
-    private static IQueryable<Department> ApplySorting(IQueryable<Department> query, string? sortBy, bool sortDescending)
+    private static IOrderedQueryable<Department> ApplySorting(IQueryable<Department> query, string? sortBy, bool sortDescending)
     {
         return sortBy?.ToLower() switch
         {

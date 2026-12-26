@@ -23,6 +23,8 @@ import {
   DropdownItem,
 } from '../base-dropdown/base-dropdown.component';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
+import { LocaleService } from '@core/services/locale.service';
+import { compareValues } from '../../../utils/local-list';
 
 export interface TableColumn {
   key: string;
@@ -30,7 +32,16 @@ export interface TableColumn {
   sortable?: boolean;
   width?: string;
   align?: 'left' | 'center' | 'right';
-  type?: 'text' | 'number' | 'date' | 'boolean' | 'custom';
+  type?:
+    | 'text'
+    | 'code' // Fixed-width text
+    | 'number'
+    | 'currency'
+    | 'date'
+    | 'boolean'
+    | 'custom';
+  muted?: boolean; // Less important text
+  emptyText?: string; // Shown muted if there is no value (default: —)
   templateKey?: string; // Key to match with ContentChild template reference
   template?: TemplateRef<unknown>; // Deprecated: kept for backward compatibility
 }
@@ -122,11 +133,15 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
   @ContentChild('typeTemplate') typeTemplate?: TemplateRef<unknown>;
   @ContentChild('progressTemplate') progressTemplate?: TemplateRef<unknown>;
   @ContentChild('priorityTemplate') priorityTemplate?: TemplateRef<unknown>;
+  @ContentChild('salaryTemplate') salaryTemplate?: TemplateRef<unknown>;
+  @ContentChild('dateTemplate') dateTemplate?: TemplateRef<unknown>;
+  @ContentChild('actionsTemplate') actionsTemplate?: TemplateRef<unknown>;
 
   // Generic template registry for dynamic template lookup
   private templateRegistry = new Map<string, TemplateRef<unknown>>();
 
   private cdr = inject(ChangeDetectorRef);
+  private localeService = inject(LocaleService);
 
   @Output() rowClick = new EventEmitter<unknown>();
   @Output() sortChange = new EventEmitter<{
@@ -257,7 +272,6 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
   }
 
   ngOnChanges(): void {
-    console.log('🔄 ngOnChanges', this.data);
     this.updateData();
   }
 
@@ -287,6 +301,15 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
     }
     if (this.priorityTemplate) {
       this.templateRegistry.set('priority', this.priorityTemplate);
+    }
+    if (this.salaryTemplate) {
+      this.templateRegistry.set('salary', this.salaryTemplate);
+    }
+    if (this.dateTemplate) {
+      this.templateRegistry.set('date', this.dateTemplate);
+    }
+    if (this.actionsTemplate) {
+      this.templateRegistry.set('actions', this.actionsTemplate);
     }
   }
 
@@ -326,21 +349,26 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
       .reduce((obj: unknown, k) => (obj as Record<string, unknown>)?.[k], item);
   }
 
-  formatDate(value: unknown): string {
-    if (!value) return '';
-    if (
-      typeof value === 'string' ||
-      typeof value === 'number' ||
-      value instanceof Date
-    ) {
-      return new Date(value).toLocaleDateString();
-    }
-    return '';
+  isEmpty(item: unknown, column: TableColumn): boolean {
+    const value = this.getValue(item, column.key);
+    return value == null || value === '';
   }
 
-  formatNumber(value: unknown): string {
-    if (value == null) return '';
-    return Number(value).toLocaleString();
+  // Text of a cell, "—" if there is no value
+  formatValue(item: unknown, column: TableColumn): string {
+    const value = this.getValue(item, column.key);
+    if (this.isEmpty(item, column)) return column.emptyText ?? '—';
+
+    switch (column.type) {
+      case 'date':
+        return this.localeService.formatDay(value as string) || '—';
+      case 'number':
+        return this.localeService.formatNumber(Number(value));
+      case 'currency':
+        return this.localeService.formatAmount(Number(value));
+      default:
+        return String(value);
+    }
   }
 
   getSortIcon(columnKey: string): string {
@@ -353,6 +381,7 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
   getRowClass(item: unknown, index: number): string {
     const classes = [];
     if (this.config.striped && index % 2 === 1) classes.push('striped');
+    if (this.rowClick.observed) classes.push('clickable');
     return classes.join(' ');
   }
 
@@ -391,6 +420,9 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
     const classes = ['table-cell'];
     if (column.type) {
       classes.push(`type-${column.type}`);
+    }
+    if (column.muted) {
+      classes.push('muted');
     }
     return classes.join(' ');
   }
@@ -451,29 +483,23 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
     //   });
     // });
 
-    // 2️⃣ Sort
-    if (this.sortColumn) {
-      this.filteredData.sort((a, b) => {
-        const aValue = this.getValue(a, this.sortColumn);
-        const bValue = this.getValue(b, this.sortColumn);
-
-        const aComparable = aValue == null ? '' : String(aValue);
-        const bComparable = bValue == null ? '' : String(bValue);
-
-        if (aComparable < bComparable)
-          return this.sortDirection === 'asc' ? -1 : 1;
-        if (aComparable > bComparable)
-          return this.sortDirection === 'asc' ? 1 : -1;
-        return 0;
-      });
+    // 2️⃣ Sort, unless the parent does it
+    if (this.sortColumn && !this.sortChange.observed) {
+      const sign = this.sortDirection === 'asc' ? 1 : -1;
+      this.filteredData = [...this.data].sort(
+        (a, b) =>
+          sign *
+          compareValues(
+            this.getValue(a, this.sortColumn),
+            this.getValue(b, this.sortColumn)
+          )
+      );
     }
 
     // 3️⃣ Pagination（🔥 关键判断）
-    console.log(' 🔥 serverSidePagination', this.config.serverSidePagination);
     if (this.config.serverSidePagination) {
       // ✅ 后端已分页：直接展示
       this.paginatedData = [...this.filteredData];
-      console.log(' 🔥 serverSidePagination', this.paginatedData);
     } else {
       // ❌ 前端分页（老模式）
       this.totalPages = Math.max(

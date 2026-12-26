@@ -47,7 +47,7 @@ export const initialPositionState: PositionState = {
   error: null,
   pagination: {
     currentPage: 1,
-    pageSize: 5,
+    pageSize: 10,
     totalItems: 0,
     totalPages: 0,
   },

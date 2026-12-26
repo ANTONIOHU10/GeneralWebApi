@@ -9,7 +9,9 @@
   <!-- Level Badge in Header Actions -->
   <div slot="actions">
     <app-base-badge
-      [text]="'Level ' + department.level"
+      [text]="
+        'departments.levelNumber' | translate: { level: department.level }
+      "
       [variant]="getLevelVariant()"
       size="small"
     ></app-base-badge>
@@ -23,7 +25,8 @@
         <h3 class="department-name">{{ department.name }}</h3>
         <p class="department-code">{{ department.code }}</p>
         <p class="department-parent" *ngIf="department.parentDepartmentName">
-          Parent: {{ department.parentDepartmentName }}
+          {{ 'departments.columns.parentDepartment' | translate }}:
+          {{ department.parentDepartmentName }}
         </p>
       </div>
     </div>
@@ -43,19 +46,19 @@
   <!-- Card Footer with Actions -->
   <div class="department-card-footer" *ngIf="showActions" slot="footer">
     <app-base-button
-      text="View"
+      [text]="'table.actions.view' | translate"
       variant="outline"
       size="small"
       (buttonClick)="onView()"
     ></app-base-button>
     <app-base-button
-      text="Edit"
+      [text]="'table.actions.edit' | translate"
       variant="secondary"
       size="small"
       (buttonClick)="onEdit()"
     ></app-base-button>
     <app-base-button
-      text="Delete"
+      [text]="'table.actions.delete' | translate"
       variant="danger"
       size="small"
       (buttonClick)="onDelete()"

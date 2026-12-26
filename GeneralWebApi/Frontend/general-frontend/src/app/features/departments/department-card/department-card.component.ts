@@ -8,6 +8,7 @@ import {
   BaseButtonComponent,
   BadgeVariant,
 } from '../../../Shared/components/base';
+import { TranslatePipe } from '@core/pipes/translate.pipe';
 
 /**
  * DepartmentCardComponent - Display component for department information
@@ -27,6 +28,7 @@ import {
     BaseCardComponent,
     BaseBadgeComponent,
     BaseButtonComponent,
+    TranslatePipe,
   ],
   templateUrl: './department-card.component.html',
   styleUrls: ['./department-card.component.scss'],

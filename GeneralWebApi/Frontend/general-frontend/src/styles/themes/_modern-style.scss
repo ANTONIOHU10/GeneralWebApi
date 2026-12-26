@@ -122,6 +122,7 @@
   --sidebar-width: 240px;
   --page-bg: var(--background-primary);
   --page-title-size: var(--font-size-3xl);
+  --page-title-weight: var(--font-weight-bold);
   --sidebar-bg: var(--background-secondary);
 
   // Controls (buttons, inputs, selects)
@@ -156,7 +157,7 @@
   --bg-hover: var(--background-secondary);
 
   // Navigation
-  --nav-item-padding: var(--spacing-2);
+  --nav-item-padding: 0.375rem var(--spacing-2);
   --nav-icon-size: 1.125rem;
   --nav-icon-box: 20px;
   --nav-hover-bg: var(--palette-gray-100);

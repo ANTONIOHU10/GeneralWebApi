@@ -322,8 +322,10 @@ export class MyComponent {
 ```
 
 - `actionsMenu: true`：操作收进每行末尾的 `•••` 菜单，不再显示一排图标。
-- `#nameTemplate`：自定义 `templateKey: 'name'` 的列，例如把姓名和邮箱合成一列。可用的模板名是固定的：`name`、`avatar`、`status`、`level`、`isManagement`、`type`、`progress`、`priority`，其他名字（如 `#cellTemplate`）不会显示。
-- `sortColumn` / `sortDirection`：由父组件指定当前排序，适合后端排序。
+- `#nameTemplate`：自定义 `templateKey: 'name'` 的列，例如把姓名和邮箱合成一列。可用的模板名是固定的：`name`、`avatar`、`status`、`level`、`isManagement`、`type`、`progress`、`priority`、`salary`、`date`、`actions`，其他名字（如 `#cellTemplate`）不会显示。
+- `sortColumn` / `sortDirection`：由父组件指定当前排序，适合后端排序。父组件监听 `(sortChange)` 时，表格自己不再排序。
+- 列的 `type`：除 `text`、`number`、`date` 等外，还有 `code`（等宽字体）和 `currency`（欧元）。空值显示为“—”，可用 `emptyText` 改成别的文字；`muted: true` 显示为灰色。
+- 后端一次返回全部数据的列表（用户、角色、权限、我的审批）用 `Shared/utils/local-list.ts` 的 `LocalList` 做搜索、排序和分页。
 
 #### BasePaginationComponent
 

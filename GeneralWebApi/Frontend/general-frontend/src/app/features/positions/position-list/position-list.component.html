@@ -1,47 +1,54 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/positions/position-list/position-list.component.html -->
 <app-base-private-page-container
-  [title]="'positions.title' | translate"
-  [subtitle]="'positions.subtitle' | translate"
-  icon="work"
-  [showTabs]="true"
-  [showSearch]="activeTab() === 'list'"
-  [tabs]="tabs"
-  [activeTabId]="activeTab()"
-  (tabChange)="onTabChange($event)"
+  [title]="
+    (activeTab() === 'list' ? 'positions.title' : 'positions.tabs.add')
+      | translate
+  "
+  [count]="activeTab() === 'list' ? (totalItems$ | async) : null"
+  [backLabel]="activeTab() === 'list' ? '' : ('positions.title' | translate)"
+  (backClick)="onTabChange('list')"
 >
-  <!-- Search and View Toggle in header - only shown when list tab is active -->
-  <div *ngIf="activeTab() === 'list'" slot="search" class="header-actions">
-    <app-base-search
-      [config]="{
-        placeholder: ('positions.searchPlaceholder' | translate),
-        debounceTime: 300,
-        minLength: 1,
-        showClearButton: true,
-        showSearchButton: true,
-      }"
-      (searchChange)="onSearchChange($event)"
-      inputId="position-search"
-      class="search-input"
-    ></app-base-search>
-
-    <!-- View Toggle Button -->
+  <div *ngIf="activeTab() === 'list'" slot="actions" class="page-actions">
     <app-base-button
-      [icon]="getViewModeIcon()"
-      [text]="getViewModeLabel()"
-      variant="outline"
-      size="small"
-      (buttonClick)="toggleViewMode()"
-      [title]="
-        viewMode() === 'table'
-          ? ('view.switchToCard' | translate)
-          : ('view.switchToTable' | translate)
-      "
-      customClass="view-toggle-btn"
+      [text]="'positions.tabs.add' | translate"
+      icon="add"
+      (buttonClick)="onTabChange('add')"
     ></app-base-button>
   </div>
 
-  <!-- Position List Tab Content -->
-  <div *ngIf="activeTab() === 'list'">
+  <!-- Position List View -->
+  <div *ngIf="activeTab() === 'list'" class="list-view">
+    <div class="filter-bar" *ngIf="filters$ | async as filters">
+      <app-base-search
+        [config]="searchConfig"
+        [value]="filters.searchTerm"
+        (searchChange)="onSearchChange($event)"
+        inputId="position-search"
+        class="filter-search"
+      ></app-base-search>
+      <app-base-select
+        class="filter-select"
+        selectId="position-department"
+        [searchable]="true"
+        [options]="departmentOptions()"
+        [placeholder]="'positions.filters.allDepartments' | translate"
+        [ngModel]="filters.departmentId"
+        (ngModelChange)="onDepartmentFilterChange($event)"
+        (dropdownOpen)="departmentSearch$.next('')"
+        (searchChange)="departmentSearch$.next($event)"
+      ></app-base-select>
+      <app-base-select
+        class="filter-select"
+        selectId="position-role-type"
+        [options]="roleTypeOptions"
+        [placeholder]="'positions.filters.allRoles' | translate"
+        [ngModel]="filters.isManagement"
+        (ngModelChange)="onRoleTypeFilterChange($event)"
+      ></app-base-select>
+
+      <app-base-view-switch [(view)]="viewMode"></app-base-view-switch>
+    </div>
+
     <app-base-async-state
       [loading$]="loading$"
       [error$]="error$"
@@ -56,35 +63,46 @@
       <!-- Success content: Table View -->
       <app-base-table
         *ngIf="viewMode() === 'table'"
-        [data]="(positionsArray$ | async) || []"
+        [data]="(positions$ | async) || []"
         [columns]="tableColumns"
         [actions]="tableActions"
         [config]="tableConfig"
-        [pageSize]="(pageSize$ | async) || 20"
-        [currentPage]="(currentPage$ | async) || 1"
-        [totalPages]="(totalPages$ | async) || 1"
+        [sortColumn]="sortColumn()"
+        [sortDirection]="sortDirection()"
         (rowClick)="onTableRowClick($event)"
         (sortChange)="onTableSortChange($event)"
-        (pageChange)="onTablePageChange($event)"
-        (pageSizeChange)="onPageSizeChange($event)"
-        class="position-table"
+        class="list-table"
       >
-        <!-- Is Management Template -->
+        <!-- Name Template: title and code -->
+        <ng-template #nameTemplate let-position="$implicit">
+          <div class="name-text">
+            <div class="name-main">{{ position.title }}</div>
+            <div class="name-sub">{{ position.code }}</div>
+          </div>
+        </ng-template>
+
+        <!-- Role type Template -->
         <ng-template #isManagementTemplate let-position="$implicit">
           <app-base-badge
-            [text]="
-              position.isManagement
-                ? ('positions.yes' | translate)
-                : ('positions.no' | translate)
-            "
-            [variant]="position.isManagement ? 'success' : 'secondary'"
-            size="small"
+            *ngIf="position.isManagement; else individual"
+            [text]="getRoleTypeLabelKey(true) | translate"
+            variant="primary"
+            size="medium"
           ></app-base-badge>
+          <ng-template #individual>
+            <span class="muted">{{
+              getRoleTypeLabelKey(false) | translate
+            }}</span>
+          </ng-template>
+        </ng-template>
+
+        <ng-template #salaryTemplate let-position="$implicit">
+          {{ getSalaryRange(position) }}
         </ng-template>
       </app-base-table>
 
       <!-- Success content: Card View -->
-      <div *ngIf="viewMode() === 'card'" class="position-grid">
+      <div *ngIf="viewMode() === 'card'" class="card-grid">
         <app-position-card
           *ngFor="let position of positions$ | async"
           [position]="position"
@@ -96,18 +114,28 @@
         </app-position-card>
       </div>
     </app-base-async-state>
+
+    <!-- Pagination of both views -->
+    <ng-container *ngIf="pagination$ | async as pagination">
+      <app-base-pagination
+        *ngIf="pagination.totalItems > 0"
+        [currentPage]="pagination.currentPage"
+        [totalPages]="pagination.totalPages"
+        [totalItems]="pagination.totalItems"
+        [pageSize]="pagination.pageSize"
+        [config]="paginationConfig"
+        [showQuickJump]="false"
+        (pageChange)="onPageChange($event)"
+        (pageSizeChange)="onPageSizeChange($event)"
+      ></app-base-pagination>
+    </ng-container>
   </div>
 
-  <!-- Add Position Tab Content -->
+  <!-- Add Position View -->
   <div *ngIf="activeTab() === 'add'">
     <app-add-position
       (positionCreated)="onPositionCreated()"
     ></app-add-position>
-  </div>
-
-  <!-- Search Position Tab Content -->
-  <div *ngIf="activeTab() === 'search'">
-    <app-search-position></app-search-position>
   </div>
 </app-base-private-page-container>
 

@@ -1,5 +1,6 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/contract-approvals/approval-status.ts
 import { BadgeVariant } from '../../Shared/components/base';
+import { ContractApproval } from 'app/contracts/contract-approvals/contract-approval.model';
 
 export const APPROVAL_STATUSES = [
   'Pending',
@@ -22,6 +23,13 @@ export function getApprovalStatusVariant(status?: string): BadgeVariant {
     default:
       return 'secondary';
   }
+}
+
+/**
+ * Number of steps that are already approved
+ */
+export function getFinishedSteps({ approvalSteps }: ContractApproval): number {
+  return approvalSteps.filter(step => step.status === 'Approved').length;
 }
 
 /**

@@ -70,6 +70,10 @@ export const departmentReducer = createReducer(
   on(DepartmentActions.createDepartmentSuccess, (state, { department }) => ({
     ...state,
     departments: [...state.departments, department],
+    pagination: {
+      ...state.pagination,
+      totalItems: state.pagination.totalItems + 1,
+    },
     operationInProgress: {
       loading: false,
       operation: null,

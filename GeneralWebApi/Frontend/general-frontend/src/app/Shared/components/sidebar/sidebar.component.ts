@@ -131,7 +131,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
         },
       ],
       expandable: true,
-      expanded: false,
+      expanded: true,
     },
     {
       title: 'sidebar.systemManagement',
@@ -145,7 +145,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
         },
       ],
       expandable: true,
-      expanded: false,
+      expanded: true,
     },
     {
       title: 'sidebar.monitoringAudit',
@@ -162,7 +162,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
         },
       ],
       expandable: true,
-      expanded: false,
+      expanded: true,
     },
   ];
 

@@ -561,17 +561,22 @@ public class ContractApprovalService : IContractApprovalService
         }
     }
 
-    public async Task<PagedResult<ContractApprovalDto>> GetApprovalsAsync(int pageNumber, int pageSize, string? searchTerm = null, string? status = null, CancellationToken cancellationToken = default)
+    public async Task<PagedResult<ContractApprovalDto>> GetApprovalsAsync(int pageNumber, int pageSize, string? searchTerm = null, string? status = null, string? contractType = null, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Getting approvals with status {Status}, page {PageNumber}", status, pageNumber);
 
-        var paged = await _approvalRepository.GetPagedAsync(pageNumber, pageSize, searchTerm, status, cancellationToken);
+        var paged = await _approvalRepository.GetPagedAsync(pageNumber, pageSize, searchTerm, status, contractType, cancellationToken);
         return new PagedResult<ContractApprovalDto>(
             paged.Items.Select(MapToDto).ToList(),
             paged.TotalCount,
             paged.PageNumber,
             paged.PageSize
         );
+    }
+
+    public async Task<Dictionary<string, int>> GetStatusCountsAsync(string? searchTerm = null, string? contractType = null, CancellationToken cancellationToken = default)
+    {
+        return await _approvalRepository.GetStatusCountsAsync(searchTerm, contractType, cancellationToken);
     }
 
     public async Task<PagedResult<ContractApprovalDto>> GetPendingApprovalsAsync(string approverUserId, int pageNumber, int pageSize, CancellationToken cancellationToken = default)

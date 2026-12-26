@@ -1,6 +1,8 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/positions/position-list/position-list.component.ts
 import { Component, signal, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Subject, Observable } from 'rxjs';
 import {
   takeUntil,
@@ -12,7 +14,6 @@ import {
 import { PositionCardComponent } from '../position-card/position-card.component';
 import { AddPositionComponent } from '../add-position/add-position.component';
 import { PositionDetailComponent } from '../position-detail/position-detail.component';
-import { SearchPositionComponent } from '../search-position/search-position.component';
 import {
   BasePrivatePageContainerComponent,
   BaseSearchComponent,
@@ -20,36 +21,46 @@ import {
   BaseTableComponent,
   BaseBadgeComponent,
   BaseButtonComponent,
-  TabItem,
+  BaseSelectComponent,
+  BasePaginationComponent,
+  BaseViewSwitchComponent,
+  PaginationConfig,
+  SearchConfig,
+  SelectOption,
   TableColumn,
   TableAction,
   TableConfig,
 } from '../../../Shared/components/base';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { TranslationService } from '@core/services/translation.service';
+import { LocaleService } from '@core/services/locale.service';
+import { DepartmentService } from '@core/services/department.service';
 import { PositionFacade } from '@store/position/position.facade';
 import { Position } from 'app/contracts/positions/position.model';
 import {
   DialogService,
-  NotificationService,
   OperationNotificationService,
 } from '../../../Shared/services';
+import { loadFilterOptions } from '../../../Shared/utils/filter-options';
 
 @Component({
   selector: 'app-position-list',
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     PositionCardComponent,
     AddPositionComponent,
     PositionDetailComponent,
-    SearchPositionComponent,
     BasePrivatePageContainerComponent,
     BaseSearchComponent,
     BaseAsyncStateComponent,
     BaseTableComponent,
     BaseBadgeComponent,
     BaseButtonComponent,
+    BaseSelectComponent,
+    BasePaginationComponent,
+    BaseViewSwitchComponent,
     TranslatePipe,
   ],
   templateUrl: './position-list.component.html',
@@ -58,33 +69,45 @@ import {
 export class PositionListComponent implements OnInit, OnDestroy {
   private positionFacade = inject(PositionFacade);
   private dialogService = inject(DialogService);
-  private notificationService = inject(NotificationService);
   private operationNotification = inject(OperationNotificationService);
   private translationService = inject(TranslationService);
+  private localeService = inject(LocaleService);
+  private departmentService = inject(DepartmentService);
   private destroy$ = new Subject<void>();
 
   // Observable streams from NgRx store
-  positions$ = this.positionFacade.filteredPositions$;
+  positions$ = this.positionFacade.positions$;
   loading$ = this.positionFacade.loading$;
   error$ = this.positionFacade.error$;
   pagination$ = this.positionFacade.pagination$;
   filters$ = this.positionFacade.filters$;
   operationInProgress$ = this.positionFacade.operationInProgress$;
+  totalItems$: Observable<number> = this.pagination$.pipe(
+    map(pagination => pagination.totalItems)
+  );
 
   // Local state
-  activeTab = signal<'list' | 'add' | 'search'>('list');
+  activeTab = signal<'list' | 'add'>('list');
   selectedPositionForDetail: Position | null = null;
   isDetailModalOpen = false;
   detailMode: 'edit' | 'view' = 'view';
 
-  // pagination state
-  totalPages$: Observable<number> = this.pagination$.pipe(
-    map(p => p.totalPages)
-  );
-  currentPage$: Observable<number> = this.pagination$.pipe(
-    map(p => p.currentPage)
-  );
-  pageSize$: Observable<number> = this.pagination$.pipe(map(p => p.pageSize));
+  // Filters
+  searchConfig: SearchConfig = {};
+  // Departments are searched on the server, which returns at most 100 at a time
+  departmentOptions = signal<SelectOption[]>([]);
+  departmentSearch$ = new Subject<string>();
+  roleTypeOptions: SelectOption[] = [];
+  private filters = toSignal(this.filters$, { requireSync: true });
+
+  // Current sort, as shown in the table header
+  sortColumn = signal('title');
+  sortDirection = signal<'asc' | 'desc'>('asc');
+
+  paginationConfig: PaginationConfig = {
+    compact: true,
+    pageSizeOptions: [10, 20, 50],
+  };
 
   // View mode: 'table' or 'card'
   viewMode = signal<'table' | 'card'>('table');
@@ -94,40 +117,21 @@ export class PositionListComponent implements OnInit, OnDestroy {
   tableActions: TableAction[] = [];
   tableConfig: TableConfig = {
     showHeader: true,
-    showFooter: true,
-    showPagination: true,
-    showSearch: false,
+    showFooter: false, // The page has its own pagination, shared with the cards
+    showPagination: false,
+    showSearch: false, // The filter bar has the search
     showActions: true,
     striped: true,
     hoverable: true,
     bordered: false,
     size: 'medium',
     loading: false,
-    emptyMessage: '', // Will be set after translations load
     serverSidePagination: true,
+    actionsMenu: true,
   };
 
-  // Convert positions$ to array for table
-  positionsArray$ = this.positions$.pipe(map(positions => positions || []));
-
-  // Tab configuration - will be initialized in ngOnInit
-  tabs: TabItem[] = [];
-
   ngOnInit() {
-    // Wait for translations to load before initializing tabs and table
-    this.translationService
-      .getTranslationsLoaded$()
-      .pipe(
-        filter(loaded => loaded),
-        take(1),
-        takeUntil(this.destroy$)
-      )
-      .subscribe(() => {
-        this.initializeTabs();
-        this.initializeTable();
-      });
-
-    // Also listen for language changes to reinitialize translations
+    // Wait for translations to load before initializing the texts
     this.translationService
       .getTranslationsLoaded$()
       .pipe(
@@ -136,119 +140,99 @@ export class PositionListComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$)
       )
       .subscribe(() => {
-        this.initializeTabs();
+        this.initializeTexts();
         this.initializeTable();
       });
 
+    loadFilterOptions({
+      search$: this.departmentSearch$,
+      find: searchTerm =>
+        this.departmentService
+          .getDepartments({ searchTerm, pageNumber: 1, pageSize: 100 })
+          .pipe(
+            map(({ data }) =>
+              (data ?? []).map(d => ({ value: Number(d.id), label: d.name }))
+            )
+          ),
+      allLabel: () =>
+        this.translationService.translate('positions.filters.allDepartments'),
+      options: this.departmentOptions,
+      selectedId: () => this.filters().departmentId,
+      destroy$: this.destroy$,
+    });
+    this.positionFacade.resetState(); // The filters of the last visit are gone
     this.loadPositions();
     this.setupOperationListeners();
   }
 
   /**
-   * Initialize tabs with translations
+   * Initialize the search and filters with translations
    */
-  private initializeTabs(): void {
-    this.tabs = [
-      {
-        id: 'list',
-        label: this.translationService.translate('positions.tabs.list'),
-        icon: 'list',
-      },
-      {
-        id: 'add',
-        label: this.translationService.translate('positions.tabs.add'),
-        icon: 'add',
-      },
-      {
-        id: 'search',
-        label: this.translationService.translate('positions.tabs.search'),
-        icon: 'search',
-      },
+  private initializeTexts(): void {
+    const t = (key: string) => this.translationService.translate(key);
+
+    this.searchConfig = {
+      placeholder: t('positions.searchPlaceholder'),
+      debounceTime: 300,
+      minLength: 1,
+      showClearButton: true,
+      showSearchButton: true,
+    };
+    this.roleTypeOptions = [
+      { value: null, label: t('positions.filters.allRoles') },
+      ...[true, false].map(value => ({
+        value,
+        label: t(this.getRoleTypeLabelKey(value)),
+      })),
     ];
   }
-
-  // Removed ngAfterViewInit - templates are now accessed via ContentChild in base-table component
 
   /**
    * Initialize table columns and actions
    */
   private initializeTable(): void {
-    // Update table config with translated empty message
-    this.tableConfig = {
-      ...this.tableConfig,
-      emptyMessage: this.translationService.translate('positions.emptyTitle'),
-    };
-
     this.tableColumns = [
       {
-        key: 'code',
-        label: this.translationService.translate('positions.columns.code'),
-        width: '100px',
-        align: 'left',
-        type: 'text',
-        sortable: true,
-      },
-      {
         key: 'title',
-        label: this.translationService.translate('positions.columns.name'),
-        width: '200px',
-        align: 'left',
-        type: 'text',
+        label: this.translationService.translate('positions.columns.title'),
+        width: '30%',
+        type: 'custom',
+        templateKey: 'name', // Matches ContentChild reference name
         sortable: true,
-      },
-      {
-        key: 'description',
-        label: this.translationService.translate(
-          'positions.columns.description'
-        ),
-        width: '250px',
-        align: 'left',
-        type: 'text',
-        sortable: false,
       },
       {
         key: 'departmentName',
         label: this.translationService.translate(
           'positions.columns.department'
         ),
-        width: '150px',
-        align: 'left',
+        width: '22%',
         type: 'text',
-        sortable: false, // Backend doesn't support sorting by departmentName
+        sortable: false,
       },
       {
         key: 'level',
         label: this.translationService.translate('positions.columns.level'),
-        width: '80px',
-        align: 'center',
+        width: '10%',
         type: 'number',
         sortable: true,
       },
       {
         key: 'isManagement',
-        label: this.translationService.translate(
-          'positions.columns.isManagement'
-        ),
-        width: '120px',
-        align: 'center',
+        label: this.translationService.translate('positions.columns.roleType'),
+        width: '16%',
         type: 'custom',
         templateKey: 'isManagement', // Matches ContentChild reference name
-        sortable: false, // Backend doesn't support sorting by isManagement
+        sortable: false,
       },
       {
-        key: 'minSalary',
-        label: this.translationService.translate('positions.columns.minSalary'),
-        width: '120px',
+        key: 'salaryRange',
+        label: this.translationService.translate(
+          'positions.columns.salaryRange'
+        ),
+        width: '22%',
         align: 'right',
-        type: 'number',
-        sortable: true,
-      },
-      {
-        key: 'maxSalary',
-        label: this.translationService.translate('positions.columns.maxSalary'),
-        width: '120px',
-        align: 'right',
-        type: 'number',
+        type: 'custom',
+        templateKey: 'salary', // Matches ContentChild reference name
         sortable: true,
       },
     ];
@@ -284,27 +268,25 @@ export class PositionListComponent implements OnInit, OnDestroy {
     ];
   }
 
-  /**
-   * Toggle between table and card view
-   */
-  toggleViewMode(): void {
-    this.viewMode.set(this.viewMode() === 'table' ? 'card' : 'table');
+  getRoleTypeLabelKey(isManagement: boolean): string {
+    return isManagement
+      ? 'positions.roleTypes.management'
+      : 'positions.roleTypes.individual';
   }
 
-  /**
-   * Get view mode icon
-   */
-  getViewModeIcon(): string {
-    return this.viewMode() === 'table' ? 'view_module' : 'table_view';
+  getSalaryRange({ minSalary, maxSalary }: Position): string {
+    if (!minSalary && !maxSalary) return '—';
+    if (!maxSalary) return `≥ ${this.localeService.formatAmount(minSalary!)}`;
+    if (!minSalary) return `≤ ${this.localeService.formatAmount(maxSalary)}`;
+    return `${this.localeService.formatAmount(minSalary)} – ${this.localeService.formatNumber(maxSalary, { maximumFractionDigits: 0 })}`;
   }
 
-  /**
-   * Get view mode label
-   */
-  getViewModeLabel(): string {
-    return this.viewMode() === 'table'
-      ? this.translationService.translate('view.cardView')
-      : this.translationService.translate('view.tableView');
+  onDepartmentFilterChange(departmentId: number | null) {
+    this.positionFacade.setFilters({ departmentId });
+  }
+
+  onRoleTypeFilterChange(isManagement: boolean | null) {
+    this.positionFacade.setFilters({ isManagement });
   }
 
   /**
@@ -322,34 +304,26 @@ export class PositionListComponent implements OnInit, OnDestroy {
     column: string;
     direction: 'asc' | 'desc';
   }): void {
-    // Map frontend column keys to backend sort field names
-    // Backend allows: "Title", "Code", "Level", "MinSalary", "MaxSalary", "CreatedAt"
     const sortFieldMap: Record<string, string> = {
       title: 'Title',
-      code: 'Code',
       level: 'Level',
-      minSalary: 'MinSalary',
-      maxSalary: 'MaxSalary',
-      createdAt: 'CreatedAt',
+      salaryRange: 'MinSalary',
     };
 
-    const backendSortField =
-      sortFieldMap[event.column.toLowerCase()] || event.column;
+    this.sortColumn.set(event.column);
+    this.sortDirection.set(event.direction);
     this.positionFacade.setFilters({
-      sortBy: backendSortField,
+      sortBy: sortFieldMap[event.column] || event.column,
       sortDescending: event.direction === 'desc',
     });
   }
 
-  /**
-   * Handle table page change
-   */
-  onTablePageChange(page: number): void {
+  onPageChange(page: number): void {
     this.positionFacade.setPagination({ currentPage: page });
   }
 
   onPageSizeChange(pageSize: number): void {
-    this.positionFacade.setPagination({ pageSize });
+    this.positionFacade.setPagination({ currentPage: 1, pageSize });
   }
 
   private setupOperationListeners(): void {
@@ -367,7 +341,6 @@ export class PositionListComponent implements OnInit, OnDestroy {
   }
 
   loadPositions() {
-    console.log('🔄 Loading positions...');
     this.positionFacade.loadPositions();
   }
 
@@ -430,15 +403,15 @@ export class PositionListComponent implements OnInit, OnDestroy {
     // Don't reload - the store automatically adds the new position to the list
   }
 
-  setActiveTab(tab: 'list' | 'add' | 'search'): void {
+  setActiveTab(tab: 'list' | 'add'): void {
     this.activeTab.set(tab);
   }
 
-  onTabChange(tabId: string): void {
-    const newTab = tabId as 'list' | 'add' | 'search';
-    this.setActiveTab(newTab);
+  onTabChange(tab: 'list' | 'add'): void {
+    this.setActiveTab(tab);
 
-    if (newTab === 'list') {
+    // Don't show errors of the add view in the list
+    if (tab === 'list') {
       this.operationInProgress$.pipe(take(1)).subscribe(operation => {
         if (!operation.loading) {
           this.clearError();
@@ -449,10 +422,6 @@ export class PositionListComponent implements OnInit, OnDestroy {
 
   onSearchChange(searchTerm: string) {
     this.positionFacade.setFilters({ searchTerm });
-  }
-
-  clearFilters() {
-    this.positionFacade.clearFilters();
   }
 
   clearError() {

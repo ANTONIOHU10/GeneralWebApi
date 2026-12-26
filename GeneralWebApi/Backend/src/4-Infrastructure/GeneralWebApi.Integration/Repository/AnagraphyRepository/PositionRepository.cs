@@ -33,7 +33,8 @@ public class PositionRepository : BaseRepository<Position>, IPositionRepository
             .Include(p => p.ParentPosition);
 
         query = ApplySearchFilters(query, searchTerm, departmentId, level, isManagement, title, code, description);
-        query = ApplySorting(query, sortBy, sortDescending);
+        // Titles are not unique: without the Id a row could appear on two pages
+        query = ApplySorting(query, sortBy, sortDescending).ThenBy(p => p.Id);
 
         var positions = await query
             .Skip((pageNumber - 1) * pageSize)
@@ -105,7 +106,7 @@ public class PositionRepository : BaseRepository<Position>, IPositionRepository
         return query;
     }
 
-    private static IQueryable<Position> ApplySorting(IQueryable<Position> query, string? sortBy, bool sortDescending)
+    private static IOrderedQueryable<Position> ApplySorting(IQueryable<Position> query, string? sortBy, bool sortDescending)
     {
         return sortBy?.ToLower() switch
         {

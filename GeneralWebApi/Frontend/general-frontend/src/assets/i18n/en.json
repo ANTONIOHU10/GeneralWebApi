@@ -59,7 +59,19 @@
     "username": "Username",
     "password": "Password",
     "email": "Email",
-    "forgotPassword": "Forgot Password?",
+    "forgotPassword": {
+      "title": "Forgot Password",
+      "description": "Enter your email address and we'll send you a password reset link.",
+      "sendResetLink": "Send Reset Link",
+      "backToLogin": "Back to Login",
+      "emailSent": "Email Sent",
+      "checkEmail": "If the email exists, we've sent you a password reset link. Please check your email.",
+      "checkEmailMessage": "Please check your email and click the reset link to reset your password.",
+      "success": "Request Successful",
+      "error": "Request Failed",
+      "validationError": "Validation Error",
+      "pleaseEnterEmail": "Please enter a valid email address"
+    },
     "rememberMe": "Remember Me",
     "loginSuccess": "Login successful",
     "loginFailed": "Login failed",
@@ -125,19 +137,6 @@
         "number": "Password must contain at least one number (0-9)",
         "special": "Password must contain at least one special symbol (@$!%*?&)"
       }
-    },
-    "forgotPassword": {
-      "title": "Forgot Password",
-      "description": "Enter your email address and we'll send you a password reset link.",
-      "sendResetLink": "Send Reset Link",
-      "backToLogin": "Back to Login",
-      "emailSent": "Email Sent",
-      "checkEmail": "If the email exists, we've sent you a password reset link. Please check your email.",
-      "checkEmailMessage": "Please check your email and click the reset link to reset your password.",
-      "success": "Request Successful",
-      "error": "Request Failed",
-      "validationError": "Validation Error",
-      "pleaseEnterEmail": "Please enter a valid email address"
     },
     "resetPassword": {
       "title": "Reset Password",
@@ -496,10 +495,10 @@
       "status": "Status",
       "email": "Email",
       "phone": "Phone",
-      "employeeNumber": "Employee Number",
-      "firstName": "First Name",
-      "lastName": "Last Name",
-      "hireDate": "Hire Date"
+      "employeeNumber": "Employee number",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "hireDate": "Hire date"
     },
     "actions": {
       "view": "View",
@@ -508,7 +507,7 @@
     },
     "tabs": {
       "list": "Employee List",
-      "add": "Add Employee",
+      "add": "Add employee",
       "search": "Search",
       "reports": "Reports",
       "settings": "Settings"
@@ -657,8 +656,8 @@
           "onLeave": "On Leave"
         },
         "employmentType": {
-          "fullTime": "Full Time",
-          "partTime": "Part Time",
+          "fullTime": "Full time",
+          "partTime": "Part time",
           "contract": "Contract",
           "intern": "Intern"
         }
@@ -825,17 +824,17 @@
     "emptyActionText": "Add First Contract",
     "columns": {
       "employee": "Employee",
-      "contractType": "Contract Type",
-      "startDate": "Start Date",
-      "endDate": "End Date",
+      "contractType": "Contract type",
+      "startDate": "Start date",
+      "endDate": "End date",
       "status": "Status",
       "salary": "Salary"
     },
     "types": {
       "indefinite": "Indefinite",
-      "fixed": "Fixed Term",
-      "fullTime": "Full Time",
-      "partTime": "Part Time",
+      "fixed": "Fixed term",
+      "fullTime": "Full time",
+      "partTime": "Part time",
       "temporary": "Temporary",
       "internship": "Internship"
     },
@@ -852,9 +851,9 @@
     },
     "tabs": {
       "list": "Contract List",
-      "add": "Add Contract",
+      "add": "Add contract",
       "search": "Search",
-      "submitApproval": "Submit for Approval"
+      "submitApproval": "Submit for approval"
     },
     "search": {
       "title": "Search Contracts",
@@ -905,7 +904,7 @@
         "renewalReminderPlaceholder": "Select renewal reminder date (optional)",
         "notes": "Notes",
         "notesPlaceholder": "Enter additional notes (optional)",
-        "submitForApproval": "Submit for Approval",
+        "submitForApproval": "Submit for approval",
         "submitForApprovalPlaceholder": "Automatically submit contract for approval after creation",
         "approvers": "Approvers",
         "approversPlaceholder": "Select specific users as approvers (leave empty to use default role-based workflow)",
@@ -928,7 +927,7 @@
       }
     },
     "submitApproval": {
-      "cardTitle": "Submit for Approval",
+      "cardTitle": "Submit for approval",
       "sections": {
         "contractSelection": "Contract Selection",
         "approvalSettings": "Approval Settings"
@@ -941,7 +940,7 @@
         "comments": "Approval Comments",
         "commentsPlaceholder": "Enter comments for approval request (optional)"
       },
-      "submitButton": "Submit for Approval"
+      "submitButton": "Submit for approval"
     },
     "detail": {
       "title": {
@@ -1011,21 +1010,22 @@
     "filters": {
       "allTypes": "All types",
       "anyStatus": "Any status"
-    }
+    },
+    "noEndDate": "No end date"
   },
   "contractApprovals": {
-    "title": "Contract Approvals",
+    "title": "Contract approvals",
     "subtitle": "Manage and review contract approval requests",
     "loading": "Loading approvals...",
     "emptyTitle": "No Approvals",
     "emptyDescription": "No contract approvals match the selected filter",
     "columns": {
       "employee": "Employee",
-      "contractType": "Contract Type",
+      "contractType": "Contract type",
       "status": "Status",
       "progress": "Progress",
-      "requestedBy": "Requested By",
-      "requestedAt": "Requested At"
+      "requestedBy": "Requested by",
+      "requestedAt": "Requested"
     },
     "actions": {
       "view": "View",
@@ -1033,7 +1033,6 @@
       "reject": "Reject"
     },
     "filterOptions": {
-      "all": "Any status",
       "pending": "Pending",
       "approved": "Approved",
       "rejected": "Rejected",
@@ -1112,7 +1111,10 @@
         "rejectionReasonRequiredMessage": "Please provide a reason for rejection"
       }
     },
-    "searchPlaceholder": "Search by employee or contract type"
+    "searchPlaceholder": "Search by employee or contract type",
+    "requestNumber": "Request #{{id}}",
+    "progressOf": "{{done}} of {{total}}",
+    "allStatuses": "All"
   },
   "contractTemplates": {
     "title": "Contract Templates",
@@ -1287,17 +1289,128 @@
     }
   },
   "users": {
+    "title": "Users",
+    "subtitle": "Manage system users and their access",
+    "searchPlaceholder": "Search by name, username or email",
+    "loading": "Loading users...",
+    "emptyTitle": "No Users",
+    "emptyDescription": "No users found",
+    "tabs": {
+      "list": "User List",
+      "add": "Add user"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
     "add": {
-      "title": "Add New User",
-      "subtitle": "Create a new user account in the system",
-      "cardTitle": "User Information"
+      "cardTitle": "User Information",
+      "sections": {
+        "userInfo": "User Information",
+        "userInfoDescription": "Enter user basic information",
+        "accountSettings": "Account Settings",
+        "accountSettingsDescription": "Configure account settings"
+      },
+      "fields": {
+        "username": "Username",
+        "usernamePlaceholder": "Enter username",
+        "email": "Email",
+        "emailPlaceholder": "Enter email",
+        "firstName": "First Name",
+        "firstNamePlaceholder": "Enter first name",
+        "lastName": "Last Name",
+        "lastNamePlaceholder": "Enter last name",
+        "phone": "Phone Number",
+        "phonePlaceholder": "Enter phone number",
+        "password": "Password",
+        "passwordPlaceholder": "Enter password",
+        "confirmPassword": "Confirm Password",
+        "confirmPasswordPlaceholder": "Confirm password",
+        "roles": "Roles",
+        "rolesPlaceholder": "Select roles",
+        "isActive": "Active"
+      },
+      "submitButton": "Create User",
+      "confirmTitle": "Confirm Create",
+      "confirmMessage": "Are you sure you want to create user {{name}}?"
+    },
+    "detail": {
+      "title": {
+        "edit": "Edit User",
+        "view": "User Details"
+      },
+      "sections": {
+        "userInformation": "User Information",
+        "accountSettings": "Account Settings"
+      },
+      "fields": {
+        "username": "Username",
+        "usernamePlaceholder": "Enter username",
+        "email": "Email",
+        "emailPlaceholder": "Enter email",
+        "firstName": "First Name",
+        "firstNamePlaceholder": "Enter first name",
+        "lastName": "Last Name",
+        "lastNamePlaceholder": "Enter last name",
+        "phoneNumber": "Phone Number",
+        "phoneNumberPlaceholder": "Enter phone number",
+        "roles": "Roles",
+        "rolesPlaceholder": "Select roles",
+        "active": "Active"
+      },
+      "viewFields": {
+        "username": "Username",
+        "email": "Email",
+        "firstName": "First Name",
+        "lastName": "Last Name",
+        "phoneNumber": "Phone Number",
+        "status": "Status",
+        "emailConfirmed": "Email Confirmed",
+        "roles": "Roles",
+        "createdAt": "Created At",
+        "updatedAt": "Updated At",
+        "lastLogin": "Last Login",
+        "lockoutEnd": "Lockout End"
+      },
+      "options": {
+        "yes": "Yes",
+        "no": "No",
+        "active": "Active",
+        "inactive": "Inactive"
+      },
+      "buttons": {
+        "updateUser": "Update User",
+        "cancel": "Cancel"
+      },
+      "confirm": {
+        "title": "Confirm Update",
+        "message": "Update user \"{{name}}\"?",
+        "confirmText": "Update",
+        "cancelText": "Cancel"
+      },
+      "notifications": {
+        "updateSuccess": "User Updated",
+        "updateSuccessMessage": "User \"{{name}}\" updated successfully!",
+        "updateFailed": "Update User Failed",
+        "updateFailedMessage": "Failed to update user."
+      }
+    },
+    "filters": {
+      "allRoles": "All roles"
+    },
+    "columns": {
+      "user": "User",
+      "username": "Username",
+      "role": "Role",
+      "department": "Department",
+      "createdAt": "Created"
     },
     "delete": {
-      "confirmMessage": "Delete user \"{{name}}\"? This action cannot be undone."
+      "confirmMessage": "Are you sure you want to delete user {{name}}? This action cannot be undone."
     }
   },
   "roles": {
-    "title": "Role Management",
+    "title": "Roles",
     "subtitle": "Manage user roles and their permissions",
     "list": "Role List",
     "add": {
@@ -1311,18 +1424,13 @@
     "loading": "Loading roles...",
     "emptyTitle": "No Roles",
     "emptyDescription": "No roles found",
-    "stats": {
-      "totalRoles": "Total Roles",
-      "systemRoles": "System Roles",
-      "customRoles": "Custom Roles"
-    },
     "columns": {
-      "name": "Role Name",
+      "name": "Role",
       "description": "Description",
       "permissions": "Permissions",
       "users": "Users",
       "type": "Type",
-      "createdAt": "Created At"
+      "createdAt": "Created"
     },
     "form": {
       "roleInformation": "Role Information",
@@ -1346,13 +1454,12 @@
     "update": "Update Role",
     "tabs": {
       "list": "Role List",
-      "add": "Add Role"
+      "add": "Add role"
     },
     "type": {
       "system": "System",
       "custom": "Custom"
     },
-    "morePermissions": "+{{count}} more",
     "delete": {
       "confirmMessage": "Delete role \"{{name}}\"? This action cannot be undone."
     },
@@ -1402,29 +1509,23 @@
     }
   },
   "permissions": {
-    "title": "Permission Management",
+    "title": "Permissions",
     "subtitle": "View and manage system permissions",
     "searchPlaceholder": "Search permissions...",
     "loading": "Loading permissions...",
     "loadingFailed": "Failed to load permissions",
     "emptyTitle": "No Permissions",
     "emptyDescription": "No permissions found",
-    "filterByModule": "Filter by Module",
-    "filterAll": "All",
     "tabs": {
       "list": "Permission List",
-      "add": "Add Permission"
-    },
-    "stats": {
-      "totalPermissions": "Total Permissions"
+      "add": "Add permission"
     },
     "columns": {
-      "name": "Permission Name",
+      "name": "Permission",
       "description": "Description",
       "category": "Category",
       "module": "Module",
-      "roles": "Roles",
-      "type": "Type"
+      "roles": "Roles"
     },
     "form": {
       "resource": "Resource",
@@ -1453,9 +1554,6 @@
       "contractManagement": "Contract Management",
       "systemAdministration": "System Administration",
       "userManagement": "User Management"
-    },
-    "details": {
-      "title": "Permission Details"
     },
     "type": {
       "system": "System",
@@ -1487,12 +1585,16 @@
       "messages": {
         "selectResourceAction": "Please select Resource and Action to generate permission name"
       }
+    },
+    "filters": {
+      "allModules": "All modules",
+      "allCategories": "All categories"
     }
   },
   "departments": {
-    "title": "Department Management",
+    "title": "Departments",
     "subtitle": "Manage and view all departments in the system",
-    "searchPlaceholder": "Search departments...",
+    "searchPlaceholder": "Search by name or code",
     "loading": "Loading departments...",
     "emptyTitle": "No departments found",
     "emptyDescription": "There are no departments to display at the moment",
@@ -1501,12 +1603,12 @@
       "code": "Code",
       "name": "Name",
       "description": "Description",
-      "parentDepartment": "Parent Department",
+      "parentDepartment": "Parent department",
       "level": "Level"
     },
     "tabs": {
       "list": "Department List",
-      "add": "Add Department",
+      "add": "Add department",
       "search": "Search Department"
     },
     "delete": {
@@ -1590,12 +1692,17 @@
         "confirmText": "Update",
         "cancelText": "Cancel"
       }
-    }
+    },
+    "filters": {
+      "allLevels": "All levels"
+    },
+    "levelNumber": "Level {{level}}",
+    "topLevel": "Top level"
   },
   "positions": {
-    "title": "Position Management",
+    "title": "Positions",
     "subtitle": "Manage and view all positions in the system",
-    "searchPlaceholder": "Search positions...",
+    "searchPlaceholder": "Search by title or code",
     "loading": "Loading positions...",
     "emptyTitle": "No positions found",
     "emptyDescription": "There are no positions to display at the moment",
@@ -1605,22 +1712,20 @@
       "name": "Name",
       "description": "Description",
       "department": "Department",
-      "isManagement": "Management",
       "level": "Level",
-      "minSalary": "Min Salary",
-      "maxSalary": "Max Salary"
+      "title": "Title",
+      "roleType": "Role type",
+      "salaryRange": "Salary range"
     },
     "tabs": {
       "list": "Position List",
-      "add": "Add Position",
+      "add": "Add position",
       "search": "Search Position"
     },
     "delete": {
       "confirmTitle": "Confirm Delete",
       "confirmMessage": "Are you sure you want to delete position {{name}}? This action cannot be undone."
     },
-    "yes": "Yes",
-    "no": "No",
     "search": {
       "title": "Search Position",
       "subtitle": "Search and filter positions by various criteria",
@@ -1722,119 +1827,14 @@
         "confirmText": "Update",
         "cancelText": "Cancel"
       }
-    }
-  },
-  "users": {
-    "title": "User Management",
-    "subtitle": "Manage system users and their access",
-    "searchPlaceholder": "Search users...",
-    "loading": "Loading users...",
-    "emptyTitle": "No Users",
-    "emptyDescription": "No users found",
-    "stats": {
-      "active": "Active",
-      "inactive": "Inactive",
-      "locked": "Locked"
     },
-    "tabs": {
-      "list": "User List",
-      "add": "Add User"
+    "filters": {
+      "allDepartments": "All departments",
+      "allRoles": "All role types"
     },
-    "status": {
-      "active": "Active",
-      "inactive": "Inactive"
-    },
-    "add": {
-      "cardTitle": "User Information",
-      "sections": {
-        "userInfo": "User Information",
-        "userInfoDescription": "Enter user basic information",
-        "accountSettings": "Account Settings",
-        "accountSettingsDescription": "Configure account settings"
-      },
-      "fields": {
-        "username": "Username",
-        "usernamePlaceholder": "Enter username",
-        "email": "Email",
-        "emailPlaceholder": "Enter email",
-        "firstName": "First Name",
-        "firstNamePlaceholder": "Enter first name",
-        "lastName": "Last Name",
-        "lastNamePlaceholder": "Enter last name",
-        "phone": "Phone Number",
-        "phonePlaceholder": "Enter phone number",
-        "password": "Password",
-        "passwordPlaceholder": "Enter password",
-        "confirmPassword": "Confirm Password",
-        "confirmPasswordPlaceholder": "Confirm password",
-        "roles": "Roles",
-        "rolesPlaceholder": "Select roles",
-        "isActive": "Active"
-      },
-      "submitButton": "Create User",
-      "confirmTitle": "Confirm Create",
-      "confirmMessage": "Are you sure you want to create user {{name}}?"
-    },
-    "detail": {
-      "title": {
-        "edit": "Edit User",
-        "view": "User Details"
-      },
-      "sections": {
-        "userInformation": "User Information",
-        "accountSettings": "Account Settings"
-      },
-      "fields": {
-        "username": "Username",
-        "usernamePlaceholder": "Enter username",
-        "email": "Email",
-        "emailPlaceholder": "Enter email",
-        "firstName": "First Name",
-        "firstNamePlaceholder": "Enter first name",
-        "lastName": "Last Name",
-        "lastNamePlaceholder": "Enter last name",
-        "phoneNumber": "Phone Number",
-        "phoneNumberPlaceholder": "Enter phone number",
-        "roles": "Roles",
-        "rolesPlaceholder": "Select roles",
-        "active": "Active"
-      },
-      "viewFields": {
-        "username": "Username",
-        "email": "Email",
-        "firstName": "First Name",
-        "lastName": "Last Name",
-        "phoneNumber": "Phone Number",
-        "status": "Status",
-        "emailConfirmed": "Email Confirmed",
-        "roles": "Roles",
-        "createdAt": "Created At",
-        "updatedAt": "Updated At",
-        "lastLogin": "Last Login",
-        "lockoutEnd": "Lockout End"
-      },
-      "options": {
-        "yes": "Yes",
-        "no": "No",
-        "active": "Active",
-        "inactive": "Inactive"
-      },
-      "buttons": {
-        "updateUser": "Update User",
-        "cancel": "Cancel"
-      },
-      "confirm": {
-        "title": "Confirm Update",
-        "message": "Update user \"{{name}}\"?",
-        "confirmText": "Update",
-        "cancelText": "Cancel"
-      },
-      "notifications": {
-        "updateSuccess": "User Updated",
-        "updateSuccessMessage": "User \"{{name}}\" updated successfully!",
-        "updateFailed": "Update User Failed",
-        "updateFailedMessage": "Failed to update user."
-      }
+    "roleTypes": {
+      "management": "Management",
+      "individual": "Individual"
     }
   },
   "auditLogs": {
@@ -1934,7 +1934,7 @@
     "details": "Details",
     "reports": "Reports",
     "settings": "Settings",
-    "submitApproval": "Submit for Approval"
+    "submitApproval": "Submit for approval"
   },
   "tasks": {
     "title": "My Tasks",
@@ -1969,18 +1969,17 @@
     }
   },
   "approvals": {
-    "title": "My Approvals",
+    "title": "My approvals",
     "subtitle": "Manage and review pending approvals",
     "loading": "Loading approvals...",
     "emptyTitle": "No Approvals",
     "emptyDescription": "Nothing is waiting for your approval",
     "columns": {
-      "title": "Request",
-      "requestedAt": "Requested At",
-      "priority": "Priority",
+      "requestedAt": "Requested",
       "progress": "Progress",
-      "approver": "Approver",
-      "dueDate": "Due Date"
+      "dueDate": "Due",
+      "employee": "Employee",
+      "step": "Step"
     },
     "actions": {
       "view": "View",
@@ -1995,11 +1994,11 @@
       "rejectMessage": "Please provide a reason for rejection:",
       "rejectPlaceholder": "Enter rejection reason (required)"
     },
-    "priority": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High",
-      "urgent": "Urgent"
+    "searchPlaceholder": "Search by employee",
+    "due": {
+      "today": "Today",
+      "oneDayLate": "1 day late",
+      "daysLate": "{{count}} days late"
     }
   }
 }

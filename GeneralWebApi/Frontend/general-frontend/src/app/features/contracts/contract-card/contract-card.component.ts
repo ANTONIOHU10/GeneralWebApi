@@ -1,5 +1,5 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/contracts/contract-card/contract-card.component.ts
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Contract } from 'app/contracts/contracts/contract.model';
 import {
@@ -8,6 +8,7 @@ import {
   BaseButtonComponent,
 } from '../../../Shared/components/base';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
+import { LocaleService } from '@core/services/locale.service';
 import {
   getContractStatusLabelKey,
   getContractStatusVariant,
@@ -38,6 +39,8 @@ import {
   styleUrls: ['./contract-card.component.scss'],
 })
 export class ContractCardComponent {
+  private localeService = inject(LocaleService);
+
   @Input() contract!: Contract;
   @Input() showActions = true;
 
@@ -62,15 +65,10 @@ export class ContractCardComponent {
   }
 
   formatDate(dateString: string | null | undefined): string {
-    if (!dateString) return 'N/A';
-    return new Date(dateString).toLocaleDateString();
+    return dateString ? this.localeService.formatDay(dateString) : '—';
   }
 
   formatCurrency(amount: number | null | undefined): string {
-    if (!amount) return 'N/A';
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(amount);
+    return amount ? this.localeService.formatAmount(amount) : '—';
   }
 }

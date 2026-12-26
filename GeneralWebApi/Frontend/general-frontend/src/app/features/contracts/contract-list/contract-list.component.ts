@@ -19,6 +19,7 @@ import {
   BaseSearchComponent,
   BaseAsyncStateComponent,
   BaseTableComponent,
+  BaseAvatarComponent,
   BaseBadgeComponent,
   BaseButtonComponent,
   BaseSelectComponent,
@@ -41,6 +42,7 @@ import { ContractService } from '../../../core/services/contract.service';
 import { of } from 'rxjs';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { TranslationService } from '@core/services/translation.service';
+import { getInitials } from '../../../Shared/utils/initials';
 import {
   getContractStatusLabelKey,
   getContractStatusVariant,
@@ -61,6 +63,7 @@ import {
     BaseSearchComponent,
     BaseAsyncStateComponent,
     BaseTableComponent,
+    BaseAvatarComponent,
     BaseBadgeComponent,
     BaseButtonComponent,
     BaseSelectComponent,
@@ -115,6 +118,7 @@ export class ContractListComponent implements OnInit, OnDestroy {
   readonly getStatusVariant = getContractStatusVariant;
   readonly getStatusLabelKey = getContractStatusLabelKey;
   readonly getTypeLabelKey = getContractTypeLabelKey;
+  readonly getInitials = getInitials;
 
   // View mode: 'table' or 'card'
   viewMode = signal<'table' | 'card'>('table');
@@ -224,6 +228,7 @@ export class ContractListComponent implements OnInit, OnDestroy {
         width: '14%',
         align: 'left',
         type: 'date',
+        emptyText: this.translationService.translate('contracts.noEndDate'),
         sortable: true,
       },
       {
@@ -240,7 +245,7 @@ export class ContractListComponent implements OnInit, OnDestroy {
         label: this.translationService.translate('contracts.columns.salary'),
         width: '12%',
         align: 'right',
-        type: 'number',
+        type: 'currency',
         sortable: true,
       },
     ];

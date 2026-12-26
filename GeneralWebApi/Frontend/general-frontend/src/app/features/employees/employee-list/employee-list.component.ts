@@ -3,7 +3,7 @@ import { Component, signal, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Subject, from, of, Observable } from 'rxjs';
+import { Subject, from, Observable } from 'rxjs';
 import {
   takeUntil,
   filter,
@@ -13,8 +13,6 @@ import {
   delay,
   map,
   distinctUntilChanged,
-  debounceTime,
-  catchError,
 } from 'rxjs/operators';
 import { AddEmployeeComponent } from '../add-employee/add-employee.component';
 import { EmployeeCardComponent } from '../employee-card/employee-card.component';
@@ -56,6 +54,7 @@ import {
   LoadingService,
   OperationNotificationService,
 } from '../../../Shared/services';
+import { loadFilterOptions } from '../../../Shared/utils/filter-options';
 import { getStatusLabelKey, getStatusVariant } from '../employee-status';
 
 @Component({
@@ -238,39 +237,9 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
    * Load the department and position options for the text typed in the filter
    */
   private setupOptions(): void {
-    const load = (
-      search$: Observable<string>,
-      find: (searchTerm: string) => Observable<SelectOption[]>,
-      allKey: string,
-      options: typeof this.departmentOptions,
-      selectedId: () => number | null
-    ) =>
-      search$
-        .pipe(
-          debounceTime(200),
-          switchMap(searchTerm =>
-            find(searchTerm).pipe(catchError(() => of([] as SelectOption[])))
-          ),
-          takeUntil(this.destroy$)
-        )
-        .subscribe(found => {
-          // Keep the selected option, so that its name can still be shown
-          const selected = options().filter(
-            ({ value }) =>
-              value !== null &&
-              value === selectedId() &&
-              !found.some(option => option.value === value)
-          );
-          options.set([
-            { value: null, label: this.translationService.translate(allKey) },
-            ...selected,
-            ...found,
-          ]);
-        });
-
-    load(
-      this.departmentSearch$,
-      searchTerm =>
+    loadFilterOptions({
+      search$: this.departmentSearch$,
+      find: searchTerm =>
         this.departmentService
           .getDepartments({ searchTerm, pageNumber: 1, pageSize: 100 })
           .pipe(
@@ -278,13 +247,15 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
               (data ?? []).map(d => ({ value: Number(d.id), label: d.name }))
             )
           ),
-      'employees.filters.allDepartments',
-      this.departmentOptions,
-      () => this.filters().departmentId
-    );
-    load(
-      this.positionSearch$,
-      searchTerm =>
+      allLabel: () =>
+        this.translationService.translate('employees.filters.allDepartments'),
+      options: this.departmentOptions,
+      selectedId: () => this.filters().departmentId,
+      destroy$: this.destroy$,
+    });
+    loadFilterOptions({
+      search$: this.positionSearch$,
+      find: searchTerm =>
         this.positionService
           .getPositions({ searchTerm, pageNumber: 1, pageSize: 100 })
           .pipe(
@@ -292,10 +263,12 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
               (data ?? []).map(p => ({ value: Number(p.id), label: p.title }))
             )
           ),
-      'employees.filters.allPositions',
-      this.positionOptions,
-      () => this.filters().positionId
-    );
+      allLabel: () =>
+        this.translationService.translate('employees.filters.allPositions'),
+      options: this.positionOptions,
+      selectedId: () => this.filters().positionId,
+      destroy$: this.destroy$,
+    });
   }
 
   // Removed ngAfterViewInit - templates are now accessed via ContentChild in base-table component

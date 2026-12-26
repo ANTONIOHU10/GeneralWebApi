@@ -8,6 +8,8 @@ import {
   computed,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, of, Subject, Subscription } from 'rxjs';
 import {
   catchError,
@@ -19,17 +21,23 @@ import {
   BasePrivatePageContainerComponent,
   BaseAsyncStateComponent,
   BaseTableComponent,
-  BaseBadgeComponent,
+  BaseAvatarComponent,
+  BaseButtonComponent,
   BasePaginationComponent,
   BasePromptDialogComponent,
+  BaseSearchComponent,
+  BaseSelectComponent,
   PaginationConfig,
+  SearchConfig,
+  SelectOption,
   TableColumn,
-  TableAction,
   TableConfig,
-  BadgeVariant,
 } from '../../../Shared/components/base';
+import { LocalList } from '../../../Shared/utils/local-list';
+import { getInitials } from '../../../Shared/utils/initials';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { TranslationService } from '@core/services/translation.service';
+import { LocaleService } from '@core/services/locale.service';
 import { NotificationService } from '../../../Shared/services';
 import { ContractApprovalService } from '../../../core/services/contract-approval.service';
 import {
@@ -39,19 +47,21 @@ import {
 } from 'app/contracts/contract-approvals/contract-approval.model';
 import { Router } from '@angular/router';
 import { ApprovalProgressComponent } from '../../contract-approvals/approval-progress/approval-progress.component';
+import { getFinishedSteps } from '../../contract-approvals/approval-status';
 import { getContractTypeLabelKey } from '../../contracts/contract-status';
+import { CONTRACT_TYPES } from 'app/contracts/contracts/contract.model';
 
 interface Approval {
   id: number;
   contractId: number;
   employeeName: string;
   contractType?: string;
-  priority: 'low' | 'medium' | 'high' | 'urgent';
+  stepName: string;
+  finishedSteps: number;
+  totalSteps: number;
   requestedAt: string;
   dueDate: string | null;
-  currentStep: number;
-  totalSteps: number;
-  approver: string | null;
+  daysLate: number | null; // Negative: days left
 }
 
 @Component({
@@ -59,12 +69,16 @@ interface Approval {
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     BasePrivatePageContainerComponent,
     BaseAsyncStateComponent,
     BaseTableComponent,
-    BaseBadgeComponent,
+    BaseAvatarComponent,
+    BaseButtonComponent,
     BasePaginationComponent,
     BasePromptDialogComponent,
+    BaseSearchComponent,
+    BaseSelectComponent,
     ApprovalProgressComponent,
     TranslatePipe,
   ],
@@ -75,42 +89,47 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
   private notificationService = inject(NotificationService);
   private contractApprovalService = inject(ContractApprovalService);
   private translationService = inject(TranslationService);
+  private localeService = inject(LocaleService);
   private router = inject(Router);
   private destroy$ = new Subject<void>();
   private loadRequest?: Subscription;
 
-  approvals$ = new BehaviorSubject<Approval[]>([]);
+  // Everything that waits for the user is loaded at once
+  contractType = signal('');
+  list = new LocalList<Approval>(
+    approval => approval.employeeName,
+    approval =>
+      !this.contractType() || approval.contractType === this.contractType()
+  );
+  page$ = toObservable(this.list.page);
   loading$ = new BehaviorSubject<boolean>(false);
   error$ = new BehaviorSubject<string | null>(null);
 
   readonly getTypeLabelKey = getContractTypeLabelKey;
+  readonly getInitials = getInitials;
 
-  // Pagination state
-  totalItems = signal(0);
-  totalPages = signal(1);
-  currentPage = signal(1);
-  pageSize = signal(10);
+  searchConfig: SearchConfig = {};
+  typeOptions: SelectOption[] = [];
+
   paginationConfig: PaginationConfig = {
     compact: true,
     pageSizeOptions: [10, 20, 50],
   };
 
   tableColumns: TableColumn[] = [];
-  tableActions: TableAction[] = [];
   tableConfig: TableConfig = {
     showHeader: true,
     showFooter: false, // The page has its own pagination
     showPagination: false,
     showSearch: false,
-    showActions: true,
+    showActions: false, // The buttons are in a column
     striped: true,
     hoverable: true,
     serverSidePagination: true,
-    actionsMenu: true,
   };
 
   ngOnInit(): void {
-    // Wait for translations to load before initializing table
+    // Wait for translations to load before initializing the texts
     this.translationService
       .getTranslationsLoaded$()
       .pipe(
@@ -119,6 +138,7 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$)
       )
       .subscribe(() => {
+        this.initializeTexts();
         this.initializeTable();
       });
 
@@ -126,74 +146,83 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Initialize table columns and actions with translations
+   * Initialize the search and filter with translations
+   */
+  private initializeTexts(): void {
+    const t = (key: string) => this.translationService.translate(key);
+    this.searchConfig = {
+      placeholder: t('approvals.searchPlaceholder'),
+      debounceTime: 300,
+      minLength: 1,
+      showClearButton: true,
+      showSearchButton: true,
+    };
+    this.typeOptions = [
+      { value: '', label: t('contracts.filters.allTypes') },
+      ...CONTRACT_TYPES.map(({ value }) => ({
+        value,
+        label: t(this.getTypeLabelKey(value)),
+      })),
+    ];
+  }
+
+  onTypeFilterChange(contractType: string): void {
+    this.contractType.set(contractType);
+    this.list.goToPage(1);
+  }
+
+  /**
+   * Initialize table columns with translations
    */
   private initializeTable(): void {
     this.tableColumns = [
       {
         key: 'employeeName',
-        label: this.translationService.translate('approvals.columns.title'),
-        width: '28%',
+        label: this.translationService.translate('approvals.columns.employee'),
+        width: '27%',
         type: 'custom',
         templateKey: 'name', // Matches ContentChild reference name
+        sortable: true,
       },
       {
-        key: 'currentStep',
-        label: this.translationService.translate('approvals.columns.progress'),
-        width: '16%',
-        type: 'custom',
-        templateKey: 'progress',
-      },
-      {
-        key: 'approver',
-        label: this.translationService.translate('approvals.columns.approver'),
-        width: '18%',
+        key: 'stepName',
+        label: this.translationService.translate('approvals.columns.step'),
+        width: '19%',
         type: 'text',
+        sortable: true,
       },
       {
-        key: 'priority',
-        label: this.translationService.translate('approvals.columns.priority'),
-        width: '12%',
+        key: 'finishedSteps',
+        label: this.translationService.translate('approvals.columns.progress'),
+        width: '14%',
         type: 'custom',
-        templateKey: 'priority',
+        templateKey: 'progress', // Matches ContentChild reference name
+        sortable: false,
       },
       {
         key: 'requestedAt',
         label: this.translationService.translate(
           'approvals.columns.requestedAt'
         ),
-        width: '13%',
+        width: '11%',
         type: 'date',
+        sortable: true,
       },
       {
         key: 'dueDate',
         label: this.translationService.translate('approvals.columns.dueDate'),
-        width: '13%',
-        type: 'date',
-      },
-    ];
-
-    this.tableActions = [
-      {
-        label: this.translationService.translate('approvals.actions.view'),
-        icon: 'visibility',
-        variant: 'ghost',
-        showLabel: false,
-        onClick: item => this.onView(item as Approval),
+        width: '11%',
+        type: 'custom',
+        templateKey: 'date', // Matches ContentChild reference name
+        sortable: true,
       },
       {
-        label: this.translationService.translate('approvals.actions.approve'),
-        icon: 'check',
-        variant: 'primary',
-        showLabel: false,
-        onClick: item => this.onApprove(item as Approval),
-      },
-      {
-        label: this.translationService.translate('approvals.actions.reject'),
-        icon: 'close',
-        variant: 'danger',
-        showLabel: false,
-        onClick: item => this.onReject(item as Approval),
+        key: 'actions',
+        label: '',
+        width: '18%',
+        align: 'right',
+        type: 'custom',
+        templateKey: 'actions',
       },
     ];
   }
@@ -204,30 +233,12 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
   private transformContractApproval(
     contractApproval: ContractApproval
   ): Approval {
-    // Get the current step's approver from approvalSteps
     const currentStep = contractApproval.approvalSteps.find(
       step =>
         step.status === 'Pending' &&
         step.stepOrder === contractApproval.currentApprovalLevel
     );
-    const approver =
-      currentStep?.approverUserName || currentStep?.approverRole || null;
-
-    // Get due date from current step
     const dueDate = currentStep?.dueDate || null;
-
-    // Determine priority based on due date (if available)
-    let priority: Approval['priority'] = 'medium';
-    if (dueDate) {
-      const daysUntilDue = Math.ceil(
-        (new Date(dueDate).getTime() - new Date().getTime()) /
-          (1000 * 60 * 60 * 24)
-      );
-      if (daysUntilDue < 1) priority = 'urgent';
-      else if (daysUntilDue < 3) priority = 'high';
-      else if (daysUntilDue < 7) priority = 'medium';
-      else priority = 'low';
-    }
 
     return {
       id: contractApproval.id,
@@ -236,13 +247,32 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
         contractApproval.contractEmployeeName ||
         `#${contractApproval.contractId}`,
       contractType: contractApproval.contractType,
-      priority,
+      stepName: currentStep?.stepName || currentStep?.approverRole || '',
+      finishedSteps: getFinishedSteps(contractApproval),
+      totalSteps: contractApproval.maxApprovalLevel,
       requestedAt: contractApproval.requestedAt,
       dueDate,
-      currentStep: contractApproval.currentApprovalLevel,
-      totalSteps: contractApproval.maxApprovalLevel,
-      approver,
+      daysLate: dueDate ? this.getDaysLate(dueDate) : null,
     };
+  }
+
+  // Calendar days between the due date and today
+  private getDaysLate(dueDate: string): number {
+    const day = (date: Date) =>
+      Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+    return (day(new Date()) - day(new Date(dueDate))) / (1000 * 60 * 60 * 24);
+  }
+
+  getDueText({ dueDate, daysLate }: Approval): string {
+    if (!dueDate || daysLate === null) return '—';
+    if (daysLate < 0) return this.localeService.formatDay(dueDate);
+    if (daysLate === 0) {
+      return this.translationService.translate('approvals.due.today');
+    }
+    return this.translationService.translate(
+      daysLate === 1 ? 'approvals.due.oneDayLate' : 'approvals.due.daysLate',
+      { count: daysLate }
+    );
   }
 
   /**
@@ -255,8 +285,8 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
     this.loadRequest?.unsubscribe();
     this.loadRequest = this.contractApprovalService
       .getPendingApprovals({
-        pageNumber: this.currentPage(),
-        pageSize: this.pageSize(),
+        pageNumber: 1,
+        pageSize: 1000,
       })
       .pipe(
         takeUntil(this.destroy$),
@@ -274,54 +304,14 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: response => {
-          if (response?.data) {
-            const pagination = (
-              response as {
-                pagination?: { totalItems: number; totalPages: number };
-              }
-            ).pagination;
-            this.totalItems.set(pagination?.totalItems ?? response.data.length);
-            this.totalPages.set(pagination?.totalPages || 1);
-
-            // The last row of the last page is gone: show the page before
-            if (!response.data.length && this.currentPage() > 1) {
-              this.onPageChange(
-                Math.min(this.currentPage() - 1, this.totalPages())
-              );
-              return;
-            }
-            this.approvals$.next(
-              response.data.map(approval =>
-                this.transformContractApproval(approval)
-              )
-            );
-          } else {
-            this.approvals$.next([]);
-          }
+          this.list.all.set(
+            (response?.data ?? []).map(approval =>
+              this.transformContractApproval(approval)
+            )
+          );
           this.loading$.next(false);
         },
       });
-  }
-
-  onPageChange(page: number): void {
-    this.currentPage.set(page);
-    this.loadApprovals();
-  }
-
-  onPageSizeChange(pageSize: number): void {
-    this.pageSize.set(pageSize);
-    this.currentPage.set(1);
-    this.loadApprovals();
-  }
-
-  getPriorityVariant(priority: Approval['priority']): BadgeVariant {
-    return priority === 'urgent'
-      ? 'danger'
-      : priority === 'high'
-        ? 'warning'
-        : priority === 'medium'
-          ? 'info'
-          : 'secondary';
   }
 
   onView(approval: Approval): void {

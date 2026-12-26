@@ -46,17 +46,13 @@ public class ContractApprovalRepository : BaseRepository<ContractApproval>, ICon
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<PagedResult<ContractApproval>> GetPagedAsync(int pageNumber, int pageSize, string? searchTerm = null, string? status = null, CancellationToken cancellationToken = default)
+    public async Task<PagedResult<ContractApproval>> GetPagedAsync(int pageNumber, int pageSize, string? searchTerm = null, string? status = null, string? contractType = null, CancellationToken cancellationToken = default)
     {
-        var query = GetActiveAndEnabledEntities()
+        var query = ApplyFilters(GetActiveAndEnabledEntities()
             .Include(a => a.ApprovalSteps)
             .Include(a => a.Contract)
-                .ThenInclude(c => c.Employee)
-            .Where(a => !a.Contract.IsDeleted && a.Contract.IsActive);
+                .ThenInclude(c => c.Employee), searchTerm, contractType);
 
-        if (!string.IsNullOrWhiteSpace(searchTerm))
-            query = query.Where(a => a.Contract.ContractType.Contains(searchTerm) ||
-                (a.Contract.Employee.FirstName + " " + a.Contract.Employee.LastName).Contains(searchTerm));
         if (!string.IsNullOrWhiteSpace(status))
             query = query.Where(a => a.Status == status);
 
@@ -69,6 +65,27 @@ public class ContractApprovalRepository : BaseRepository<ContractApproval>, ICon
             .ToListAsync(cancellationToken);
 
         return new PagedResult<ContractApproval>(items, totalCount, pageNumber, pageSize);
+    }
+
+    public async Task<Dictionary<string, int>> GetStatusCountsAsync(string? searchTerm = null, string? contractType = null, CancellationToken cancellationToken = default)
+    {
+        return await ApplyFilters(GetActiveAndEnabledEntities(), searchTerm, contractType)
+            .GroupBy(a => a.Status)
+            .Select(g => new { Status = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.Status, x => x.Count, cancellationToken);
+    }
+
+    private static IQueryable<ContractApproval> ApplyFilters(IQueryable<ContractApproval> query, string? searchTerm, string? contractType)
+    {
+        query = query.Where(a => !a.Contract.IsDeleted && a.Contract.IsActive);
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+            query = query.Where(a => a.Contract.ContractType.Contains(searchTerm) ||
+                (a.Contract.Employee.FirstName + " " + a.Contract.Employee.LastName).Contains(searchTerm));
+        if (!string.IsNullOrWhiteSpace(contractType))
+            query = query.Where(a => a.Contract.ContractType == contractType);
+
+        return query;
     }
 
     public async Task<PagedResult<ContractApproval>> GetPendingForApproverAsync(string approverUserId, int pageNumber, int pageSize, CancellationToken cancellationToken = default)

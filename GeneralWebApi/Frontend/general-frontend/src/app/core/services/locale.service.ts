@@ -230,6 +230,41 @@ export class LocaleService {
   }
 
   /**
+   * Format the day of a date, e.g. 18 Dec 2026. The time zone setting is not
+   * applied: it could move dates without a time, such as a contract start, by a day.
+   */
+  formatDay(date: Date | string | number): string {
+    const dateObj = new Date(date);
+    if (isNaN(dateObj.getTime())) {
+      return '';
+    }
+    const locale =
+      this.getCurrentLanguage() === 'en' ? 'en-GB' : this.getLocaleCode();
+    return dateObj.toLocaleDateString(locale, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  }
+
+  /**
+   * Format a number with the separators of the current language
+   */
+  formatNumber(value: number, options?: Intl.NumberFormatOptions): string {
+    return value.toLocaleString(this.getLocaleCode(), {
+      useGrouping: true,
+      ...options,
+    });
+  }
+
+  /**
+   * Format a salary in euro, e.g. € 118,000
+   */
+  formatAmount(value: number): string {
+    return `€ ${this.formatNumber(value, { maximumFractionDigits: 0 })}`;
+  }
+
+  /**
    * Get locale code (e.g., 'en-US', 'zh-CN')
    */
   getLocaleCode(): string {

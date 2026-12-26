@@ -9,12 +9,17 @@
   <!-- Badges in Header Actions -->
   <div slot="actions" class="position-badges">
     <app-base-badge
-      [text]="'Level ' + position.level"
+      [text]="'departments.levelNumber' | translate: { level: position.level }"
       [variant]="getLevelVariant()"
       size="small"
     ></app-base-badge>
     <app-base-badge
-      [text]="position.isManagement ? 'Management' : 'Regular'"
+      [text]="
+        (position.isManagement
+          ? 'positions.roleTypes.management'
+          : 'positions.roleTypes.individual'
+        ) | translate
+      "
       [variant]="getManagementVariant()"
       size="small"
     ></app-base-badge>
@@ -28,10 +33,12 @@
         <h3 class="position-title">{{ position.title }}</h3>
         <p class="position-code">{{ position.code }}</p>
         <p class="position-department" *ngIf="position.departmentName">
-          Department: {{ position.departmentName }}
+          {{ 'positions.columns.department' | translate }}:
+          {{ position.departmentName }}
         </p>
         <p class="position-parent" *ngIf="position.parentPositionTitle">
-          Parent: {{ position.parentPositionTitle }}
+          {{ 'positions.add.fields.parentPosition' | translate }}:
+          {{ position.parentPositionTitle }}
         </p>
       </div>
     </div>
@@ -43,14 +50,14 @@
 
     <!-- Salary Information -->
     <div class="salary-info" *ngIf="position.minSalary || position.maxSalary">
-      <span class="material-icons">attach_money</span>
+      <span class="material-icons">payments</span>
       <span class="salary-text">
         <span *ngIf="position.minSalary">{{
-          position.minSalary | number
+          locale.formatAmount(position.minSalary)
         }}</span>
-        <span *ngIf="position.minSalary && position.maxSalary"> - </span>
+        <span *ngIf="position.minSalary && position.maxSalary"> – </span>
         <span *ngIf="position.maxSalary">{{
-          position.maxSalary | number
+          locale.formatAmount(position.maxSalary)
         }}</span>
       </span>
     </div>
@@ -59,19 +66,19 @@
   <!-- Card Footer with Actions -->
   <div class="position-card-footer" *ngIf="showActions" slot="footer">
     <app-base-button
-      text="View"
+      [text]="'table.actions.view' | translate"
       variant="outline"
       size="small"
       (buttonClick)="onView()"
     ></app-base-button>
     <app-base-button
-      text="Edit"
+      [text]="'table.actions.edit' | translate"
       variant="secondary"
       size="small"
       (buttonClick)="onEdit()"
     ></app-base-button>
     <app-base-button
-      text="Delete"
+      [text]="'table.actions.delete' | translate"
       variant="danger"
       size="small"
       (buttonClick)="onDelete()"

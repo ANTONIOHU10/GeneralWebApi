@@ -71,12 +71,18 @@
         (sortChange)="onTableSortChange($event)"
         class="list-table"
       >
-        <!-- Name Template: employee and contract number -->
+        <!-- Name Template: avatar, employee and contract number -->
         <ng-template #nameTemplate let-contract="$implicit">
-          <div class="name-text">
-            <div class="name-main">{{ contract.employeeName }}</div>
-            <div class="name-sub">
-              {{ 'contracts.number' | translate: { id: contract.id } }}
+          <div class="name-cell">
+            <app-base-avatar
+              [fallbackText]="getInitials(contract.employeeName)"
+              [alt]="contract.employeeName || ''"
+              size="small"
+              shape="circle"
+            ></app-base-avatar>
+            <div class="name-text">
+              <div class="name-main">{{ contract.employeeName }}</div>
+              <div class="name-sub">#{{ contract.id }}</div>
             </div>
           </div>
         </ng-template>

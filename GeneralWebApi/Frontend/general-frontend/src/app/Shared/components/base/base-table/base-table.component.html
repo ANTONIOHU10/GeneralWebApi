@@ -52,6 +52,7 @@
             [class]="getHeaderClass(column)"
             [style.width]="column.width"
             [style.text-align]="column.align || 'left'"
+            [class.align-right]="column.align === 'right'"
             [attr.aria-sort]="
               column.sortable && sortColumn === column.key
                 ? sortDirection === 'asc'
@@ -110,16 +111,6 @@
                 </ng-container>
               </ng-container>
 
-              <!-- Date Type -->
-              <span *ngSwitchCase="'date'">{{
-                formatDate(getValue(item, column.key))
-              }}</span>
-
-              <!-- Number Type -->
-              <span *ngSwitchCase="'number'">{{
-                formatNumber(getValue(item, column.key))
-              }}</span>
-
               <!-- Boolean Type -->
               <span *ngSwitchCase="'boolean'" class="boolean-cell">
                 <span
@@ -130,8 +121,10 @@
                 </span>
               </span>
 
-              <!-- Default Text Type -->
-              <span *ngSwitchDefault>{{ getValue(item, column.key) }}</span>
+              <!-- Text, numbers and dates -->
+              <span *ngSwitchDefault [class.empty]="isEmpty(item, column)">{{
+                formatValue(item, column)
+              }}</span>
             </ng-container>
           </td>
 

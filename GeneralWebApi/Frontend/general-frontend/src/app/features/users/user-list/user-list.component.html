@@ -1,124 +1,101 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/users/user-list/user-list.component.html -->
 <app-base-private-page-container
-  [title]="'users.title' | translate"
-  [subtitle]="'users.subtitle' | translate"
-  icon="people"
-  [showTabs]="true"
-  [showSearch]="activeTab() === 'list'"
-  [tabs]="tabs"
-  [activeTabId]="activeTab()"
-  (tabChange)="onTabChange($event)"
+  [title]="
+    (activeTab() === 'list' ? 'users.title' : 'users.tabs.add') | translate
+  "
+  [count]="activeTab() === 'list' ? list.totalItems() : null"
+  [backLabel]="activeTab() === 'list' ? '' : ('users.title' | translate)"
+  (backClick)="activeTab.set('list')"
 >
-  <!-- Search in header -->
-  <app-base-search
-    *ngIf="activeTab() === 'list'"
-    slot="search"
-    [config]="{
-      placeholder: ('users.searchPlaceholder' | translate),
-      debounceTime: 300,
-      minLength: 1,
-      showClearButton: true,
-      showSearchButton: true,
-    }"
-    (searchChange)="onSearchChange($event)"
-    inputId="user-search"
-  ></app-base-search>
+  <div *ngIf="activeTab() === 'list'" slot="actions" class="page-actions">
+    <app-base-button
+      [text]="'users.tabs.add' | translate"
+      icon="add"
+      (buttonClick)="activeTab.set('add')"
+    ></app-base-button>
+  </div>
 
-  <!-- User List Tab -->
-  <div *ngIf="activeTab() === 'list'">
-    <!-- Statistics -->
-    <div class="statistics-grid" *ngIf="users().length > 0">
-      <app-base-card [variant]="'elevated'">
-        <div class="stat-card">
-          <div class="stat-icon success">
-            <span class="material-icons">check_circle</span>
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ activeCount() }}</div>
-            <div class="stat-label">{{ 'users.stats.active' | translate }}</div>
-          </div>
-        </div>
-      </app-base-card>
-      <app-base-card [variant]="'elevated'">
-        <div class="stat-card">
-          <div class="stat-icon secondary">
-            <span class="material-icons">cancel</span>
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ inactiveCount() }}</div>
-            <div class="stat-label">
-              {{ 'users.stats.inactive' | translate }}
-            </div>
-          </div>
-        </div>
-      </app-base-card>
-      <app-base-card [variant]="'elevated'">
-        <div class="stat-card">
-          <div class="stat-icon warning">
-            <span class="material-icons">lock</span>
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ lockedCount() }}</div>
-            <div class="stat-label">{{ 'users.stats.locked' | translate }}</div>
-          </div>
-        </div>
-      </app-base-card>
+  <!-- User List View -->
+  <div *ngIf="activeTab() === 'list'" class="list-view">
+    <div class="filter-bar">
+      <app-base-search
+        [config]="searchConfig"
+        [value]="list.searchTerm()"
+        (searchChange)="list.search($event)"
+        inputId="user-search"
+        class="filter-search"
+      ></app-base-search>
+      <app-base-select
+        class="filter-select"
+        selectId="user-role"
+        [options]="roleOptions"
+        [placeholder]="'users.filters.allRoles' | translate"
+        [ngModel]="role()"
+        (ngModelChange)="onRoleFilterChange($event)"
+      ></app-base-select>
     </div>
 
-    <!-- Table -->
     <app-base-async-state
       [loading$]="loading$"
-      [data$]="usersData$"
+      [error$]="error$"
+      [data$]="page$"
       [loadingMessage]="'users.loading' | translate"
       [emptyTitle]="'users.emptyTitle' | translate"
       [emptyDescription]="'users.emptyDescription' | translate"
       [onRetry]="onRetryLoad"
     >
       <app-base-table
-        [data]="users()"
+        [data]="list.page()"
         [columns]="tableColumns"
         [actions]="tableActions"
-        [config]="{
-          showHeader: true,
-          showFooter: true,
-          showPagination: true,
-          showSearch: false,
-          showActions: true,
-          striped: true,
-          hoverable: true,
-        }"
-        [pageSize]="10"
+        [config]="tableConfig"
+        [sortColumn]="list.sortColumn()"
+        [sortDirection]="list.sortDirection()"
         (rowClick)="onRowClick($event)"
+        (sortChange)="list.sort($event)"
+        class="list-table"
       >
-        <ng-template #cellTemplate let-row="row" let-column="column">
-          <ng-container *ngIf="column.key === 'roles'">
-            <div class="roles-container">
-              <app-base-badge
-                *ngFor="let role of row.roles"
-                [text]="role"
-                [variant]="'primary'"
-                size="small"
-                style="margin-right: 0.25rem"
-              ></app-base-badge>
-            </div>
-          </ng-container>
-          <ng-container *ngIf="column.key === 'isActive'">
-            <app-base-badge
-              [text]="
-                row.isActive
-                  ? ('users.status.active' | translate)
-                  : ('users.status.inactive' | translate)
-              "
-              [variant]="getStatusVariant(row.isActive)"
+        <!-- Name Template: avatar, name and email -->
+        <ng-template #nameTemplate let-user="$implicit">
+          <div class="name-cell">
+            <app-base-avatar
+              [fallbackText]="getInitials(user.fullName)"
+              [alt]="user.fullName"
               size="small"
-            ></app-base-badge>
-          </ng-container>
+              shape="circle"
+            ></app-base-avatar>
+            <div class="name-text">
+              <div class="name-main">{{ user.fullName }}</div>
+              <div class="name-sub">{{ user.email }}</div>
+            </div>
+          </div>
+        </ng-template>
+
+        <!-- Role Template -->
+        <ng-template #typeTemplate let-user="$implicit">
+          <app-base-badge
+            *ngFor="let role of user.roles"
+            [text]="role"
+            [variant]="role === 'Admin' ? 'primary' : 'secondary'"
+          ></app-base-badge>
         </ng-template>
       </app-base-table>
     </app-base-async-state>
+
+    <app-base-pagination
+      *ngIf="list.totalItems() > 10"
+      [currentPage]="list.currentPage()"
+      [totalPages]="list.totalPages()"
+      [totalItems]="list.totalItems()"
+      [pageSize]="list.pageSize()"
+      [config]="paginationConfig"
+      [showQuickJump]="false"
+      (pageChange)="list.goToPage($event)"
+      (pageSizeChange)="list.setPageSize($event)"
+    ></app-base-pagination>
   </div>
 
-  <!-- Add User Tab -->
+  <!-- Add User View -->
   <div *ngIf="activeTab() === 'add'">
     <app-add-user (userCreated)="onUserCreated()"></app-add-user>
   </div>

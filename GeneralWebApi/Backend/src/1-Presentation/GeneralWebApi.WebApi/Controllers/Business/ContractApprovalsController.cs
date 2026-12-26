@@ -129,17 +129,33 @@ public class ContractApprovalsController : ControllerBase
 
     [HttpGet("approvals")]
     [Authorize(Policy = "ManagerOrAdmin")]
-    public async Task<IActionResult> GetApprovals([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, [FromQuery] string? searchTerm = null, [FromQuery] string? status = null)
+    public async Task<IActionResult> GetApprovals([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, [FromQuery] string? searchTerm = null, [FromQuery] string? status = null, [FromQuery] string? contractType = null)
     {
         try
         {
-            var result = await _approvalService.GetApprovalsAsync(pageNumber, pageSize, searchTerm, status);
+            var result = await _approvalService.GetApprovalsAsync(pageNumber, pageSize, searchTerm, status, contractType);
             return Ok(ApiResponse<PagedResult<ContractApprovalDto>>.SuccessResult(result, "Approvals retrieved successfully"));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving approvals");
             return StatusCode(500, ApiResponse<object>.InternalServerError("An error occurred while retrieving approvals"));
+        }
+    }
+
+    [HttpGet("approvals/status-counts")]
+    [Authorize(Policy = "ManagerOrAdmin")]
+    public async Task<IActionResult> GetApprovalStatusCounts([FromQuery] string? searchTerm = null, [FromQuery] string? contractType = null)
+    {
+        try
+        {
+            var result = await _approvalService.GetStatusCountsAsync(searchTerm, contractType);
+            return Ok(ApiResponse<Dictionary<string, int>>.SuccessResult(result, "Approval counts retrieved successfully"));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error counting approvals");
+            return StatusCode(500, ApiResponse<object>.InternalServerError("An error occurred while counting approvals"));
         }
     }
 

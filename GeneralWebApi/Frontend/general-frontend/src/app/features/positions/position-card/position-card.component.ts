@@ -1,5 +1,5 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/positions/position-card/position-card.component.ts
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Position } from 'app/contracts/positions/position.model';
 import {
@@ -8,6 +8,8 @@ import {
   BaseButtonComponent,
   BadgeVariant,
 } from '../../../Shared/components/base';
+import { TranslatePipe } from '@core/pipes/translate.pipe';
+import { LocaleService } from '@core/services/locale.service';
 
 /**
  * PositionCardComponent - Display component for position information
@@ -20,11 +22,14 @@ import {
     BaseCardComponent,
     BaseBadgeComponent,
     BaseButtonComponent,
+    TranslatePipe,
   ],
   templateUrl: './position-card.component.html',
   styleUrls: ['./position-card.component.scss'],
 })
 export class PositionCardComponent {
+  readonly locale = inject(LocaleService);
+
   @Input() position!: Position;
   @Input() showActions = true;
 

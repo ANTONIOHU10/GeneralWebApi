@@ -1,66 +1,112 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/approvals/approval-list/approval-list.component.html -->
 <app-base-private-page-container
   [title]="'approvals.title' | translate"
-  [count]="totalItems()"
+  [count]="list.totalItems()"
 >
   <div class="list-view">
+    <div class="filter-bar">
+      <app-base-search
+        [config]="searchConfig"
+        [value]="list.searchTerm()"
+        (searchChange)="list.search($event)"
+        inputId="approval-search"
+        class="filter-search"
+      ></app-base-search>
+      <app-base-select
+        class="filter-select"
+        selectId="approval-type"
+        [options]="typeOptions"
+        [placeholder]="'contracts.filters.allTypes' | translate"
+        [ngModel]="contractType()"
+        (ngModelChange)="onTypeFilterChange($event)"
+      ></app-base-select>
+    </div>
+
     <app-base-async-state
       [loading$]="loading$"
       [error$]="error$"
-      [data$]="approvals$"
+      [data$]="page$"
       [loadingMessage]="'approvals.loading' | translate"
       [emptyTitle]="'approvals.emptyTitle' | translate"
       [emptyDescription]="'approvals.emptyDescription' | translate"
       [onRetry]="onRetryLoad"
     >
       <app-base-table
-        [data]="(approvals$ | async) || []"
+        [data]="list.page()"
         [columns]="tableColumns"
-        [actions]="tableActions"
         [config]="tableConfig"
         (rowClick)="onRowClick($event)"
         class="list-table"
       >
-        <!-- Name Template: employee and contract number -->
+        <!-- Name Template: avatar, employee, contract type and number -->
         <ng-template #nameTemplate let-approval="$implicit">
-          <div class="name-text">
-            <div class="name-main">{{ approval.employeeName }}</div>
-            <div class="name-sub">
-              {{ 'contracts.number' | translate: { id: approval.contractId } }}
-              <ng-container *ngIf="approval.contractType">
-                · {{ getTypeLabelKey(approval.contractType) | translate }}
-              </ng-container>
+          <div class="name-cell">
+            <app-base-avatar
+              [fallbackText]="getInitials(approval.employeeName)"
+              [alt]="approval.employeeName || ''"
+              size="small"
+              shape="circle"
+            ></app-base-avatar>
+            <div class="name-text">
+              <div class="name-main">{{ approval.employeeName }}</div>
+              <div class="name-sub">
+                <ng-container *ngIf="approval.contractType">
+                  {{ getTypeLabelKey(approval.contractType) | translate }} ·
+                </ng-container>
+                {{
+                  'contracts.number' | translate: { id: approval.contractId }
+                }}
+              </div>
             </div>
           </div>
         </ng-template>
 
         <ng-template #progressTemplate let-approval="$implicit">
           <app-approval-progress
-            [step]="approval.currentStep"
+            [done]="approval.finishedSteps"
             [total]="approval.totalSteps"
           ></app-approval-progress>
         </ng-template>
 
-        <ng-template #priorityTemplate let-approval="$implicit">
-          <app-base-badge
-            [text]="'approvals.priority.' + approval.priority | translate"
-            [variant]="getPriorityVariant(approval.priority)"
-            shape="status"
-          ></app-base-badge>
+        <!-- Due date Template -->
+        <ng-template #dateTemplate let-approval="$implicit">
+          <span [class.overdue]="approval.daysLate > 0">{{
+            getDueText(approval)
+          }}</span>
+        </ng-template>
+
+        <!-- Actions Template: a click must not open the row -->
+        <ng-template #actionsTemplate let-approval="$implicit">
+          <div class="row-actions">
+            <app-base-button
+              [text]="'approvals.actions.reject' | translate"
+              variant="outline"
+              size="small"
+              (click)="$event.stopPropagation()"
+              (buttonClick)="onReject(approval)"
+            ></app-base-button>
+            <app-base-button
+              [text]="'approvals.actions.approve' | translate"
+              variant="outline"
+              size="small"
+              (click)="$event.stopPropagation()"
+              (buttonClick)="onApprove(approval)"
+            ></app-base-button>
+          </div>
         </ng-template>
       </app-base-table>
     </app-base-async-state>
 
     <app-base-pagination
-      *ngIf="totalItems() > 0"
-      [currentPage]="currentPage()"
-      [totalPages]="totalPages()"
-      [totalItems]="totalItems()"
-      [pageSize]="pageSize()"
+      *ngIf="list.totalItems() > 10"
+      [currentPage]="list.currentPage()"
+      [totalPages]="list.totalPages()"
+      [totalItems]="list.totalItems()"
+      [pageSize]="list.pageSize()"
       [config]="paginationConfig"
       [showQuickJump]="false"
-      (pageChange)="onPageChange($event)"
-      (pageSizeChange)="onPageSizeChange($event)"
+      (pageChange)="list.goToPage($event)"
+      (pageSizeChange)="list.setPageSize($event)"
     ></app-base-pagination>
   </div>
 </app-base-private-page-container>
