@@ -678,7 +678,18 @@
       "country": "国家",
       "contactName": "姓名",
       "contactRelation": "关系",
-      "contactPhone": "电话"
+      "contactPhone": "电话",
+      "effectiveDate": "职位和薪资变更生效日期",
+      "effectiveDateHint": "仅在职位、部门、经理、薪资或状态变更时使用",
+      "effectiveBeforeHire": "请选择入职日期或之后的日期"
+    },
+    "history": {
+      "title": "职位和薪资历史",
+      "since": "{{date}}起",
+      "until": "截至 {{date}}",
+      "note": "粗体表示与上一时期不同。开始记录历史之前的变更不会显示。",
+      "empty": "还没有变更记录",
+      "failed": "无法加载历史"
     }
   },
   "contracts": {

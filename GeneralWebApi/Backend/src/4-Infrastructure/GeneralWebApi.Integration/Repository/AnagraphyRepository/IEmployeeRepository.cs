@@ -21,6 +21,18 @@ public interface IEmployeeRepository : IBaseRepository<Employee>
     Task<EmployeeHierarchyDto?> GetHierarchyAsync(int id, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Update the employee and, when the job, pay or status is different, add it to the history in the same save.
+    /// Every other update is recorded too, as of today
+    /// </summary>
+    /// <param name="effectiveDate">Since when, today if null. Not before the latest change nor in the future</param>
+    Task<Employee> UpdateAsync(Employee employee, DateOnly? effectiveDate, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The history of an employee, oldest first. Empty when nothing changed since it is recorded
+    /// </summary>
+    Task<List<EmploymentChangeDto>> GetHistoryAsync(int employeeId, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Count and average all employees in the database. Reads the whole table: keep the result in the cache.
     /// </summary>
     Task<EmployeeStatisticsDto> GetStatisticsAsync(DateTime now, CancellationToken cancellationToken = default);

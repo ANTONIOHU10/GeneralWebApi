@@ -678,7 +678,18 @@
       "country": "Country",
       "contactName": "Name",
       "contactRelation": "Relationship",
-      "contactPhone": "Phone"
+      "contactPhone": "Phone",
+      "effectiveDate": "Job and salary changes valid from",
+      "effectiveDateHint": "Only used when the position, department, manager, salary or status changes",
+      "effectiveBeforeHire": "Choose the hire date or a later day"
+    },
+    "history": {
+      "title": "Job and salary history",
+      "since": "Since {{date}}",
+      "until": "Until {{date}}",
+      "note": "Bold: changed from the period before. Changes made before the history was recorded are not listed.",
+      "empty": "No changes recorded yet",
+      "failed": "The history could not be loaded"
     }
   },
   "contracts": {

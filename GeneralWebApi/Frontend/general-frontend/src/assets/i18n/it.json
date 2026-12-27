@@ -678,7 +678,18 @@
       "country": "Paese",
       "contactName": "Nome",
       "contactRelation": "Relazione",
-      "contactPhone": "Telefono"
+      "contactPhone": "Telefono",
+      "effectiveDate": "Modifiche a ruolo e stipendio valide dal",
+      "effectiveDateHint": "Usata solo se cambiano posizione, dipartimento, responsabile, stipendio o stato",
+      "effectiveBeforeHire": "Scegli la data di assunzione o un giorno successivo"
+    },
+    "history": {
+      "title": "Storico di ruolo e stipendio",
+      "since": "Dal {{date}}",
+      "until": "Fino al {{date}}",
+      "note": "In grassetto: cambiato rispetto al periodo precedente. Le modifiche fatte prima della registrazione dello storico non sono elencate.",
+      "empty": "Nessuna modifica registrata",
+      "failed": "Impossibile caricare lo storico"
     }
   },
   "contracts": {

@@ -11,6 +11,7 @@ import {
   UpdateEmployeeRequest,
   EmployeeHierarchy,
   EmployeeStatistics,
+  EmploymentChange,
   ManagerLookup,
 } from 'app/contracts/employees/employee.model';
 import { ApiResponse } from 'app/contracts/common/api-response';
@@ -182,6 +183,11 @@ export class EmployeeService extends BaseHttpService {
     return this.get<EmployeeHierarchy>(`${this.endpoint}/${id}/hierarchy`);
   }
 
+  /** Jobs, salaries and statuses over time, oldest first */
+  getEmploymentHistory(id: string): Observable<EmploymentChange[]> {
+    return this.get<EmploymentChange[]>(`${this.endpoint}/${id}/history`);
+  }
+
   // Figures about all employees, calculated by the database
   getStatistics(): Observable<EmployeeStatistics> {
     return this.get<EmployeeStatistics>(`${this.endpoint}/statistics`);
@@ -339,6 +345,7 @@ export class EmployeeService extends BaseHttpService {
       ...(employee.taxCode ? { TaxCode: employee.taxCode } : {}),
       // Avatar: 如果前端提供了，则包含；否则不包含（更新时保留原有值或null）
       Avatar: employee.avatar || null,
+      EffectiveDate: employee.effectiveDate || null,
     };
   }
 

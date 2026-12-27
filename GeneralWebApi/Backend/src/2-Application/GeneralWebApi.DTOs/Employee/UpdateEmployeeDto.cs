@@ -25,4 +25,9 @@ public class UpdateEmployeeDto
     public string EmergencyContactPhone { get; set; } = string.Empty;
     public string EmergencyContactRelation { get; set; } = string.Empty;
     public string? Avatar { get; set; }
+
+    /// <summary>
+    /// Since when a different department, position, manager, status, employment type or salary applies. Today if null
+    /// </summary>
+    public DateOnly? EffectiveDate { get; set; }
 }

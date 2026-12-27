@@ -202,7 +202,7 @@ namespace GeneralWebApi.Application.Services;
             _logger.LogInformation("Automatically set IsManager to true for employee {EmployeeId} because they have direct reports", id);
         }
 
-        var updatedEmployee = await _employeeRepository.UpdateAsync(existingEmployee, cancellationToken);
+        var updatedEmployee = await _employeeRepository.UpdateAsync(existingEmployee, updateDto.EffectiveDate, cancellationToken);
 
         _logger.LogInformation("Successfully updated employee with ID: {EmployeeId}", id);
         return _mapper.Map<EmployeeDto>(updatedEmployee);
@@ -239,6 +239,9 @@ namespace GeneralWebApi.Application.Services;
 
         return employeeNumber;
     }
+
+    public Task<List<EmploymentChangeDto>> GetHistoryAsync(int employeeId, CancellationToken cancellationToken = default) =>
+        _employeeRepository.GetHistoryAsync(employeeId, cancellationToken);
 
     /// <summary>
     /// Get the people around an employee for the organization chart

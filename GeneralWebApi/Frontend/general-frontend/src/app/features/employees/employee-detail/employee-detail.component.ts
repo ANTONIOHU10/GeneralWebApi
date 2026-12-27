@@ -49,6 +49,7 @@ import {
   getStatusLabelKey,
   getStatusVariant,
 } from '../employee-status';
+import { EmploymentPeriod, toPeriods } from './employment-history';
 
 /**
  * Page of one employee: the details, or the form to edit them
@@ -102,6 +103,10 @@ export class EmployeeDetailComponent {
 
   contracts = signal<Contract[] | null>(null);
   contractsFailed = signal(false);
+
+  /** Latest first, empty when nothing changed since it is recorded */
+  history = signal<EmploymentPeriod[] | null>(null);
+  historyFailed = signal(false);
 
   /** Empty for those who may not see it */
   leaveBalances = signal<LeaveBalance[]>([]);
@@ -181,6 +186,19 @@ export class EmployeeDetailComponent {
       onCleanup(() => request.unsubscribe());
     });
     effect(onCleanup => {
+      const employee = this.state.item();
+      this.history.set(null);
+      this.historyFailed.set(false);
+      if (!employee || employee.personalDataHidden) return;
+      const request = this.employeeService
+        .getEmploymentHistory(employee.id)
+        .subscribe({
+          next: changes => this.history.set(toPeriods(changes)),
+          error: () => this.historyFailed.set(true),
+        });
+      onCleanup(() => request.unsubscribe());
+    });
+    effect(onCleanup => {
       const id = this.route.id();
       this.leaveBalances.set([]);
       this.leaveBalancesFailed.set(false);
@@ -211,7 +229,13 @@ export class EmployeeDetailComponent {
   }
 
   /** In the currency of the employee. The data does not say per which period. */
-  formatSalary({ salary, salaryCurrency }: Employee): string {
+  formatSalary({
+    salary,
+    salaryCurrency,
+  }: {
+    salary?: number | null;
+    salaryCurrency?: string | null;
+  }): string {
     if (!salary) return '—';
     const digits = { minimumFractionDigits: 0, maximumFractionDigits: 2 };
     // Not everything typed as a currency is one
@@ -219,7 +243,7 @@ export class EmployeeDetailComponent {
       ? this.localeService.formatNumber(salary, {
           ...digits,
           style: 'currency',
-          currency: salaryCurrency,
+          currency: salaryCurrency!,
         })
       : `${this.localeService.formatNumber(salary, digits)} ${salaryCurrency ?? ''}`.trim();
   }

@@ -50,7 +50,12 @@ th {
   color: var(--text-tertiary);
 }
 
+.changed {
+  font-weight: $font-weight-semibold;
+}
+
 .note {
+  font-weight: $font-weight-normal;
   font-size: $font-size-sm;
   color: var(--text-tertiary);
 }

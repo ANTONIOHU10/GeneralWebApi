@@ -685,7 +685,18 @@
       "country": "País",
       "contactName": "Nombre",
       "contactRelation": "Relación",
-      "contactPhone": "Teléfono"
+      "contactPhone": "Teléfono",
+      "effectiveDate": "Cambios de puesto y salario válidos desde",
+      "effectiveDateHint": "Solo se usa si cambian el puesto, el departamento, el gerente, el salario o el estado",
+      "effectiveBeforeHire": "Elige la fecha de contratación o un día posterior"
+    },
+    "history": {
+      "title": "Historial de puesto y salario",
+      "since": "Desde el {{date}}",
+      "until": "Hasta el {{date}}",
+      "note": "En negrita: distinto del periodo anterior. Los cambios hechos antes de registrar el historial no aparecen.",
+      "empty": "Todavía no hay cambios registrados",
+      "failed": "No se pudo cargar el historial"
     }
   },
   "departments": {

@@ -150,6 +150,22 @@ export function getEmployeeForm(
       },
       input('salaryCurrency', 'work', 10),
       {
+        key: 'effectiveDate',
+        type: 'datepicker',
+        label: text('effectiveDate'),
+        hint: text('effectiveDateHint'),
+        hidden: !employee,
+        validator: (value, { hireDate }) => {
+          if (!value) return null;
+          if (String(value) > getToday()) return text('hireInFuture');
+          // Today is always possible, also before somebody starts
+          return String(value) < String(hireDate) && value !== getToday()
+            ? text('effectiveBeforeHire')
+            : null;
+        },
+        section: 'work',
+      },
+      {
         key: 'isManager',
         type: 'checkbox',
         label: text('isManager'),
@@ -188,6 +204,7 @@ export function getEmployeeValues(employee?: Employee | null): FormValues {
     employeeNumber: employee?.employeeNumber ?? '',
     salary: employee?.salary ?? null,
     salaryCurrency: employee ? (employee.salaryCurrency ?? '') : 'EUR',
+    effectiveDate: employee ? getToday() : null,
     isManager: employee?.isManager ?? false,
     street: employee?.address?.street ?? '',
     city: employee?.address?.city ?? '',
@@ -234,6 +251,7 @@ export function toEmployee(
       ? {
           managerId: values['managerId'] ? text('managerId') : null,
           terminationDate: (values['terminationDate'] as string) || null,
+          effectiveDate: (values['effectiveDate'] as string) || null,
           isManager: !!values['isManager'],
           avatar: employee.avatar,
         }

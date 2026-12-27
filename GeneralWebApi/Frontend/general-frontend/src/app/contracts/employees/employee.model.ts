@@ -94,6 +94,21 @@ export interface Employee {
   version?: number;
   sortOrder?: number;
   remarks?: string | null;
+  /** Only when saving: since when a different job, salary or status applies */
+  effectiveDate?: string | null;
+}
+
+/** Job, pay and status from a day on, until the next change */
+export interface EmploymentChange {
+  id: number;
+  effectiveDate: string | null; // Null for the values before the first change
+  departmentName: string | null;
+  positionTitle: string | null;
+  managerName: string | null;
+  employmentStatus: string;
+  employmentType: string;
+  salary: number | null;
+  salaryCurrency: string | null;
 }
 
 // 分页响应数据
@@ -194,6 +209,7 @@ export interface UpdateEmployeeRequest {
   EmergencyContactRelation: string;
   TaxCode?: string; // Optional: if not provided, existing value is preserved
   Avatar?: string | null; // Optional: Avatar URL for employee profile picture
+  EffectiveDate?: string | null; // 2027-01-31, today if null
 }
 
 // Figures about all employees - matches backend EmployeeStatisticsDto

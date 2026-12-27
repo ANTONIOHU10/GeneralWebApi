@@ -197,6 +197,94 @@
                 </p>
               }
             </section>
+
+            <section>
+              <h3>{{ 'employees.history.title' | translate }}</h3>
+              @if (history(); as periods) {
+                @if (periods.length) {
+                  <div class="table-scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>{{ 'employees.detail.period' | translate }}</th>
+                          <th>
+                            {{ 'employees.columns.position' | translate }}
+                          </th>
+                          <th>
+                            {{ 'employees.detail.fields.manager' | translate }}
+                          </th>
+                          <th>{{ 'employees.detail.salary' | translate }}</th>
+                          <th>{{ 'common.status' | translate }}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (period of periods; track period.id) {
+                          <tr>
+                            <td>
+                              @if (!period.effectiveDate) {
+                                {{
+                                  'employees.history.until'
+                                    | translate
+                                      : { date: formatDay(period.until) }
+                                }}
+                              } @else if (period.until) {
+                                {{ formatDay(period.effectiveDate) }} –
+                                {{ formatDay(period.until) }}
+                              } @else {
+                                {{
+                                  'employees.history.since'
+                                    | translate
+                                      : {
+                                          date: formatDay(period.effectiveDate),
+                                        }
+                                }}
+                              }
+                            </td>
+                            <td [class.changed]="period.changed.job">
+                              {{ period.job || '—' }}
+                            </td>
+                            <td [class.changed]="period.changed.managerName">
+                              {{ period.managerName || '—' }}
+                            </td>
+                            <td [class.changed]="period.changed.pay">
+                              {{ formatSalary(period) }}
+                            </td>
+                            <td
+                              [class.changed]="period.changed.employmentStatus"
+                            >
+                              {{
+                                getStatusLabelKey(period.employmentStatus)
+                                  | translate
+                              }}
+                              @if (period.employmentType) {
+                                <div class="note">
+                                  {{
+                                    getEmploymentTypeLabelKey(
+                                      period.employmentType
+                                    ) | translate
+                                  }}
+                                </div>
+                              }
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                  <p class="note">
+                    {{ 'employees.history.note' | translate }}
+                  </p>
+                } @else {
+                  <p class="muted">
+                    {{ 'employees.history.empty' | translate }}
+                  </p>
+                }
+              } @else if (historyFailed()) {
+                <p class="muted">
+                  {{ 'employees.history.failed' | translate }}
+                </p>
+              }
+            </section>
           }
         </div>
 

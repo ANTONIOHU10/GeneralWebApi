@@ -5,6 +5,7 @@ using GeneralWebApi.Domain.Entities.Anagraphy;
 using GeneralWebApi.Integration.Context;
 using GeneralWebApi.Integration.Repository.Base;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
 
 namespace GeneralWebApi.Integration.Repository.AnagraphyRepository;
@@ -52,6 +53,88 @@ public class EmployeeRepository : BaseRepository<Employee>, IEmployeeRepository
         }
 
         return employee;
+    }
+
+    public override Task<Employee> UpdateAsync(Employee entity, CancellationToken cancellationToken = default) =>
+        UpdateAsync(entity, null, cancellationToken);
+
+    public async Task<Employee> UpdateAsync(Employee employee, DateOnly? effectiveDate, CancellationToken cancellationToken = default)
+    {
+        // Compared with what was loaded, before the base marks every column as changed
+        var values = _context.Entry(employee);
+        var (before, after) = (ToChange(values.OriginalValues), ToChange(values.CurrentValues));
+        if (!IsSame(before, after))
+        {
+            after.EffectiveDate = await CheckEffectiveDateAsync(employee, effectiveDate, cancellationToken);
+
+            // The first change also keeps what was there before, so employees without changes need no row
+            if (!await _context.EmploymentChanges.AnyAsync(c => c.EmployeeId == employee.Id, cancellationToken))
+                _context.EmploymentChanges.Add(before);
+            _context.EmploymentChanges.Add(after);
+        }
+
+        return await base.UpdateAsync(employee, cancellationToken);
+    }
+
+    public async Task<List<EmploymentChangeDto>> GetHistoryAsync(int employeeId, CancellationToken cancellationToken = default)
+    {
+        return await _context.EmploymentChanges
+            .Where(c => c.EmployeeId == employeeId && !c.IsDeleted && !c.Employee.IsDeleted)
+            .OrderBy(c => c.EffectiveDate) // Null, the first row, comes before every day
+            .ThenBy(c => c.Id)
+            .Select(c => new EmploymentChangeDto
+            {
+                Id = c.Id,
+                EffectiveDate = c.EffectiveDate,
+                DepartmentName = c.Department!.Name,
+                PositionTitle = c.Position!.Title,
+                ManagerName = c.Manager == null ? null : c.Manager.FirstName + " " + c.Manager.LastName,
+                EmploymentStatus = c.EmploymentStatus,
+                EmploymentType = c.EmploymentType,
+                Salary = c.Salary,
+                SalaryCurrency = c.SalaryCurrency
+            })
+            .ToListAsync(cancellationToken);
+    }
+
+    private static EmploymentChange ToChange(PropertyValues values) => new()
+    {
+        EmployeeId = values.GetValue<int>(nameof(Employee.Id)),
+        DepartmentId = values.GetValue<int?>(nameof(Employee.DepartmentId)),
+        PositionId = values.GetValue<int?>(nameof(Employee.PositionId)),
+        ManagerId = values.GetValue<int?>(nameof(Employee.ManagerId)),
+        EmploymentStatus = values.GetValue<string>(nameof(Employee.EmploymentStatus)) ?? string.Empty,
+        EmploymentType = values.GetValue<string>(nameof(Employee.EmploymentType)) ?? string.Empty,
+        Salary = values.GetValue<decimal?>(nameof(Employee.CurrentSalary)),
+        SalaryCurrency = values.GetValue<string?>(nameof(Employee.SalaryCurrency)),
+        CreatedAt = DateTime.UtcNow
+    };
+
+    private static bool IsSame(EmploymentChange a, EmploymentChange b) =>
+        a.DepartmentId == b.DepartmentId && a.PositionId == b.PositionId && a.ManagerId == b.ManagerId
+        && a.EmploymentStatus == b.EmploymentStatus && a.EmploymentType == b.EmploymentType
+        && a.Salary == b.Salary && (a.SalaryCurrency ?? "") == (b.SalaryCurrency ?? "");
+
+    /// <summary>
+    /// The employee holds the values of today, so a change can neither start later nor be put before another one
+    /// </summary>
+    private async Task<DateOnly> CheckEffectiveDateAsync(Employee employee, DateOnly? effectiveDate, CancellationToken cancellationToken)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        if (effectiveDate is not DateOnly date || date == today)
+            return today;
+
+        if (date > today)
+            throw new ArgumentException("A change cannot start in the future");
+        if (date < DateOnly.FromDateTime(employee.HireDate))
+            throw new ArgumentException("A change cannot start before the hire date");
+
+        var latest = await _context.EmploymentChanges
+            .Where(c => c.EmployeeId == employee.Id && !c.IsDeleted)
+            .MaxAsync(c => c.EffectiveDate, cancellationToken);
+        if (date < latest)
+            throw new ArgumentException($"A change cannot start before the latest one, of {latest:yyyy-MM-dd}");
+        return date;
     }
 
     public Task<bool> IsDirectManagerAsync(int managerId, int employeeId, CancellationToken cancellationToken = default) =>

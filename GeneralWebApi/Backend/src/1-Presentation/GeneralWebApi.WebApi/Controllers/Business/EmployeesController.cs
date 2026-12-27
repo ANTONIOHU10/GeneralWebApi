@@ -95,6 +95,22 @@ public class EmployeesController : BaseController
     }
 
     /// <summary>
+    /// Get the jobs, salaries and statuses of an employee over time
+    /// </summary>
+    /// <param name="id">Employee ID</param>
+    /// <returns>The changes, oldest first. Each is valid until the next one</returns>
+    [HttpGet("{id:int}/history")]
+    [Authorize(Policy = "AllRoles")] // Users only see their own
+    public async Task<ActionResult<ApiResponse<List<EmploymentChangeDto>>>> GetEmploymentHistory(int id, CancellationToken cancellationToken)
+    {
+        if (!_personalData.CanSeeEverybody(User) && await _personalData.GetOwnEmployeeIdAsync(User, cancellationToken) != id)
+            return StatusCode(403, ApiResponse<List<EmploymentChangeDto>>.Forbidden("You can only view your own history"));
+
+        var result = await _mediator.Send(new GetEmploymentHistoryQuery { EmployeeId = id }, cancellationToken);
+        return Ok(ApiResponse<List<EmploymentChangeDto>>.SuccessResult(result, "Employment history retrieved successfully"));
+    }
+
+    /// <summary>
     /// Create new employee
     /// </summary>
     /// <param name="createDto">Employee creation data</param>
