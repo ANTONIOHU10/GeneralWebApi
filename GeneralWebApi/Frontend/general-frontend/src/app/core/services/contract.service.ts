@@ -4,6 +4,7 @@ import { Observable, map } from 'rxjs';
 import { BaseHttpService } from './base-http.service';
 import {
   Contract,
+  ContractFile,
   BackendContract,
   PagedResult,
   CreateContractRequest,
@@ -158,5 +159,30 @@ export class ContractService extends BaseHttpService {
     return this.post<BackendContract>(`${this.endpoint}/${id}/renew`, {}).pipe(
       map(backendContract => this.transformBackendContract(backendContract))
     );
+  }
+
+  getFiles(contractId: string): Observable<ContractFile[]> {
+    return this.get<ContractFile[]>(`${this.endpoint}/${contractId}/files`);
+  }
+
+  /** As a blob, because the request needs the login token */
+  downloadFile(contractId: string, fileId: number): Observable<Blob> {
+    return this.http.get(
+      this.buildUrl(`${this.endpoint}/${contractId}/files/${fileId}`),
+      { responseType: 'blob' }
+    );
+  }
+
+  addFile(contractId: string, file: File): Observable<ContractFile> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.post<ContractFile>(
+      `${this.endpoint}/${contractId}/files`,
+      formData
+    );
+  }
+
+  deleteFile(contractId: string, fileId: number): Observable<unknown> {
+    return this.delete(`${this.endpoint}/${contractId}/files/${fileId}`);
   }
 }

@@ -212,9 +212,63 @@ public class ContractsController : BaseController
             return Ok(ApiResponse<ContractDto>.SuccessResult(result, "Contract renewed successfully"));
         });
     }
+
+    /// <summary>
+    /// Get the PDF files of a contract
+    /// </summary>
+    [HttpGet("{id}/files")]
+    [Authorize(Policy = "AllRoles")] // Who can view the contract
+    public async Task<ActionResult<ApiResponse<List<ContractFileDto>>>> GetFiles(int id)
+    {
+        if (!await CanSeeAsync(id))
+            return StatusCode(403, ApiResponse<List<ContractFileDto>>.Forbidden("You can only view your own contracts"));
+
+        var files = await _mediator.Send(new GetContractFilesQuery { ContractId = id });
+        return Ok(ApiResponse<List<ContractFileDto>>.SuccessResult(files, "Contract files retrieved successfully"));
+    }
+
+    /// <summary>
+    /// Download a PDF file of a contract
+    /// </summary>
+    [HttpGet("{id}/files/{fileId}")]
+    [Authorize(Policy = "AllRoles")] // Who can view the contract
+    [Produces("application/pdf", "application/json")]
+    public async Task<IActionResult> DownloadFile(int id, int fileId)
+    {
+        if (!await CanSeeAsync(id))
+            return StatusCode(403, ApiResponse<object>.Forbidden("You can only view your own contracts"));
+
+        var file = await _mediator.Send(new GetContractFileContentQuery { ContractId = id, Id = fileId });
+        return File(file.Content, "application/pdf", file.FileName);
+    }
+
+    /// <summary>
+    /// Add a PDF file to a contract
+    /// </summary>
+    [HttpPost("{id}/files")]
+    [Authorize(Policy = "ManagerOrAdmin")] // Who can update the contract
+    [RequestSizeLimit(ContractFileService.MaxSize + 64 * 1024)] // The file and the rest of the form
+    public async Task<ActionResult<ApiResponse<ContractFileDto>>> AddFile(int id, IFormFile file)
+    {
+        await using var content = file.OpenReadStream();
+        var result = await _mediator.Send(new AddContractFileCommand { ContractId = id, FileName = file.FileName, Content = content });
+        return Ok(ApiResponse<ContractFileDto>.SuccessResult(result, "File added successfully"));
+    }
+
+    /// <summary>
+    /// Delete a file of a contract
+    /// </summary>
+    [HttpDelete("{id}/files/{fileId}")]
+    [Authorize(Policy = "AdminOnly")] // Who can delete the contract
+    public async Task<ActionResult<ApiResponse<object>>> DeleteFile(int id, int fileId)
+    {
+        await _mediator.Send(new DeleteContractFileCommand { ContractId = id, Id = fileId });
+        return Ok(ApiResponse<object>.SuccessResult(new { fileId }, "File deleted successfully"));
+    }
+
+    private async Task<bool> CanSeeAsync(int contractId)
+    {
+        var contract = await _mediator.Send(new GetContractByIdQuery { Id = contractId });
+        return await _personalData.CanSeeContractAsync(User, contract.Id, contract.EmployeeId);
+    }
 }
-
-
-
-
-

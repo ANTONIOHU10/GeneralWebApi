@@ -75,6 +75,15 @@ public class OutboxDispatcher : IOutboxDispatcher
                 return await _deduplicator.SendOnceAsync(email.DeliveryKey,
                     () => _emailService.SendLeaveDecisionEmailAsync(email.ToEmail, email.ToLeaveDecision(), cancellationToken),
                     cancellationToken);
+            case nameof(SendContractReminderEmailMessage):
+                var reminder = JsonSerializer.Deserialize<SendContractReminderEmailMessage>(message.Payload)! with { OutboxId = message.Id };
+                if (_rabbitMqSettings.Enabled)
+                    return await _publisher.TryPublishContractReminderAsync(reminder, cancellationToken);
+                if (!_emailSettings.Enabled)
+                    return true; // Nothing to send
+                return await _deduplicator.SendOnceAsync(reminder.DeliveryKey,
+                    () => _emailService.SendContractReminderEmailAsync(reminder.ToEmail, reminder.ToContractReminder(), cancellationToken),
+                    cancellationToken);
             default:
                 _logger.LogError("Unknown outbox message type {Type}", message.Type);
                 return false;

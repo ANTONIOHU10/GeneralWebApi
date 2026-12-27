@@ -1,0 +1,53 @@
+/* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/contracts/contract-files/contract-files.component.scss */
+@use '../../../../styles/core/variable' as *;
+@use '../../../../styles/core/mixin' as *;
+
+@include detail-page;
+
+ul {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border-secondary);
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-4;
+  padding: $spacing-3 0;
+  border-bottom: 1px solid var(--border-secondary);
+}
+
+.file {
+  min-width: 0;
+}
+
+.name {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: $font-weight-medium;
+  color: $primary-600;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.note {
+  font-size: $font-size-sm;
+  color: var(--text-tertiary);
+}
+
+.upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-3;
+}

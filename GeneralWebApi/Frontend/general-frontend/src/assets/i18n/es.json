@@ -938,6 +938,19 @@
         "second": "Luego debe aprobar el segundo aprobador.",
         "immediately": "El contrato está activo en cuanto lo añades."
       }
+    },
+    "files": {
+      "title": "Archivos",
+      "upload": "Subir PDF",
+      "hint": "PDF, hasta {{size}} MB.",
+      "empty": "Todavía no hay archivos.",
+      "failed": "No se pudieron cargar los archivos.",
+      "uploaded": "Archivo subido",
+      "uploadFailed": "No se pudo subir",
+      "tooLarge": "El archivo supera los {{size}} MB.",
+      "notPdf": "Elija un archivo PDF.",
+      "downloadFailed": "No se pudo descargar",
+      "deleteMessage": "¿Eliminar el archivo {{name}}? Esta acción no se puede deshacer."
     }
   },
   "contractApprovals": {

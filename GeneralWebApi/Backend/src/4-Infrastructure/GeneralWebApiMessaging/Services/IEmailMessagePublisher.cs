@@ -20,4 +20,9 @@ public interface IEmailMessagePublisher
     /// Publishes an email about a leave decision. False if it was not accepted: the outbox keeps it and tries again.
     /// </summary>
     Task<bool> TryPublishLeaveDecisionAsync(SendLeaveDecisionEmailMessage message, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Publishes a reminder of contracts to renew. False if it was not accepted: the outbox keeps it and tries again.
+    /// </summary>
+    Task<bool> TryPublishContractReminderAsync(SendContractReminderEmailMessage message, CancellationToken cancellationToken = default);
 }

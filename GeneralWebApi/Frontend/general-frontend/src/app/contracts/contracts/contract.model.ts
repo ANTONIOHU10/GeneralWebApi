@@ -69,6 +69,14 @@ export interface UpdateContractRequest {
   RenewalReminderDate?: string | null;
 }
 
+/** A PDF of a contract */
+export interface ContractFile {
+  id: number;
+  fileName: string;
+  size: number;
+  createdAt: string;
+}
+
 // Contract type options
 export const CONTRACT_TYPES = [
   { value: 'Indefinite', label: 'Indefinite' },

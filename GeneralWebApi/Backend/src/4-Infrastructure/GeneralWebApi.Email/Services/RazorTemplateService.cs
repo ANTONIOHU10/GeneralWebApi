@@ -38,6 +38,8 @@ public class RazorTemplateService
                 Load("PasswordResetEmailText", typeof(PasswordResetEmailModel));
                 Load("LeaveDecisionEmail", typeof(LeaveDecisionEmailModel));
                 Load("LeaveDecisionEmailText", typeof(LeaveDecisionEmailModel));
+                Load("ContractReminderEmail", typeof(ContractReminderEmailModel));
+                Load("ContractReminderEmailText", typeof(ContractReminderEmailModel));
 
                 _templatesLoaded = true;
                 _logger?.LogInformation("Email templates loaded successfully");

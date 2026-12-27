@@ -44,6 +44,7 @@ public class ApplicationDbContext : DbContext
     #region Documents entities
     public DbSet<Certification> Certifications { get; set; }
     public DbSet<Contract> Contracts { get; set; }
+    public DbSet<ContractFile> ContractFiles { get; set; }
     public DbSet<Education> Educations { get; set; }
     public DbSet<IdentityDocument> IdentityDocuments { get; set; }
     public DbSet<ContractApproval> ContractApprovals { get; set; }

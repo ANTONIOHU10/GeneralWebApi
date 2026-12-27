@@ -14,6 +14,11 @@ public class Contract : BaseEntity
     public string? Notes { get; set; }
     public DateTime? RenewalReminderDate { get; set; }
 
+    /// <summary>
+    /// Null as long as nobody was reminded, and again when the end or the reminder day changes
+    /// </summary>
+    public DateTime? RenewalReminderSentAt { get; set; }
+
     #region navigation properties
     public Employee Employee { get; set; } = null!;
     #endregion

@@ -814,6 +814,19 @@
         "second": "然后由第二审批人审批。",
         "immediately": "添加后合同立即生效。"
       }
+    },
+    "files": {
+      "title": "合同文件",
+      "upload": "上传 PDF",
+      "hint": "PDF 格式，最大 {{size}} MB。",
+      "empty": "还没有文件。",
+      "failed": "无法加载文件。",
+      "uploaded": "文件已上传",
+      "uploadFailed": "上传失败",
+      "tooLarge": "文件超过 {{size}} MB。",
+      "notPdf": "请选择 PDF 文件。",
+      "downloadFailed": "下载失败",
+      "deleteMessage": "确定要删除文件 {{name}} 吗？此操作无法撤销。"
     }
   },
   "contractApprovals": {

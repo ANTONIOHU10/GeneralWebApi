@@ -33,6 +33,7 @@ public static class ServiceCollectionExtensions
             {
                 x.AddConsumer<SendPasswordResetEmailConsumer>();
                 x.AddConsumer<SendLeaveDecisionEmailConsumer>();
+                x.AddConsumer<SendContractReminderEmailConsumer>();
 
                 x.UsingRabbitMq((context, cfg) =>
                 {

@@ -160,6 +160,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IDepartmentRepository, DepartmentRepository>();
         services.AddScoped<ICertificationRepository, CertificationRepository>();
         services.AddScoped<IContractRepository, ContractRepository>();
+        services.AddScoped<IContractFileRepository, ContractFileRepository>();
         services.AddScoped<IContractApprovalRepository, ContractApprovalRepository>();
         services.AddScoped<IContractTemplateRepository, ContractTemplateRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();

@@ -27,6 +27,7 @@ import { ContractApproval } from 'app/contracts/contract-approvals/contract-appr
 import { Contract } from 'app/contracts/contracts/contract.model';
 import { Employee } from 'app/contracts/employees/employee.model';
 import { ApprovalTimelineComponent } from '../../contract-approvals/approval-timeline/approval-timeline.component';
+import { ContractFilesComponent } from '../contract-files/contract-files.component';
 import { ContractFormComponent } from '../contract-form/contract-form.component';
 import {
   getContractStatusLabelKey,
@@ -49,6 +50,7 @@ import {
     BaseDropdownComponent,
     BaseErrorComponent,
     BaseLoadingComponent,
+    ContractFilesComponent,
     ContractFormComponent,
     TranslatePipe,
   ],

@@ -16,4 +16,7 @@ public sealed class NoOpEmailMessagePublisher : IEmailMessagePublisher
 
     public Task<bool> TryPublishLeaveDecisionAsync(SendLeaveDecisionEmailMessage message, CancellationToken cancellationToken = default)
         => Task.FromResult(false);
+
+    public Task<bool> TryPublishContractReminderAsync(SendContractReminderEmailMessage message, CancellationToken cancellationToken = default)
+        => Task.FromResult(false);
 }

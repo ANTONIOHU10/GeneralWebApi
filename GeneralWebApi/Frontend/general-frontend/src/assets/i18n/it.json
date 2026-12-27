@@ -814,6 +814,19 @@
         "second": "Poi deve approvare il secondo approvatore.",
         "immediately": "Il contratto è attivo appena lo aggiungi."
       }
+    },
+    "files": {
+      "title": "File",
+      "upload": "Carica PDF",
+      "hint": "PDF, fino a {{size}} MB.",
+      "empty": "Nessun file.",
+      "failed": "Impossibile caricare i file.",
+      "uploaded": "File caricato",
+      "uploadFailed": "Caricamento non riuscito",
+      "tooLarge": "Il file supera {{size}} MB.",
+      "notPdf": "Scegli un file PDF.",
+      "downloadFailed": "Download non riuscito",
+      "deleteMessage": "Eliminare il file {{name}}? L'azione non può essere annullata."
     }
   },
   "contractApprovals": {

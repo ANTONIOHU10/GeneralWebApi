@@ -4,10 +4,12 @@ using System.Threading.Tasks;
 using GeneralWebApi.Domain.Entities.Anagraphy;
 using GeneralWebApi.Domain.Entities.Documents;
 using GeneralWebApi.Domain.Entities.Documents.Approvals;
+using GeneralWebApi.Domain.Entities.Messaging;
 using GeneralWebApi.Integration.Context;
 using GeneralWebApi.Integration.Repository.Base;
 using GeneralWebApi.Integration.Repository.DocumentsRepository;
 using GeneralWebApi.Integration.Repository.DocumentsRepository.Approvals;
+using GeneralWebApi.Integration.Repository.OutboxRepository;
 using GeneralWebApi.IntegrationTests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -84,6 +86,34 @@ public class ContractApprovalTestContainerTests
         await using var db = new ApplicationDbContext(_options);
         var saved = (await Approvals(db).GetByIdWithStepsAsync(approvalId))!;
         Assert.Equal(("Pending", "Pending", 9000m), (saved.Status, saved.Contract.Status, saved.Contract.Salary));
+    }
+
+    [Fact]
+    public async Task Two_Servers_Should_Remind_Of_A_Contract_Once()
+    {
+        var contractId = await AddContractAsync(5);
+        await using (var db = new ApplicationDbContext(_options))
+        {
+            var contract = await Contracts(db).GetByIdAsync(contractId);
+            contract.Status = "Active";
+            contract.RenewalReminderDate = DateTime.Today;
+            await Contracts(db).UpdateAsync(contract);
+        }
+
+        await using var first = new ApplicationDbContext(_options);
+        await using var second = new ApplicationDbContext(_options);
+        var firstDue = await Contracts(first).GetReminderDueAsync(DateTime.Today);
+        var secondDue = await Contracts(second).GetReminderDueAsync(DateTime.Today);
+        Assert.Contains(firstDue, c => c.Id == contractId);
+        new OutboxRepository(second, NullLogger<BaseRepository<OutboxMessage>>.Instance).Enqueue(new { ContractId = contractId });
+
+        await Contracts(first).SaveRemindedAsync(firstDue);
+        await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => Contracts(second).SaveRemindedAsync(secondDue));
+
+        // and no email of the second one
+        await using var check = new ApplicationDbContext(_options);
+        Assert.False(await check.OutboxMessages.AnyAsync(m => m.Payload.Contains($"\"ContractId\":{contractId}")));
+        Assert.DoesNotContain(await Contracts(check).GetReminderDueAsync(DateTime.Today), c => c.Id == contractId);
     }
 
     [Fact]

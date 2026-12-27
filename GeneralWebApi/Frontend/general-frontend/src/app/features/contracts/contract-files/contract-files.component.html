@@ -1,0 +1,54 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/contracts/contract-files/contract-files.component.html -->
+<section>
+  <h3>{{ 'contracts.files.title' | translate }}</h3>
+  @if (files(); as list) {
+    @if (list.length) {
+      <ul>
+        @for (file of list; track file.id) {
+          <li>
+            <div class="file">
+              <button type="button" class="name" (click)="download(file)">
+                {{ file.fileName }}
+              </button>
+              <div class="note">{{ getDetails(file) }}</div>
+            </div>
+            @if (canDelete()) {
+              <app-base-button
+                [text]="'common.delete' | translate"
+                variant="ghost"
+                size="small"
+                (buttonClick)="delete(file)"
+              ></app-base-button>
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="muted">{{ 'contracts.files.empty' | translate }}</p>
+    }
+    @if (canAdd()) {
+      <div class="upload">
+        <input
+          #picker
+          type="file"
+          accept=".pdf,application/pdf"
+          hidden
+          (change)="upload(picker)"
+        />
+        <app-base-button
+          [text]="'contracts.files.upload' | translate"
+          variant="outline"
+          size="small"
+          [loading]="uploading()"
+          [disabled]="uploading()"
+          (buttonClick)="picker.click()"
+        ></app-base-button>
+        <span class="note">{{
+          'contracts.files.hint' | translate: { size: maxSize }
+        }}</span>
+      </div>
+    }
+  } @else if (failed()) {
+    <p class="muted">{{ 'contracts.files.failed' | translate }}</p>
+  }
+</section>

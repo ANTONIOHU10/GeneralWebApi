@@ -149,6 +149,26 @@ public class ContractRepository : BaseRepository<Contract>, IContractRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<List<Contract>> GetReminderDueAsync(DateTime today, CancellationToken cancellationToken = default)
+    {
+        return await GetActiveAndEnabledEntities()
+            .Include(c => c.Employee)
+            .Where(c => c.RenewalReminderDate <= today && c.RenewalReminderSentAt == null && c.Status == "Active")
+            .OrderBy(c => c.EndDate == null).ThenBy(c => c.EndDate).ThenBy(c => c.Id)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task SaveRemindedAsync(IEnumerable<Contract> contracts, CancellationToken cancellationToken = default)
+    {
+        // Not UpdateAsync: that would also write the employees that were loaded with the contracts
+        foreach (var contract in contracts)
+        {
+            contract.RenewalReminderSentAt = DateTime.UtcNow;
+            contract.Version++;
+        }
+        await _context.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task<List<Contract>> GetContractsByStatusAsync(string status, CancellationToken cancellationToken = default)
     {
         return await GetActiveAndEnabledEntities()

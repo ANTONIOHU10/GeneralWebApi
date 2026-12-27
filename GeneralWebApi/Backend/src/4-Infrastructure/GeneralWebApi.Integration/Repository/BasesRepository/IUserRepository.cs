@@ -19,4 +19,5 @@ public interface IUserRepository : IBaseRepository<User>
     Task<List<UserWithEmployeeDto>> GetUsersWithEmployeeAsync(CancellationToken cancellationToken = default);
     Task<List<int>> GetIdsByEmployeeAsync(int employeeId, CancellationToken cancellationToken = default);
     Task<List<int>> GetIdsByRoleAsync(string role, CancellationToken cancellationToken = default);
+    Task<List<User>> GetByRolesAsync(string[] roles, CancellationToken cancellationToken = default);
 }

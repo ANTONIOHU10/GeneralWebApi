@@ -71,6 +71,22 @@ public class EmailService : IEmailService
     }
 
     /// <summary>
+    /// Remind somebody of contracts to renew
+    /// </summary>
+    public async Task<bool> SendContractReminderEmailAsync(string toEmail, ContractReminderEmailModel model, CancellationToken cancellationToken = default)
+    {
+        if (!_settings.Enabled)
+        {
+            _logger?.LogInformation("Email service is disabled. Skipping email send to: {Email}", toEmail);
+            return false;
+        }
+
+        model.ContractsLink = $"{_settings.FrontendBaseUrl.TrimEnd('/')}/private/contract-reminders";
+        model.CompanyName = _settings.FromName;
+        return await SendAsync(toEmail, model.RecipientName, $"Contracts to renew: {model.Contracts.Count + model.MoreCount}", "ContractReminderEmail", model, cancellationToken);
+    }
+
+    /// <summary>
     /// Fill the HTML and the text template, whose name ends with "Text", and send them
     /// </summary>
     private async Task<bool> SendAsync<T>(string toEmail, string toName, string subject, string template, T model, CancellationToken cancellationToken)

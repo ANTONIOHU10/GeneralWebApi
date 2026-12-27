@@ -98,6 +98,8 @@ public class ContractService : IContractService
         var contract = await _contractRepository.GetByIdAsync(id, cancellationToken);
         if (!isAdmin)
             await ApplyApprovalRulesAsync(contract, updateDto, cancellationToken);
+        if (updateDto.EndDate?.Date != contract.EndDate?.Date || updateDto.RenewalReminderDate?.Date != contract.RenewalReminderDate?.Date)
+            contract.RenewalReminderSentAt = null;
         _mapper.Map(updateDto, contract);
         var updatedContract = await SaveAsync(() => _contractRepository.UpdateAsync(contract, cancellationToken));
 
@@ -198,6 +200,7 @@ public class ContractService : IContractService
         contract.EndDate = newEndDate;
         contract.Status = "Active";
         contract.RenewalReminderDate = newEndDate.AddDays(-30);
+        contract.RenewalReminderSentAt = null;
 
         var updatedContract = await SaveAsync(() => _contractRepository.UpdateAsync(contract, cancellationToken));
 

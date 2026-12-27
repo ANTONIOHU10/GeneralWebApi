@@ -100,6 +100,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IValidator<UpdateContractDto>, UpdateContractDtoValidator>();
         services.AddScoped<IContractService, ContractService>();
         services.AddScoped<IContractTemplateService, ContractTemplateService>();
+        services.AddScoped<IContractFileService, ContractFileService>();
+        services.AddScoped<IContractReminderService, ContractReminderService>();
+        services.AddHostedService<ContractReminderWorker>();
 
         // Contract Approvals
         services.AddScoped<IContractApprovalService, ContractApprovalService>();

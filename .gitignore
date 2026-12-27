@@ -474,3 +474,6 @@ FodyWeavers.xsd
 
 # cursor
 .cursor/
+
+# Uploaded contracts (personal data)
+**/Files/contracts/

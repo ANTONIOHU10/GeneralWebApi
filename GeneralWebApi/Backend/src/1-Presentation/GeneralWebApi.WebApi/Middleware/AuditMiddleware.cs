@@ -96,7 +96,8 @@ public class AuditMiddleware
         {
             // Enable buffering to allow reading request body multiple times
             context.Request.EnableBuffering();
-            requestBody = await ReadRequestBodyAsync(context.Request);
+            // The content of an uploaded file does not belong in the audit log
+            requestBody = context.Request.HasFormContentType ? null : await ReadRequestBodyAsync(context.Request);
             // Reset stream position for next middleware
             context.Request.Body.Position = 0;
         }

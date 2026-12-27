@@ -103,6 +103,12 @@
               <p class="message">{{ item.notes }}</p>
             </section>
           }
+
+          <app-contract-files
+            [contractId]="item.id"
+            [canAdd]="canEdit"
+            [canDelete]="canDelete"
+          ></app-contract-files>
         </div>
 
         <div class="side-column">

@@ -814,6 +814,19 @@
         "second": "Then the second approver is asked to approve.",
         "immediately": "The contract is active as soon as you add it."
       }
+    },
+    "files": {
+      "title": "Files",
+      "upload": "Upload PDF",
+      "hint": "PDF, up to {{size}} MB.",
+      "empty": "No files yet.",
+      "failed": "The files could not be loaded.",
+      "uploaded": "File uploaded",
+      "uploadFailed": "Could not be uploaded",
+      "tooLarge": "The file is larger than {{size}} MB.",
+      "notPdf": "Choose a PDF file.",
+      "downloadFailed": "Could not be downloaded",
+      "deleteMessage": "Delete the file {{name}}? This cannot be undone."
     }
   },
   "contractApprovals": {

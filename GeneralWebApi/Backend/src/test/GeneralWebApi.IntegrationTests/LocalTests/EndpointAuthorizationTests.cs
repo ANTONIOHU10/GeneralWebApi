@@ -115,6 +115,8 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("GET", "/api/v1/leave-requests/balances/1")]
     [InlineData("GET", "/api/v1/employees/statistics")]
     [InlineData("GET", "/api/v1/employees/1/history")]
+    [InlineData("GET", "/api/v1/contracts/1/files")]
+    [InlineData("GET", "/api/v1/contracts/1/files/1")]
     public async Task Anonymous_IsUnauthorized(string method, string path)
     {
         (await SendAsync(method, path, role: null)).Should().Be(HttpStatusCode.Unauthorized);
@@ -141,6 +143,7 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("GET", "/api/v1/identitydocuments/1", "User")]
     [InlineData("POST", "/api/v1/positions", "User")]
     [InlineData("DELETE", "/api/v1/positions/1", "Manager")]
+    [InlineData("DELETE", "/api/v1/contracts/1/files/1", "Manager")]
     public async Task InsufficientRole_IsForbidden(string method, string path, string role)
     {
         (await SendAsync(method, path, role)).Should().Be(HttpStatusCode.Forbidden);
@@ -160,6 +163,8 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("GET", "/api/v1/leave-requests/mine", "User")]
     [InlineData("GET", "/api/v1/employees/statistics", "User")]
     [InlineData("GET", "/api/v1/employees/1/history", "Manager")]
+    [InlineData("GET", "/api/v1/contracts/1/files/1", "User")]
+    [InlineData("DELETE", "/api/v1/contracts/1/files/1", "Admin")]
     [InlineData("PUT", "/api/v1/leave-requests/1/approve", "User")]
     public async Task SufficientRole_PassesAuthorization(string method, string path, string role)
     {
@@ -219,6 +224,22 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await response.Content.ReadAsStringAsync()).Should().Contain("does not match its extension");
+    }
+
+    [Theory]
+    [InlineData("User", 100, HttpStatusCode.Forbidden)]
+    [InlineData("Manager", 100, HttpStatusCode.BadRequest)] // not a PDF
+    [InlineData("Manager", 11 * 1024 * 1024, HttpStatusCode.BadRequest)]
+    public async Task ContractFile_IsChecked(string role, int size, HttpStatusCode expected)
+    {
+        using var client = _factory.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
+        using var scope = _factory.Services.CreateScope();
+        var token = scope.ServiceProvider.GetRequiredService<IJwtService>().GenerateAccessToken(
+            [new Claim(ClaimTypes.NameIdentifier, "42"), new Claim(ClaimTypes.Role, role)]);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        using var form = new MultipartFormDataContent { { new ByteArrayContent(new byte[size]), "file", "contract.pdf" } };
+        (await client.PostAsync("/api/v1/contracts/1/files", form)).StatusCode.Should().Be(expected);
     }
 
     [Fact]

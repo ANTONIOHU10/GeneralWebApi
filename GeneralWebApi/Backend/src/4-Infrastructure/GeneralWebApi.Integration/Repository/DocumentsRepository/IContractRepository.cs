@@ -13,6 +13,16 @@ public interface IContractRepository : IBaseRepository<Contract>
     Task<List<Contract>> GetExpiringContractsAsync(int daysFromNow, CancellationToken cancellationToken = default);
     Task<List<Contract>> GetExpiredContractsAsync(CancellationToken cancellationToken = default);
     Task<List<Contract>> GetContractsByStatusAsync(string status, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Active contracts whose reminder day has come and that nobody was reminded of, first the ones that end first
+    /// </summary>
+    Task<List<Contract>> GetReminderDueAsync(DateTime today, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Mark the contracts as reminded, in one save with the messages that were enqueued for them
+    /// </summary>
+    Task SaveRemindedAsync(IEnumerable<Contract> contracts, CancellationToken cancellationToken = default);
 }
 
 

@@ -109,6 +109,23 @@ public sealed class OutboxTests : IDisposable
         _publisher.VerifyNoOtherCalls();
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ContractReminder_IsPublishedOrSentDirectly(bool rabbitMq)
+    {
+        _publisher.Setup(p => p.TryPublishContractReminderAsync(It.IsAny<SendContractReminderEmailMessage>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        _email.Setup(e => e.SendContractReminderEmailAsync("a@example.com", It.Is<ContractReminderEmailModel>(m =>
+            m.Contracts.Single().EndDate == "1 Mar 2027"), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        Repository(_context).Enqueue(new SendContractReminderEmailMessage("a@example.com", "Anna", [new(7, "Marco", new(2027, 3, 1))], 1));
+        await _context.SaveChangesAsync();
+        await Dispatcher(rabbitMq).DispatchAsync();
+
+        (await SavedAsync()).ProcessedAt.Should().NotBeNull();
+        _publisher.Invocations.Should().HaveCount(rabbitMq ? 1 : 0);
+        _email.Invocations.Should().HaveCount(rabbitMq ? 0 : 1);
+    }
+
     [Fact]
     public async Task Consumer_SendFails_ThrowsSoTheMessageIsRetried()
     {

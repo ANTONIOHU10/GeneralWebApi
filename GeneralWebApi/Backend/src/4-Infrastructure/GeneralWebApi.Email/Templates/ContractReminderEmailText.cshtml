@@ -1,0 +1,21 @@
+Contracts to renew
+
+Hello @Raw(Model.RecipientName),
+
+It is time to decide about the renewal of:
+@foreach (var contract in Model.Contracts)
+{
+@:- @Raw(contract.EmployeeName) (contract #@contract.ContractId), end date: @Raw(contract.EndDate)
+}
+@if (Model.MoreCount > 0)
+{
+@:And @Model.MoreCount more.
+}
+
+View contracts: @Raw(Model.ContractsLink)
+
+Best regards,
+@Raw(Model.CompanyName) Team
+
+---
+This is an automated message. Please do not reply to this email.

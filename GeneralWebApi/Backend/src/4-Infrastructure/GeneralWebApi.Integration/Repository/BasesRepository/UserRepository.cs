@@ -220,6 +220,11 @@ public class UserRepository : BaseRepository<User>, IUserRepository
         return await GetActiveEntities().Where(u => u.Role == role).Select(u => u.Id).ToListAsync(cancellationToken);
     }
 
+    public async Task<List<User>> GetByRolesAsync(string[] roles, CancellationToken cancellationToken = default)
+    {
+        return await GetActiveEntities().Where(u => roles.Contains(u.Role)).ToListAsync(cancellationToken);
+    }
+
     #endregion
 
     #region Override base methods if needed

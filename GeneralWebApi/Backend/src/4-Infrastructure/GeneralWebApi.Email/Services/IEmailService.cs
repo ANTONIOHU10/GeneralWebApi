@@ -26,5 +26,11 @@ public interface IEmailService
     /// </summary>
     /// <returns>True if email was sent successfully, false otherwise</returns>
     Task<bool> SendLeaveDecisionEmailAsync(string toEmail, LeaveDecisionEmailModel model, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Remind somebody of contracts to renew
+    /// </summary>
+    /// <returns>True if email was sent successfully, false otherwise</returns>
+    Task<bool> SendContractReminderEmailAsync(string toEmail, ContractReminderEmailModel model, CancellationToken cancellationToken = default);
 }
 

@@ -28,6 +28,9 @@ public class EmailMessagePublisher : IEmailMessagePublisher
     public Task<bool> TryPublishLeaveDecisionAsync(SendLeaveDecisionEmailMessage message, CancellationToken cancellationToken = default) =>
         TryPublishAsync(message, message.ToEmail, cancellationToken);
 
+    public Task<bool> TryPublishContractReminderAsync(SendContractReminderEmailMessage message, CancellationToken cancellationToken = default) =>
+        TryPublishAsync(message, message.ToEmail, cancellationToken);
+
     private async Task<bool> TryPublishAsync<T>(T message, string toEmail, CancellationToken cancellationToken) where T : class
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
