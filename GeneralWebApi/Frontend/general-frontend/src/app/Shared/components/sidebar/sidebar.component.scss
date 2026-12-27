@@ -189,6 +189,11 @@
               }
             }
 
+            // Inside the link: the list cuts off everything around it
+            &:focus-visible {
+              outline-offset: -2px;
+            }
+
             &.active {
               color: var(--nav-active-color);
               font-weight: $font-weight-semibold;
