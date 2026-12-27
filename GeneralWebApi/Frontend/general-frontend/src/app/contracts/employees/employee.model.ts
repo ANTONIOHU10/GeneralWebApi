@@ -195,3 +195,57 @@ export interface UpdateEmployeeRequest {
   TaxCode?: string; // Optional: if not provided, existing value is preserved
   Avatar?: string | null; // Optional: Avatar URL for employee profile picture
 }
+
+// Figures about all employees - matches backend EmployeeStatisticsDto
+export interface EmployeeStatistics {
+  generatedAt: string;
+  total: number;
+  managers: number;
+  departmentCount: number;
+  averageTenureYears: number;
+  statuses: NamedCount[];
+  employmentTypes: NamedCount[];
+  workingHours: NamedCount[];
+  departments: NamedCount[]; // The largest ones
+  positions: NamedCount[]; // The most frequent ones
+  hiresByMonth: { year: number; month: number; count: number }[];
+  recentHires: RecentHire[];
+  personal: PersonalStatistics | null; // Null when the user may not see it
+}
+
+export interface NamedCount {
+  name: string; // Empty when the employee has no value
+  count: number;
+}
+
+export interface RecentHire {
+  id: number;
+  fullName: string;
+  departmentName: string | null;
+  positionTitle: string | null;
+  hireDate: string;
+}
+
+export interface PersonalStatistics {
+  cities: NamedCount[];
+  countries: NamedCount[];
+  contractTypes: NamedCount[];
+  expiringContracts: number;
+  salaries: SalaryStatistics[]; // One item per currency
+}
+
+export interface SalaryStatistics {
+  currency: string;
+  count: number;
+  average: number;
+  minimum: number;
+  maximum: number;
+  ranges: { from: number; to: number | null; count: number }[];
+  departments: {
+    name: string;
+    count: number;
+    average: number;
+    minimum: number;
+    maximum: number;
+  }[];
+}

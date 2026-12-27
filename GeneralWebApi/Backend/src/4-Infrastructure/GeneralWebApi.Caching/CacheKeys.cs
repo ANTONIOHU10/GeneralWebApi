@@ -13,4 +13,7 @@ public static class CacheKeys
 
     /// <summary>Number of employees without any filter</summary>
     public const string EmployeeCount = "employees:count";
+
+    /// <summary>Figures of the employee reports; not removed by changes, they expire after some minutes</summary>
+    public const string EmployeeStatistics = "employees:statistics";
 }

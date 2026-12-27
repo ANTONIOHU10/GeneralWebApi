@@ -296,4 +296,146 @@ public class EmployeeRepository : BaseRepository<Employee>, IEmployeeRepository
     }
 
     #endregion
+
+    public async Task<EmployeeStatisticsDto> GetStatisticsAsync(DateTime now, CancellationToken cancellationToken = default)
+    {
+        const int topCount = 10;
+        var today = now.Date;
+        var recentFrom = today.AddDays(-90);
+        var employees = GetActiveAndEnabledEntities().AsNoTracking();
+
+        // Every query below reads the table once and returns one row per group, never single employees.
+        // Values that are grouped together share a query; the totals are added up in memory.
+        var work = await employees
+            .GroupBy(e => new { e.EmploymentStatus, e.EmploymentType, e.WorkingHoursPerWeek })
+            .Select(g => new { g.Key, Count = g.Count(), Managers = g.Count(e => e.IsManager) })
+            .ToListAsync(cancellationToken);
+
+        var salaries = await employees
+            .GroupBy(e => new
+            {
+                Department = e.Department!.Name,
+                Currency = e.CurrentSalary > 0 ? e.SalaryCurrency ?? "" : null,
+                Range = e.CurrentSalary < 50_000 ? 0
+                    : e.CurrentSalary < 100_000 ? 1
+                    : e.CurrentSalary < 150_000 ? 2
+                    : e.CurrentSalary < 200_000 ? 3 : 4
+            })
+            .Select(g => new
+            {
+                g.Key.Department,
+                g.Key.Currency,
+                g.Key.Range,
+                Count = g.Count(),
+                Sum = g.Sum(e => e.CurrentSalary) ?? 0,
+                Minimum = g.Min(e => e.CurrentSalary) ?? 0,
+                Maximum = g.Max(e => e.CurrentSalary) ?? 0
+            })
+            .ToListAsync(cancellationToken);
+
+        var positions = await employees
+            .GroupBy(e => e.Position!.Title)
+            .Select(g => new { Name = g.Key, Count = g.Count() })
+            .ToListAsync(cancellationToken);
+
+        var places = await employees
+            .GroupBy(e => new { e.City, e.Country })
+            .Select(g => new { g.Key.City, g.Key.Country, Count = g.Count() })
+            .ToListAsync(cancellationToken);
+
+        var hires = await employees
+            .Where(e => e.HireDate <= today)
+            .GroupBy(e => new { e.HireDate.Year, e.HireDate.Month })
+            .Select(g => new
+            {
+                g.Key.Year,
+                g.Key.Month,
+                Count = g.Count(),
+                Employed = g.Count(e => e.EmploymentStatus != "Terminated")
+            })
+            .ToListAsync(cancellationToken);
+
+        var recentHires = await employees
+            .Where(e => e.HireDate >= recentFrom && e.HireDate <= today)
+            .OrderByDescending(e => e.HireDate).ThenByDescending(e => e.Id)
+            .Take(topCount)
+            .Select(e => new RecentHireDto(e.Id, e.FirstName + " " + e.LastName, e.Department!.Name, e.Position!.Title, e.HireDate))
+            .ToListAsync(cancellationToken);
+
+        var expiringTo = today.AddDays(90);
+        var contracts = await _context.Contracts
+            .Where(c => !c.IsDeleted && c.Status == "Active" && !c.Employee.IsDeleted && c.Employee.IsActive)
+            .GroupBy(c => c.ContractType)
+            .Select(g => new
+            {
+                Type = g.Key,
+                Count = g.Count(),
+                Expiring = g.Count(c => c.EndDate >= today && c.EndDate <= expiringTo)
+            })
+            .ToListAsync(cancellationToken);
+
+        // The largest groups, adding up the rows with the same name
+        static List<NamedCountDto> Largest(IEnumerable<(string? Name, int Count)> rows, int take = int.MaxValue) => rows
+            .GroupBy(r => r.Name ?? string.Empty)
+            .Select(g => new NamedCountDto(g.Key, g.Sum(r => r.Count)))
+            .OrderByDescending(r => r.Count).ThenBy(r => r.Name)
+            .Take(take)
+            .ToList();
+
+        var employed = hires.Sum(h => h.Employed);
+        var months = hires.Sum(h => (long)h.Employed * MonthsBetween(h.Year, h.Month));
+
+        return new EmployeeStatisticsDto
+        {
+            GeneratedAt = now,
+            Total = work.Sum(w => w.Count),
+            Managers = work.Sum(w => w.Managers),
+            DepartmentCount = salaries.Where(s => s.Department != null).Select(s => s.Department).Distinct().Count(),
+            AverageTenureYears = employed == 0 ? 0 : Math.Round(months / 12m / employed, 1),
+            Statuses = Largest(work.Select(w => ((string?)w.Key.EmploymentStatus, w.Count))),
+            EmploymentTypes = Largest(work.Select(w => ((string?)w.Key.EmploymentType, w.Count))),
+            WorkingHours = Largest(work.Select(w => (w.Key.WorkingHoursPerWeek?.ToString(), w.Count))),
+            Departments = Largest(salaries.Select(s => ((string?)s.Department, s.Count)), topCount),
+            Positions = Largest(positions.Select(p => ((string?)p.Name, p.Count)), topCount),
+            HiresByMonth = Enumerable.Range(0, 12)
+                .Select(i => new DateTime(today.Year, today.Month, 1).AddMonths(i - 11))
+                .Select(m => new MonthlyHiresDto(m.Year, m.Month,
+                    hires.FirstOrDefault(h => h.Year == m.Year && h.Month == m.Month)?.Count ?? 0))
+                .ToList(),
+            RecentHires = recentHires,
+            Personal = new PersonalStatisticsDto
+            {
+                Cities = Largest(places.Select(p => ((string?)p.City, p.Count)), topCount),
+                Countries = Largest(places.Select(p => ((string?)p.Country, p.Count)), topCount),
+                ContractTypes = Largest(contracts.Select(c => ((string?)c.Type, c.Count))),
+                ExpiringContracts = contracts.Sum(c => c.Expiring),
+                Salaries = salaries
+                    .Where(s => s.Currency != null)
+                    .GroupBy(s => s.Currency!)
+                    .Select(currency => new SalaryStatisticsDto
+                    {
+                        Currency = currency.Key,
+                        Count = currency.Sum(s => s.Count),
+                        Average = Math.Round(currency.Sum(s => s.Sum) / currency.Sum(s => s.Count)),
+                        Minimum = currency.Min(s => s.Minimum),
+                        Maximum = currency.Max(s => s.Maximum),
+                        Ranges = Enumerable.Range(0, 5)
+                            .Select(range => new SalaryRangeDto(range * 50_000, range == 4 ? null : (range + 1) * 50_000,
+                                currency.Where(s => s.Range == range).Sum(s => s.Count)))
+                            .ToList(),
+                        Departments = currency
+                            .GroupBy(s => (string?)s.Department ?? string.Empty)
+                            .Select(d => new DepartmentSalaryDto(d.Key, d.Sum(s => s.Count),
+                                Math.Round(d.Sum(s => s.Sum) / d.Sum(s => s.Count)), d.Min(s => s.Minimum), d.Max(s => s.Maximum)))
+                            .OrderByDescending(d => d.Average).ThenBy(d => d.Name)
+                            .Take(topCount)
+                            .ToList()
+                    })
+                    .OrderByDescending(s => s.Count).ThenBy(s => s.Currency)
+                    .ToList()
+            }
+        };
+
+        int MonthsBetween(int year, int month) => (today.Year - year) * 12 + today.Month - month;
+    }
 }

@@ -10,6 +10,7 @@ import {
   CreateEmployeeRequest,
   UpdateEmployeeRequest,
   EmployeeHierarchy,
+  EmployeeStatistics,
   ManagerLookup,
 } from 'app/contracts/employees/employee.model';
 import { ApiResponse } from 'app/contracts/common/api-response';
@@ -179,6 +180,11 @@ export class EmployeeService extends BaseHttpService {
   // Get employee hierarchy (organization chart)
   getEmployeeHierarchy(id: string): Observable<EmployeeHierarchy> {
     return this.get<EmployeeHierarchy>(`${this.endpoint}/${id}/hierarchy`);
+  }
+
+  // Figures about all employees, calculated by the database
+  getStatistics(): Observable<EmployeeStatistics> {
+    return this.get<EmployeeStatistics>(`${this.endpoint}/statistics`);
   }
 
   // 根据部门ID获取员工列表 (deprecated - use searchEmployees instead)

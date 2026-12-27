@@ -64,6 +64,19 @@ public class EmployeesController : BaseController
     }
 
     /// <summary>
+    /// Get figures about all employees
+    /// </summary>
+    /// <returns>Counts by group, with salaries, places and contracts only for managers and admins</returns>
+    [HttpGet("statistics")]
+    [Authorize(Policy = "AllRoles")]
+    public async Task<ActionResult<ApiResponse<EmployeeStatisticsDto>>> GetStatistics(CancellationToken cancellationToken)
+    {
+        var query = new GetEmployeeStatisticsQuery { IncludePersonal = _personalData.CanSeeEverybody(User) };
+        var result = await _mediator.Send(query, cancellationToken);
+        return Ok(ApiResponse<EmployeeStatisticsDto>.SuccessResult(result, "Employee statistics retrieved successfully"));
+    }
+
+    /// <summary>
     /// Get employee by ID
     /// </summary>
     /// <param name="id">Employee ID</param>

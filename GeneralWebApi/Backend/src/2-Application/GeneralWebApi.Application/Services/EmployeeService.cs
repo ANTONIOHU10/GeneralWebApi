@@ -1,5 +1,6 @@
 using AutoMapper;
 using GeneralWebApi.Caching;
+using GeneralWebApi.Caching.Extensions;
 using GeneralWebApi.Caching.Services;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Anagraphy;
@@ -12,6 +13,9 @@ namespace GeneralWebApi.Application.Services;
 {
     // Counting all employees reads the whole table; imports outside of the application show up after this time
     private static readonly TimeSpan CountExpiry = TimeSpan.FromMinutes(1);
+
+    // The statistics read the table several times; the page shows when they were calculated
+    private static readonly TimeSpan StatisticsExpiry = TimeSpan.FromMinutes(10);
 
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IMapper _mapper;
@@ -91,6 +95,21 @@ namespace GeneralWebApi.Application.Services;
         }
 
         return _mapper.Map<EmployeeDto>(employee);
+    }
+
+    public async Task<EmployeeStatisticsDto> GetStatisticsAsync(bool includePersonal, CancellationToken cancellationToken = default)
+    {
+        var statistics = await _cacheService.GetOrCreateAsync(
+            CacheKeys.EmployeeStatistics,
+            StatisticsExpiry,
+            () => _employeeRepository.GetStatisticsAsync(DateTime.UtcNow, cancellationToken));
+
+        if (!includePersonal)
+        {
+            statistics.Personal = null;
+        }
+
+        return statistics;
     }
 
     public async Task<PagedResult<EmployeeDto>> GetPagedAsync(EmployeeSearchDto searchDto, CancellationToken cancellationToken = default)
