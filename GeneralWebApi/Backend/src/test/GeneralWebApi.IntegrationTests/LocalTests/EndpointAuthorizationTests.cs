@@ -115,6 +115,7 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("GET", "/api/v1/leave-requests/balances/1")]
     [InlineData("GET", "/api/v1/employees/statistics")]
     [InlineData("GET", "/api/v1/employees/1/history")]
+    [InlineData("GET", "/api/v1/employees/1/personal-data")]
     [InlineData("GET", "/api/v1/contracts/1/files")]
     [InlineData("GET", "/api/v1/contracts/1/files/1")]
     public async Task Anonymous_IsUnauthorized(string method, string path)
@@ -163,6 +164,7 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("GET", "/api/v1/leave-requests/mine", "User")]
     [InlineData("GET", "/api/v1/employees/statistics", "User")]
     [InlineData("GET", "/api/v1/employees/1/history", "Manager")]
+    [InlineData("GET", "/api/v1/employees/1/personal-data", "Admin")]
     [InlineData("GET", "/api/v1/contracts/1/files/1", "User")]
     [InlineData("DELETE", "/api/v1/contracts/1/files/1", "Admin")]
     [InlineData("PUT", "/api/v1/leave-requests/1/approve", "User")]

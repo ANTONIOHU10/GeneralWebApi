@@ -451,6 +451,13 @@
     }
   },
   "employees": {
+    "personalData": {
+      "export": "Export personal data",
+      "exportOwn": "Export my data",
+      "fileName": "Personal data",
+      "failed": "Could not be exported",
+      "failedMessage": "Please try again later."
+    },
     "title": "Employees",
     "advancedSearch": "Advanced search",
     "moreActions": "More actions",

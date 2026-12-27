@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using GeneralWebApi.Application.Features.Employees.Commands;
 using GeneralWebApi.Application.Features.Employees.Queries;
 using GeneralWebApi.Application.Services;
@@ -108,6 +109,31 @@ public class EmployeesController : BaseController
 
         var result = await _mediator.Send(new GetEmploymentHistoryQuery { EmployeeId = id }, cancellationToken);
         return Ok(ApiResponse<List<EmploymentChangeDto>>.SuccessResult(result, "Employment history retrieved successfully"));
+    }
+
+    /// <summary>
+    /// Download everything stored about an employee (GDPR art. 15 and 20)
+    /// </summary>
+    /// <param name="id">Employee ID</param>
+    /// <returns>A ZIP with the data as JSON, the contract files and the photo</returns>
+    [HttpGet("{id:int}/personal-data")]
+    [Authorize(Policy = "AllRoles")] // Admins, and everybody for themselves. Not managers: it has identity documents and the account
+    [Produces("application/zip", "application/json")]
+    public async Task<IActionResult> ExportPersonalData(int id, CancellationToken cancellationToken)
+    {
+        if (!User.IsInRole("Admin") && await _personalData.GetOwnEmployeeIdAsync(User, cancellationToken) != id)
+            return StatusCode(403, ApiResponse<object>.Forbidden("You can only export your own data"));
+
+        var archive = await _mediator.Send(new ExportPersonalDataCommand
+        {
+            EmployeeId = id,
+            UserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? string.Empty,
+            UserName = User.Identity?.Name ?? string.Empty,
+            IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown",
+            RequestPath = Request.Path
+        }, cancellationToken);
+        Response.Headers.CacheControl = "no-store";
+        return File(archive, "application/zip", $"personal-data-{id}.zip");
     }
 
     /// <summary>

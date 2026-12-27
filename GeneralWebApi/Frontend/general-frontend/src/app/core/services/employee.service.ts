@@ -188,6 +188,16 @@ export class EmployeeService extends BaseHttpService {
     return this.get<EmploymentChange[]>(`${this.endpoint}/${id}/history`);
   }
 
+  /** ZIP with everything stored about an employee */
+  exportPersonalData(id: string): Observable<Blob> {
+    return this.http.get(
+      this.buildUrl(`${this.endpoint}/${id}/personal-data`),
+      {
+        responseType: 'blob',
+      }
+    );
+  }
+
   // Figures about all employees, calculated by the database
   getStatistics(): Observable<EmployeeStatistics> {
     return this.get<EmployeeStatistics>(`${this.endpoint}/statistics`);

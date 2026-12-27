@@ -451,6 +451,13 @@
     }
   },
   "employees": {
+    "personalData": {
+      "export": "导出个人数据",
+      "exportOwn": "导出我的数据",
+      "fileName": "个人数据",
+      "failed": "导出失败",
+      "failedMessage": "请稍后重试。"
+    },
     "title": "员工",
     "advancedSearch": "高级搜索",
     "moreActions": "更多操作",

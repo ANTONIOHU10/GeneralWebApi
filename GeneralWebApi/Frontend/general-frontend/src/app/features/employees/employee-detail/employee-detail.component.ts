@@ -49,6 +49,7 @@ import {
   getStatusLabelKey,
   getStatusVariant,
 } from '../employee-status';
+import { createPersonalDataExport } from '../personal-data-export';
 import { EmploymentPeriod, toPeriods } from './employment-history';
 
 /**
@@ -80,6 +81,7 @@ export class EmployeeDetailComponent {
   private operationNotification = inject(OperationNotificationService);
   private breadcrumbService = inject(BreadcrumbService);
   private localeService = inject(LocaleService);
+  private personalData = createPersonalDataExport();
   private t = createTranslator();
 
   readonly getStatusVariant = getStatusVariant;
@@ -135,6 +137,13 @@ export class EmployeeDetailComponent {
   });
 
   menuItems = computed<DropdownItem[]>(() => [
+    {
+      label: this.t('employees.personalData.export'),
+      icon: 'download',
+      disabled: this.personalData.exporting(),
+      onClick: () =>
+        this.personalData.start(this.state.item()!.id, this.fullName()),
+    },
     {
       label: this.t('common.delete'),
       icon: 'delete',

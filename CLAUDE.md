@@ -54,6 +54,7 @@ Things to know:
 - A contract becomes `Active` only through its approval or an admin. A manager who changes the terms of an active one sets it back to `Pending` (`ContractService.UpdateAsync`). `Contract.Version` and `ContractApproval.Version` are concurrency tokens: save an approval only through `SaveWithContractAsync`, in one `SaveChangesAsync` with its contract, and create notifications after it.
 - Controllers require login by default (`MapControllers().RequireAuthorization()`); public endpoints need `[AllowAnonymous]`, test-only ones `[DevelopmentOnly]`.
 - Contract PDFs are `ContractFile` rows, read through `/contracts/{id}/files`. Never store them as `FileDocument`: every user can download those. Their folder `Files/contracts` is not in git.
+- Export of personal data (`GET /employees/{id}/personal-data`, GDPR): a ZIP for admins and the employee, not for managers; each one is written to the audit log. A new table or column with data of a person must be added to `PersonalDataExportRepository`, without secrets and without data of others.
 - `ContractReminderWorker` looks every hour for active contracts whose `RenewalReminderDate` has come and tells admins and managers once (`RenewalReminderSentAt`). Code that changes the end or reminder day must set it back to null.
 - Responses are wrapped in `ApiResponse<T>`.
 - `RequestLoggingBehavior` logs the duration of every MediatR request (Debug, or Warning from 1 s) and never its content.

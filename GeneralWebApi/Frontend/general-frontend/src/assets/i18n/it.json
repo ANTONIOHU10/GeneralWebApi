@@ -451,6 +451,13 @@
     }
   },
   "employees": {
+    "personalData": {
+      "export": "Esporta dati personali",
+      "exportOwn": "Esporta i miei dati",
+      "fileName": "Dati personali",
+      "failed": "Esportazione non riuscita",
+      "failedMessage": "Riprova più tardi."
+    },
     "title": "Dipendenti",
     "advancedSearch": "Ricerca avanzata",
     "moreActions": "Altre azioni",

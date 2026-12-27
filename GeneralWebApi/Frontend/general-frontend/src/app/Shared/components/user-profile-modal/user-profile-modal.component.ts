@@ -29,6 +29,7 @@ import {
   getStatusLabelKey,
   getStatusVariant,
 } from '../../../features/employees/employee-status';
+import { createPersonalDataExport } from '../../../features/employees/personal-data-export';
 import { getRoleLabel } from '../../../features/users/user-form';
 
 /**
@@ -46,7 +47,17 @@ import { getRoleLabel } from '../../../features/users/user-form';
       [sections]="sections()"
       (closeEvent)="closeEvent.emit()"
     >
-      <div>
+      <div class="actions">
+        @if (employee(); as employee) {
+          <app-base-button
+            [text]="'employees.personalData.exportOwn' | translate"
+            icon="download"
+            variant="outline"
+            [loading]="personalData.exporting()"
+            [disabled]="personalData.exporting()"
+            (buttonClick)="personalData.start(employee.id, name())"
+          ></app-base-button>
+        }
         <app-base-button
           [text]="'auth.logout' | translate"
           icon="logout"
@@ -58,6 +69,13 @@ import { getRoleLabel } from '../../../features/users/user-form';
       </div>
     </app-base-detail>
   `,
+  styles: `
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-3);
+    }
+  `,
 })
 export class UserProfileModalComponent {
   private authService = inject(AuthService);
@@ -67,6 +85,7 @@ export class UserProfileModalComponent {
   private dialogService = inject(DialogService);
   private localeService = inject(LocaleService);
   private t = createTranslator();
+  readonly personalData = createPersonalDataExport();
 
   employee = input<Employee | null>(null);
   user = input<User | null>(null);

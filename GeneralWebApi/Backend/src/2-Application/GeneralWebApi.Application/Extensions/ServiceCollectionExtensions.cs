@@ -101,6 +101,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IContractService, ContractService>();
         services.AddScoped<IContractTemplateService, ContractTemplateService>();
         services.AddScoped<IContractFileService, ContractFileService>();
+        services.AddScoped<IPersonalDataExportService, PersonalDataExportService>();
         services.AddScoped<IContractReminderService, ContractReminderService>();
         services.AddHostedService<ContractReminderWorker>();
 
