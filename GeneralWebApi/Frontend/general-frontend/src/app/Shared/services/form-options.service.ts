@@ -54,11 +54,16 @@ export class FormOptionsService {
       );
 
   employees =
-    () =>
+    (none?: string) =>
     (searchTerm: string): Observable<SelectOption[]> =>
       this.employeeService
         .getEmployees({ searchTerm, ...PAGE })
-        .pipe(map(({ data }) => (data ?? []).map(toEmployeeOption)));
+        .pipe(
+          map(({ data }) => [
+            ...noneOption(none),
+            ...(data ?? []).map(toEmployeeOption),
+          ])
+        );
 
   managers =
     (none?: string, exceptId?: string) =>

@@ -1,22 +1,28 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/users/user-form.ts
 import { FormConfig, FormValues } from '../../Shared/components/base';
 import { Translator } from '../../Shared/utils/translator';
+import { FormOptionsService } from '../../Shared/services/form-options.service';
 import { UserWithEmployee } from '@core/services/user.service';
 
 export const USER_ROLES = ['Admin', 'Manager', 'User'];
 
 /**
  * Form to add a user, or to edit the given one
- * @param isAdmin only an admin may give another role than User
+ * @param isAdmin only an admin may give another role than User, or choose the
+ *   employee of an existing user
  */
 export function getUserForm(
   t: Translator,
   isAdmin: boolean,
+  formOptions: FormOptionsService,
   user?: UserWithEmployee | null
 ): FormConfig {
   const field = (key: string) => t(`users.form.${key}`);
   // Names are those of the employee: filled in without one, they create it
   const hasNames = !user || !!user.employeeId;
+  // They belong to the current employee, not to one just chosen
+  const sameEmployee = ({ employeeId }: FormValues) =>
+    !user || !isAdmin || employeeId === user.employeeId;
 
   return {
     sections: [
@@ -69,12 +75,30 @@ export function getUserForm(
         section: 'account',
       },
       {
+        key: 'employeeId',
+        type: 'select',
+        label: field('linkedEmployee'),
+        hint: field('linkedEmployeeHint'),
+        hidden: !user || !isAdmin,
+        options: user?.employeeId
+          ? [
+              {
+                value: user.employeeId,
+                label: user.employeeName || `#${user.employeeId}`,
+              },
+            ]
+          : [],
+        loadOptions: formOptions.employees(field('noEmployee')),
+        section: 'employee',
+      },
+      {
         key: 'firstName',
         type: 'input',
         label: field('firstName'),
         required: !!user?.employeeId,
         maxLength: 50,
         hidden: !hasNames,
+        visibleWhen: sameEmployee,
         section: 'employee',
       },
       {
@@ -84,6 +108,7 @@ export function getUserForm(
         required: !!user?.employeeId,
         maxLength: 50,
         hidden: !hasNames,
+        visibleWhen: sameEmployee,
         section: 'employee',
       },
       {
@@ -125,6 +150,7 @@ export function getUserValues(user?: UserWithEmployee | null): FormValues {
     email: user?.email ?? '',
     phoneNumber: user?.phoneNumber ?? '',
     role: user?.role ?? 'User',
+    employeeId: user?.employeeId ?? null,
     firstName,
     lastName: lastNames.join(' '),
     password: '',

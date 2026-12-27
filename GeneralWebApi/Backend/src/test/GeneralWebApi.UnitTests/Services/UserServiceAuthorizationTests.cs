@@ -3,6 +3,7 @@ using FluentAssertions;
 using GeneralWebApi.Application.Services;
 using GeneralWebApi.Caching.Services;
 using GeneralWebApi.Domain.Entities;
+using GeneralWebApi.Domain.Entities.Anagraphy;
 using GeneralWebApi.DTOs.Users;
 using GeneralWebApi.Integration.Repository;
 using GeneralWebApi.Integration.Repository.AnagraphyRepository;
@@ -16,6 +17,7 @@ public sealed class UserServiceAuthorizationTests
 {
     private const int ManagerId = 2;
     private readonly Mock<IUserRepository> _users = new();
+    private readonly Mock<IEmployeeRepository> _employees = new();
     private readonly Mock<IRedisCacheService> _cache = new();
     private readonly UserService _sut;
 
@@ -25,7 +27,7 @@ public sealed class UserServiceAuthorizationTests
             .ReturnsAsync(new UserWithEmployeeDto());
         _users.Setup(r => r.RegisterUserAsync(It.IsAny<User>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((User u, CancellationToken _) => u);
-        _sut = new UserService(_users.Object, Mock.Of<IEmployeeRepository>(), _cache.Object, Mock.Of<ILogger<UserService>>());
+        _sut = new UserService(_users.Object, _employees.Object, _cache.Object, Mock.Of<ILogger<UserService>>());
     }
 
     private User Existing(int id, string role)
@@ -87,6 +89,95 @@ public sealed class UserServiceAuthorizationTests
         var target = Existing(5, "User");
         await _sut.UpdateAsync(5, new UpdateUserRequest { Role = "Manager" }, 1, true);
         target.Role.Should().Be("Manager");
+    }
+
+    private Employee ExistingEmployee(int id, params int[] linkedUsers)
+    {
+        var employee = new Employee { Id = id, FirstName = "Mario", LastName = "Rossi", Email = "mario@example.com" };
+        _employees.Setup(r => r.GetByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(employee);
+        _users.Setup(r => r.GetIdsByEmployeeAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync([.. linkedUsers]);
+        return employee;
+    }
+
+    [Fact]
+    public async Task Update_Admin_LinksAnEmployee_WithoutChangingTheirData()
+    {
+        var user = Existing(5, "User");
+        var employee = ExistingEmployee(40);
+
+        await _sut.UpdateAsync(5, new UpdateUserRequest { EmployeeId = 40, Email = "new@example.com", FirstName = "Other" }, 1, true);
+
+        user.EmployeeId.Should().Be(40);
+        employee.Email.Should().Be("mario@example.com");
+        employee.FirstName.Should().Be("Mario");
+        _employees.Verify(r => r.UpdateAsync(It.IsAny<Employee>(), It.IsAny<CancellationToken>()), Times.Never);
+        _employees.Verify(r => r.AddAsync(It.IsAny<Employee>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(0, null)]
+    [InlineData(null, 40)]
+    public async Task Update_ZeroRemovesTheLink_AndNullKeepsIt(int? requested, int? expected)
+    {
+        var user = Existing(5, "User");
+        user.EmployeeId = 40;
+        ExistingEmployee(40, 5);
+
+        await _sut.UpdateAsync(5, new UpdateUserRequest { EmployeeId = requested }, 1, true);
+
+        user.EmployeeId.Should().Be(expected);
+    }
+
+    [Fact]
+    public async Task Update_EmployeeOfAnotherAccount_IsRefused()
+    {
+        var user = Existing(5, "User");
+        ExistingEmployee(40, 6);
+
+        await _sut.Invoking(s => s.UpdateAsync(5, new UpdateUserRequest { EmployeeId = 40 }, 1, true))
+            .Should().ThrowAsync<InvalidOperationException>().WithMessage("*already linked*");
+
+        user.EmployeeId.Should().BeNull();
+        _users.Verify(r => r.UpdateAsync(It.IsAny<User>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(40)]
+    [InlineData(0)]
+    public async Task Update_Manager_CannotChangeTheLink(int requested)
+    {
+        var user = Existing(ManagerId, "Manager");
+        user.EmployeeId = 30;
+        ExistingEmployee(40);
+
+        await _sut.Invoking(s => s.UpdateAsync(ManagerId, new UpdateUserRequest { EmployeeId = requested }, ManagerId, false))
+            .Should().ThrowAsync<UnauthorizedAccessException>();
+
+        user.EmployeeId.Should().Be(30);
+    }
+
+    [Theory]
+    [InlineData("old@example.com", "mario@example.com")]
+    [InlineData("new@example.com", "new@example.com")]
+    public async Task Update_EmployeeEmailFollowsOnlyAChangedAccountEmail(string sent, string expected)
+    {
+        Existing(5, "User").EmployeeId = 40;
+        var employee = ExistingEmployee(40, 5);
+
+        await _sut.UpdateAsync(5, new UpdateUserRequest { Email = sent }, 1, true);
+
+        employee.Email.Should().Be(expected);
+    }
+
+    [Fact]
+    public async Task Delete_FreesTheEmployeeForAnotherAccount()
+    {
+        var user = Existing(5, "User");
+        user.EmployeeId = 40;
+
+        await _sut.DeleteAsync(5);
+
+        user.EmployeeId.Should().BeNull();
     }
 
     [Fact]

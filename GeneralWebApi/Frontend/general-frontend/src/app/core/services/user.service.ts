@@ -72,6 +72,8 @@ export class UserService extends BaseHttpService {
       email?: string;
       phoneNumber?: string;
       role?: string;
+      /** Employee the account belongs to. 0 removes the link. */
+      employeeId?: number;
       firstName?: string;
       lastName?: string;
       departmentId?: number;

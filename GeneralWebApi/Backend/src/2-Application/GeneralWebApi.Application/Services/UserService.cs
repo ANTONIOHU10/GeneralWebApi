@@ -143,7 +143,14 @@ public class UserService : IUserService
             EnsureNonAdminCanUpdate(user, updateDto, callerUserId);
         }
 
+        var linkChanged = updateDto.EmployeeId.HasValue && updateDto.EmployeeId.Value != (user.EmployeeId ?? 0);
+        if (linkChanged)
+        {
+            await LinkEmployeeAsync(user, updateDto.EmployeeId!.Value, callerIsAdmin, cancellationToken);
+        }
+
         var previousUsername = user.Name;
+        var emailChanged = false;
 
         // Check if username is being changed and if new username already exists
         if (!string.IsNullOrWhiteSpace(updateDto.Username) && updateDto.Username != user.Name)
@@ -165,6 +172,7 @@ public class UserService : IUserService
                 throw new InvalidOperationException($"Email '{updateDto.Email}' is already registered");
             }
             user.Email = updateDto.Email;
+            emailChanged = true;
         }
 
         // Update other fields if provided
@@ -182,8 +190,12 @@ public class UserService : IUserService
         user.UpdatedAt = DateTime.UtcNow;
         user.Version = user.Version + 1;
 
-        // Update employee information if provided
-        if (user.EmployeeId.HasValue)
+        // Update employee information if provided. With a new link it still describes the previous employee.
+        if (linkChanged)
+        {
+            _logger.LogInformation("User {UserId} is now linked to employee {EmployeeId}", userId, user.EmployeeId);
+        }
+        else if (user.EmployeeId.HasValue)
         {
             var employee = await _employeeRepository.GetByIdAsync(user.EmployeeId.Value, cancellationToken);
             if (employee != null)
@@ -204,9 +216,9 @@ public class UserService : IUserService
                 {
                     employee.PositionId = updateDto.PositionId;
                 }
-                if (!string.IsNullOrWhiteSpace(updateDto.Email))
+                if (emailChanged)
                 {
-                    employee.Email = updateDto.Email;
+                    employee.Email = user.Email;
                 }
 
                 employee.UpdatedBy = "System";
@@ -252,6 +264,34 @@ public class UserService : IUserService
     }
 
     /// <summary>
+    /// Links the account to an existing employee, or to none with 0. An employee has at most one account.
+    /// The link decides whose leave the account requests and approves, so only admins change it.
+    /// </summary>
+    private async Task LinkEmployeeAsync(User user, int employeeId, bool callerIsAdmin, CancellationToken cancellationToken)
+    {
+        if (!callerIsAdmin)
+        {
+            _logger.LogWarning("Non-admin tried to change the employee of user {UserId}", user.Id);
+            throw new UnauthorizedAccessException("Only administrators can link an account to an employee");
+        }
+
+        if (employeeId == 0)
+        {
+            user.EmployeeId = null;
+            return;
+        }
+
+        var employee = await _employeeRepository.GetByIdAsync(employeeId, cancellationToken);
+        var linkedUsers = await _userRepository.GetIdsByEmployeeAsync(employeeId, cancellationToken);
+        if (linkedUsers.Any(id => id != user.Id))
+        {
+            throw new InvalidOperationException($"{employee.FirstName} {employee.LastName} is already linked to another account");
+        }
+
+        user.EmployeeId = employeeId;
+    }
+
+    /// <summary>
     /// Non-admins cannot change roles, nor edit other Admin/Manager accounts: changing such an
     /// account's email would allow taking it over through the password reset flow.
     /// </summary>
@@ -282,6 +322,9 @@ public class UserService : IUserService
             _logger.LogWarning("User with ID {UserId} not found", userId);
             throw new KeyNotFoundException($"User with ID {userId} not found");
         }
+
+        // The employee can have one account only: free them for another one
+        user.EmployeeId = null;
 
         // Delete user (soft delete via base repository)
         await _userRepository.DeleteAsync(userId, cancellationToken);

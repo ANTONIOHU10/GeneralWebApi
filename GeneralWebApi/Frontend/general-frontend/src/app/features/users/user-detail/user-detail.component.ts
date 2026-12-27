@@ -6,6 +6,7 @@ import {
   DropdownItem,
   FormValues,
 } from '../../../Shared/components/base';
+import { FormOptionsService } from '../../../Shared/services/form-options.service';
 import { DetailState } from '../../../Shared/utils/detail-state';
 import { SaveState } from '../../../Shared/utils/save-state';
 import { createTranslator } from '../../../Shared/utils/translator';
@@ -47,6 +48,7 @@ export class UserDetailComponent {
   private userService = inject(UserService);
   private authService = inject(AuthService);
   private localeService = inject(LocaleService);
+  private formOptions = inject(FormOptionsService);
   private t = createTranslator();
 
   /** The panel is open while this is set */
@@ -79,7 +81,7 @@ export class UserDetailComponent {
   editTitle = computed(() => this.t('users.detail.title.edit'));
   formData = computed(() => getUserValues(this.state.item()));
   formConfig = computed(() => ({
-    ...getUserForm(this.t, this.isAdmin, this.state.item()),
+    ...getUserForm(this.t, this.isAdmin, this.formOptions, this.state.item()),
     showButtons: false,
   }));
 
@@ -145,14 +147,23 @@ export class UserDetailComponent {
   save(values: FormValues): void {
     const user = this.state.item()!;
     const text = (key: string) => String(values[key] ?? '');
+    // The API returns one full name: only a changed one may be split and saved
+    const before = getUserValues(user);
+    const namesChanged =
+      !!text('firstName') &&
+      (text('firstName') !== before['firstName'] ||
+        text('lastName') !== before['lastName']);
     this.saveState.save(
       this.userService.updateUser(user.userId, {
         username: text('username'),
         email: text('email'),
         phoneNumber: text('phoneNumber'), // Empty removes the number
         role: this.isAdmin ? text('role') : undefined,
-        firstName: user.employeeId ? text('firstName') : undefined,
-        lastName: user.employeeId ? text('lastName') : undefined,
+        employeeId: this.isAdmin
+          ? Number(values['employeeId'] ?? 0)
+          : undefined,
+        firstName: namesChanged ? text('firstName') : undefined,
+        lastName: namesChanged ? text('lastName') : undefined,
       }),
       text('username'),
       () => {

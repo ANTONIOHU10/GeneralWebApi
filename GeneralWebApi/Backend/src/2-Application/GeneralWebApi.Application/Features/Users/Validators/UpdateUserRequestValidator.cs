@@ -24,6 +24,9 @@ public class UpdateUserRequestValidator : AbstractValidator<UpdateUserRequest>
             .MaximumLength(50).WithMessage("Role cannot exceed 50 characters")
             .When(x => !string.IsNullOrWhiteSpace(x.Role));
 
+        RuleFor(x => x.EmployeeId)
+            .GreaterThanOrEqualTo(0).WithMessage("Employee ID cannot be negative");
+
         RuleFor(x => x.FirstName)
             .MaximumLength(50).WithMessage("First name cannot exceed 50 characters")
             .When(x => !string.IsNullOrWhiteSpace(x.FirstName));
