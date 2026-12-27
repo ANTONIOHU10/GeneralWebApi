@@ -9,6 +9,7 @@ using GeneralWebApi.DTOs.Notification;
 using GeneralWebApi.Integration.Context;
 using GeneralWebApi.Integration.Repository.BasesRepository;
 using GeneralWebApi.Integration.Repository.LeaveRepository;
+using GeneralWebApi.Integration.Repository.OutboxRepository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -339,6 +340,19 @@ public sealed class LeaveServiceTests : IDisposable
         page.Should().BeEquivalentTo(new { TotalCount = 3, PageNumber = 1, PageSize = 100 });
     }
 
+    [Fact]
+    public async Task Decisions_SaveAnEmail_WithTheRequest()
+    {
+        await _sut.RejectAsync(await SeedAsync(2, days: 2), Manager, false, "Too busy");
+        var saved = await _context.OutboxMessages.AsNoTracking().SingleAsync();
+        saved.Type.Should().Be("SendLeaveDecisionEmailMessage");
+        saved.Payload.Should().Contain("e2@example.com").And.Contain("Rejected").And.Contain("Too busy");
+
+        await _sut.ApproveAsync(await SeedAsync(3), Manager, false);
+        await _sut.WithdrawAsync(await SeedAsync(2, from: 7), Worker); // no email about the own action
+        (await _context.OutboxMessages.CountAsync()).Should().Be(2);
+    }
+
     private async Task<List<string>> NamesAsync(int userId, bool isAdmin) =>
         (await _sut.SearchAsync(userId, isAdmin, new LeaveSearchDto())).Items.Select(r => r.EmployeeName).ToList();
 
@@ -351,6 +365,7 @@ public sealed class LeaveServiceTests : IDisposable
         new LeaveRequestRepository(context, NullLogger<LeaveRequestRepository>.Instance),
         new LeaveBalanceRepository(context, NullLogger<LeaveBalanceRepository>.Instance),
         new UserRepository(context, NullLogger<UserRepository>.Instance),
+        new OutboxRepository(context, NullLogger<OutboxRepository>.Instance),
         _notifications.Object,
         Options.Create(new LeaveSettings { AnnualDays = 5 }),
         NullLogger<LeaveService>.Instance);

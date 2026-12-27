@@ -9,6 +9,7 @@ using GeneralWebApi.Integration.Repository.DocumentsRepository.Approvals;
 using GeneralWebApi.Integration.Repository.AuditRepository;
 using GeneralWebApi.Integration.Repository.TaskRepository;
 using GeneralWebApi.Integration.Repository.LeaveRepository;
+using GeneralWebApi.Integration.Repository.OutboxRepository;
 using GeneralWebApi.Integration.Repository.NotificationRepository;
 using GeneralWebApi.Integration.Repository.NotificationReadStatusRepository;
 using GeneralWebApi.Integration.Repository.Interfaces;
@@ -181,6 +182,9 @@ public static class ServiceCollectionExtensions
         // Leave repositories
         services.AddScoped<ILeaveRequestRepository, LeaveRequestRepository>();
         services.AddScoped<ILeaveBalanceRepository, LeaveBalanceRepository>();
+
+        // Outbox
+        services.AddScoped<IOutboxRepository, OutboxRepository>();
 
         // Notification repositories
         services.AddScoped<INotificationRepository, NotificationRepository>();

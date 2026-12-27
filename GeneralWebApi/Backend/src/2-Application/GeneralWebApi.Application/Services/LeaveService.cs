@@ -6,6 +6,8 @@ using GeneralWebApi.DTOs.Leave;
 using GeneralWebApi.DTOs.Notification;
 using GeneralWebApi.Integration.Repository.BasesRepository;
 using GeneralWebApi.Integration.Repository.LeaveRepository;
+using GeneralWebApi.Integration.Repository.OutboxRepository;
+using GeneralWebApi.Messaging.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -20,6 +22,7 @@ public class LeaveService : ILeaveService
     private readonly ILeaveRequestRepository _leaveRepository;
     private readonly ILeaveBalanceRepository _balanceRepository;
     private readonly IUserRepository _userRepository;
+    private readonly IOutboxRepository _outboxRepository;
     private readonly INotificationService _notificationService;
     private readonly LeaveSettings _settings;
     private readonly ILogger<LeaveService> _logger;
@@ -28,6 +31,7 @@ public class LeaveService : ILeaveService
         ILeaveRequestRepository leaveRepository,
         ILeaveBalanceRepository balanceRepository,
         IUserRepository userRepository,
+        IOutboxRepository outboxRepository,
         INotificationService notificationService,
         IOptions<LeaveSettings> settings,
         ILogger<LeaveService> logger)
@@ -35,6 +39,7 @@ public class LeaveService : ILeaveService
         _leaveRepository = leaveRepository;
         _balanceRepository = balanceRepository;
         _userRepository = userRepository;
+        _outboxRepository = outboxRepository;
         _notificationService = notificationService;
         _settings = settings.Value;
         _logger = logger;
@@ -214,6 +219,8 @@ public class LeaveService : ILeaveService
             await ChangeBalanceAsync(request, status == LeaveStatuses.Approved ? request.WorkingDays : -request.WorkingDays, cancellationToken);
 
         request.Status = status;
+        if (status != LeaveStatuses.Withdrawn) // The employees do that themselves
+            EnqueueEmail(request);
         try
         {
             await _leaveRepository.UpdateAsync(request, cancellationToken);
@@ -224,6 +231,20 @@ public class LeaveService : ILeaveService
             throw new InvalidOperationException("This request was already processed or the leave balance changed. Please refresh the page", ex);
         }
         _logger.LogInformation("Leave request {LeaveRequestId} is now {Status}", request.Id, status);
+    }
+
+    /// <summary>
+    /// Saved together with the request too, and sent in the background: an approval never waits for the
+    /// mail server, and its email is not lost when that, RabbitMQ or this application stops
+    /// </summary>
+    private void EnqueueEmail(LeaveRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Employee.Email))
+            return;
+
+        _outboxRepository.Enqueue(new SendLeaveDecisionEmailMessage(
+            request.Employee.Email, GetEmployeeName(request), request.Status,
+            request.StartDate, request.EndDate, request.WorkingDays, request.RejectionReason));
     }
 
     /// <summary>

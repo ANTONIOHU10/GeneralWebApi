@@ -18,30 +18,34 @@ public class EmailMessagePublisher : IEmailMessagePublisher
         _logger = logger;
     }
 
-    public async Task<bool> TryPublishPasswordResetAsync(
+    public Task<bool> TryPublishPasswordResetAsync(
         string toEmail,
         string toName,
         string resetToken,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        TryPublishAsync(new SendPasswordResetEmailMessage(toEmail, toName, resetToken), toEmail, cancellationToken);
+
+    public Task<bool> TryPublishLeaveDecisionAsync(SendLeaveDecisionEmailMessage message, CancellationToken cancellationToken = default) =>
+        TryPublishAsync(message, message.ToEmail, cancellationToken);
+
+    private async Task<bool> TryPublishAsync<T>(T message, string toEmail, CancellationToken cancellationToken) where T : class
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(PublishTimeout);
 
         try
         {
-            await _publishEndpoint.Publish(
-                new SendPasswordResetEmailMessage(toEmail, toName, resetToken),
-                timeout.Token);
+            await _publishEndpoint.Publish(message, timeout.Token);
             return true;
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            _logger?.LogWarning("RabbitMQ did not accept the password reset email for {Email} within {Seconds} s", toEmail, PublishTimeout.TotalSeconds);
+            _logger?.LogWarning("RabbitMQ did not accept {Message} for {Email} within {Seconds} s", typeof(T).Name, toEmail, PublishTimeout.TotalSeconds);
             return false;
         }
         catch (Exception ex)
         {
-            _logger?.LogError("Failed to publish password reset email for {Email}: {Error}", toEmail, ex.Message);
+            _logger?.LogError("Failed to publish {Message} for {Email}: {Error}", typeof(T).Name, toEmail, ex.Message);
             return false;
         }
     }

@@ -1,3 +1,5 @@
+using GeneralWebApi.Email.Models;
+
 namespace GeneralWebApi.Email.Services;
 
 /// <summary>
@@ -18,5 +20,11 @@ public interface IEmailService
         string toName,
         string resetToken,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Tell an employee that leave was approved, rejected or cancelled
+    /// </summary>
+    /// <returns>True if email was sent successfully, false otherwise</returns>
+    Task<bool> SendLeaveDecisionEmailAsync(string toEmail, LeaveDecisionEmailModel model, CancellationToken cancellationToken = default);
 }
 

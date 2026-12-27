@@ -3,9 +3,11 @@ using System.Linq;
 using System.Threading.Tasks;
 using GeneralWebApi.Domain.Entities.Anagraphy;
 using GeneralWebApi.Domain.Entities.Leave;
+using GeneralWebApi.Domain.Entities.Messaging;
 using GeneralWebApi.Integration.Context;
 using GeneralWebApi.Integration.Repository.Base;
 using GeneralWebApi.Integration.Repository.LeaveRepository;
+using GeneralWebApi.Integration.Repository.OutboxRepository;
 using GeneralWebApi.IntegrationTests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -117,6 +119,10 @@ public class LeaveRequestTestContainerTests
 
             await using var db = new ApplicationDbContext(_options);
             Assert.Equal(usedDays, (await db.LeaveBalances.SingleAsync(b => b.EmployeeId == employeeId)).UsedDays);
+            // the approval that failed left no email behind
+            var emails = await db.OutboxMessages.Select(m => m.Payload).ToListAsync();
+            Assert.Contains($"{{\"RequestId\":{savedId}}}", emails);
+            Assert.DoesNotContain($"{{\"RequestId\":{refusedId}}}", emails);
             Assert.Equal(LeaveStatuses.Pending, (await db.LeaveRequests.SingleAsync(r => r.Id == refusedId)).Status);
         }
 
@@ -126,6 +132,7 @@ public class LeaveRequestTestContainerTests
             balances.ChangeUsedDays(await balances.GetOrCreateAsync(employeeId, 2027, 20), 2);
             var request = (await CreateRepository(db).GetWithEmployeeAsync(id))!;
             request.Status = LeaveStatuses.Approved;
+            new OutboxRepository(db, NullLogger<BaseRepository<OutboxMessage>>.Instance).Enqueue(new { RequestId = id });
             return request;
         }
     }

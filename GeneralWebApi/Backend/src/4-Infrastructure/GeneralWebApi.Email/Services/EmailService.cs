@@ -42,31 +42,52 @@ public class EmailService : IEmailService
             return false;
         }
 
+        // Create reset link
+        var resetLink = $"{_settings.FrontendBaseUrl.TrimEnd('/')}/reset-password?token={Uri.EscapeDataString(resetToken)}";
+
+        return await SendAsync(toEmail, toName, "Password Reset Request", "PasswordResetEmail", new PasswordResetEmailModel
+        {
+            RecipientName = toName,
+            ResetLink = resetLink,
+            CompanyName = _settings.FromName,
+            ExpirationMinutes = 30
+        }, cancellationToken);
+    }
+
+    /// <summary>
+    /// Tell an employee that leave was approved, rejected or cancelled
+    /// </summary>
+    public async Task<bool> SendLeaveDecisionEmailAsync(string toEmail, LeaveDecisionEmailModel model, CancellationToken cancellationToken = default)
+    {
+        if (!_settings.Enabled)
+        {
+            _logger?.LogInformation("Email service is disabled. Skipping email send to: {Email}", toEmail);
+            return false;
+        }
+
+        model.LeaveLink = $"{_settings.FrontendBaseUrl.TrimEnd('/')}/private/leave";
+        model.CompanyName = _settings.FromName;
+        return await SendAsync(toEmail, model.RecipientName, $"Leave {model.Decision}: {model.Period}", "LeaveDecisionEmail", model, cancellationToken);
+    }
+
+    /// <summary>
+    /// Fill the HTML and the text template, whose name ends with "Text", and send them
+    /// </summary>
+    private async Task<bool> SendAsync<T>(string toEmail, string toName, string subject, string template, T model, CancellationToken cancellationToken)
+    {
         try
         {
             // Create email message
             var message = new MimeMessage();
             message.From.Add(new MailboxAddress(_settings.FromName, _settings.FromEmail));
             message.To.Add(new MailboxAddress(toName, toEmail));
-            message.Subject = "Password Reset Request";
-
-            // Create reset link
-            var resetLink = $"{_settings.FrontendBaseUrl.TrimEnd('/')}/reset-password?token={Uri.EscapeDataString(resetToken)}";
-
-            // Create view model for Razor template
-            var model = new PasswordResetEmailModel
-            {
-                RecipientName = toName,
-                ResetLink = resetLink,
-                CompanyName = _settings.FromName,
-                ExpirationMinutes = 30
-            };
+            message.Subject = subject;
 
             // Generate email body using Razor templates
             var bodyBuilder = new BodyBuilder
             {
-                HtmlBody = _templateService.RenderHtmlTemplate("PasswordResetEmail", model),
-                TextBody = _templateService.RenderTextTemplate("PasswordResetEmailText", model)
+                HtmlBody = _templateService.RenderHtmlTemplate(template, model),
+                TextBody = _templateService.RenderTextTemplate($"{template}Text", model)
             };
 
             message.Body = bodyBuilder.ToMessageBody();
@@ -83,12 +104,12 @@ public class EmailService : IEmailService
             await client.SendAsync(message, cancellationToken);
             await client.DisconnectAsync(true, cancellationToken);
 
-            _logger?.LogInformation("Password reset email sent successfully to: {Email}", toEmail);
+            _logger?.LogInformation("{Template} sent successfully to: {Email}", template, toEmail);
             return true;
         }
         catch (Exception ex)
         {
-            _logger?.LogError("Failed to send password reset email to {Email}: {Error}", toEmail, ex.Message);
+            _logger?.LogError("Failed to send {Template} to {Email}: {Error}", template, toEmail, ex.Message);
             return false;
         }
     }

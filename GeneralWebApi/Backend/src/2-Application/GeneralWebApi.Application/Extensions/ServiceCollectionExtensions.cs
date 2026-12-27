@@ -27,6 +27,7 @@ using GeneralWebApi.DTOs.Permissions;
 using GeneralWebApi.Application.Features.Permissions.Validators;
 using GeneralWebApi.Application.Services.Contracts.Approvals;
 using GeneralWebApi.Application.Configuration;
+using GeneralWebApi.Application.Services.Outbox;
 
 namespace GeneralWebApi.Application.Extensions;
 
@@ -133,6 +134,10 @@ public static class ServiceCollectionExtensions
         // Leave
         services.AddOptions<LeaveSettings>().BindConfiguration(LeaveSettings.SectionName);
         services.AddScoped<ILeaveService, LeaveService>();
+
+        // Outbox: sends what other services saved with their changes
+        services.AddScoped<IOutboxDispatcher, OutboxDispatcher>();
+        services.AddHostedService<OutboxWorker>();
 
         // Notifications
         services.AddAutoMapper(cfg => cfg.AddMaps(typeof(NotificationMappingProfile).Assembly));

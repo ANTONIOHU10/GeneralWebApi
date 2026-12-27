@@ -34,38 +34,10 @@ public class RazorTemplateService
 
             try
             {
-                var assembly = Assembly.GetExecutingAssembly();
-                var templateNamespace = "GeneralWebApi.Email.Templates";
-
-                // Load PasswordResetEmail template
-                var htmlTemplateName = $"{templateNamespace}.PasswordResetEmail.cshtml";
-                var htmlTemplateStream = assembly.GetManifestResourceStream(htmlTemplateName);
-                if (htmlTemplateStream != null)
-                {
-                    using var reader = new StreamReader(htmlTemplateStream);
-                    var htmlTemplate = reader.ReadToEnd();
-                    Engine.Razor.Compile(htmlTemplate, "PasswordResetEmail", typeof(PasswordResetEmailModel));
-                    _logger?.LogInformation("PasswordResetEmail HTML template loaded");
-                }
-                else
-                {
-                    _logger?.LogWarning("PasswordResetEmail HTML template not found as embedded resource");
-                }
-
-                // Load PasswordResetEmailText template
-                var textTemplateName = $"{templateNamespace}.PasswordResetEmailText.cshtml";
-                var textTemplateStream = assembly.GetManifestResourceStream(textTemplateName);
-                if (textTemplateStream != null)
-                {
-                    using var reader = new StreamReader(textTemplateStream);
-                    var textTemplate = reader.ReadToEnd();
-                    Engine.Razor.Compile(textTemplate, "PasswordResetEmailText", typeof(PasswordResetEmailModel));
-                    _logger?.LogInformation("PasswordResetEmailText template loaded");
-                }
-                else
-                {
-                    _logger?.LogWarning("PasswordResetEmailText template not found as embedded resource");
-                }
+                Load("PasswordResetEmail", typeof(PasswordResetEmailModel));
+                Load("PasswordResetEmailText", typeof(PasswordResetEmailModel));
+                Load("LeaveDecisionEmail", typeof(LeaveDecisionEmailModel));
+                Load("LeaveDecisionEmailText", typeof(LeaveDecisionEmailModel));
 
                 _templatesLoaded = true;
                 _logger?.LogInformation("Email templates loaded successfully");
@@ -78,17 +50,31 @@ public class RazorTemplateService
         }
     }
 
+    private void Load(string name, Type modelType)
+    {
+        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream($"GeneralWebApi.Email.Templates.{name}.cshtml");
+        if (stream == null)
+        {
+            _logger?.LogWarning("{Template} template not found as embedded resource", name);
+            return;
+        }
+
+        using var reader = new StreamReader(stream);
+        Engine.Razor.Compile(reader.ReadToEnd(), name, modelType);
+        _logger?.LogInformation("{Template} template loaded", name);
+    }
+
     /// <summary>
     /// Render HTML email template
     /// </summary>
     /// <param name="templateName">Template name</param>
     /// <param name="model">Template model</param>
     /// <returns>Rendered HTML string</returns>
-    public string RenderHtmlTemplate(string templateName, PasswordResetEmailModel model)
+    public string RenderHtmlTemplate<T>(string templateName, T model)
     {
         try
         {
-            return Engine.Razor.Run(templateName, typeof(PasswordResetEmailModel), model);
+            return Engine.Razor.Run(templateName, typeof(T), model);
         }
         catch (Exception ex)
         {
@@ -103,11 +89,11 @@ public class RazorTemplateService
     /// <param name="templateName">Template name</param>
     /// <param name="model">Template model</param>
     /// <returns>Rendered text string</returns>
-    public string RenderTextTemplate(string templateName, PasswordResetEmailModel model)
+    public string RenderTextTemplate<T>(string templateName, T model)
     {
         try
         {
-            return Engine.Razor.Run(templateName, typeof(PasswordResetEmailModel), model);
+            return Engine.Razor.Run(templateName, typeof(T), model);
         }
         catch (Exception ex)
         {

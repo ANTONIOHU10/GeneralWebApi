@@ -32,6 +32,7 @@ public static class ServiceCollectionExtensions
             services.AddMassTransit(x =>
             {
                 x.AddConsumer<SendPasswordResetEmailConsumer>();
+                x.AddConsumer<SendLeaveDecisionEmailConsumer>();
 
                 x.UsingRabbitMq((context, cfg) =>
                 {

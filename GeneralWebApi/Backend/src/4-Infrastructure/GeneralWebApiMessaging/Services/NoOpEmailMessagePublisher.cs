@@ -1,3 +1,5 @@
+using GeneralWebApi.Messaging.Contracts;
+
 namespace GeneralWebApi.Messaging.Services;
 
 /// <summary>
@@ -10,5 +12,8 @@ public sealed class NoOpEmailMessagePublisher : IEmailMessagePublisher
         string toName,
         string resetToken,
         CancellationToken cancellationToken = default)
+        => Task.FromResult(false);
+
+    public Task<bool> TryPublishLeaveDecisionAsync(SendLeaveDecisionEmailMessage message, CancellationToken cancellationToken = default)
         => Task.FromResult(false);
 }

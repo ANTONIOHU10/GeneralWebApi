@@ -1,0 +1,17 @@
+Leave @Raw(Model.Decision)
+
+Hello @Raw(Model.RecipientName),
+
+Your leave was @Raw(Model.Decision): @Raw(Model.Period) (working days: @Model.WorkingDays)
+@if (!string.IsNullOrEmpty(Model.Reason))
+{
+@:Reason: @Raw(Model.Reason)
+}
+
+View your leave: @Raw(Model.LeaveLink)
+
+Best regards,
+@Raw(Model.CompanyName) Team
+
+---
+This is an automated message. Please do not reply to this email.

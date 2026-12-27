@@ -43,7 +43,7 @@ public sealed class RabbitMqConnectionObserver : IReceiveEndpointObserver
         if (Interlocked.Exchange(ref _state, Disconnected) != Disconnected)
         {
             _logger.LogWarning(
-                "{Reason} Retrying in the background; password reset emails are delayed until it is back.",
+                "{Reason} Retrying in the background; emails are delayed until it is back.",
                 RabbitMqConnectionError.Describe(faulted.Exception, _settings));
         }
 
