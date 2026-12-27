@@ -53,6 +53,7 @@ public partial class PersonalDataExportRepository : IPersonalDataExportRepositor
                 LastSalaryIncreaseDate = e.LastSalaryIncreaseDate,
                 NextSalaryIncreaseDate = e.NextSalaryIncreaseDate,
                 Remarks = e.Remarks,
+                DataHoldReason = e.DataHoldReason,
                 CreatedAt = e.CreatedAt,
                 DeletedAt = e.DeletedAt
             })

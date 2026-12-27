@@ -1,0 +1,21 @@
+/* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/data-retention/data-retention-list.component.scss */
+@use '../../../styles/core/variable' as *;
+@use '../../../styles/core/mixin' as *;
+
+@include list-page;
+
+.intro {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: $spacing-2;
+}
+
+.hold-reason {
+  overflow-wrap: anywhere;
+}

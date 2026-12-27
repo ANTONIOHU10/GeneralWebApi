@@ -32,6 +32,7 @@ import { CertificationListComponent } from './features/certifications/certificat
 import { UserListComponent } from './features/users/user-list/user-list.component';
 import { RoleListComponent } from './features/roles/role-list/role-list.component';
 import { PermissionListComponent } from './features/permissions/permission-list/permission-list.component';
+import { DataRetentionListComponent } from './features/data-retention/data-retention-list.component';
 import { AuditLogListComponent } from './features/audit-logs/audit-log-list/audit-log-list.component';
 import { SystemMonitorComponent } from './features/system-monitor/system-monitor/system-monitor.component';
 
@@ -117,6 +118,7 @@ export const routes: Routes = [
       { path: 'users', component: UserListComponent },
       { path: 'roles', component: RoleListComponent },
       { path: 'permissions', component: PermissionListComponent },
+      { path: 'data-retention', component: DataRetentionListComponent },
 
       // 📊 Monitoring & Audit
       { path: 'audit-logs', component: AuditLogListComponent },

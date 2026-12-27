@@ -34,6 +34,7 @@ public class UserConfigurations : IEntityTypeConfiguration<User>
 
         #region indexes
         builder.HasIndex(u => u.EmployeeId);
+        builder.HasIndex(u => u.FormerEmployeeId);
         #endregion
     }
 }

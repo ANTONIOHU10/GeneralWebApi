@@ -61,6 +61,7 @@ public class ExportedEmployee
     public DateTime? LastSalaryIncreaseDate { get; set; }
     public DateTime? NextSalaryIncreaseDate { get; set; }
     public string? Remarks { get; set; }
+    public string? DataHoldReason { get; set; }
 
     /// <summary>
     /// Path in the archive

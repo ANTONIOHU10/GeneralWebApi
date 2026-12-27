@@ -55,6 +55,7 @@ Things to know:
 - Controllers require login by default (`MapControllers().RequireAuthorization()`); public endpoints need `[AllowAnonymous]`, test-only ones `[DevelopmentOnly]`.
 - Contract PDFs are `ContractFile` rows, read through `/contracts/{id}/files`. Never store them as `FileDocument`: every user can download those. Their folder `Files/contracts` is not in git.
 - Export of personal data (`GET /employees/{id}/personal-data`, GDPR): a ZIP for admins and the employee, not for managers; each one is written to the audit log. A new table or column with data of a person must be added to `PersonalDataExportRepository`, without secrets and without data of others.
+- Data of former employees (`/data-retention`, admins only): deleted for good in two steps, `CleanUp` and `Anonymize`, after the periods in `DataRetention`. Only an admin who confirms starts them, never a job, and `Employee.DataHoldReason` stops them. A new table or column with data of a person, also a copy in a log or a notification, must be added to `DataRetentionRepository`; it uses `ExecuteUpdate`/`ExecuteDelete` on purpose, so that the history and the audit log get no new copies.
 - `ContractReminderWorker` looks every hour for active contracts whose `RenewalReminderDate` has come and tells admins and managers once (`RenewalReminderSentAt`). Code that changes the end or reminder day must set it back to null.
 - Responses are wrapped in `ApiResponse<T>`.
 - `RequestLoggingBehavior` logs the duration of every MediatR request (Debug, or Warning from 1 s) and never its content.

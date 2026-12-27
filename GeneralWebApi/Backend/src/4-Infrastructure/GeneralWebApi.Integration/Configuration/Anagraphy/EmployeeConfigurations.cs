@@ -64,6 +64,9 @@ public class EmployeeConfigurations : IEntityTypeConfiguration<Employee>
 
               // avatar - URL to profile picture
               builder.Property(e => e.Avatar).HasMaxLength(500);
+
+              // data protection
+              builder.Property(e => e.DataHoldReason).HasMaxLength(500);
               #endregion
 
               #region Foreign Key Relationships
@@ -97,6 +100,8 @@ public class EmployeeConfigurations : IEntityTypeConfiguration<Employee>
               builder.HasIndex(e => e.IsManager);
               builder.HasIndex(e => e.ManagerRole);
               builder.HasIndex(e => e.Email);
+              builder.HasIndex(e => e.TerminationDate);
+              builder.HasIndex(e => e.DeletedAt);
               // Removed unique constraint: Allow multiple managers per department with different roles
               // builder.HasIndex(e => new { e.DepartmentId, e.IsManager })
               //        .HasFilter("IsManager = 1")

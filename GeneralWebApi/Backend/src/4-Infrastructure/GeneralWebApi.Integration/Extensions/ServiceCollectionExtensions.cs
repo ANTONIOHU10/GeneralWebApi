@@ -155,6 +155,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IExternalApiConfigRepository, ExternalApiConfigRepository>();
         services.AddScoped<IEmployeeRepository, EmployeeRepository>();
         services.AddScoped<IPersonalDataExportRepository, PersonalDataExportRepository>();
+        services.AddScoped<IDataRetentionRepository, DataRetentionRepository>();
         services.AddScoped<IEducationRepository, EducationRepository>();
         services.AddScoped<IIdentityDocumentRepository, IdentityDocumentRepository>();
         services.AddScoped<IPositionRepository, PositionRepository>();

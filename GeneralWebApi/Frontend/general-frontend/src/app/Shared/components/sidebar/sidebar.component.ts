@@ -184,6 +184,12 @@ export class SidebarComponent implements OnInit, OnDestroy {
           icon: 'security',
           route: '/private/permissions',
         },
+        {
+          label: 'sidebar.dataRetention',
+          icon: 'auto_delete',
+          route: '/private/data-retention',
+          roles: ['Admin'], // Same rule as the API
+        },
       ],
       expandable: true,
       expanded: true,

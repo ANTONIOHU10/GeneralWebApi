@@ -102,6 +102,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IContractTemplateService, ContractTemplateService>();
         services.AddScoped<IContractFileService, ContractFileService>();
         services.AddScoped<IPersonalDataExportService, PersonalDataExportService>();
+        services.AddOptions<DataRetentionSettings>().BindConfiguration(DataRetentionSettings.SectionName)
+            .Validate(s => s.CleanUpAfterDays >= 0 && s.AnonymizeAfterYears >= 1, "DataRetention needs CleanUpAfterDays from 0 and AnonymizeAfterYears from 1")
+            .ValidateOnStart();
+        services.AddScoped<IDataRetentionService, DataRetentionService>();
         services.AddScoped<IContractReminderService, ContractReminderService>();
         services.AddHostedService<ContractReminderWorker>();
 

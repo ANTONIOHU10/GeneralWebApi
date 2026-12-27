@@ -1,0 +1,106 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/data-retention/data-retention-list.component.html -->
+<app-base-private-page-container
+  [title]="'dataRetention.title' | translate"
+  [count]="totalItems()"
+>
+  <div class="list-view">
+    <p class="intro">{{ 'dataRetention.intro' | translate }}</p>
+
+    <app-base-async-state
+      [loading$]="loading$"
+      [error$]="error$"
+      [data$]="rows$"
+      [loadingMessage]="'common.loading' | translate"
+      [emptyTitle]="'dataRetention.emptyTitle' | translate"
+      [emptyDescription]="'dataRetention.empty' | translate"
+      [onRetry]="onRetryLoad"
+    >
+      <app-base-table
+        [data]="(rows$ | async) || []"
+        [columns]="tableColumns()"
+        [config]="tableConfig"
+        class="list-table"
+      >
+        <!-- Name Template: avatar, employee and department -->
+        <ng-template #nameTemplate let-row="$implicit">
+          <div class="name-cell">
+            <app-base-avatar
+              [fallbackText]="getInitials(row.employeeName)"
+              [alt]="row.employeeName"
+              size="small"
+              shape="circle"
+            ></app-base-avatar>
+            <div class="name-text">
+              <div class="name-main">{{ row.employeeName }}</div>
+              <div class="name-sub">
+                {{ row.departmentName || row.employeeNumber }}
+              </div>
+            </div>
+          </div>
+        </ng-template>
+
+        <ng-template #statusTemplate let-row="$implicit">
+          @if (row.holdReason) {
+            <app-base-badge
+              [text]="'dataRetention.hold.status' | translate"
+              variant="warning"
+              shape="status"
+            ></app-base-badge>
+            <div class="name-sub hold-reason">{{ row.holdReason }}</div>
+          } @else {
+            {{ 'dataRetention.steps.' + row.step | translate }}
+          }
+        </ng-template>
+
+        <ng-template #actionsTemplate let-row="$implicit">
+          <div class="row-actions">
+            @if (row.holdReason) {
+              <app-base-button
+                [text]="'dataRetention.hold.end' | translate"
+                variant="outline"
+                size="small"
+                [disabled]="saving()"
+                (buttonClick)="onEndHold(row)"
+              ></app-base-button>
+            } @else {
+              <app-base-button
+                [text]="'dataRetention.hold.action' | translate"
+                variant="outline"
+                size="small"
+                [disabled]="saving()"
+                (buttonClick)="held.set(row)"
+              ></app-base-button>
+              <app-base-button
+                [text]="'dataRetention.actions.' + row.step | translate"
+                variant="danger"
+                size="small"
+                [disabled]="saving()"
+                (buttonClick)="onCleanUp(row)"
+              ></app-base-button>
+            }
+          </div>
+        </ng-template>
+      </app-base-table>
+    </app-base-async-state>
+
+    <app-base-pagination
+      *ngIf="totalItems() > 10"
+      [currentPage]="currentPage()"
+      [totalPages]="totalPages()"
+      [totalItems]="totalItems()"
+      [pageSize]="pageSize()"
+      [config]="paginationConfig"
+      [showQuickJump]="false"
+      (pageChange)="onPageChange($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
+    ></app-base-pagination>
+  </div>
+</app-base-private-page-container>
+
+<app-base-prompt-dialog
+  [isOpen]="!!held()"
+  [config]="holdDialogConfig()"
+  (confirm)="onHold($event)"
+  (cancelAction)="held.set(null)"
+  (dialogClose)="held.set(null)"
+></app-base-prompt-dialog>

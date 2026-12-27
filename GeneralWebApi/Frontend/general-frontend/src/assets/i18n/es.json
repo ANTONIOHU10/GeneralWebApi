@@ -206,6 +206,7 @@
     "switchToDarkMode": "Cambiar a modo oscuro"
   },
   "sidebar": {
+    "dataRetention": "Datos de exempleados",
     "workspace": "Espacio de trabajo",
     "dashboard": "Panel de control",
     "tasks": "Tareas",
@@ -238,6 +239,7 @@
     "systemMonitor": "Monitor del sistema"
   },
   "breadcrumb": {
+    "dataRetention": "Datos de exempleados",
     "dashboard": "Panel de control",
     "tasks": "Tareas",
     "myApprovals": "Mis aprobaciones",
@@ -1368,6 +1370,40 @@
       "lastName": "Apellidos",
       "confirmPassword": "Repite la contraseña",
       "passwordsDiffer": "Las contraseñas no coinciden"
+    }
+  },
+  "dataRetention": {
+    "title": "Datos de exempleados",
+    "intro": "Los empleados aparecen aquí un tiempo después de su baja, 30 días por defecto (estado inactivo o terminado, con fecha de baja) y se pueden anonimizar más tarde, después de 10 años por defecto. No se elimina nada sin su confirmación y nada se puede restaurar después.",
+    "emptyTitle": "Nada que eliminar",
+    "empty": "No hay datos de exempleados pendientes.",
+    "leftOn": "Fecha de baja",
+    "due": "Pendiente",
+    "done": "Datos eliminados",
+    "filesLeft": "{{count}} archivos no se pudieron eliminar del disco. Sus rutas están en el registro del servidor.",
+    "failed": "No se pudo completar",
+    "steps": {
+      "CleanUp": "Eliminar los datos que ya no se necesitan",
+      "Anonymize": "Anonimizar"
+    },
+    "actions": {
+      "CleanUp": "Eliminar",
+      "Anonymize": "Anonimizar"
+    },
+    "confirm": {
+      "CleanUp": "Se eliminarán definitivamente los documentos de identidad, la formación, las certificaciones, la foto, el contacto de emergencia, los motivos de ausencia y la cuenta de {{name}}. Los contratos, el historial salarial y las ausencias se conservan. Esta acción no se puede deshacer.",
+      "Anonymize": "Se eliminarán definitivamente los contratos y PDF, el historial salarial, las ausencias y todos los datos identificativos de {{name}}. Solo quedan el departamento y los años de empleo, para estadísticas. Nadie podrá saber quién era. Esta acción no se puede deshacer."
+    },
+    "hold": {
+      "action": "Conservar",
+      "title": "Conservar los datos por ahora",
+      "message": "Explique por qué deben conservarse los datos de {{name}}.",
+      "reason": "Motivo",
+      "placeholder": "Por ejemplo: conflicto laboral abierto",
+      "end": "Terminar conservación",
+      "saved": "Datos conservados por ahora",
+      "ended": "Conservación terminada",
+      "status": "Conservado"
     }
   },
   "auditLogs": {

@@ -48,6 +48,14 @@ public class Employee : BaseEntity
     // Avatar - URL to the employee's profile picture
     public string? Avatar { get; set; }
 
+    // Data protection, changed only by DataRetentionRepository
+    // When the data nobody needs after the end of the job was deleted. Before the leaving date if the person came back since
+    public DateTime? PersonalDataCleanedAt { get; set; }
+    // When the rest was removed, and nothing tells who this was
+    public DateTime? AnonymizedAt { get; set; }
+    // Why the data must stay for now, for example a lawsuit. Null if it need not
+    public string? DataHoldReason { get; set; }
+
 
     #region navigation properties
 

@@ -16,6 +16,9 @@ public class User : BaseEntity
     public int? EmployeeId { get; set; }
     public Employee? Employee { get; set; }
 
+    // Set instead of EmployeeId when the account was removed after the person left, so that a new one can be linked
+    public int? FormerEmployeeId { get; set; }
+
     // 保留原有的导航属性
     public ICollection<Product> Products { get; set; } = new List<Product>();
 }

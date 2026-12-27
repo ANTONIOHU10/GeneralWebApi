@@ -117,6 +117,9 @@ namespace GeneralWebApi.Integration.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<DateTime?>("AnonymizedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Avatar")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -142,6 +145,10 @@ namespace GeneralWebApi.Integration.Migrations
 
                     b.Property<decimal?>("CurrentSalary")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("DataHoldReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("datetime2");
@@ -231,6 +238,9 @@ namespace GeneralWebApi.Integration.Migrations
                     b.Property<DateTime?>("NextSalaryIncreaseDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("PersonalDataCleanedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -278,6 +288,8 @@ namespace GeneralWebApi.Integration.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DeletedAt");
+
                     b.HasIndex("DepartmentId");
 
                     b.HasIndex("Email");
@@ -299,6 +311,8 @@ namespace GeneralWebApi.Integration.Migrations
 
                     b.HasIndex("TaxCode")
                         .IsUnique();
+
+                    b.HasIndex("TerminationDate");
 
                     b.ToTable("Employees", (string)null);
                 });
@@ -2911,6 +2925,9 @@ namespace GeneralWebApi.Integration.Migrations
                     b.Property<int?>("EmployeeId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("FormerEmployeeId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -2955,6 +2972,8 @@ namespace GeneralWebApi.Integration.Migrations
                     b.HasIndex("EmployeeId")
                         .IsUnique()
                         .HasFilter("[EmployeeId] IS NOT NULL");
+
+                    b.HasIndex("FormerEmployeeId");
 
                     b.ToTable("Users", (string)null);
                 });

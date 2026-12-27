@@ -100,7 +100,7 @@ export class EmployeeDetailComponent {
   readonly state = new DetailState<Employee>({
     ...this.route,
     find: id => this.employeeService.getEmployeeById(id),
-    canEdit: () => this.canEdit,
+    canEdit: ({ anonymizedAt }) => this.canEdit && !anonymizedAt,
   });
 
   contracts = signal<Contract[] | null>(null);

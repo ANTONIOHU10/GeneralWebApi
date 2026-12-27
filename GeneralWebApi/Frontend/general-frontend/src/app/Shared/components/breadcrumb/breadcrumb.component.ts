@@ -117,6 +117,10 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
         { labelKey: 'breadcrumb.systemManagement', icon: 'settings' },
         { labelKey: 'breadcrumb.permissions', icon: 'security' },
       ],
+      '/private/data-retention': [
+        { labelKey: 'breadcrumb.systemManagement', icon: 'settings' },
+        { labelKey: 'breadcrumb.dataRetention', icon: 'auto_delete' },
+      ],
       '/private/settings': [
         { labelKey: 'breadcrumb.systemManagement', icon: 'settings' },
         { labelKey: 'breadcrumb.settings', icon: 'settings' },
@@ -239,6 +243,7 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
       'breadcrumb.users': '/private/users',
       'breadcrumb.roles': '/private/roles',
       'breadcrumb.permissions': '/private/permissions',
+      'breadcrumb.dataRetention': '/private/data-retention',
       'breadcrumb.settings': '/private/settings',
       'breadcrumb.monitoringAudit': '/private/audit-logs',
       'breadcrumb.auditLogs': '/private/audit-logs',

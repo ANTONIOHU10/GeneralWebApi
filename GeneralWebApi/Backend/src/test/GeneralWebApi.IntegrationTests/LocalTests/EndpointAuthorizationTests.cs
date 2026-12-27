@@ -116,6 +116,9 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("GET", "/api/v1/employees/statistics")]
     [InlineData("GET", "/api/v1/employees/1/history")]
     [InlineData("GET", "/api/v1/employees/1/personal-data")]
+    [InlineData("GET", "/api/v1/data-retention")]
+    [InlineData("POST", "/api/v1/data-retention/1/clean-up")]
+    [InlineData("POST", "/api/v1/data-retention/1/hold")]
     [InlineData("GET", "/api/v1/contracts/1/files")]
     [InlineData("GET", "/api/v1/contracts/1/files/1")]
     public async Task Anonymous_IsUnauthorized(string method, string path)
@@ -145,6 +148,9 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("POST", "/api/v1/positions", "User")]
     [InlineData("DELETE", "/api/v1/positions/1", "Manager")]
     [InlineData("DELETE", "/api/v1/contracts/1/files/1", "Manager")]
+    [InlineData("GET", "/api/v1/data-retention", "Manager")]
+    [InlineData("POST", "/api/v1/data-retention/1/clean-up", "Manager")]
+    [InlineData("POST", "/api/v1/data-retention/1/hold", "Manager")]
     public async Task InsufficientRole_IsForbidden(string method, string path, string role)
     {
         (await SendAsync(method, path, role)).Should().Be(HttpStatusCode.Forbidden);
@@ -165,6 +171,7 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("GET", "/api/v1/employees/statistics", "User")]
     [InlineData("GET", "/api/v1/employees/1/history", "Manager")]
     [InlineData("GET", "/api/v1/employees/1/personal-data", "Admin")]
+    [InlineData("GET", "/api/v1/data-retention", "Admin")]
     [InlineData("GET", "/api/v1/contracts/1/files/1", "User")]
     [InlineData("DELETE", "/api/v1/contracts/1/files/1", "Admin")]
     [InlineData("PUT", "/api/v1/leave-requests/1/approve", "User")]

@@ -42,6 +42,7 @@ export interface BackendEmployee {
   sortOrder: number;
   remarks?: string | null;
   avatar?: string;
+  anonymizedAt?: string | null;
 }
 
 // 前端使用的员工数据格式
@@ -86,6 +87,8 @@ export interface Employee {
   taxCode?: string;
   /** Salary, contract, address, emergency contact and tax code were left out for this user */
   personalDataHidden?: boolean;
+  /** Nothing tells any more who this former employee was */
+  anonymizedAt?: string | null;
   createdAt?: string;
   createdBy?: string;
   updatedAt?: string | null;

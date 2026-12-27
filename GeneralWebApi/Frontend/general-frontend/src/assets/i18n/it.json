@@ -206,6 +206,7 @@
     "switchToDarkMode": "Passa alla modalità scura"
   },
   "sidebar": {
+    "dataRetention": "Dati degli ex dipendenti",
     "workspace": "Area di Lavoro",
     "dashboard": "Dashboard",
     "tasks": "Attività",
@@ -238,6 +239,7 @@
     "systemMonitor": "Monitor Sistema"
   },
   "breadcrumb": {
+    "dataRetention": "Dati degli ex dipendenti",
     "dashboard": "Dashboard",
     "tasks": "Attività",
     "myApprovals": "Le Mie Approvazioni",
@@ -1314,6 +1316,40 @@
       "minSalary": "Minimo",
       "maxSalary": "Massimo",
       "maxSalaryTooLow": "Inserisci più del minimo"
+    }
+  },
+  "dataRetention": {
+    "title": "Dati degli ex dipendenti",
+    "intro": "I dipendenti compaiono qui dopo un periodo dalla cessazione, 30 giorni se non configurato diversamente (stato inattivo o terminato, con data di cessazione) e possono essere anonimizzati in seguito, dopo 10 anni se non configurato diversamente. Nulla viene eliminato senza la tua conferma e nulla può essere ripristinato dopo.",
+    "emptyTitle": "Niente da eliminare",
+    "empty": "Nessun dato di ex dipendenti è in scadenza.",
+    "leftOn": "Cessazione",
+    "due": "Da fare",
+    "done": "Dati eliminati",
+    "filesLeft": "{{count}} file non sono stati eliminati dal disco. I percorsi sono nel log del server.",
+    "failed": "Operazione non riuscita",
+    "steps": {
+      "CleanUp": "Elimina i dati non più necessari",
+      "Anonymize": "Anonimizza"
+    },
+    "actions": {
+      "CleanUp": "Elimina",
+      "Anonymize": "Anonimizza"
+    },
+    "confirm": {
+      "CleanUp": "Verranno eliminati definitivamente i documenti d'identità, i titoli di studio, le certificazioni, la foto, il contatto di emergenza, i motivi delle assenze e l'account di {{name}}. Contratti, storico retributivo e assenze restano. L'azione non può essere annullata.",
+      "Anonymize": "Verranno eliminati definitivamente i contratti e i PDF, lo storico retributivo, le assenze e tutti i dati identificativi di {{name}}. Restano solo il dipartimento e gli anni di impiego, a fini statistici. Nessuno potrà più risalire alla persona. L'azione non può essere annullata."
+    },
+    "hold": {
+      "action": "Conserva",
+      "title": "Conserva i dati per ora",
+      "message": "Spiega perché i dati di {{name}} devono essere conservati.",
+      "reason": "Motivo",
+      "placeholder": "Ad esempio: controversia di lavoro in corso",
+      "end": "Termina conservazione",
+      "saved": "Dati conservati per ora",
+      "ended": "Conservazione terminata",
+      "status": "Conservato"
     }
   },
   "auditLogs": {

@@ -173,6 +173,9 @@ namespace GeneralWebApi.Application.Services;
             throw new KeyNotFoundException($"Employee with ID {id} not found");
         }
 
+        if (existingEmployee.AnonymizedAt != null)
+            throw new InvalidOperationException("The data of this former employee was anonymized and cannot be changed");
+
         // Check if employee number is being changed and if new number already exists
         if (updateDto.EmployeeNumber != existingEmployee.EmployeeNumber)
         {

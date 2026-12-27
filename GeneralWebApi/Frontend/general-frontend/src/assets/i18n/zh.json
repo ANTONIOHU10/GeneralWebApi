@@ -206,6 +206,7 @@
     "switchToDarkMode": "切换到深色模式"
   },
   "sidebar": {
+    "dataRetention": "离职员工数据",
     "workspace": "工作区",
     "dashboard": "仪表板",
     "tasks": "任务",
@@ -238,6 +239,7 @@
     "systemMonitor": "系统监控"
   },
   "breadcrumb": {
+    "dataRetention": "离职员工数据",
     "dashboard": "仪表板",
     "tasks": "任务",
     "myApprovals": "我的审批",
@@ -1318,6 +1320,40 @@
       "minSalary": "最低",
       "maxSalary": "最高",
       "maxSalaryTooLow": "必须高于最低薪资"
+    }
+  },
+  "dataRetention": {
+    "title": "离职员工数据",
+    "intro": "员工离职（状态为离职或终止，并填写了离职日期）一段时间后会出现在这里，默认 30 天；更久之后可以匿名化，默认 10 年。确认之前不会清除任何数据；确认之后无法恢复。",
+    "emptyTitle": "没有需要处理的数据",
+    "empty": "目前没有到期的离职员工数据。",
+    "leftOn": "离职日期",
+    "due": "到期的处理",
+    "done": "数据已清除",
+    "filesLeft": "有 {{count}} 个文件没能从磁盘删除，路径在后端日志里。",
+    "failed": "操作失败",
+    "steps": {
+      "CleanUp": "清除不再需要的数据",
+      "Anonymize": "匿名化"
+    },
+    "actions": {
+      "CleanUp": "清除",
+      "Anonymize": "匿名化"
+    },
+    "confirm": {
+      "CleanUp": "将永久删除 {{name}} 的身份证件、学历、证书、照片、紧急联系人、请假原因和登录账号。合同、薪资历史和请假记录会保留。此操作无法撤销。",
+      "Anonymize": "将永久删除 {{name}} 的合同和 PDF、薪资历史、请假记录及所有身份信息，只保留部门和入职、离职年份用于统计。之后无法再查出此人是谁。此操作无法撤销。"
+    },
+    "hold": {
+      "action": "暂不清除",
+      "title": "暂不清除",
+      "message": "说明为什么 {{name}} 的数据需要继续保留。",
+      "reason": "原因",
+      "placeholder": "例如：未结的劳动纠纷",
+      "end": "取消保留",
+      "saved": "已设为暂不清除",
+      "ended": "已取消保留",
+      "status": "暂不清除"
     }
   },
   "auditLogs": {

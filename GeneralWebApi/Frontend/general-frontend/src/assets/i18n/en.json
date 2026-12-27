@@ -206,6 +206,7 @@
     "switchToDarkMode": "Switch to dark mode"
   },
   "sidebar": {
+    "dataRetention": "Former employee data",
     "workspace": "Workspace",
     "dashboard": "Dashboard",
     "tasks": "Tasks",
@@ -238,6 +239,7 @@
     "systemMonitor": "System Monitor"
   },
   "breadcrumb": {
+    "dataRetention": "Former employee data",
     "dashboard": "Dashboard",
     "tasks": "Tasks",
     "myApprovals": "My Approvals",
@@ -1318,6 +1320,40 @@
       "minSalary": "Minimum",
       "maxSalary": "Maximum",
       "maxSalaryTooLow": "Enter more than the minimum"
+    }
+  },
+  "dataRetention": {
+    "title": "Former employee data",
+    "intro": "Employees appear here after a while (30 days by default) when they left (status inactive or terminated, with a termination date) and can be anonymized later (after 10 years by default). Nothing is deleted before you confirm it, and nothing can be restored afterwards.",
+    "emptyTitle": "Nothing to delete",
+    "empty": "No data of former employees is due.",
+    "leftOn": "Left on",
+    "due": "Due",
+    "done": "Data deleted",
+    "filesLeft": "{{count}} files could not be deleted from the disk. Their paths are in the server log.",
+    "failed": "Could not be completed",
+    "steps": {
+      "CleanUp": "Delete data no longer needed",
+      "Anonymize": "Anonymize"
+    },
+    "actions": {
+      "CleanUp": "Delete",
+      "Anonymize": "Anonymize"
+    },
+    "confirm": {
+      "CleanUp": "This permanently deletes the identity documents, education, certifications, photo, emergency contact, leave reasons and account of {{name}}. Contracts, salary history and leave are kept. This cannot be undone.",
+      "Anonymize": "This permanently deletes the contracts and PDFs, salary history, leave and all identifying data of {{name}}. Only the department and the years of employment stay, for statistics. Nobody will be able to tell who this was. This cannot be undone."
+    },
+    "hold": {
+      "action": "Keep for now",
+      "title": "Keep the data for now",
+      "message": "Explain why the data of {{name}} must be kept.",
+      "reason": "Reason",
+      "placeholder": "For example: open labour dispute",
+      "end": "End hold",
+      "saved": "Data kept for now",
+      "ended": "Hold ended",
+      "status": "On hold"
     }
   },
   "auditLogs": {

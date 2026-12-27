@@ -42,7 +42,7 @@
             variant="outline"
             (buttonClick)="openHierarchy()"
           ></app-base-button>
-          @if (canEdit) {
+          @if (canEdit && !item.anonymizedAt) {
             <app-base-button
               [text]="'common.edit' | translate"
               (buttonClick)="state.editing.set(true)"
@@ -128,7 +128,7 @@
             <section>
               <div class="section-title">
                 <h3>{{ 'contracts.title' | translate }}</h3>
-                @if (canEdit) {
+                @if (canEdit && !item.anonymizedAt) {
                   <a
                     routerLink="/private/contracts"
                     [queryParams]="{ view: 'add', employeeId: item.id }"
