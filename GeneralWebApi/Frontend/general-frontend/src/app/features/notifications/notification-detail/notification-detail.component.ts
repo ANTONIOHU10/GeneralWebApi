@@ -77,6 +77,9 @@ export class NotificationDetailComponent implements OnInit, OnDestroy {
     if (actionUrl.startsWith('/private/contracts')) {
       return 'notifications.viewContract';
     }
+    if (actionUrl.startsWith('/private/leave')) {
+      return 'notifications.viewLeave';
+    }
     return actionUrl.startsWith('/private/approvals')
       ? 'notifications.viewApproval'
       : actionLabel || 'notifications.viewDetails';

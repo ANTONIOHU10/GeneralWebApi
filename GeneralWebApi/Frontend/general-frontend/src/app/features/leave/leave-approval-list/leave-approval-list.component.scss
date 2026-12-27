@@ -1,0 +1,11 @@
+/* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/leave/leave-approval-list/leave-approval-list.component.scss */
+@use '../../../../styles/core/variable' as *;
+@use '../../../../styles/core/mixin' as *;
+
+@include list-page;
+
+.row-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: $spacing-2;
+}

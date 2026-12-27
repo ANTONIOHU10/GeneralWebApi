@@ -210,6 +210,8 @@
     "dashboard": "Dashboard",
     "tasks": "Attività",
     "myApprovals": "Le Mie Approvazioni",
+    "leave": "Le Mie Assenze",
+    "leaveApprovals": "Approvazione Assenze",
     "notifications": "Notifiche",
     "approvals": "Approvazioni",
     "hrManagement": "Gestione Risorse Umane",
@@ -239,6 +241,8 @@
     "dashboard": "Dashboard",
     "tasks": "Attività",
     "myApprovals": "Le Mie Approvazioni",
+    "leave": "Le Mie Assenze",
+    "leaveApprovals": "Approvazione Assenze",
     "notifications": "Notifiche",
     "notificationDetail": "Dettagli Notifica",
     "notificationId": "Notifica #{{id}}",
@@ -287,6 +291,7 @@
     },
     "types": {
       "approval": "Approvazione",
+      "leave": "Assenza",
       "task": "Attività",
       "contract": "Contratto",
       "system": "Sistema",
@@ -305,6 +310,7 @@
     },
     "viewContract": "Vedi contratto",
     "viewApproval": "Vedi approvazione",
+    "viewLeave": "Vedi assenze",
     "viewDetails": "Vedi dettagli",
     "readAt": "Letta il",
     "detail": {
@@ -1584,6 +1590,57 @@
       "today": "Oggi",
       "oneDayLate": "1 giorno di ritardo",
       "daysLate": "{{count}} giorni di ritardo"
+    }
+  },
+  "leave": {
+    "title": "Le mie assenze",
+    "request": "Richiedi assenza",
+    "requested": "Assenza richiesta",
+    "loading": "Caricamento assenze...",
+    "allTypes": "Tutti i tipi",
+    "anyStatus": "Qualsiasi stato",
+    "emptyTitle": "Nessuna assenza",
+    "emptyDescription": "Le tue richieste di assenza appariranno qui",
+    "noMatch": "Nessuna richiesta corrisponde ai filtri",
+    "notLinkedTitle": "Account non collegato",
+    "notLinkedDescription": "Il tuo account non è collegato a un dipendente. Chiedi a un amministratore di collegarlo nella pagina Utenti.",
+    "rejectedBecause": "Rifiutata: {{reason}}",
+    "withdraw": "Ritira richiesta",
+    "withdrawMessage": "Ritirare la richiesta per {{period}}?",
+    "types": {
+      "Annual": "Ferie",
+      "Sick": "Malattia",
+      "Unpaid": "Permesso non retribuito"
+    },
+    "statuses": {
+      "Pending": "In attesa",
+      "Approved": "Approvata",
+      "Rejected": "Rifiutata",
+      "Withdrawn": "Ritirata"
+    },
+    "columns": {
+      "period": "Periodo",
+      "workingDays": "Giorni lavorativi",
+      "requestedAt": "Richiesta il"
+    },
+    "form": {
+      "leave": "Assenza",
+      "leaveDescription": "I fine settimana non sono conteggiati.",
+      "startDate": "Primo giorno",
+      "endDate": "Ultimo giorno",
+      "reason": "Motivo",
+      "summary": "Riepilogo",
+      "endBeforeStart": "L'ultimo giorno è prima del primo",
+      "sameYear": "Crea una richiesta per ogni anno",
+      "noWorkingDay": "Questo periodo non ha giorni lavorativi"
+    },
+    "approvals": {
+      "title": "Approvazione assenze",
+      "emptyTitle": "Niente da approvare",
+      "empty": "Nessuna richiesta di assenza ti aspetta",
+      "approveTitle": "Approva assenza",
+      "approveMessage": "Approvare l'assenza di {{name}} per {{period}}?",
+      "rejectTitle": "Rifiuta assenza"
     }
   },
   "select": {

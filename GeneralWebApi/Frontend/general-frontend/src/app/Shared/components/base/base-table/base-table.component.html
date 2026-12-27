@@ -135,7 +135,10 @@
             (click)="$event.stopPropagation()"
           >
             <app-base-dropdown
-              *ngIf="config.actionsMenu; else actionIcons"
+              *ngIf="
+                config.actionsMenu && getVisibleActions(item).length;
+                else actionIcons
+              "
               [items]="menuItems"
               [ariaLabel]="'common.actions' | translate"
               triggerIcon="more_horiz"

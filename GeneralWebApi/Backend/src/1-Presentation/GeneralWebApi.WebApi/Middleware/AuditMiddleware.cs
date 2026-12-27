@@ -115,7 +115,15 @@ public class AuditMiddleware
             context.Response.Body = responseBodyStream;
 
             // Execute the next middleware in the pipeline
-            await _next(context);
+            try
+            {
+                await _next(context);
+            }
+            finally
+            {
+                // Also after an exception: the error response is written to this stream
+                context.Response.Body = originalBodyStream;
+            }
 
             // Read response body if successful
             if (context.Response.StatusCode >= 200 && context.Response.StatusCode < 400)

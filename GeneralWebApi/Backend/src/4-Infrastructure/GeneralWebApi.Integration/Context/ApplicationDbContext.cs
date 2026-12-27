@@ -2,6 +2,7 @@ using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Anagraphy;
 using GeneralWebApi.Domain.Entities.Documents;
 using GeneralWebApi.Domain.Entities.Documents.Approvals;
+using GeneralWebApi.Domain.Entities.Leave;
 using GeneralWebApi.Domain.Entities.Notifications;
 using GeneralWebApi.Domain.Entities.Permissions;
 using GeneralWebApi.Domain.Entities.Tasks;
@@ -50,6 +51,10 @@ public class ApplicationDbContext : DbContext
 
     #region Tasks entities
     public DbSet<TaskEntity> Tasks { get; set; }
+    #endregion
+
+    #region Leave entities
+    public DbSet<LeaveRequest> LeaveRequests { get; set; }
     #endregion
 
     #region Notifications entities

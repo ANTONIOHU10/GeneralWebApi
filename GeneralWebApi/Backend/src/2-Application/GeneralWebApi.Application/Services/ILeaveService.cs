@@ -1,0 +1,18 @@
+using GeneralWebApi.DTOs.Leave;
+
+namespace GeneralWebApi.Application.Services;
+
+public interface ILeaveService
+{
+    Task<MyLeaveDto> GetMineAsync(int userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Requests that the user can approve or reject: those of the direct reports, all of them for an admin
+    /// </summary>
+    Task<List<LeaveRequestDto>> GetPendingAsync(int userId, bool isAdmin, CancellationToken cancellationToken = default);
+
+    Task<LeaveRequestDto> CreateAsync(int userId, CreateLeaveRequestDto createDto, CancellationToken cancellationToken = default);
+    Task<LeaveRequestDto> WithdrawAsync(int id, int userId, CancellationToken cancellationToken = default);
+    Task<LeaveRequestDto> ApproveAsync(int id, int userId, bool isAdmin, CancellationToken cancellationToken = default);
+    Task<LeaveRequestDto> RejectAsync(int id, int userId, bool isAdmin, string reason, CancellationToken cancellationToken = default);
+}

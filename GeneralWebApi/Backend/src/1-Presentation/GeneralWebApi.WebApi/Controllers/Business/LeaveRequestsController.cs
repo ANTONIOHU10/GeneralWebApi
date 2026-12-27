@@ -1,0 +1,74 @@
+using System.Security.Claims;
+using GeneralWebApi.Application.Features.Leave.Commands;
+using GeneralWebApi.Application.Features.Leave.Queries;
+using GeneralWebApi.Contracts.Common;
+using GeneralWebApi.Domain.Enums;
+using GeneralWebApi.DTOs.Leave;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace GeneralWebApi.WebApi.Controllers.Business;
+
+/// <summary>
+/// Leave of the current user, and the requests that wait for the user's decision.
+/// Every role is allowed: a direct manager can have any of them, the service checks who may decide.
+/// </summary>
+[ApiController]
+[Route("api/v1/leave-requests")]
+[Authorize(Policy = "AllRoles")]
+public class LeaveRequestsController : ControllerBase
+{
+    private readonly IMediator _mediator;
+
+    public LeaveRequestsController(IMediator mediator)
+    {
+        _mediator = mediator;
+    }
+
+    private int UserId => int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+    private bool IsAdmin => User.IsInRole(nameof(Role.Admin));
+
+    [HttpGet("mine")]
+    public async Task<ActionResult<ApiResponse<MyLeaveDto>>> GetMine()
+    {
+        var result = await _mediator.Send(new GetMyLeaveQuery { UserId = UserId });
+        return Ok(ApiResponse<MyLeaveDto>.SuccessResult(result, "Leave requests retrieved successfully"));
+    }
+
+    [HttpGet("pending")]
+    public async Task<ActionResult<ApiResponse<List<LeaveRequestDto>>>> GetPending()
+    {
+        var result = await _mediator.Send(new GetPendingLeaveQuery { UserId = UserId, IsAdmin = IsAdmin });
+        return Ok(ApiResponse<List<LeaveRequestDto>>.SuccessResult(result, "Pending leave requests retrieved successfully"));
+    }
+
+    [HttpPost]
+    public Task<ActionResult<ApiResponse<LeaveRequestDto>>> Create([FromBody] CreateLeaveRequestDto createDto) =>
+        SendAsync(new CreateLeaveRequestCommand { UserId = UserId, CreateDto = createDto }, "Leave requested successfully");
+
+    [HttpPut("{id:int}/withdraw")]
+    public Task<ActionResult<ApiResponse<LeaveRequestDto>>> Withdraw(int id) =>
+        SendAsync(new WithdrawLeaveRequestCommand { Id = id, UserId = UserId }, "Leave request withdrawn successfully");
+
+    [HttpPut("{id:int}/approve")]
+    public Task<ActionResult<ApiResponse<LeaveRequestDto>>> Approve(int id) =>
+        SendAsync(new ApproveLeaveRequestCommand { Id = id, UserId = UserId, IsAdmin = IsAdmin }, "Leave request approved successfully");
+
+    [HttpPut("{id:int}/reject")]
+    public Task<ActionResult<ApiResponse<LeaveRequestDto>>> Reject(int id, [FromBody] RejectLeaveRequestDto rejectDto) =>
+        SendAsync(new RejectLeaveRequestCommand { Id = id, UserId = UserId, IsAdmin = IsAdmin, Reason = rejectDto.Reason }, "Leave request rejected successfully");
+
+    private async Task<ActionResult<ApiResponse<LeaveRequestDto>>> SendAsync(IRequest<LeaveRequestDto> command, string message)
+    {
+        try
+        {
+            return Ok(ApiResponse<LeaveRequestDto>.SuccessResult(await _mediator.Send(command), message));
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            // The middleware answers 401, which means "log in again" to the frontend
+            return StatusCode(403, ApiResponse<object>.Forbidden(ex.Message));
+        }
+    }
+}

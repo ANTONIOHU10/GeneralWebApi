@@ -1,0 +1,114 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/leave/leave-list/leave-list.component.html -->
+<app-base-private-page-container
+  [title]="(view() === 'list' ? 'leave.title' : 'leave.request') | translate"
+  [count]="view() === 'list' ? list.totalItems() : null"
+  [backLabel]="view() === 'list' ? '' : ('leave.title' | translate)"
+  (backClick)="view.set('list')"
+>
+  <div
+    *ngIf="view() === 'list' && hasEmployee()"
+    slot="actions"
+    class="page-actions"
+  >
+    <app-base-button
+      [text]="'leave.request' | translate"
+      icon="add"
+      (buttonClick)="onRequest()"
+    ></app-base-button>
+  </div>
+
+  <div *ngIf="view() === 'list'; else formView" class="list-view">
+    <div class="filter-bar" *ngIf="list.all().length">
+      <app-base-select
+        class="filter-select"
+        selectId="leave-type"
+        [options]="typeOptions()"
+        [placeholder]="'leave.allTypes' | translate"
+        [ngModel]="type()"
+        (ngModelChange)="filterBy(type, $event)"
+      ></app-base-select>
+      <app-base-select
+        class="filter-select"
+        selectId="leave-status"
+        [options]="statusOptions()"
+        [placeholder]="'leave.anyStatus' | translate"
+        [ngModel]="status()"
+        (ngModelChange)="filterBy(status, $event)"
+      ></app-base-select>
+    </div>
+
+    <app-base-async-state
+      [loading$]="loading$"
+      [error$]="error$"
+      [data$]="page$"
+      [loadingMessage]="'leave.loading' | translate"
+      [emptyTitle]="
+        (hasEmployee() ? 'leave.emptyTitle' : 'leave.notLinkedTitle')
+          | translate
+      "
+      [emptyDescription]="emptyDescriptionKey() | translate"
+      [onRetry]="onRetryLoad"
+    >
+      <app-base-table
+        [data]="list.page()"
+        [columns]="tableColumns()"
+        [actions]="tableActions()"
+        [config]="tableConfig"
+        [sortColumn]="list.sortColumn()"
+        [sortDirection]="list.sortDirection()"
+        (sortChange)="list.sort($event)"
+        class="list-table"
+      >
+        <!-- Name Template: type, and why it was requested or rejected -->
+        <ng-template #nameTemplate let-request="$implicit">
+          <div class="name-text">
+            <div class="name-main">
+              {{ 'leave.types.' + request.type | translate }}
+            </div>
+            <div class="name-sub">
+              @if (request.rejectionReason) {
+                {{
+                  'leave.rejectedBecause'
+                    | translate: { reason: request.rejectionReason }
+                }}
+              } @else {
+                {{ request.reason }}
+              }
+            </div>
+          </div>
+        </ng-template>
+
+        <ng-template #dateTemplate let-request="$implicit">
+          {{ formatPeriod(request) }}
+        </ng-template>
+
+        <ng-template #statusTemplate let-request="$implicit">
+          <app-base-badge
+            [text]="'leave.statuses.' + request.status | translate"
+            [variant]="getStatusVariant(request.status)"
+            shape="status"
+          ></app-base-badge>
+        </ng-template>
+      </app-base-table>
+    </app-base-async-state>
+
+    <app-base-pagination
+      *ngIf="list.totalItems() > 10"
+      [currentPage]="list.currentPage()"
+      [totalPages]="list.totalPages()"
+      [totalItems]="list.totalItems()"
+      [pageSize]="list.pageSize()"
+      [config]="paginationConfig"
+      [showQuickJump]="false"
+      (pageChange)="list.goToPage($event)"
+      (pageSizeChange)="list.setPageSize($event)"
+    ></app-base-pagination>
+  </div>
+
+  <ng-template #formView>
+    <app-leave-form
+      (requested)="onRequested()"
+      (cancelled)="view.set('list')"
+    ></app-leave-form>
+  </ng-template>
+</app-base-private-page-container>

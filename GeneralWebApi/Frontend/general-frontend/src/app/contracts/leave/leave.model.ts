@@ -1,0 +1,39 @@
+// Path: GeneralWebApi/Frontend/general-frontend/src/app/contracts/leave/leave.model.ts
+export const LEAVE_TYPES = ['Annual', 'Sick', 'Unpaid'] as const;
+export const LEAVE_STATUSES = [
+  'Pending',
+  'Approved',
+  'Rejected',
+  'Withdrawn',
+] as const;
+
+export type LeaveType = (typeof LEAVE_TYPES)[number];
+export type LeaveStatus = (typeof LEAVE_STATUSES)[number];
+
+export interface LeaveRequest {
+  id: number;
+  employeeId: number;
+  employeeName: string;
+  type: LeaveType;
+  startDate: string; // Day without time: 2027-03-01
+  endDate: string;
+  workingDays: number;
+  reason: string | null;
+  status: LeaveStatus;
+  createdAt: string;
+  decidedAt: string | null;
+  rejectionReason: string | null;
+}
+
+export interface MyLeave {
+  /** False when the account is not linked to an employee */
+  hasEmployee: boolean;
+  requests: LeaveRequest[];
+}
+
+export interface CreateLeaveRequest {
+  type: string;
+  startDate: string;
+  endDate: string;
+  reason?: string;
+}

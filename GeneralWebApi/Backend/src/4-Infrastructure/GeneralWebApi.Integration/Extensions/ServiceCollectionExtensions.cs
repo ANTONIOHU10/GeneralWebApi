@@ -8,6 +8,7 @@ using GeneralWebApi.Integration.Repository.DocumentsRepository;
 using GeneralWebApi.Integration.Repository.DocumentsRepository.Approvals;
 using GeneralWebApi.Integration.Repository.AuditRepository;
 using GeneralWebApi.Integration.Repository.TaskRepository;
+using GeneralWebApi.Integration.Repository.LeaveRepository;
 using GeneralWebApi.Integration.Repository.NotificationRepository;
 using GeneralWebApi.Integration.Repository.NotificationReadStatusRepository;
 using GeneralWebApi.Integration.Repository.Interfaces;
@@ -176,6 +177,9 @@ public static class ServiceCollectionExtensions
 
         // Task repositories
         services.AddScoped<ITaskRepository, TaskRepository>();
+
+        // Leave repositories
+        services.AddScoped<ILeaveRequestRepository, LeaveRequestRepository>();
 
         // Notification repositories
         services.AddScoped<INotificationRepository, NotificationRepository>();

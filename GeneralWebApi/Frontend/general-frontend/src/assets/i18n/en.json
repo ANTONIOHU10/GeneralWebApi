@@ -210,6 +210,8 @@
     "dashboard": "Dashboard",
     "tasks": "Tasks",
     "myApprovals": "My Approvals",
+    "leave": "My Leave",
+    "leaveApprovals": "Leave Approvals",
     "notifications": "Notifications",
     "approvals": "Approvals",
     "hrManagement": "HR Management",
@@ -239,6 +241,8 @@
     "dashboard": "Dashboard",
     "tasks": "Tasks",
     "myApprovals": "My Approvals",
+    "leave": "My Leave",
+    "leaveApprovals": "Leave Approvals",
     "notifications": "Notifications",
     "notificationDetail": "Notification Details",
     "notificationId": "Notification Id #{{id}}",
@@ -287,6 +291,7 @@
     },
     "types": {
       "approval": "Approval",
+      "leave": "Leave",
       "task": "Task",
       "contract": "Contract",
       "system": "System",
@@ -305,6 +310,7 @@
     },
     "viewContract": "View contract",
     "viewApproval": "Review approval",
+    "viewLeave": "View leave",
     "viewDetails": "View details",
     "readAt": "Read at",
     "detail": {
@@ -1588,6 +1594,57 @@
       "today": "Today",
       "oneDayLate": "1 day late",
       "daysLate": "{{count}} days late"
+    }
+  },
+  "leave": {
+    "title": "My leave",
+    "request": "Request leave",
+    "requested": "Leave requested",
+    "loading": "Loading leave...",
+    "allTypes": "All types",
+    "anyStatus": "Any status",
+    "emptyTitle": "No leave yet",
+    "emptyDescription": "Your leave requests will appear here",
+    "noMatch": "No request matches the filters",
+    "notLinkedTitle": "Account not linked",
+    "notLinkedDescription": "Your account is not linked to an employee. Ask an administrator to link it on the Users page.",
+    "rejectedBecause": "Rejected: {{reason}}",
+    "withdraw": "Withdraw request",
+    "withdrawMessage": "Withdraw your request for {{period}}?",
+    "types": {
+      "Annual": "Annual leave",
+      "Sick": "Sick leave",
+      "Unpaid": "Unpaid leave"
+    },
+    "statuses": {
+      "Pending": "Pending",
+      "Approved": "Approved",
+      "Rejected": "Rejected",
+      "Withdrawn": "Withdrawn"
+    },
+    "columns": {
+      "period": "Period",
+      "workingDays": "Working days",
+      "requestedAt": "Requested"
+    },
+    "form": {
+      "leave": "Leave",
+      "leaveDescription": "Weekends are not counted.",
+      "startDate": "First day",
+      "endDate": "Last day",
+      "reason": "Reason",
+      "summary": "Summary",
+      "endBeforeStart": "The last day is before the first day",
+      "sameYear": "Create one request for each year",
+      "noWorkingDay": "This period has no working day"
+    },
+    "approvals": {
+      "title": "Leave approvals",
+      "emptyTitle": "Nothing to approve",
+      "empty": "No leave request is waiting for you",
+      "approveTitle": "Approve leave",
+      "approveMessage": "Approve the leave of {{name}} for {{period}}?",
+      "rejectTitle": "Reject leave"
     }
   },
   "select": {

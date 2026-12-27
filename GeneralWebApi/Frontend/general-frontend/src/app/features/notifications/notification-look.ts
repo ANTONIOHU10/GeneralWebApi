@@ -7,6 +7,7 @@ export interface NotificationLook {
 
 const TYPE_ICONS: Record<string, string> = {
   approval: 'pending_actions',
+  leave: 'event_available',
   task: 'schedule',
   contract: 'description',
   system: 'settings',
@@ -34,7 +35,7 @@ export function getNotificationLook(
 }
 
 /**
- * Result reported by an approval notification, null if it is still open.
+ * Result reported by an approval or leave notification, null if it is still open.
  * The list has no field for it: "required" and "approved" have the same icon.
  */
 export function getApprovalResult({
@@ -42,7 +43,7 @@ export function getApprovalResult({
   icon,
   title,
 }: Notification): 'approved' | 'rejected' | null {
-  if (type !== 'approval') return null;
+  if (type !== 'approval' && type !== 'leave') return null;
   if (icon === 'cancel') return 'rejected';
   return icon === 'check_circle' && !/required/i.test(title)
     ? 'approved'

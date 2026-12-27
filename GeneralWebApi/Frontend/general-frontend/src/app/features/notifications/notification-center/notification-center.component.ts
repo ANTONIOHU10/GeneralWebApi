@@ -44,7 +44,15 @@ interface NotificationGroup {
   items: { notification: Notification; look: NotificationLook; time: string }[];
 }
 
-const TYPES = ['approval', 'task', 'contract', 'employee', 'audit', 'system'];
+const TYPES = [
+  'approval',
+  'leave',
+  'task',
+  'contract',
+  'employee',
+  'audit',
+  'system',
+];
 
 @Component({
   selector: 'app-notification-center',

@@ -5,6 +5,7 @@
  */
 export type NotificationType =
   | 'approval' // Contract/other approvals
+  | 'leave' // Leave requests and decisions
   | 'task' // Task reminders and updates
   | 'contract' // Contract expiration reminders
   | 'system' // System notifications

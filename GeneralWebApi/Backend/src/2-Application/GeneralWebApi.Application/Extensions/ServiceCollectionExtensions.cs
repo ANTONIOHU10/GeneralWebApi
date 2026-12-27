@@ -129,6 +129,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IValidator<UpdatePermissionDto>, UpdatePermissionDtoValidator>();
         services.AddScoped<IValidator<AssignRoleToEmployeeDto>, AssignRoleToEmployeeDtoValidator>();
 
+        // Leave
+        services.AddScoped<ILeaveService, LeaveService>();
+
         // Notifications
         services.AddAutoMapper(cfg => cfg.AddMaps(typeof(NotificationMappingProfile).Assembly));
         services.AddScoped<INotificationService, NotificationService>();

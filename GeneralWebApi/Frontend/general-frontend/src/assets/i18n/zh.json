@@ -210,6 +210,8 @@
     "dashboard": "仪表板",
     "tasks": "任务",
     "myApprovals": "我的审批",
+    "leave": "我的请假",
+    "leaveApprovals": "请假审批",
     "notifications": "通知",
     "approvals": "审批",
     "hrManagement": "人力资源管理",
@@ -239,6 +241,8 @@
     "dashboard": "仪表板",
     "tasks": "任务",
     "myApprovals": "我的审批",
+    "leave": "我的请假",
+    "leaveApprovals": "请假审批",
     "notifications": "通知",
     "notificationDetail": "通知详情",
     "notificationId": "通知 #{{id}}",
@@ -287,6 +291,7 @@
     },
     "types": {
       "approval": "审批",
+      "leave": "请假",
       "task": "任务",
       "contract": "合同",
       "system": "系统",
@@ -305,6 +310,7 @@
     },
     "viewContract": "查看合同",
     "viewApproval": "查看审批",
+    "viewLeave": "查看请假",
     "viewDetails": "查看详情",
     "readAt": "已读时间",
     "detail": {
@@ -1588,6 +1594,57 @@
       "today": "今天",
       "oneDayLate": "逾期 1 天",
       "daysLate": "逾期 {{count}} 天"
+    }
+  },
+  "leave": {
+    "title": "我的请假",
+    "request": "申请请假",
+    "requested": "请假申请已提交",
+    "loading": "加载请假中...",
+    "allTypes": "所有类型",
+    "anyStatus": "所有状态",
+    "emptyTitle": "还没有请假",
+    "emptyDescription": "您的请假申请会显示在这里",
+    "noMatch": "没有符合筛选条件的申请",
+    "notLinkedTitle": "账号未绑定员工",
+    "notLinkedDescription": "您的账号还没有绑定员工，请联系管理员在用户页面绑定。",
+    "rejectedBecause": "拒绝原因：{{reason}}",
+    "withdraw": "撤回申请",
+    "withdrawMessage": "要撤回 {{period}} 的请假申请吗？",
+    "types": {
+      "Annual": "年假",
+      "Sick": "病假",
+      "Unpaid": "无薪假"
+    },
+    "statuses": {
+      "Pending": "待审批",
+      "Approved": "已批准",
+      "Rejected": "已拒绝",
+      "Withdrawn": "已撤回"
+    },
+    "columns": {
+      "period": "时间",
+      "workingDays": "工作日",
+      "requestedAt": "申请时间"
+    },
+    "form": {
+      "leave": "请假",
+      "leaveDescription": "周末不计算在内。",
+      "startDate": "第一天",
+      "endDate": "最后一天",
+      "reason": "原因",
+      "summary": "摘要",
+      "endBeforeStart": "最后一天早于第一天",
+      "sameYear": "请为每一年分别提交申请",
+      "noWorkingDay": "这段时间没有工作日"
+    },
+    "approvals": {
+      "title": "请假审批",
+      "emptyTitle": "没有待审批的请假",
+      "empty": "目前没有等待您处理的请假申请",
+      "approveTitle": "批准请假",
+      "approveMessage": "要批准 {{name}} 在 {{period}} 的请假吗？",
+      "rejectTitle": "拒绝请假"
     }
   },
   "select": {

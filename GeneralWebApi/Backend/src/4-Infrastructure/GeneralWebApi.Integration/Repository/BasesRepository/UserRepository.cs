@@ -210,6 +210,16 @@ public class UserRepository : BaseRepository<User>, IUserRepository
         }
     }
 
+    public async Task<List<int>> GetIdsByEmployeeAsync(int employeeId, CancellationToken cancellationToken = default)
+    {
+        return await GetActiveEntities().Where(u => u.EmployeeId == employeeId).Select(u => u.Id).ToListAsync(cancellationToken);
+    }
+
+    public async Task<List<int>> GetIdsByRoleAsync(string role, CancellationToken cancellationToken = default)
+    {
+        return await GetActiveEntities().Where(u => u.Role == role).Select(u => u.Id).ToListAsync(cancellationToken);
+    }
+
     #endregion
 
     #region Override base methods if needed

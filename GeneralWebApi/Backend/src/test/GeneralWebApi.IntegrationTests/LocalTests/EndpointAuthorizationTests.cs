@@ -50,7 +50,10 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
             .Should().Be(NoDatabaseWebApplicationFactory.UnreachableDatabase);
     }
 
-    private async Task<HttpStatusCode> SendAsync(string method, string path, string? role)
+    private async Task<HttpStatusCode> SendAsync(string method, string path, string? role) =>
+        (await SendAndReadAsync(method, path, role)).Status;
+
+    private async Task<(HttpStatusCode Status, string Body)> SendAndReadAsync(string method, string path, string? role)
     {
         using var client = _factory.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
         using var request = new HttpRequestMessage(new HttpMethod(method), path);
@@ -73,7 +76,7 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
         }
 
         using var response = await client.SendAsync(request);
-        return response.StatusCode;
+        return (response.StatusCode, await response.Content.ReadAsStringAsync());
     }
 
     [Theory]
@@ -100,6 +103,10 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("GET", "/api/v1/positions")]
     [InlineData("POST", "/api/v1/positions")]
     [InlineData("DELETE", "/api/v1/positions/1")]
+    [InlineData("GET", "/api/v1/leave-requests/mine")]
+    [InlineData("GET", "/api/v1/leave-requests/pending")]
+    [InlineData("POST", "/api/v1/leave-requests")]
+    [InlineData("PUT", "/api/v1/leave-requests/1/approve")]
     public async Task Anonymous_IsUnauthorized(string method, string path)
     {
         (await SendAsync(method, path, role: null)).Should().Be(HttpStatusCode.Unauthorized);
@@ -138,10 +145,20 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("GET", "/api/v1/identitydocuments/1", "Manager")]
     [InlineData("GET", "/api/v1/educations/1", "User")]
     [InlineData("GET", "/api/v1/positions/1", "User")]
+    [InlineData("GET", "/api/v1/leave-requests/mine", "User")]
+    [InlineData("PUT", "/api/v1/leave-requests/1/approve", "User")]
     public async Task SufficientRole_PassesAuthorization(string method, string path, string role)
     {
         (await SendAsync(method, path, role)).Should()
             .NotBe(HttpStatusCode.Unauthorized).And.NotBe(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task FailedChange_StillTellsWhatWentWrong()
+    {
+        // Fails without a database; the audit of changes must not swallow the message
+        var (_, body) = await SendAndReadAsync("PUT", "/api/v1/leave-requests/1/approve", "User");
+        body.Should().Contain("\"message\"").And.Contain("\"success\": false");
     }
 
     [Fact]
