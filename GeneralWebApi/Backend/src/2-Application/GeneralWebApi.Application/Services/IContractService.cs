@@ -21,6 +21,14 @@ public interface IContractService
     Task<List<ContractDto>> GetExpiredContractsAsync(CancellationToken cancellationToken = default);
     Task<List<ContractDto>> GetContractsByStatusAsync(string status, CancellationToken cancellationToken = default);
     Task<ContractDto> RenewAsync(int id, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// What the law has against the terms. With errors they cannot be saved, see <see cref="ContractTermRules"/>.
+    /// </summary>
+    Task<List<ContractTermIssue>> CheckTermsAsync(ContractTermsDto terms, CancellationToken cancellationToken = default);
+
+    /// <param name="renewed">Check the contract as it would be after <see cref="RenewAsync"/></param>
+    Task<List<ContractTermIssue>> CheckTermsAsync(int id, bool renewed, CancellationToken cancellationToken = default);
 }
 
 

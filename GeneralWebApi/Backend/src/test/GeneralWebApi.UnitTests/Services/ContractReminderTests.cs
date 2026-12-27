@@ -110,7 +110,9 @@ public sealed class ContractReminderTests : IDisposable
                 Id = 1,
                 EmployeeId = 1,
                 ContractType = "Fixed",
+                StartDate = Today.AddDays(30).AddMonths(-6),
                 EndDate = Today.AddDays(30),
+                FixedTermReason = FixedTermReasons.Replacement,
                 RenewalReminderDate = change == "reminder" ? Today.AddDays(-1) : Today,
                 Notes = "changed"
             }, isAdmin: true);
@@ -138,7 +140,7 @@ public sealed class ContractReminderTests : IDisposable
 
     private async System.Threading.Tasks.Task AddAsync(DateTime? reminder, DateTime end, string status = "Active")
     {
-        _context.Add(new Contract { EmployeeId = 1, ContractType = "Fixed", Status = status, EndDate = end, RenewalReminderDate = reminder });
+        _context.Add(new Contract { EmployeeId = 1, ContractType = "Fixed", Status = status, StartDate = end.AddMonths(-6), EndDate = end, FixedTermReason = FixedTermReasons.Replacement, RenewalReminderDate = reminder });
         await _context.SaveChangesAsync();
     }
 

@@ -838,8 +838,8 @@
     "form": {
       "employeeDescription": "Per chi è il contratto.",
       "terms": "Condizioni",
-      "termsDescription": "Tipo, date e retribuzione.",
-      "termsNeedApproval": "Se cambi tipo, date o retribuzione serve una nuova approvazione.",
+      "termsDescription": "Tipo, date, retribuzione e contratto collettivo.",
+      "termsNeedApproval": "Se cambi queste condizioni, esclusi promemoria e note, serve una nuova approvazione.",
       "approval": "Approvazione",
       "approvalDescription": "Chi deve approvarlo prima che diventi attivo.",
       "summary": "Riepilogo",
@@ -853,7 +853,31 @@
       "reminderDays": "{{count}} giorni prima della fine",
       "reminderNever": "Nessun promemoria",
       "reminderBeforeStart": "Sarebbe prima dell'inizio del contratto",
-      "notes": "Note"
+      "notes": "Note",
+      "collectiveAgreement": "Contratto collettivo (CCNL)",
+      "collectiveAgreementExample": "Ad esempio CCNL Commercio e Terziario",
+      "jobLevel": "Livello",
+      "jobLevelHint": "Come indicato nel contratto collettivo",
+      "probation": "Periodo di prova",
+      "probationUnit": "Prova in",
+      "units": {
+        "Days": "giorni di lavoro effettivo",
+        "Months": "mesi"
+      },
+      "reason": "Causale del termine",
+      "reasonHint": "Serve quando la durata, sommata ai contratti precedenti, supera i 12 mesi",
+      "reasons": {
+        "none": "Nessuna causale",
+        "CollectiveAgreement": "Caso previsto dal contratto collettivo",
+        "OwnNeeds": "Esigenze tecniche, organizzative o produttive",
+        "Replacement": "Sostituzione di altri lavoratori"
+      },
+      "reasonDetails": "Dettagli della causale",
+      "reasonDetailsHint": "Quale esigenza, quale caso o chi viene sostituito",
+      "extensions": "Proroghe",
+      "extensionsHint": "Conteggiate in automatico quando sposti in avanti la data di fine. Al massimo 4.",
+      "seasonal": "Lavoro stagionale",
+      "seasonalHint": "Senza durata massima e senza causale"
     },
     "approvalForm": {
       "standard": {
@@ -894,6 +918,21 @@
       "notPdf": "Scegli un file PDF.",
       "downloadFailed": "Download non riuscito",
       "deleteMessage": "Eliminare il file {{name}}? L'azione non può essere annullata."
+    },
+    "issues": {
+      "title": "Limiti di legge",
+      "error": "Non consentito",
+      "warning": "Da verificare",
+      "confirmTitle": "Verifica questi punti",
+      "saveAnyway": "Salva comunque",
+      "reasonMissing": "Un termine di oltre {{max}} mesi, sommato ai contratti precedenti dello stesso livello, richiede una causale.",
+      "tooManyExtensions": "Le proroghe sarebbero {{count}}: la legge ne consente al massimo {{max}}.",
+      "probationTooLong": "Il periodo di prova può durare al massimo {{max}} {{unit}}.",
+      "probationRepeated": "Il dipendente ha già avuto un contratto dello stesso livello: per le stesse mansioni non è ammesso un nuovo periodo di prova.",
+      "ownNeedsExpired": "La causale individuata solo dalle parti era ammessa fino al {{date}}. Verifica se la legge è stata prorogata.",
+      "tooLong": "Sommato ai contratti precedenti dello stesso livello supera i {{max}} mesi. È possibile solo se lo prevede il contratto collettivo.",
+      "pauseTooShort": "Il contratto precedente è finito il {{date}}. Devono passare almeno {{days}} giorni prima di uno nuovo, salvo diversa previsione del contratto collettivo.",
+      "alreadyEnded": "Questo contratto è già scaduto. Se nel frattempo il lavoro è continuato, chiedi a un consulente del lavoro prima di rinnovarlo."
     }
   },
   "contractApprovals": {
@@ -1047,7 +1086,8 @@
       "confirmTitle": "Rinnova contratto",
       "confirmMessage": "Rinnovare il contratto di {{name}} per un altro anno?",
       "successTitle": "Contratto rinnovato",
-      "failed": "Impossibile rinnovare il contratto"
+      "failed": "Impossibile rinnovare il contratto",
+      "openContract": "Apri contratto"
     },
     "expiredTab": "Scaduti",
     "days": "{{count}} giorni",

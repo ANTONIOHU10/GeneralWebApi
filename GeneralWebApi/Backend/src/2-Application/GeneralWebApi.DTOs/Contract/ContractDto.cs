@@ -13,6 +13,14 @@ public class ContractDto
     public decimal? Salary { get; set; }
     public string Notes { get; set; } = string.Empty;
     public DateTime? RenewalReminderDate { get; set; }
+    public string? CollectiveAgreement { get; set; }
+    public string? JobLevel { get; set; }
+    public int? ProbationLength { get; set; }
+    public string? ProbationUnit { get; set; }
+    public string? FixedTermReason { get; set; }
+    public string? FixedTermReasonDetails { get; set; }
+    public bool IsSeasonal { get; set; }
+    public int ExtensionCount { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
 }

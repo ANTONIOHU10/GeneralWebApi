@@ -838,8 +838,8 @@
     "form": {
       "employeeDescription": "合同对应的员工。",
       "terms": "条款",
-      "termsDescription": "类型、日期和薪资。",
-      "termsNeedApproval": "修改类型、日期或薪资后，需要重新审批。",
+      "termsDescription": "类型、日期、薪资和集体合同。",
+      "termsNeedApproval": "修改这些条款后需要重新审批，提醒和备注除外。",
       "approval": "审批",
       "approvalDescription": "生效前需要谁批准。",
       "summary": "摘要",
@@ -853,7 +853,31 @@
       "reminderDays": "到期前 {{count}} 天",
       "reminderNever": "不提醒",
       "reminderBeforeStart": "提醒日期早于合同开始日期",
-      "notes": "备注"
+      "notes": "备注",
+      "collectiveAgreement": "集体合同（CCNL）",
+      "collectiveAgreementExample": "例如 CCNL Commercio e Terziario",
+      "jobLevel": "级别（livello）",
+      "jobLevelHint": "按集体合同中的写法填写",
+      "probation": "试用期",
+      "probationUnit": "试用期单位",
+      "units": {
+        "Days": "个工作日",
+        "Months": "个月"
+      },
+      "reason": "固定期限的理由（causale）",
+      "reasonHint": "与之前的合同累计超过 12 个月时必须填写",
+      "reasons": {
+        "none": "无理由",
+        "CollectiveAgreement": "集体合同规定的情形",
+        "OwnNeeds": "技术、组织或生产需要",
+        "Replacement": "顶替其他员工"
+      },
+      "reasonDetails": "理由说明",
+      "reasonDetailsHint": "具体的需要、情形，或顶替的是谁",
+      "extensions": "延期次数（proroghe）",
+      "extensionsHint": "结束日期推迟时自动计数，最多 4 次。",
+      "seasonal": "季节性工作",
+      "seasonalHint": "没有最长期限，也不需要理由"
     },
     "approvalForm": {
       "standard": {
@@ -894,6 +918,21 @@
       "notPdf": "请选择 PDF 文件。",
       "downloadFailed": "下载失败",
       "deleteMessage": "确定要删除文件 {{name}} 吗？此操作无法撤销。"
+    },
+    "issues": {
+      "title": "法律限制",
+      "error": "不允许",
+      "warning": "需要核实",
+      "confirmTitle": "请核实以下几点",
+      "saveAnyway": "仍然保存",
+      "reasonMissing": "与之前同级别的合同累计超过 {{max}} 个月的固定期限，必须填写理由。",
+      "tooManyExtensions": "延期次数将达到 {{count}} 次，法律最多允许 {{max}} 次。",
+      "probationTooLong": "试用期最长为 {{max}} {{unit}}。",
+      "probationRepeated": "该员工以前有过同级别的合同：同样的工作不能再次约定试用期。",
+      "ownNeedsExpired": "仅由双方约定的理由只允许用到 {{date}}，请确认法律是否已延长。",
+      "tooLong": "与之前同级别的合同累计超过 {{max}} 个月，只有集体合同允许时才可以。",
+      "pauseTooShort": "上一份合同于 {{date}} 结束，至少要间隔 {{days}} 天才能签新合同，集体合同另有规定的除外。",
+      "alreadyEnded": "这份合同已经到期。如果期间仍在继续工作，续签前请咨询劳动法顾问。"
     }
   },
   "contractApprovals": {
@@ -1051,7 +1090,8 @@
       "confirmTitle": "续签合同",
       "confirmMessage": "将 {{name}} 的合同延长一年？",
       "successTitle": "合同已续签",
-      "failed": "合同续签失败"
+      "failed": "合同续签失败",
+      "openContract": "打开合同"
     },
     "expiredTab": "已过期",
     "days": "{{count}} 天",

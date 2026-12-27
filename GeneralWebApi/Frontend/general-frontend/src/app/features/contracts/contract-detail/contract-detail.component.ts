@@ -24,11 +24,15 @@ import { EmployeeService } from '@core/services/employee.service';
 import { LocaleService } from '@core/services/locale.service';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { ContractApproval } from 'app/contracts/contract-approvals/contract-approval.model';
-import { Contract } from 'app/contracts/contracts/contract.model';
+import {
+  Contract,
+  ContractTermIssue,
+} from 'app/contracts/contracts/contract.model';
 import { Employee } from 'app/contracts/employees/employee.model';
 import { ApprovalTimelineComponent } from '../../contract-approvals/approval-timeline/approval-timeline.component';
 import { ContractFilesComponent } from '../contract-files/contract-files.component';
 import { ContractFormComponent } from '../contract-form/contract-form.component';
+import { createIssueText } from '../contract-term-issues';
 import {
   getContractStatusLabelKey,
   getContractStatusVariant,
@@ -68,6 +72,7 @@ export class ContractDetailComponent {
   private t = createTranslator();
 
   readonly getInitials = getInitials;
+  readonly getIssueText = createIssueText();
   readonly getStatusVariant = getContractStatusVariant;
   readonly getStatusLabelKey = getContractStatusLabelKey;
   readonly getTypeLabelKey = getContractTypeLabelKey;
@@ -87,6 +92,9 @@ export class ContractDetailComponent {
   employee = signal<Employee | null>(null);
   /** null when there is none, undefined while that is not known */
   approval = signal<ContractApproval | null | undefined>(undefined);
+
+  /** Only for those who can change the contract */
+  issues = signal<ContractTermIssue[]>([]);
 
   heading = computed(() => {
     const contract = this.state.item();
@@ -148,9 +156,18 @@ export class ContractDetailComponent {
       const contract = this.state.item();
       this.employee.set(null);
       this.approval.set(undefined);
+      this.issues.set([]);
       if (!contract) return;
 
       const requests = new Subscription();
+      if (this.canEdit) {
+        requests.add(
+          this.contractService.checkContract(contract.id).subscribe({
+            next: issues => this.issues.set(issues),
+            error: () => this.issues.set([]), // The page works without them
+          })
+        );
+      }
       requests.add(
         this.employeeService
           .getEmployeeById(String(contract.employeeId))

@@ -7,6 +7,11 @@ public class CreateContractDtoValidator : AbstractValidator<CreateContractDto>
 {
     public CreateContractDtoValidator()
     {
+        Include(new ContractTermsValidator());
+
+        RuleFor(x => x.ExtensionCount)
+            .InclusiveBetween(0, 100).WithMessage("Number of extensions is not valid");
+
         RuleFor(x => x.EmployeeId)
             .GreaterThan(0).WithMessage("Employee ID is required");
 

@@ -1,6 +1,7 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/contracts/contract-form/contract-form.component.ts
 import {
   Component,
+  DestroyRef,
   computed,
   effect,
   inject,
@@ -8,6 +9,9 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { of } from 'rxjs';
+import { switchMap, take } from 'rxjs/operators';
 import {
   BaseFormComponent,
   FormConfig,
@@ -15,7 +19,12 @@ import {
   FormValues,
   SelectOption,
 } from '../../../Shared/components/base';
-import { FormOptionsService, toEmployeeOption } from '../../../Shared/services';
+import {
+  DialogService,
+  FormOptionsService,
+  NotificationService,
+  toEmployeeOption,
+} from '../../../Shared/services';
 import { SaveState } from '../../../Shared/utils/save-state';
 import { createTranslator } from '../../../Shared/utils/translator';
 import { AuthService } from '@core/services/auth.service';
@@ -26,6 +35,9 @@ import {
   CONTRACT_STATUSES,
   CONTRACT_TYPES,
   Contract,
+  FIXED_TERM_REASONS,
+  PROBATION_UNITS,
+  UpdateContractRequest,
 } from 'app/contracts/contracts/contract.model';
 import {
   getApprovalFields,
@@ -38,13 +50,20 @@ import {
   getDaysBetween,
   getToday,
 } from '../contract-dates';
+import { createIssueText, toHtmlList } from '../contract-term-issues';
 import {
   getContractStatusLabelKey,
   getContractTypeLabelKey,
 } from '../contract-status';
 
+// Same rule as the API: an internship is no employment
+const isFixedTerm = ({ contractType, endDate }: FormValues) =>
+  !!endDate && contractType !== 'Internship';
+
 const TYPES_WITH_END = ['Fixed', 'Temporary', 'Internship'];
 const REMINDER_DAYS = [30, 60, 90];
+
+type ContractTerms = Omit<UpdateContractRequest, 'Id' | 'Status'>;
 
 /**
  * Form to add a contract, or to edit the given one
@@ -57,7 +76,7 @@ const REMINDER_DAYS = [30, 60, 90];
     <app-base-form
       [config]="formConfig()"
       [formData]="formData()"
-      [loading]="state.saving()"
+      [loading]="checking() || state.saving()"
       (formSubmit)="save($event)"
       (formCancel)="cancelled.emit()"
     ></app-base-form>
@@ -68,6 +87,10 @@ export class ContractFormComponent {
   private employeeService = inject(EmployeeService);
   private formOptions = inject(FormOptionsService);
   private localeService = inject(LocaleService);
+  private dialogService = inject(DialogService);
+  private notificationService = inject(NotificationService);
+  private destroyRef = inject(DestroyRef);
+  private getIssueText = createIssueText();
   private t = createTranslator();
 
   // Same rule as the API: without an approval, only an admin makes a contract active
@@ -81,6 +104,7 @@ export class ContractFormComponent {
   cancelled = output<void>();
 
   readonly state = new SaveState();
+  checking = signal(false);
   private employee = signal<SelectOption | null>(null);
 
   formData = computed<FormValues>(() => {
@@ -93,6 +117,9 @@ export class ContractFormComponent {
         endDate: null,
         reminderDays: 30,
         salary: null,
+        probationUnit: 'Days',
+        isSeasonal: false,
+        fixedTermReason: null,
         notes: '',
         flow: 'standard',
       };
@@ -105,6 +132,14 @@ export class ContractFormComponent {
       endDate: toDay(contract.endDate),
       reminderDays: this.getReminderDays(contract),
       salary: contract.salary ?? null,
+      collectiveAgreement: contract.collectiveAgreement ?? '',
+      jobLevel: contract.jobLevel ?? '',
+      probationLength: contract.probationLength ?? null,
+      probationUnit: contract.probationUnit ?? 'Days',
+      isSeasonal: contract.isSeasonal ?? false,
+      fixedTermReason: contract.fixedTermReason ?? null,
+      fixedTermReasonDetails: contract.fixedTermReasonDetails ?? '',
+      extensionCount: contract.extensionCount ?? 0,
       notes: contract.notes,
     };
   });
@@ -141,6 +176,7 @@ export class ContractFormComponent {
       fields: [
         this.getEmployeeField(),
         ...this.getTermsFields(contract),
+        ...this.getItalianFields(contract),
         ...(contract
           ? []
           : getApprovalFields(
@@ -213,7 +249,78 @@ export class ContractFormComponent {
       Salary: values['salary'] as number | null,
       Notes: String(values['notes'] ?? ''),
       RenewalReminderDate: this.getReminderDate(values),
+      CollectiveAgreement: toText(values['collectiveAgreement']),
+      JobLevel: toText(values['jobLevel']),
+      ProbationLength: values['probationLength'] as number | null,
+      ProbationUnit: values['probationLength']
+        ? String(values['probationUnit'])
+        : null,
+      // null while they are not in the form
+      IsSeasonal: !!values['isSeasonal'],
+      FixedTermReason: toText(values['fixedTermReason']),
+      FixedTermReasonDetails: toText(values['fixedTermReasonDetails']),
+      ExtensionCount:
+        (values['extensionCount'] as number | null) ??
+        contract?.extensionCount ??
+        0,
     };
+    const send = () => this.send(values, terms);
+
+    if (this.checking() || this.state.saving()) return;
+    this.checking.set(true);
+    this.contractService
+      .checkTerms({
+        Id: contract ? Number(contract.id) : undefined,
+        EmployeeId: terms.EmployeeId,
+        ContractType: terms.ContractType,
+        StartDate: terms.StartDate,
+        EndDate: terms.EndDate,
+        JobLevel: terms.JobLevel,
+        ProbationLength: terms.ProbationLength,
+        ProbationUnit: terms.ProbationUnit,
+        IsSeasonal: terms.IsSeasonal,
+        FixedTermReason: terms.FixedTermReason,
+        ExtensionCount: terms.ExtensionCount,
+      })
+      .pipe(
+        switchMap(issues => {
+          const errors = issues.filter(({ isError }) => isError);
+          if (errors.length) {
+            throw new Error(errors.map(this.getIssueText).join(' '));
+          }
+          return issues.length
+            ? this.dialogService
+                .confirm({
+                  title: this.t('contracts.issues.confirmTitle'),
+                  message: toHtmlList(issues.map(this.getIssueText)),
+                  confirmText: this.t('contracts.issues.saveAnyway'),
+                  cancelText: this.t('common.cancel'),
+                  confirmVariant: 'primary',
+                  icon: 'warning',
+                })
+                .pipe(take(1))
+            : of(true);
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: confirmed => {
+          this.checking.set(false);
+          if (confirmed) send();
+        },
+        error: error => {
+          this.checking.set(false);
+          this.notificationService.error(
+            this.t('common.saveFailed'),
+            error.message,
+            { duration: 10000 }
+          );
+        },
+      });
+  }
+
+  private send(values: FormValues, terms: ContractTerms): void {
+    const contract = this.contract();
 
     this.state.save(
       contract
@@ -355,6 +462,97 @@ export class ContractFormComponent {
         visibleWhen: hasEnd,
         section,
       },
+    ];
+  }
+
+  private getItalianFields(contract: Contract | null): FormField[] {
+    const text = (key: string) => this.t(`contracts.form.${key}`);
+    const section = 'terms';
+
+    return [
+      {
+        key: 'collectiveAgreement',
+        type: 'input',
+        label: text('collectiveAgreement'),
+        placeholder: text('collectiveAgreementExample'),
+        maxLength: 200,
+        section,
+      },
+      {
+        key: 'jobLevel',
+        type: 'input',
+        label: text('jobLevel'),
+        hint: text('jobLevelHint'),
+        maxLength: 20,
+        section,
+      },
+      {
+        key: 'probationLength',
+        type: 'number',
+        label: text('probation'),
+        min: 1,
+        max: 365,
+        section,
+      },
+      {
+        key: 'probationUnit',
+        type: 'select',
+        label: text('probationUnit'),
+        options: PROBATION_UNITS.map(value => ({
+          value,
+          label: text(`units.${value}`),
+        })),
+        visibleWhen: ({ probationLength }) => !!probationLength,
+        section,
+      },
+      {
+        key: 'fixedTermReason',
+        type: 'select',
+        label: text('reason'),
+        hint: text('reasonHint'),
+        options: [
+          { value: null, label: text('reasons.none') },
+          ...FIXED_TERM_REASONS.map(value => ({
+            value,
+            label: text(`reasons.${value}`),
+          })),
+        ],
+        visibleWhen: isFixedTerm,
+        section,
+        colSpan: 2,
+      },
+      {
+        key: 'fixedTermReasonDetails',
+        type: 'textarea',
+        label: text('reasonDetails'),
+        hint: text('reasonDetailsHint'),
+        required: true,
+        maxLength: 500,
+        rows: 2,
+        visibleWhen: values =>
+          isFixedTerm(values) && !!values['fixedTermReason'],
+        section,
+        colSpan: 2,
+      },
+      {
+        key: 'extensionCount',
+        type: 'number',
+        label: text('extensions'),
+        hint: text('extensionsHint'),
+        required: true,
+        min: 0,
+        max: 100,
+        visibleWhen: values => !!contract && isFixedTerm(values),
+        section,
+      },
+      {
+        key: 'isSeasonal',
+        type: 'switch',
+        label: text('seasonal'),
+        hint: text('seasonalHint'),
+        visibleWhen: isFixedTerm,
+        section,
+      },
       {
         key: 'notes',
         type: 'textarea',
@@ -383,6 +581,10 @@ export class ContractFormComponent {
     const contract = this.contract();
     return (!contract?.endDate && toDay(contract?.renewalReminderDate)) || null;
   }
+}
+
+function toText(value: unknown): string | null {
+  return String(value ?? '').trim() || null;
 }
 
 function toDay(date?: string | null): string | null {

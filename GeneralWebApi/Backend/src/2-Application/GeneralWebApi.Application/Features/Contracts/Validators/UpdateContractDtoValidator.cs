@@ -7,6 +7,11 @@ public class UpdateContractDtoValidator : AbstractValidator<UpdateContractDto>
 {
     public UpdateContractDtoValidator()
     {
+        Include(new ContractTermsValidator());
+
+        RuleFor(x => x.ExtensionCount)
+            .InclusiveBetween(0, 100).WithMessage("Number of extensions is not valid");
+
         RuleFor(x => x.Id)
             .GreaterThan(0).WithMessage("Contract ID is required");
 

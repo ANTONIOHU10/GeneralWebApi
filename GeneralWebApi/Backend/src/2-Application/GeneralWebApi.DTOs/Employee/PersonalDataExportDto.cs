@@ -132,6 +132,14 @@ public class ExportedContract
     public decimal? Salary { get; set; }
     public string? Notes { get; set; }
     public DateTime? RenewalReminderDate { get; set; }
+    public string? CollectiveAgreement { get; set; }
+    public string? JobLevel { get; set; }
+    public int? ProbationLength { get; set; }
+    public string? ProbationUnit { get; set; }
+    public string? FixedTermReason { get; set; }
+    public string? FixedTermReasonDetails { get; set; }
+    public bool IsSeasonal { get; set; }
+    public int ExtensionCount { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? DeletedAt { get; set; }
     public List<ExportedApproval> Approvals { get; set; } = [];

@@ -214,6 +214,30 @@ public class ContractsController : BaseController
     }
 
     /// <summary>
+    /// Check terms against the limits of the law before they are saved
+    /// </summary>
+    [HttpGet("term-issues")]
+    [Authorize(Policy = "ManagerOrAdmin")] // Who can write contracts
+    public async Task<ActionResult<ApiResponse<List<ContractTermIssue>>>> CheckTerms([FromQuery] ContractTermsDto terms)
+    {
+        var issues = await _mediator.Send(new GetContractTermIssuesQuery { Terms = terms });
+        return Ok(ApiResponse<List<ContractTermIssue>>.SuccessResult(issues, "Terms checked successfully"));
+    }
+
+    /// <summary>
+    /// Check a saved contract against the limits of the law
+    /// </summary>
+    /// <param name="id">Contract ID</param>
+    /// <param name="renewed">Check it as it would be after its renewal</param>
+    [HttpGet("{id}/term-issues")]
+    [Authorize(Policy = "ManagerOrAdmin")]
+    public async Task<ActionResult<ApiResponse<List<ContractTermIssue>>>> CheckContract(int id, [FromQuery] bool renewed = false)
+    {
+        var issues = await _mediator.Send(new GetContractTermIssuesQuery { ContractId = id, Renewed = renewed });
+        return Ok(ApiResponse<List<ContractTermIssue>>.SuccessResult(issues, "Contract checked successfully"));
+    }
+
+    /// <summary>
     /// Get the PDF files of a contract
     /// </summary>
     [HttpGet("{id}/files")]

@@ -838,8 +838,8 @@
     "form": {
       "employeeDescription": "Who the contract is for.",
       "terms": "Terms",
-      "termsDescription": "Type, dates and salary.",
-      "termsNeedApproval": "Changing the type, dates or salary needs a new approval.",
+      "termsDescription": "Type, dates, salary and collective agreement.",
+      "termsNeedApproval": "Changing these terms, except the reminder and the notes, needs a new approval.",
       "approval": "Approval",
       "approvalDescription": "Who has to approve it before it becomes active.",
       "summary": "Summary",
@@ -853,7 +853,31 @@
       "reminderDays": "{{count}} days before it ends",
       "reminderNever": "No reminder",
       "reminderBeforeStart": "This would be before the contract starts",
-      "notes": "Notes"
+      "notes": "Notes",
+      "collectiveAgreement": "Collective agreement (CCNL)",
+      "collectiveAgreementExample": "For example CCNL Commercio e Terziario",
+      "jobLevel": "Level (livello)",
+      "jobLevelHint": "As it is written in the collective agreement",
+      "probation": "Probation",
+      "probationUnit": "Probation in",
+      "units": {
+        "Days": "working days",
+        "Months": "months"
+      },
+      "reason": "Reason of the fixed term",
+      "reasonHint": "Needed when the fixed term is longer than 12 months, together with earlier contracts",
+      "reasons": {
+        "none": "No reason",
+        "CollectiveAgreement": "Case of the collective agreement",
+        "OwnNeeds": "Technical, organizational or production needs",
+        "Replacement": "In place of other employees"
+      },
+      "reasonDetails": "Details of the reason",
+      "reasonDetailsHint": "Which need, which case or who is replaced",
+      "extensions": "Extensions",
+      "extensionsHint": "Counted automatically when the end date is moved later. At most 4.",
+      "seasonal": "Seasonal work",
+      "seasonalHint": "No maximum length and no reason needed"
     },
     "approvalForm": {
       "standard": {
@@ -894,6 +918,21 @@
       "notPdf": "Choose a PDF file.",
       "downloadFailed": "Could not be downloaded",
       "deleteMessage": "Delete the file {{name}}? This cannot be undone."
+    },
+    "issues": {
+      "title": "Limits of the law",
+      "error": "Not allowed",
+      "warning": "To check",
+      "confirmTitle": "Please check these points",
+      "saveAnyway": "Save anyway",
+      "reasonMissing": "A fixed term of more than {{max}} months, together with earlier contracts of the same level, needs a reason.",
+      "tooManyExtensions": "There would be {{count}} extensions; the law allows at most {{max}}.",
+      "probationTooLong": "The probation can last at most {{max}} {{unit}}.",
+      "probationRepeated": "The employee already had a contract of the same level: a new probation is not allowed for the same duties.",
+      "ownNeedsExpired": "A reason agreed only between employer and employee was allowed until {{date}}. Check whether the law was extended.",
+      "tooLong": "Together with earlier contracts of the same level, this is more than {{max}} months. That is only possible if the collective agreement allows it.",
+      "pauseTooShort": "The previous contract ended on {{date}}. At least {{days}} days must pass before a new one, unless the collective agreement says otherwise.",
+      "alreadyEnded": "This contract has already ended. If work continued in the meantime, ask a labour consultant before renewing."
     }
   },
   "contractApprovals": {
@@ -1051,7 +1090,8 @@
       "confirmTitle": "Renew contract",
       "confirmMessage": "Renew the contract of {{name}} for one more year?",
       "successTitle": "Contract renewed",
-      "failed": "Contract could not be renewed"
+      "failed": "Contract could not be renewed",
+      "openContract": "Open contract"
     },
     "expiredTab": "Expired",
     "days": "{{count}} days",

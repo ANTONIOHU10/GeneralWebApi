@@ -4,7 +4,9 @@ import { Observable, map } from 'rxjs';
 import { BaseHttpService } from './base-http.service';
 import {
   Contract,
+  CheckContractRequest,
   ContractFile,
+  ContractTermIssue,
   BackendContract,
   PagedResult,
   CreateContractRequest,
@@ -32,6 +34,14 @@ export class ContractService extends BaseHttpService {
       salary: backendContract.salary || null,
       notes: backendContract.notes,
       renewalReminderDate: backendContract.renewalReminderDate || null,
+      collectiveAgreement: backendContract.collectiveAgreement,
+      jobLevel: backendContract.jobLevel,
+      probationLength: backendContract.probationLength,
+      probationUnit: backendContract.probationUnit,
+      fixedTermReason: backendContract.fixedTermReason,
+      fixedTermReasonDetails: backendContract.fixedTermReasonDetails,
+      isSeasonal: backendContract.isSeasonal,
+      extensionCount: backendContract.extensionCount,
       createdAt: backendContract.createdAt,
       updatedAt: backendContract.updatedAt || null,
     };
@@ -159,6 +169,20 @@ export class ContractService extends BaseHttpService {
     return this.post<BackendContract>(`${this.endpoint}/${id}/renew`, {}).pipe(
       map(backendContract => this.transformBackendContract(backendContract))
     );
+  }
+
+  /** What the law has against the terms, before they are saved */
+  checkTerms(terms: CheckContractRequest): Observable<ContractTermIssue[]> {
+    return this.get<ContractTermIssue[]>(`${this.endpoint}/term-issues`, {
+      ...terms,
+    });
+  }
+
+  /** The same for a saved contract, as it is or as it would be when renewed */
+  checkContract(id: string, renewed = false): Observable<ContractTermIssue[]> {
+    return this.get<ContractTermIssue[]>(`${this.endpoint}/${id}/term-issues`, {
+      renewed,
+    });
   }
 
   getFiles(contractId: string): Observable<ContractFile[]> {

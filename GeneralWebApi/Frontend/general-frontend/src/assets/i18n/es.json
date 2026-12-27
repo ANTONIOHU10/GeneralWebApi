@@ -962,8 +962,8 @@
     "form": {
       "employeeDescription": "Para quién es el contrato.",
       "terms": "Condiciones",
-      "termsDescription": "Tipo, fechas y salario.",
-      "termsNeedApproval": "Si cambias el tipo, las fechas o el salario, hace falta una nueva aprobación.",
+      "termsDescription": "Tipo, fechas, salario y convenio colectivo.",
+      "termsNeedApproval": "Si cambias estas condiciones, salvo el recordatorio y las notas, hace falta una nueva aprobación.",
       "approval": "Aprobación",
       "approvalDescription": "Quién debe aprobarlo antes de que esté activo.",
       "summary": "Resumen",
@@ -977,7 +977,31 @@
       "reminderDays": "{{count}} días antes del final",
       "reminderNever": "Sin recordatorio",
       "reminderBeforeStart": "Sería antes del inicio del contrato",
-      "notes": "Notas"
+      "notes": "Notas",
+      "collectiveAgreement": "Convenio colectivo (CCNL)",
+      "collectiveAgreementExample": "Por ejemplo CCNL Commercio e Terziario",
+      "jobLevel": "Nivel (livello)",
+      "jobLevelHint": "Como figura en el convenio colectivo",
+      "probation": "Período de prueba",
+      "probationUnit": "Prueba en",
+      "units": {
+        "Days": "días de trabajo efectivo",
+        "Months": "meses"
+      },
+      "reason": "Causa del plazo fijo (causale)",
+      "reasonHint": "Necesaria cuando la duración, sumada a los contratos anteriores, supera los 12 meses",
+      "reasons": {
+        "none": "Sin causa",
+        "CollectiveAgreement": "Caso previsto en el convenio colectivo",
+        "OwnNeeds": "Necesidades técnicas, organizativas o productivas",
+        "Replacement": "Sustitución de otros empleados"
+      },
+      "reasonDetails": "Detalles de la causa",
+      "reasonDetailsHint": "Qué necesidad, qué caso o a quién se sustituye",
+      "extensions": "Prórrogas",
+      "extensionsHint": "Se cuentan automáticamente al retrasar la fecha de fin. Como máximo 4.",
+      "seasonal": "Trabajo de temporada",
+      "seasonalHint": "Sin duración máxima y sin causa"
     },
     "approvalForm": {
       "standard": {
@@ -1018,6 +1042,21 @@
       "notPdf": "Elija un archivo PDF.",
       "downloadFailed": "No se pudo descargar",
       "deleteMessage": "¿Eliminar el archivo {{name}}? Esta acción no se puede deshacer."
+    },
+    "issues": {
+      "title": "Límites de la ley",
+      "error": "No permitido",
+      "warning": "Por comprobar",
+      "confirmTitle": "Comprueba estos puntos",
+      "saveAnyway": "Guardar de todos modos",
+      "reasonMissing": "Un plazo fijo de más de {{max}} meses, sumado a los contratos anteriores del mismo nivel, necesita una causa.",
+      "tooManyExtensions": "Las prórrogas serían {{count}}: la ley permite como máximo {{max}}.",
+      "probationTooLong": "El período de prueba puede durar como máximo {{max}} {{unit}}.",
+      "probationRepeated": "El empleado ya tuvo un contrato del mismo nivel: no se admite otro período de prueba para las mismas funciones.",
+      "ownNeedsExpired": "Una causa acordada solo entre las partes se admitía hasta el {{date}}. Comprueba si la ley se ha prorrogado.",
+      "tooLong": "Sumado a los contratos anteriores del mismo nivel supera los {{max}} meses. Solo es posible si lo permite el convenio colectivo.",
+      "pauseTooShort": "El contrato anterior terminó el {{date}}. Deben pasar al menos {{days}} días antes de uno nuevo, salvo que el convenio colectivo diga otra cosa.",
+      "alreadyEnded": "Este contrato ya ha terminado. Si el trabajo continuó mientras tanto, consulta a un asesor laboral antes de renovarlo."
     }
   },
   "contractApprovals": {
@@ -1174,7 +1213,8 @@
       "confirmTitle": "Renovar contrato",
       "confirmMessage": "¿Renovar el contrato de {{name}} por un año más?",
       "successTitle": "Contrato renovado",
-      "failed": "No se pudo renovar el contrato"
+      "failed": "No se pudo renovar el contrato",
+      "openContract": "Abrir contrato"
     }
   },
   "roles": {

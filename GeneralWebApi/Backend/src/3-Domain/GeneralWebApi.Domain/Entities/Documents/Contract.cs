@@ -19,6 +19,31 @@ public class Contract : BaseEntity
     /// </summary>
     public DateTime? RenewalReminderSentAt { get; set; }
 
+    /// <summary>
+    /// National collective agreement (CCNL) and the level (livello) in it
+    /// </summary>
+    public string? CollectiveAgreement { get; set; }
+    public string? JobLevel { get; set; }
+
+    public int? ProbationLength { get; set; }
+    public string? ProbationUnit { get; set; } // ContractProbationUnits
+
+    /// <summary>
+    /// Reason (causale) of a fixed term, one of <see cref="FixedTermReasons"/>
+    /// </summary>
+    public string? FixedTermReason { get; set; }
+    public string? FixedTermReasonDetails { get; set; }
+
+    /// <summary>
+    /// Seasonal work has no maximum length and needs no reason
+    /// </summary>
+    public bool IsSeasonal { get; set; }
+
+    /// <summary>
+    /// How often the end of this contract was moved later (proroghe)
+    /// </summary>
+    public int ExtensionCount { get; set; }
+
     #region navigation properties
     public Employee Employee { get; set; } = null!;
     #endregion

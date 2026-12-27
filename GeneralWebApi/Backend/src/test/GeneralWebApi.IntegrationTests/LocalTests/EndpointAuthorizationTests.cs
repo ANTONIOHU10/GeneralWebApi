@@ -167,6 +167,8 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("POST", "/api/v1/data-retention/1/clean-up", "Manager")]
     [InlineData("POST", "/api/v1/data-retention/1/hold", "Manager")]
     [InlineData("GET", "/api/v1/users/1/two-factor", "Manager")]
+    [InlineData("GET", "/api/v1/contracts/term-issues", "User")]
+    [InlineData("GET", "/api/v1/contracts/1/term-issues", "User")]
     [InlineData("POST", "/api/v1/users/1/two-factor/reset", "Manager")]
     public async Task InsufficientRole_IsForbidden(string method, string path, string role)
     {
@@ -194,6 +196,7 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("DELETE", "/api/v1/contracts/1/files/1", "Admin")]
     [InlineData("PUT", "/api/v1/leave-requests/1/approve", "User")]
     [InlineData("GET", "/api/v1/auth/two-factor", "User")]
+    [InlineData("GET", "/api/v1/contracts/term-issues", "Manager")]
     [InlineData("POST", "/api/v1/auth/two-factor/setup", "User")]
     [InlineData("GET", "/api/v1/users/1/two-factor", "Admin")]
     public async Task SufficientRole_PassesAuthorization(string method, string path, string role)

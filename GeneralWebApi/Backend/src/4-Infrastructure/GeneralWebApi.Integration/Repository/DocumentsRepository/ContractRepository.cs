@@ -116,6 +116,14 @@ public class ContractRepository : BaseRepository<Contract>, IContractRepository
             .ToListAsync(cancellationToken);
     }
 
+    public Task<List<Contract>> GetForComparisonAsync(int employeeId, CancellationToken cancellationToken = default)
+    {
+        return GetActiveAndEnabledEntities()
+            .AsNoTracking()
+            .Where(c => c.EmployeeId == employeeId)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<List<Contract>> GetExpiringContractsAsync(DateTime expiryDate, CancellationToken cancellationToken = default)
     {
         return await GetActiveAndEnabledEntities()

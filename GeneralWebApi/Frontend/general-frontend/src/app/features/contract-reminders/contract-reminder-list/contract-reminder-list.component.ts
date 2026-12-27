@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { BehaviorSubject, forkJoin } from 'rxjs';
-import { filter, first, switchMap, tap } from 'rxjs/operators';
+import { filter, finalize, first, switchMap, tap } from 'rxjs/operators';
 import {
   BaseAsyncStateComponent,
   BaseAvatarComponent,
@@ -24,9 +24,16 @@ import { LocalList } from '../../../Shared/utils/local-list';
 import { createTranslator } from '../../../Shared/utils/translator';
 import { ContractService } from '@core/services/contract.service';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
-import { Contract } from 'app/contracts/contracts/contract.model';
+import {
+  Contract,
+  ContractTermIssue,
+} from 'app/contracts/contracts/contract.model';
 import { getDaysBetween, getToday } from '../../contracts/contract-dates';
 import { getContractTypeLabelKey } from '../../contracts/contract-status';
+import {
+  createIssueText,
+  toHtmlList,
+} from '../../contracts/contract-term-issues';
 
 interface EndingContract extends Contract {
   /** Negative when the contract has ended */
@@ -60,6 +67,7 @@ export class ContractReminderListComponent {
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
   private t = createTranslator();
+  private getIssueText = createIssueText();
 
   readonly getInitials = (name?: string | null) => getInitials(name ?? '');
   readonly getTypeLabelKey = getContractTypeLabelKey;
@@ -200,12 +208,58 @@ export class ContractReminderListComponent {
       : this.t('contractReminders.status.daysAgo', { count: -days });
   }
 
+  /** The law can be against another year, so that is checked first */
   onRenew(contract: EndingContract): void {
+    this.renewing.set(true);
+    this.contractService
+      .checkContract(contract.id, true)
+      .pipe(
+        finalize(() => this.renewing.set(false)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: issues => {
+          const errors = issues.filter(({ isError }) => isError);
+          if (errors.length) this.showErrors(contract, errors);
+          else this.confirmRenewal(contract, issues);
+        },
+        error: error =>
+          this.notificationService.error(
+            this.t('contractReminders.renew.failed'),
+            error.message,
+            { duration: 5000 }
+          ),
+      });
+  }
+
+  private showErrors(
+    contract: EndingContract,
+    errors: ContractTermIssue[]
+  ): void {
+    this.dialogService
+      .confirm({
+        title: this.t('contractReminders.renew.failed'),
+        message: toHtmlList(errors.map(this.getIssueText)),
+        confirmText: this.t('contractReminders.renew.openContract'),
+        cancelText: this.t('common.cancel'),
+        confirmVariant: 'primary',
+        icon: 'warning',
+      })
+      .pipe(first(), filter(Boolean), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.onRowClick(contract));
+  }
+
+  private confirmRenewal(
+    contract: EndingContract,
+    issues: ContractTermIssue[]
+  ): void {
     const name = contract.employeeName || `#${contract.employeeId}`;
     this.dialogService
       .confirm({
         title: this.t('contractReminders.renew.confirmTitle'),
-        message: this.t('contractReminders.renew.confirmMessage', { name }),
+        message:
+          this.t('contractReminders.renew.confirmMessage', { name }) +
+          (issues.length ? toHtmlList(issues.map(this.getIssueText)) : ''),
         confirmText: this.t('contractReminders.actions.renew'),
         cancelText: this.t('common.cancel'),
         confirmVariant: 'primary',

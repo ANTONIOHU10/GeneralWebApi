@@ -249,6 +249,14 @@ public partial class PersonalDataExportRepository : IPersonalDataExportRepositor
                 Salary = c.Salary,
                 Notes = c.Notes,
                 RenewalReminderDate = c.RenewalReminderDate,
+                CollectiveAgreement = c.CollectiveAgreement,
+                JobLevel = c.JobLevel,
+                ProbationLength = c.ProbationLength,
+                ProbationUnit = c.ProbationUnit,
+                FixedTermReason = c.FixedTermReason,
+                FixedTermReasonDetails = c.FixedTermReasonDetails,
+                IsSeasonal = c.IsSeasonal,
+                ExtensionCount = c.ExtensionCount,
                 CreatedAt = c.CreatedAt,
                 DeletedAt = c.DeletedAt
             })

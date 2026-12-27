@@ -94,8 +94,74 @@
                 <dt>{{ 'contracts.detail.reminder' | translate }}</dt>
                 <dd>{{ formatDay(item.renewalReminderDate) || '—' }}</dd>
               </div>
+              <div>
+                <dt>{{ 'contracts.form.collectiveAgreement' | translate }}</dt>
+                <dd>{{ item.collectiveAgreement || '—' }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'contracts.form.jobLevel' | translate }}</dt>
+                <dd>{{ item.jobLevel || '—' }}</dd>
+              </div>
+              @if (item.probationLength) {
+                <div>
+                  <dt>{{ 'contracts.form.probation' | translate }}</dt>
+                  <dd>
+                    {{ item.probationLength }}
+                    {{
+                      'contracts.form.units.' + item.probationUnit | translate
+                    }}
+                  </dd>
+                </div>
+              }
+              @if (item.fixedTermReason) {
+                <div>
+                  <dt>{{ 'contracts.form.reason' | translate }}</dt>
+                  <dd>
+                    {{
+                      'contracts.form.reasons.' + item.fixedTermReason
+                        | translate
+                    }}
+                    <div class="job">{{ item.fixedTermReasonDetails }}</div>
+                  </dd>
+                </div>
+              }
+              @if (item.isSeasonal) {
+                <div>
+                  <dt>{{ 'contracts.form.seasonal' | translate }}</dt>
+                  <dd>{{ 'common.yes' | translate }}</dd>
+                </div>
+              }
+              @if (item.extensionCount) {
+                <div>
+                  <dt>{{ 'contracts.form.extensions' | translate }}</dt>
+                  <dd>{{ item.extensionCount }}</dd>
+                </div>
+              }
             </dl>
           </section>
+
+          @if (issues().length) {
+            <section>
+              <h3>{{ 'contracts.issues.title' | translate }}</h3>
+              <ul class="issues">
+                @for (issue of issues(); track issue.code) {
+                  <li>
+                    <app-base-badge
+                      [text]="
+                        (issue.isError
+                          ? 'contracts.issues.error'
+                          : 'contracts.issues.warning'
+                        ) | translate
+                      "
+                      [variant]="issue.isError ? 'danger' : 'warning'"
+                      shape="status"
+                    ></app-base-badge>
+                    <span>{{ getIssueText(issue) }}</span>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
 
           @if (item.notes) {
             <section>

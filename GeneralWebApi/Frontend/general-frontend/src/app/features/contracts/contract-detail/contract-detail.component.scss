@@ -33,3 +33,24 @@
   font-size: $font-size-sm;
   color: var(--text-tertiary);
 }
+
+.issues {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border-secondary);
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: $spacing-1 $spacing-4;
+    padding: $spacing-3 0;
+    border-bottom: 1px solid var(--border-secondary);
+  }
+
+  span {
+    flex: 1 1 200px;
+    color: var(--text-primary);
+  }
+}

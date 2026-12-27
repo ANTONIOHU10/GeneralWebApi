@@ -1,5 +1,17 @@
+/** The terms that Italian law and the collective agreements care about */
+export interface ItalianTerms {
+  collectiveAgreement?: string | null;
+  jobLevel?: string | null;
+  probationLength?: number | null;
+  probationUnit?: string | null;
+  fixedTermReason?: string | null;
+  fixedTermReasonDetails?: string | null;
+  isSeasonal?: boolean;
+  extensionCount?: number;
+}
+
 // Backend contract data format - matches ContractDto
-export interface BackendContract {
+export interface BackendContract extends ItalianTerms {
   id: number;
   employeeId: number;
   employeeName?: string | null;
@@ -16,7 +28,7 @@ export interface BackendContract {
 }
 
 // Frontend contract data format
-export interface Contract {
+export interface Contract extends ItalianTerms {
   id: string;
   employeeId: number;
   employeeName?: string | null;
@@ -32,8 +44,36 @@ export interface Contract {
   updatedAt?: string | null;
 }
 
+/** The same terms in a request. The API does not care about the case. */
+export interface ItalianTermsRequest {
+  CollectiveAgreement?: string | null;
+  JobLevel?: string | null;
+  ProbationLength?: number | null;
+  ProbationUnit?: string | null;
+  FixedTermReason?: string | null;
+  FixedTermReasonDetails?: string | null;
+  IsSeasonal?: boolean;
+  ExtensionCount?: number;
+}
+
+/** Terms to check before they are saved, without an ID for a new contract */
+export interface CheckContractRequest extends ItalianTermsRequest {
+  Id?: number;
+  EmployeeId: number;
+  ContractType: string;
+  StartDate: string;
+  EndDate?: string | null;
+}
+
+/** Something the law has against the terms. Only errors cannot be saved. */
+export interface ContractTermIssue {
+  code: string;
+  isError: boolean;
+  values: Record<string, string>;
+}
+
 // Request DTO for creating contract - matches backend CreateContractDto
-export interface CreateContractRequest {
+export interface CreateContractRequest extends ItalianTermsRequest {
   EmployeeId: number;
   ContractType: string;
   StartDate: string;
@@ -57,7 +97,7 @@ export interface ApprovalStepDto {
 }
 
 // Request DTO for updating contract - matches backend UpdateContractDto
-export interface UpdateContractRequest {
+export interface UpdateContractRequest extends ItalianTermsRequest {
   Id: number;
   EmployeeId: number;
   ContractType: string;
@@ -76,6 +116,14 @@ export interface ContractFile {
   size: number;
   createdAt: string;
 }
+
+// D.Lgs. 81/2015, art. 19: collective agreement, own needs, replacement
+export const FIXED_TERM_REASONS = [
+  'CollectiveAgreement',
+  'OwnNeeds',
+  'Replacement',
+] as const;
+export const PROBATION_UNITS = ['Days', 'Months'] as const;
 
 // Contract type options
 export const CONTRACT_TYPES = [

@@ -33,6 +33,7 @@ public class ContractService : IContractService
         _logger.LogInformation("Creating contract for employee: {EmployeeId}", createDto.EmployeeId);
 
         var contract = _mapper.Map<Contract>(createDto);
+        await RequireLegalTermsAsync(contract, cancellationToken);
         var createdContract = await _contractRepository.AddAsync(contract, cancellationToken);
 
         _logger.LogInformation("Successfully created contract with ID: {ContractId}", createdContract.Id);
@@ -100,7 +101,13 @@ public class ContractService : IContractService
             await ApplyApprovalRulesAsync(contract, updateDto, cancellationToken);
         if (updateDto.EndDate?.Date != contract.EndDate?.Date || updateDto.RenewalReminderDate?.Date != contract.RenewalReminderDate?.Date)
             contract.RenewalReminderSentAt = null;
+        var termsBefore = LegalTerms(contract);
+        var extensions = CountExtensions(contract, updateDto.EndDate, updateDto.ExtensionCount);
         _mapper.Map(updateDto, contract);
+        contract.ExtensionCount = extensions;
+        // Other changes of a contract from before these rules stay possible
+        if (!LegalTerms(contract).Equals(termsBefore))
+            await RequireLegalTermsAsync(contract, cancellationToken);
         var updatedContract = await SaveAsync(() => _contractRepository.UpdateAsync(contract, cancellationToken));
 
         _logger.LogInformation("Successfully updated contract with ID: {ContractId}", id);
@@ -115,7 +122,11 @@ public class ContractService : IContractService
 
         var termsChanged = updateDto.EmployeeId != contract.EmployeeId || updateDto.ContractType != contract.ContractType ||
             updateDto.StartDate.Date != contract.StartDate.Date || updateDto.EndDate?.Date != contract.EndDate?.Date ||
-            updateDto.Salary != contract.Salary;
+            updateDto.Salary != contract.Salary ||
+            updateDto.CollectiveAgreement != contract.CollectiveAgreement || updateDto.JobLevel != contract.JobLevel ||
+            updateDto.ProbationLength != contract.ProbationLength || updateDto.ProbationUnit != contract.ProbationUnit ||
+            updateDto.FixedTermReason != contract.FixedTermReason || updateDto.FixedTermReasonDetails != contract.FixedTermReasonDetails ||
+            updateDto.IsSeasonal != contract.IsSeasonal;
         if (!termsChanged)
             return;
 
@@ -190,23 +201,89 @@ public class ContractService : IContractService
         if (contract.Status is "Pending" or "Terminated")
             throw new InvalidOperationException("Only an active or expired contract can be renewed");
 
-        var today = DateTime.Today;
-        var baseDate = contract.EndDate.HasValue && contract.EndDate.Value > today
-            ? contract.EndDate.Value
-            : today;
-
-        var newEndDate = baseDate.AddYears(1);
-
-        contract.EndDate = newEndDate;
-        contract.Status = "Active";
-        contract.RenewalReminderDate = newEndDate.AddDays(-30);
-        contract.RenewalReminderSentAt = null;
+        ApplyRenewal(contract);
+        await RequireLegalTermsAsync(contract, cancellationToken);
 
         var updatedContract = await SaveAsync(() => _contractRepository.UpdateAsync(contract, cancellationToken));
 
-        _logger.LogInformation("Successfully renewed contract with ID: {ContractId}. New end date: {EndDate}", id, newEndDate);
+        _logger.LogInformation("Successfully renewed contract with ID: {ContractId}. New end date: {EndDate}", id, contract.EndDate);
         return _mapper.Map<ContractDto>(updatedContract);
     }
+
+    private static void ApplyRenewal(Contract contract)
+    {
+        if (contract.EndDate is not { } endDate)
+            throw new InvalidOperationException("A contract without an end date does not need to be renewed");
+
+        var today = DateTime.Today;
+        var newEndDate = (endDate > today ? endDate : today).AddYears(1);
+
+        contract.EndDate = newEndDate;
+        contract.ExtensionCount++;
+        contract.Status = "Active";
+        contract.RenewalReminderDate = newEndDate.AddDays(-30);
+        contract.RenewalReminderSentAt = null;
+    }
+
+    public async Task<List<ContractTermIssue>> CheckTermsAsync(ContractTermsDto terms, CancellationToken cancellationToken = default)
+    {
+        var contract = _mapper.Map<Contract>(terms);
+        contract.ExtensionCount = terms.ExtensionCount ?? 0;
+        if (terms.Id is { } id)
+        {
+            var saved = await _contractRepository.GetByIdAsync(id, cancellationToken);
+            contract.ExtensionCount = CountExtensions(saved, terms.EndDate, terms.ExtensionCount);
+            if (LegalTerms(contract).Equals(LegalTerms(saved))) return []; // As in UpdateAsync
+        }
+        return await CheckAsync(contract, DateTime.Today, cancellationToken);
+    }
+
+    public async Task<List<ContractTermIssue>> CheckTermsAsync(int id, bool renewed, CancellationToken cancellationToken = default)
+    {
+        var contract = await _contractRepository.GetByIdAsync(id, cancellationToken);
+        if (!renewed)
+            return await CheckAsync(contract, contract.CreatedAt, cancellationToken);
+
+        // A copy that is not tracked, so that nothing can save it
+        contract = (await _contractRepository.GetForComparisonAsync(contract.EmployeeId, cancellationToken)).FirstOrDefault(c => c.Id == id)
+            ?? throw new KeyNotFoundException($"Contract with ID {id} not found");
+        var ended = contract.EndDate < DateTime.Today;
+        ApplyRenewal(contract);
+        var issues = await CheckAsync(contract, DateTime.Today, cancellationToken);
+        if (ended && ContractTermRules.IsFixedTerm(contract))
+            issues.Add(new ContractTermIssue("alreadyEnded", false, []));
+        return issues;
+    }
+
+    private async Task<List<ContractTermIssue>> CheckAsync(Contract contract, DateTime signedOn, CancellationToken cancellationToken) =>
+        ContractTermRules.Check(contract, await _contractRepository.GetForComparisonAsync(contract.EmployeeId, cancellationToken), signedOn);
+
+    private async System.Threading.Tasks.Task RequireLegalTermsAsync(Contract contract, CancellationToken cancellationToken)
+    {
+        // The form shows these before, in the language of the user
+        var messages = (await CheckAsync(contract, DateTime.Today, cancellationToken)).Where(i => i.IsError).Select(i => i.Code switch
+        {
+            "reasonMissing" => "A fixed term of more than 12 months in total needs a reason",
+            "tooManyExtensions" => "A fixed term can be extended at most 4 times",
+            "probationTooLong" => $"The probation can last at most {i.Values["max"]} {i.Values["unit"].ToLowerInvariant()}",
+            _ => i.Code
+        }).ToList();
+        if (messages.Count > 0)
+            throw new InvalidOperationException(string.Join(". ", messages));
+    }
+
+    /// <summary>
+    /// A later end of a contract that was approved is an extension, unless the user corrects the number
+    /// </summary>
+    private static int CountExtensions(Contract before, DateTime? endDate, int? given)
+    {
+        if (given is { } number && number != before.ExtensionCount) return number;
+        var extended = before.Status != "Pending" && ContractTermRules.IsFixedTerm(before) && endDate?.Date > before.EndDate?.Date;
+        return before.ExtensionCount + (extended ? 1 : 0);
+    }
+
+    private static object LegalTerms(Contract c) =>
+        (c.EmployeeId, c.ContractType, c.StartDate.Date, c.EndDate?.Date, c.JobLevel, (c.ProbationLength, c.ProbationUnit), c.FixedTermReason, (c.IsSeasonal, c.ExtensionCount));
 }
 
 

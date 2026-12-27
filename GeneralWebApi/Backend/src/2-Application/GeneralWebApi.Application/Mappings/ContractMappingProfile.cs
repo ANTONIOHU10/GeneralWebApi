@@ -14,7 +14,9 @@ public class ContractMappingProfile : Profile
 
         CreateMap<CreateContractDto, Contract>();
 
-        CreateMap<UpdateContractDto, Contract>();
+        // ContractService counts the extensions
+        CreateMap<UpdateContractDto, Contract>().ForMember(dest => dest.ExtensionCount, opt => opt.Ignore());
+        CreateMap<ContractTermsDto, Contract>().ForMember(dest => dest.ExtensionCount, opt => opt.Ignore());
 
         CreateMap<Contract, ContractListDto>()
             .ForMember(dest => dest.EmployeeName, opt => opt.MapFrom(src => src.Employee != null ? $"{src.Employee.FirstName} {src.Employee.LastName}" : null));

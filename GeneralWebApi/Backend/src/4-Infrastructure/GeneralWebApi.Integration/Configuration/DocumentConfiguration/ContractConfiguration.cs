@@ -25,6 +25,11 @@ public class ContractConfiguration : IEntityTypeConfiguration<Contract>
         builder.Property(c => c.Salary).HasColumnType("decimal(18,2)");
         builder.Property(c => c.Notes).HasMaxLength(1000);
         builder.Property(c => c.RenewalReminderDate);
+        builder.Property(c => c.CollectiveAgreement).HasMaxLength(200);
+        builder.Property(c => c.JobLevel).HasMaxLength(20);
+        builder.Property(c => c.ProbationUnit).HasMaxLength(10);
+        builder.Property(c => c.FixedTermReason).HasMaxLength(30);
+        builder.Property(c => c.FixedTermReasonDetails).HasMaxLength(500);
         builder.Property(c => c.Version).IsConcurrencyToken();
         #endregion
 
