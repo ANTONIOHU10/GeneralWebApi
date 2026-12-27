@@ -1,5 +1,7 @@
 using GeneralWebApi.Domain.Entities;
+using GeneralWebApi.Domain.Entities.Base;
 using GeneralWebApi.Domain.Entities.Documents;
+using GeneralWebApi.Domain.Entities.Documents.Approvals;
 using GeneralWebApi.Integration.Context;
 using GeneralWebApi.Integration.Repository.Base;
 using Microsoft.EntityFrameworkCore;
@@ -25,6 +27,29 @@ public class ContractRepository : BaseRepository<Contract>, IContractRepository
             throw new KeyNotFoundException($"Contract with ID {id} not found");
         }
 
+        return contract;
+    }
+
+    /// <summary>
+    /// Soft-delete the contract and its approvals together
+    /// </summary>
+    public override async Task<Contract> DeleteAsync(object id, CancellationToken cancellationToken = default)
+    {
+        var contract = await GetByIdAsync(id, cancellationToken);
+        var approvals = await _context.Set<ContractApproval>()
+            .Where(a => a.ContractId == contract.Id && !a.IsDeleted)
+            .ToListAsync(cancellationToken);
+
+        foreach (var entity in approvals.Append<BaseEntity>(contract))
+        {
+            entity.IsDeleted = true;
+            entity.IsActive = false;
+            entity.DeletedAt = DateTime.UtcNow;
+            entity.UpdatedAt = DateTime.UtcNow;
+            entity.Version++;
+        }
+
+        await _context.SaveChangesAsync(cancellationToken);
         return contract;
     }
 

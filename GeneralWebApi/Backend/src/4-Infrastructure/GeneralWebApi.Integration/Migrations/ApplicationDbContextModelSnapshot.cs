@@ -967,6 +967,7 @@ namespace GeneralWebApi.Integration.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Version")
+                        .IsConcurrencyToken()
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -1233,6 +1234,7 @@ namespace GeneralWebApi.Integration.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Version")
+                        .IsConcurrencyToken()
                         .HasColumnType("int");
 
                     b.HasKey("Id");

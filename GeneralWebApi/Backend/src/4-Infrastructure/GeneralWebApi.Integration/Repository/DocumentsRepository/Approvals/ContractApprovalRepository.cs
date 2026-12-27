@@ -1,4 +1,5 @@
 using GeneralWebApi.Domain.Entities;
+using GeneralWebApi.Domain.Entities.Documents;
 using GeneralWebApi.Domain.Entities.Documents.Approvals;
 using GeneralWebApi.Integration.Context;
 using GeneralWebApi.Integration.Repository.Base;
@@ -49,11 +50,25 @@ public class ContractApprovalRepository : BaseRepository<ContractApproval>, ICon
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<List<ContractApproval>> GetByContractIdAsync(int contractId, CancellationToken cancellationToken = default)
+    public async Task<ContractApproval> SaveWithContractAsync(ContractApproval approval, Contract contract, CancellationToken cancellationToken = default)
     {
-        return await GetActiveAndEnabledEntities()
-            .Where(a => a.ContractId == contractId)
-            .ToListAsync(cancellationToken);
+        if (approval.Id == 0)
+        {
+            SetAuditFieldsForCreation(approval);
+            _dbSet.Add(approval);
+        }
+        else
+        {
+            SetAuditFieldsForUpdate(approval);
+        }
+
+        // Always a new version, also when no other field changes: two submissions of one contract, or a decision
+        // and a change of the terms, must not both succeed
+        contract.UpdatedAt = DateTime.UtcNow;
+        contract.Version++;
+
+        await _context.SaveChangesAsync(cancellationToken);
+        return approval;
     }
 
     public async Task<PagedResult<ContractApproval>> GetPagedAsync(int pageNumber, int pageSize, string? searchTerm = null, string? status = null, string? contractType = null, CancellationToken cancellationToken = default)

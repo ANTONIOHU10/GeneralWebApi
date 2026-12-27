@@ -61,17 +61,13 @@ public sealed class ContractApprovalServiceTests
         ContractApproval? savedApproval = null;
 
         _approvalRepositoryMock
-            .Setup(r => r.AddAsync(It.IsAny<ContractApproval>(), It.IsAny<CancellationToken>()))
-            .Callback<ContractApproval, CancellationToken>((a, _) => savedApproval = a)
+            .Setup(r => r.SaveWithContractAsync(It.IsAny<ContractApproval>(), contract, It.IsAny<CancellationToken>()))
+            .Callback<ContractApproval, Contract, CancellationToken>((a, _, _) => savedApproval = a)
             .ReturnsAsync(() => savedApproval!);
 
         _approvalRepositoryMock
             .Setup(r => r.GetByIdWithStepsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => savedApproval!);
-
-        _contractRepositoryMock
-            .Setup(r => r.UpdateAsync(contract, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(contract);
 
         var dto = new List<ApprovalStepRequest>
         {
@@ -92,8 +88,7 @@ public sealed class ContractApprovalServiceTests
         result.Status.Should().Be("Pending");
         contract.Status.Should().Be("Pending");
 
-        _contractRepositoryMock.Verify(r => r.UpdateAsync(contract, It.IsAny<CancellationToken>()), Times.Once);
-        _approvalRepositoryMock.Verify(r => r.AddAsync(It.IsAny<ContractApproval>(), It.IsAny<CancellationToken>()), Times.Once);
+        _approvalRepositoryMock.Verify(r => r.SaveWithContractAsync(It.IsAny<ContractApproval>(), contract, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

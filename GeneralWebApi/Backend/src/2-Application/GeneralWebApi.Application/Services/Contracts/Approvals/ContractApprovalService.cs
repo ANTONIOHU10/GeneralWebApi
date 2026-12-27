@@ -7,6 +7,7 @@ using GeneralWebApi.Integration.Repository.BasesRepository;
 using GeneralWebApi.Integration.Repository.DocumentsRepository;
 using GeneralWebApi.Integration.Repository.DocumentsRepository.Approvals;
 using GeneralWebApi.Application.Services;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace GeneralWebApi.Application.Services.Contracts.Approvals;
@@ -101,10 +102,7 @@ public class ContractApprovalService : IContractApprovalService
 
         // Update contract status to Pending when submitted for approval
         contract.Status = "Pending";
-        await _contractRepository.UpdateAsync(contract, cancellationToken);
-        _logger.LogInformation("Contract {ContractId} status updated to Pending when submitted for approval", contractId);
-
-        var saved = await _approvalRepository.AddAsync(approval, cancellationToken);
+        var saved = await SaveAsync(approval, contract, cancellationToken);
 
         _logger.LogInformation("Successfully submitted contract {ContractId} for approval with approval ID {ApprovalId}", contractId, saved.Id);
 
@@ -132,7 +130,7 @@ public class ContractApprovalService : IContractApprovalService
         }
 
         var current = approval.ApprovalSteps.FirstOrDefault(s => s.StepOrder == approval.CurrentApprovalLevel && s.Status == "Pending");
-        if (current == null)
+        if (approval.Status != "Pending" || current == null)
         {
             _logger.LogWarning("No pending step found for approval {ApprovalId}", approvalId);
             throw new InvalidOperationException("No pending step found for approval");
@@ -152,35 +150,37 @@ public class ContractApprovalService : IContractApprovalService
         current.ProcessedBy = approverId;
 
         var contract = await _contractRepository.GetByIdAsync(approval.ContractId, cancellationToken);
-        
-        if (approval.CurrentApprovalLevel < approval.MaxApprovalLevel)
-        {
-            approval.CurrentApprovalLevel++;
-            _logger.LogInformation("Approval {ApprovalId} moved to level {Level}", approvalId, approval.CurrentApprovalLevel);
-            
-            // Create notification for next level approver
-            await CreateNotificationForNextApproverAsync(approval, contract, cancellationToken);
-        }
-        else
+        var completed = approval.CurrentApprovalLevel >= approval.MaxApprovalLevel;
+        if (completed)
         {
             approval.Status = "Approved";
             approval.ApprovedBy = approverId;
             approval.ApprovedAt = DateTime.UtcNow;
-            _logger.LogInformation("Approval {ApprovalId} completed", approvalId);
+            contract.Status = "Active";
+        }
+        else
+        {
+            approval.CurrentApprovalLevel++;
+        }
 
-            // Update contract status to Active when approval is completed
-            if (contract != null)
-            {
-                contract.Status = "Active";
-                await _contractRepository.UpdateAsync(contract, cancellationToken);
-                _logger.LogInformation("Contract {ContractId} status updated to Active after approval", contract.Id);
-            }
-            
+        // Notifications save too, so they come after: nobody is told about a decision that was not saved
+        await SaveAsync(approval, contract, cancellationToken);
+
+        if (completed)
+        {
+            _logger.LogInformation("Approval {ApprovalId} completed, contract {ContractId} is now Active", approvalId, contract.Id);
+
             // Create notification for requester that approval is completed
             await CreateApprovalCompletedNotificationAsync(approval, contract, cancellationToken);
         }
+        else
+        {
+            _logger.LogInformation("Approval {ApprovalId} moved to level {Level}", approvalId, approval.CurrentApprovalLevel);
 
-        await _approvalRepository.UpdateAsync(approval, cancellationToken);
+            // Create notification for next level approver
+            await CreateNotificationForNextApproverAsync(approval, contract, cancellationToken);
+        }
+
         return true;
     }
 
@@ -216,14 +216,8 @@ public class ContractApprovalService : IContractApprovalService
 
         // Update contract status to Pending when approval is rejected
         var contract = await _contractRepository.GetByIdAsync(approval.ContractId, cancellationToken);
-        if (contract != null)
-        {
-            contract.Status = "Pending";
-            await _contractRepository.UpdateAsync(contract, cancellationToken);
-            _logger.LogInformation("Contract {ContractId} status updated to Pending after rejection", contract.Id);
-        }
-
-        await _approvalRepository.UpdateAsync(approval, cancellationToken);
+        contract.Status = "Pending";
+        await SaveAsync(approval, contract, cancellationToken);
         _logger.LogInformation("Approval {ApprovalId} rejected", approvalId);
         
         // Create notification for requester that approval is rejected
@@ -232,6 +226,22 @@ public class ContractApprovalService : IContractApprovalService
         return true;
     }
     
+    /// <summary>
+    /// Save the approval and its contract together
+    /// </summary>
+    private async Task<ContractApproval> SaveAsync(ContractApproval approval, Domain.Entities.Documents.Contract contract, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await _approvalRepository.SaveWithContractAsync(approval, contract, cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            // Someone else saved the approval or the contract after it was read here: nothing of this change is saved
+            throw new InvalidOperationException("The contract or its approval was changed by someone else. Please refresh the page", ex);
+        }
+    }
+
     /// <summary>
     /// A step assigned to a user can only be processed by that user. Otherwise the caller needs
     /// the step's role; admins can process any step that is not assigned to a specific user.

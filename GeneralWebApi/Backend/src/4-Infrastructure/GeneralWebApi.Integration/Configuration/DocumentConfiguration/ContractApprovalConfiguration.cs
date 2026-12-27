@@ -16,6 +16,7 @@ public class ContractApprovalConfiguration : IEntityTypeConfiguration<ContractAp
         builder.Property(x => x.RequestedBy).HasMaxLength(100).IsRequired();
         builder.Property(x => x.Comments).HasMaxLength(1000);
         builder.Property(x => x.RejectionReason).HasMaxLength(500);
+        builder.Property(x => x.Version).IsConcurrencyToken();
 
         builder.HasOne(x => x.Contract)
                .WithMany()

@@ -7,6 +7,7 @@ using GeneralWebApi.Domain.Entities.Documents.Approvals;
 using GeneralWebApi.Integration.Repository.BasesRepository;
 using GeneralWebApi.Integration.Repository.DocumentsRepository;
 using GeneralWebApi.Integration.Repository.DocumentsRepository.Approvals;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Moq;
 
@@ -17,6 +18,7 @@ public sealed class ContractApprovalAuthorizationTests
     private readonly Mock<IContractRepository> _contracts = new();
     private readonly Mock<IContractApprovalRepository> _approvals = new();
     private readonly Mock<IUserRepository> _users = new();
+    private readonly Mock<INotificationService> _notifications = new();
     private readonly ContractApprovalService _sut;
 
     public ContractApprovalAuthorizationTests()
@@ -25,7 +27,7 @@ public sealed class ContractApprovalAuthorizationTests
             .ReturnsAsync(new Contract { Id = 10, Status = "Pending" });
         _users.Setup(r => r.GetByIdAsync(It.IsAny<object>(), It.IsAny<CancellationToken>())).ReturnsAsync(new User());
         _sut = new ContractApprovalService(_contracts.Object, _approvals.Object,
-            _users.Object, Mock.Of<INotificationService>(), Mock.Of<ILogger<ContractApprovalService>>());
+            _users.Object, _notifications.Object, Mock.Of<ILogger<ContractApprovalService>>());
     }
 
     private ContractApproval Approval(string? userId = null, string role = "", string requestedBy = "99", string status = "Pending")
@@ -57,8 +59,7 @@ public sealed class ContractApprovalAuthorizationTests
         await _sut.Invoking(s => s.RejectAsync(1, caller, [callerRole], "no")).Should().ThrowAsync<UnauthorizedAccessException>();
 
         approval.Status.Should().Be("Pending");
-        _approvals.Verify(r => r.UpdateAsync(It.IsAny<ContractApproval>(), It.IsAny<CancellationToken>()), Times.Never);
-        _contracts.Verify(r => r.UpdateAsync(It.IsAny<Contract>(), It.IsAny<CancellationToken>()), Times.Never);
+        VerifyNothingSaved();
     }
 
     [Theory]
@@ -93,8 +94,31 @@ public sealed class ContractApprovalAuthorizationTests
     {
         Approval(status: "Approved");
         await _sut.Invoking(s => s.RejectAsync(1, "5", ["Admin"], "late")).Should().ThrowAsync<InvalidOperationException>();
-        _contracts.Verify(r => r.UpdateAsync(It.IsAny<Contract>(), It.IsAny<CancellationToken>()), Times.Never);
+        await _sut.Invoking(s => s.ApproveAsync(1, "5", ["Admin"], null)).Should().ThrowAsync<InvalidOperationException>();
+        VerifyNothingSaved();
     }
+
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(1, false)]
+    [InlineData(2, true)] // moves to the next level
+    public async Task Decision_ChangedBySomeoneElse_IsRefusedWithoutNotification(int levels, bool approve)
+    {
+        var approval = Approval(role: "Admin");
+        approval.MaxApprovalLevel = levels;
+        if (levels == 2)
+            approval.ApprovalSteps.Add(new ContractApprovalStep { StepOrder = 2, ApproverUserId = "7" });
+        _approvals.Setup(r => r.SaveWithContractAsync(approval, It.IsAny<Contract>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new DbUpdateConcurrencyException());
+
+        Func<Task> act = approve ? () => _sut.ApproveAsync(1, "6", ["Admin"], null) : () => _sut.RejectAsync(1, "6", ["Admin"], "no");
+
+        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*refresh*");
+        _notifications.VerifyNoOtherCalls();
+    }
+
+    private void VerifyNothingSaved() =>
+        _approvals.Verify(r => r.SaveWithContractAsync(It.IsAny<ContractApproval>(), It.IsAny<Contract>(), It.IsAny<CancellationToken>()), Times.Never);
 
     [Theory]
     [InlineData("5", "", "99", "5", "User", true, true)]

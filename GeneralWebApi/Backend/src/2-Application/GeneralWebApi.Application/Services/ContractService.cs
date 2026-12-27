@@ -4,6 +4,7 @@ using GeneralWebApi.Domain.Entities.Documents;
 using GeneralWebApi.DTOs.Contract;
 using GeneralWebApi.Integration.Repository.DocumentsRepository;
 using GeneralWebApi.Integration.Repository.DocumentsRepository.Approvals;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace GeneralWebApi.Application.Services;
@@ -49,17 +50,8 @@ public class ContractService : IContractService
             throw new KeyNotFoundException($"Contract with ID {id} not found");
         }
 
-        // Soft-delete all related contract approvals in one round-trip to avoid N+1
-        var approvals = await _approvalRepository.GetByContractIdAsync(id, cancellationToken);
-        if (approvals.Any())
-        {
-            _logger.LogInformation("Deleting {Count} contract approvals for contract {ContractId}", approvals.Count, id);
-            await _approvalRepository.DeleteRangeAsync(approvals, cancellationToken);
-            _logger.LogInformation("Successfully deleted {Count} contract approvals for contract {ContractId}", approvals.Count, id);
-        }
-
-        // DeleteAsync expects id (int), not the entity object
-        await _contractRepository.DeleteAsync(id, cancellationToken);
+        // Its approvals are deleted with it
+        await SaveAsync(() => _contractRepository.DeleteAsync(id, cancellationToken));
 
         _logger.LogInformation("Successfully deleted contract with ID: {ContractId}", id);
         return _mapper.Map<ContractDto>(contract);
@@ -107,7 +99,7 @@ public class ContractService : IContractService
         if (!isAdmin)
             await ApplyApprovalRulesAsync(contract, updateDto, cancellationToken);
         _mapper.Map(updateDto, contract);
-        var updatedContract = await _contractRepository.UpdateAsync(contract, cancellationToken);
+        var updatedContract = await SaveAsync(() => _contractRepository.UpdateAsync(contract, cancellationToken));
 
         _logger.LogInformation("Successfully updated contract with ID: {ContractId}", id);
         return _mapper.Map<ContractDto>(updatedContract);
@@ -130,6 +122,19 @@ public class ContractService : IContractService
             throw new InvalidOperationException("The contract is waiting for approval. Its terms cannot be changed now");
         if (staysActive)
             updateDto.Status = "Pending";
+    }
+
+    private static async Task<Contract> SaveAsync(Func<Task<Contract>> save)
+    {
+        try
+        {
+            return await save();
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            // Someone else saved the contract or its approval after it was read here: nothing of this change is saved
+            throw new InvalidOperationException("The contract was changed by someone else. Please refresh the page", ex);
+        }
     }
 
     private static bool IsActive(string? status) => string.Equals(status, "Active", StringComparison.OrdinalIgnoreCase);
@@ -194,7 +199,7 @@ public class ContractService : IContractService
         contract.Status = "Active";
         contract.RenewalReminderDate = newEndDate.AddDays(-30);
 
-        var updatedContract = await _contractRepository.UpdateAsync(contract, cancellationToken);
+        var updatedContract = await SaveAsync(() => _contractRepository.UpdateAsync(contract, cancellationToken));
 
         _logger.LogInformation("Successfully renewed contract with ID: {ContractId}. New end date: {EndDate}", id, newEndDate);
         return _mapper.Map<ContractDto>(updatedContract);

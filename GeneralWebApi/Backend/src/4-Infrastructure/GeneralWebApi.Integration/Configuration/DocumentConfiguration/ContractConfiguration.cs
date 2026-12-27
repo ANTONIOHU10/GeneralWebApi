@@ -25,6 +25,7 @@ public class ContractConfiguration : IEntityTypeConfiguration<Contract>
         builder.Property(c => c.Salary).HasColumnType("decimal(18,2)");
         builder.Property(c => c.Notes).HasMaxLength(1000);
         builder.Property(c => c.RenewalReminderDate);
+        builder.Property(c => c.Version).IsConcurrencyToken();
         #endregion
 
         #region Foreign Key Relationships
