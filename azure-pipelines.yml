@@ -1,5 +1,6 @@
 # ASP.NET + Angular build pipeline
-# https://docs.microsoft.com/azure/devops/pipelines/apps/aspnet/build-aspnet-4
+# Checks and tests the code, then produces deploy.zip. It does not deploy:
+# the package is published by hand with "az webapp deploy" (see the wiki).
 
 trigger:
 - main
@@ -13,7 +14,10 @@ variables:
 
   # Angular paths
   angularProjectPath: '$(rootDir)/Frontend/general-frontend'
-  angularDistPath: '$(angularProjectPath)/dist/general-frontend'
+  # Why "/browser": the Angular builder puts the site in this subfolder. Program.cs serves
+  # wwwroot/index.html, so copying the parent folder would give wwwroot/browser/index.html
+  # and every page, /login included, would answer 404.
+  angularDistPath: '$(angularProjectPath)/dist/general-frontend/browser'
 
   # .NET paths
   solutionPath: '$(rootDir)/Backend/GeneralWebApi.sln'
@@ -21,9 +25,16 @@ variables:
   webProjectPath: '$(rootDir)/Backend/src/1-Presentation/GeneralWebApi.WebApi/GeneralWebApi.csproj'
   webRootTarget: '$(Build.SourcesDirectory)/$(rootDir)/Backend/src/1-Presentation/GeneralWebApi.WebApi/wwwroot'
 
+  # Package paths
+  # Why outside the artifact folder: only deploy.zip must be published, not the loose files too.
+  publishPath: '$(Build.BinariesDirectory)/publish'
+  packagePath: '$(Build.ArtifactStagingDirectory)/deploy.zip'
+
   # Build options
-  buildPlatform: 'Any CPU'
   buildConfiguration: 'Release'
+
+  # npm reads this variable by itself; the cache step below saves the same folder
+  npm_config_cache: '$(Pipeline.Workspace)/.npm'
 
 steps:
 # Install Node
@@ -33,11 +44,21 @@ steps:
     versionSource: 'spec'
     versionSpec: '20.x'
 
-# Install Angular dependencies
-- script: npm install
+# Why: packages already downloaded by an earlier run are reused, until package-lock.json changes
+- task: Cache@2
+  displayName: 'Cache npm packages'
+  inputs:
+    key: 'npm | "$(Agent.OS)" | $(angularProjectPath)/package-lock.json'
+    restoreKeys: |
+      npm | "$(Agent.OS)"
+    path: '$(npm_config_cache)'
+
+# Why "npm ci" and not "npm install": it installs exactly the versions in package-lock.json,
+# so the same commit always gives the same build
+- script: npm ci
   workingDirectory: '$(Build.SourcesDirectory)/$(angularProjectPath)'
   displayName: 'Install Angular packages'
-  # disable husky
+  # disable husky: git hooks are only useful on a developer's computer
   env:
     HUSKY: 0
 
@@ -55,13 +76,14 @@ steps:
   workingDirectory: '$(Build.SourcesDirectory)/$(angularProjectPath)'
   displayName: 'Build Angular app'
 
-# Copy Angular dist to wwwroot
+# Why before "dotnet publish": publish includes wwwroot, so the API and the site ship together
 - task: CopyFiles@2
-  displayName: 'Copy Angular dist to wwwroot'
+  displayName: 'Copy Angular site to wwwroot'
   inputs:
     SourceFolder: '$(Build.SourcesDirectory)/$(angularDistPath)'
     Contents: '**'
     TargetFolder: '$(webRootTarget)'
+    CleanTargetFolder: true
     OverWrite: true
 
 # Install .NET SDK
@@ -86,10 +108,37 @@ steps:
   displayName: 'Run endpoint permission tests'
 
 # Publish Web API
-- script: dotnet publish $(webProjectPath) -c $(buildConfiguration) -o $(Build.ArtifactStagingDirectory)
+- script: dotnet publish $(webProjectPath) -c $(buildConfiguration) -o "$(publishPath)"
   workingDirectory: '$(Build.SourcesDirectory)'
   displayName: 'Publish .NET Web API'
 
+# Why zip here: a download from Azure DevOps wraps everything in a "drop" folder. Deployed like
+# that, Azure does not find web.config and the site answers 403/404. deploy.zip has the files at
+# its root, so it can be deployed without repacking.
+- task: ArchiveFiles@2
+  displayName: 'Create deploy.zip'
+  inputs:
+    rootFolderOrFile: '$(publishPath)'
+    includeRootFolder: false
+    archiveType: 'zip'
+    archiveFile: '$(packagePath)'
+    replaceExistingArchive: true
+
+# Why: a wrong layout still deploys "successfully" and only shows up as a broken site.
+# Failing here is cheaper than finding out online.
+- powershell: |
+    $ErrorActionPreference = 'Stop'
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = [IO.Compression.ZipFile]::OpenRead('$(packagePath)')
+    $files = $zip.Entries | ForEach-Object { $_.FullName.Replace('\', '/') }
+    $zip.Dispose()
+    $missing = 'web.config', 'GeneralWebApi.dll', 'wwwroot/index.html' | Where-Object { $files -notcontains $_ }
+    if ($missing) {
+      Write-Host "##vso[task.logissue type=error]deploy.zip has a wrong layout, missing: $($missing -join ', ')"
+      exit 1
+    }
+    Write-Host "deploy.zip is ready: $($files.Count) entries"
+  displayName: 'Check the layout of deploy.zip'
 
 # Publish artifact for manual deployment
 - task: PublishBuildArtifacts@1
