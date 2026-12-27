@@ -4,6 +4,7 @@ using GeneralWebApi.Domain.Entities.Leave;
 using GeneralWebApi.Domain.Enums;
 using GeneralWebApi.DTOs.Leave;
 using GeneralWebApi.DTOs.Notification;
+using GeneralWebApi.Integration.Repository.AnagraphyRepository;
 using GeneralWebApi.Integration.Repository.BasesRepository;
 using GeneralWebApi.Integration.Repository.LeaveRepository;
 using GeneralWebApi.Integration.Repository.OutboxRepository;
@@ -21,6 +22,7 @@ public class LeaveService : ILeaveService
 
     private readonly ILeaveRequestRepository _leaveRepository;
     private readonly ILeaveBalanceRepository _balanceRepository;
+    private readonly IEmployeeRepository _employeeRepository;
     private readonly IUserRepository _userRepository;
     private readonly IOutboxRepository _outboxRepository;
     private readonly INotificationService _notificationService;
@@ -30,6 +32,7 @@ public class LeaveService : ILeaveService
     public LeaveService(
         ILeaveRequestRepository leaveRepository,
         ILeaveBalanceRepository balanceRepository,
+        IEmployeeRepository employeeRepository,
         IUserRepository userRepository,
         IOutboxRepository outboxRepository,
         INotificationService notificationService,
@@ -38,6 +41,7 @@ public class LeaveService : ILeaveService
     {
         _leaveRepository = leaveRepository;
         _balanceRepository = balanceRepository;
+        _employeeRepository = employeeRepository;
         _userRepository = userRepository;
         _outboxRepository = outboxRepository;
         _notificationService = notificationService;
@@ -52,16 +56,11 @@ public class LeaveService : ILeaveService
             return new MyLeaveDto();
 
         var requests = await _leaveRepository.GetByEmployeeIdAsync(employeeId.Value, cancellationToken);
-        var thisYear = DateTime.Today.Year;
         return new MyLeaveDto
         {
             HasEmployee = true,
             Requests = requests.Select(MapToDto).ToList(),
-            Balances =
-            [
-                await GetBalanceDtoAsync(employeeId.Value, thisYear, cancellationToken),
-                await GetBalanceDtoAsync(employeeId.Value, thisYear + 1, cancellationToken)
-            ]
+            Balances = await GetBalancesAsync(employeeId.Value, cancellationToken)
         };
     }
 
@@ -72,7 +71,7 @@ public class LeaveService : ILeaveService
             return [];
 
         var requests = await _leaveRepository.GetPendingAsync(isAdmin ? null : employeeId, employeeId, cancellationToken);
-        return requests.Select(MapToDto).ToList();
+        return await MapWithDaysLeftAsync(requests, cancellationToken);
     }
 
     public async Task<List<LeaveRequestDto>> GetUpcomingAsync(int userId, bool isAdmin, CancellationToken cancellationToken = default)
@@ -82,7 +81,18 @@ public class LeaveService : ILeaveService
             return [];
 
         var requests = await _leaveRepository.GetUpcomingAsync(isAdmin ? null : employeeId, employeeId, cancellationToken);
-        return requests.Select(MapToDto).ToList();
+        return await MapWithDaysLeftAsync(requests, cancellationToken);
+    }
+
+    public async Task<List<LeaveBalanceDto>> GetBalancesAsync(int employeeId, int userId, bool isAdmin, CancellationToken cancellationToken = default)
+    {
+        if (!isAdmin)
+        {
+            var ownId = await GetEmployeeIdAsync(userId, cancellationToken);
+            if (ownId == null || (ownId != employeeId && !await _employeeRepository.IsDirectManagerAsync(ownId.Value, employeeId, cancellationToken)))
+                return [];
+        }
+        return await GetBalancesAsync(employeeId, cancellationToken);
     }
 
     public async Task<PagedResult<LeaveSearchRowDto>> SearchAsync(int userId, bool isAdmin, LeaveSearchDto searchDto, CancellationToken cancellationToken = default)
@@ -257,6 +267,42 @@ public class LeaveService : ILeaveService
         if (days > 0)
             CheckDaysLeft(balance.EntitledDays - balance.UsedDays, days, year);
         _balanceRepository.ChangeUsedDays(balance, days);
+    }
+
+    /// <summary>
+    /// The balances are read together, not once for each request
+    /// </summary>
+    private async Task<List<LeaveRequestDto>> MapWithDaysLeftAsync(List<LeaveRequest> requests, CancellationToken cancellationToken)
+    {
+        var annual = requests.Where(r => r.Type == LeaveTypes.Annual).ToList();
+        var balances = annual.Count == 0
+            ? []
+            : await _balanceRepository.GetManyAsync(
+                annual.Select(r => r.EmployeeId).Distinct().ToList(),
+                annual.Select(r => r.StartDate.Year).Distinct().ToList(),
+                _settings.AnnualDays, cancellationToken);
+
+        return requests.Select(request =>
+        {
+            var dto = MapToDto(request);
+            if (request.Type == LeaveTypes.Annual)
+            {
+                var balance = balances[(request.EmployeeId, request.StartDate.Year)];
+                var requested = request.Status == LeaveStatuses.Pending ? request.WorkingDays : 0; // Approved days are used already
+                dto.DaysLeft = balance.EntitledDays - balance.UsedDays - requested;
+            }
+            return dto;
+        }).ToList();
+    }
+
+    private async Task<List<LeaveBalanceDto>> GetBalancesAsync(int employeeId, CancellationToken cancellationToken)
+    {
+        var thisYear = DateTime.Today.Year;
+        return
+        [
+            await GetBalanceDtoAsync(employeeId, thisYear, cancellationToken),
+            await GetBalanceDtoAsync(employeeId, thisYear + 1, cancellationToken)
+        ];
     }
 
     private async Task<LeaveBalanceDto> GetBalanceDtoAsync(int employeeId, int year, CancellationToken cancellationToken)

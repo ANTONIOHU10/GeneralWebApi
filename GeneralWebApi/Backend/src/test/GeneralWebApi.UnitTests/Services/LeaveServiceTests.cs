@@ -7,6 +7,7 @@ using GeneralWebApi.Domain.Entities.Leave;
 using GeneralWebApi.DTOs.Leave;
 using GeneralWebApi.DTOs.Notification;
 using GeneralWebApi.Integration.Context;
+using GeneralWebApi.Integration.Repository.AnagraphyRepository;
 using GeneralWebApi.Integration.Repository.BasesRepository;
 using GeneralWebApi.Integration.Repository.LeaveRepository;
 using GeneralWebApi.Integration.Repository.OutboxRepository;
@@ -279,6 +280,50 @@ public sealed class LeaveServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task ListsToDecideOn_ShowTheDaysLeft()
+    {
+        var year = DateTime.Today.Year + 1;
+        await SeedAsync(2, "Approved", days: 1, year: year);
+        await SeedAsync(2, from: 7, days: 2, year: year); // if approved, 5 - 1 - 2
+        await SeedAsync(2, from: 14, days: 3, year: year); // the other pending request does not count
+        await SeedAsync(2, from: 21, year: year, type: "Sick");
+        await SeedAsync(3, from: 28, year: year);
+        await SeedAsync(3, from: 28, year: year + 1); // every year has its own balance
+
+        async Task CheckAsync()
+        {
+            _context.ChangeTracker.Clear();
+            (await _sut.GetPendingAsync(Manager, false)).Select(r => r.DaysLeft).Should().Equal(2, 1, null, 4, 4);
+            (await _sut.GetUpcomingAsync(Manager, false)).Select(r => r.DaysLeft).Should().Equal(4);
+        }
+        await CheckAsync(); // without a stored balance
+        _context.Add(new LeaveBalance { EmployeeId = 2, Year = year, EntitledDays = 5, UsedDays = 1 });
+        await _context.SaveChangesAsync();
+        await CheckAsync();
+    }
+
+    [Theory]
+    [InlineData(Worker, false, true)]
+    [InlineData(Manager, false, true)]
+    [InlineData(Admin, true, true)]
+    [InlineData(Colleague, false, false)]
+    [InlineData(Unlinked, false, false)]
+    public async Task Balances_OnlyForTheEmployeeTheManagerAndAdmins(int userId, bool isAdmin, bool visible)
+    {
+        var year = DateTime.Today.Year + 1;
+        await SeedAsync(2, "Approved", days: 1, year: year);
+        await SeedAsync(2, from: 7, days: 2, year: year);
+
+        var balances = await _sut.GetBalancesAsync(2, userId, isAdmin);
+        if (visible)
+            balances.Should().BeEquivalentTo([
+                new { Year = year - 1, EntitledDays = 5, UsedDays = 0, PendingDays = 0, RemainingDays = 5 },
+                new { Year = year, EntitledDays = 5, UsedDays = 1, PendingDays = 2, RemainingDays = 2 }]);
+        else
+            balances.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Approve_WithoutEnoughDays_SavesNothing()
     {
         await SeedAsync(2, "Approved", days: 4);
@@ -364,6 +409,7 @@ public sealed class LeaveServiceTests : IDisposable
     private LeaveService CreateService(ApplicationDbContext context) => new(
         new LeaveRequestRepository(context, NullLogger<LeaveRequestRepository>.Instance),
         new LeaveBalanceRepository(context, NullLogger<LeaveBalanceRepository>.Instance),
+        new EmployeeRepository(context, NullLogger<EmployeeRepository>.Instance),
         new UserRepository(context, NullLogger<UserRepository>.Instance),
         new OutboxRepository(context, NullLogger<OutboxRepository>.Instance),
         _notifications.Object,

@@ -31,6 +31,31 @@ public class LeaveBalanceRepository : BaseRepository<LeaveBalance>, ILeaveBalanc
         };
     }
 
+    public async Task<Dictionary<(int EmployeeId, int Year), LeaveBalance>> GetManyAsync(IReadOnlyCollection<int> employeeIds, IReadOnlyCollection<int> years, int entitledDays, CancellationToken cancellationToken = default)
+    {
+        var balances = await GetActiveAndEnabledEntities().AsNoTracking()
+            .Where(b => employeeIds.Contains(b.EmployeeId) && years.Contains(b.Year))
+            .ToDictionaryAsync(b => (b.EmployeeId, b.Year), cancellationToken);
+        var approved = await _context.LeaveRequests
+            .Where(r => employeeIds.Contains(r.EmployeeId) && years.Contains(r.StartDate.Year) && !r.IsDeleted &&
+                r.Type == LeaveTypes.Annual && r.Status == LeaveStatuses.Approved)
+            .GroupBy(r => new { r.EmployeeId, r.StartDate.Year })
+            .Select(g => new { g.Key.EmployeeId, g.Key.Year, Days = g.Sum(r => r.WorkingDays) })
+            .ToDictionaryAsync(g => (g.EmployeeId, g.Year), g => g.Days, cancellationToken);
+
+        foreach (var key in employeeIds.Distinct().SelectMany(id => years.Distinct().Select(year => (EmployeeId: id, Year: year))))
+        {
+            balances.TryAdd(key, new LeaveBalance
+            {
+                EmployeeId = key.EmployeeId,
+                Year = key.Year,
+                EntitledDays = entitledDays,
+                UsedDays = approved.GetValueOrDefault(key)
+            });
+        }
+        return balances;
+    }
+
     public void ChangeUsedDays(LeaveBalance balance, int days)
     {
         balance.UsedDays += days;

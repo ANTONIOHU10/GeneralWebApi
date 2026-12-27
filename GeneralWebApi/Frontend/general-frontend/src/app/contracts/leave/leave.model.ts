@@ -24,6 +24,8 @@ export interface LeaveRequest {
   createdAt: string;
   decidedAt: string | null;
   rejectionReason: string | null;
+  /** Only in the lists to decide on: annual leave left with this request approved */
+  daysLeft: number | null;
 }
 
 export interface MyLeave {

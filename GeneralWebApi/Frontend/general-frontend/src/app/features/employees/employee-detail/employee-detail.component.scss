@@ -50,6 +50,11 @@ th {
   color: var(--text-tertiary);
 }
 
+.note {
+  font-size: $font-size-sm;
+  color: var(--text-tertiary);
+}
+
 .muted {
   margin: 0;
   padding: $spacing-3 0;

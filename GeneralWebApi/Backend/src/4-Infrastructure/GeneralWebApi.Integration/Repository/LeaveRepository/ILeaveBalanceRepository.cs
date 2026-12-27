@@ -12,6 +12,11 @@ public interface ILeaveBalanceRepository : IBaseRepository<LeaveBalance>
     Task<LeaveBalance> GetOrCreateAsync(int employeeId, int year, int entitledDays, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// The same for many employees with two queries, only to read. The key is the employee and the year.
+    /// </summary>
+    Task<Dictionary<(int EmployeeId, int Year), LeaveBalance>> GetManyAsync(IReadOnlyCollection<int> employeeIds, IReadOnlyCollection<int> years, int entitledDays, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Change the used days without saving: the next save, the one of the request, writes both or neither
     /// </summary>
     void ChangeUsedDays(LeaveBalance balance, int days);

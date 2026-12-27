@@ -22,6 +22,12 @@ public interface ILeaveService
     /// </summary>
     Task<PagedResult<LeaveSearchRowDto>> SearchAsync(int userId, bool isAdmin, LeaveSearchDto searchDto, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Annual leave of an employee, this year and the next one. Empty if the user is neither the employee,
+    /// nor the direct manager, nor an admin.
+    /// </summary>
+    Task<List<LeaveBalanceDto>> GetBalancesAsync(int employeeId, int userId, bool isAdmin, CancellationToken cancellationToken = default);
+
     Task<LeaveRequestDto> CreateAsync(int userId, CreateLeaveRequestDto createDto, CancellationToken cancellationToken = default);
     Task<LeaveRequestDto> WithdrawAsync(int id, int userId, CancellationToken cancellationToken = default);
     Task<LeaveRequestDto> ApproveAsync(int id, int userId, bool isAdmin, CancellationToken cancellationToken = default);

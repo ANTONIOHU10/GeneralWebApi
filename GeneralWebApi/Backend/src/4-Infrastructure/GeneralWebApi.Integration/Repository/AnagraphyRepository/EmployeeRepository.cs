@@ -54,6 +54,9 @@ public class EmployeeRepository : BaseRepository<Employee>, IEmployeeRepository
         return employee;
     }
 
+    public Task<bool> IsDirectManagerAsync(int managerId, int employeeId, CancellationToken cancellationToken = default) =>
+        GetActiveAndEnabledEntities().AnyAsync(e => e.Id == employeeId && e.ManagerId == managerId, cancellationToken);
+
     public async Task<PagedResult<Employee>> GetPagedAsync(int pageNumber, int pageSize, string? searchTerm = null, int? departmentId = null, int? positionId = null, string? employmentStatus = null, DateTime? hireDateFrom = null, DateTime? hireDateTo = null, string? firstName = null, string? lastName = null, string? email = null, string? employeeNumber = null, string? phone = null, bool? isManager = null, string? sortBy = null, bool sortDescending = false, int? knownTotalCount = null, CancellationToken cancellationToken = default)
     {
         // Count on base query without includes to avoid heavy JOINs and timeout (same filters, no cartesian explosion)

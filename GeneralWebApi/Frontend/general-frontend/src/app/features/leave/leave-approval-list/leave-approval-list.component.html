@@ -70,7 +70,17 @@
         </ng-template>
 
         <ng-template #typeTemplate let-request="$implicit">
-          {{ 'leave.types.' + request.type | translate }}
+          <div>{{ 'leave.types.' + request.type | translate }}</div>
+          @if (request.daysLeft !== null) {
+            <div class="days-left">
+              {{
+                (scope() === 'pending'
+                  ? 'leave.approvals.leftIfApproved'
+                  : 'leave.balance.left'
+                ) | translate: { days: request.daysLeft }
+              }}
+            </div>
+          }
         </ng-template>
 
         <ng-template #dateTemplate let-request="$implicit">

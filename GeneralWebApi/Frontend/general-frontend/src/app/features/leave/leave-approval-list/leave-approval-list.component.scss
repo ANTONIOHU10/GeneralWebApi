@@ -4,6 +4,11 @@
 
 @include list-page;
 
+.days-left {
+  font-size: $font-size-sm;
+  color: var(--text-tertiary);
+}
+
 .row-actions {
   display: flex;
   justify-content: flex-end;

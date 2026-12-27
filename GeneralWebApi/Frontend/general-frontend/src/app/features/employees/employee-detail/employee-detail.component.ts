@@ -31,11 +31,13 @@ import { AuthService } from '@core/services/auth.service';
 import { BreadcrumbService } from '@core/services/breadcrumb.service';
 import { ContractService } from '@core/services/contract.service';
 import { EmployeeService } from '@core/services/employee.service';
+import { LeaveService } from '@core/services/leave.service';
 import { LocaleService } from '@core/services/locale.service';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { EmployeeFacade } from '@store/employee/employee.facade';
 import { Contract } from 'app/contracts/contracts/contract.model';
 import { Employee } from 'app/contracts/employees/employee.model';
+import { LeaveBalance } from 'app/contracts/leave/leave.model';
 import {
   getContractStatusLabelKey,
   getContractStatusVariant,
@@ -72,6 +74,7 @@ export class EmployeeDetailComponent {
   private employeeFacade = inject(EmployeeFacade);
   private employeeService = inject(EmployeeService);
   private contractService = inject(ContractService);
+  private leaveService = inject(LeaveService);
   private dialogService = inject(DialogService);
   private operationNotification = inject(OperationNotificationService);
   private breadcrumbService = inject(BreadcrumbService);
@@ -99,6 +102,10 @@ export class EmployeeDetailComponent {
 
   contracts = signal<Contract[] | null>(null);
   contractsFailed = signal(false);
+
+  /** Empty for those who may not see it */
+  leaveBalances = signal<LeaveBalance[]>([]);
+  leaveBalancesFailed = signal(false);
 
   fullName = computed(() => {
     const employee = this.state.item();
@@ -171,6 +178,17 @@ export class EmployeeDetailComponent {
             ),
           error: () => this.contractsFailed.set(true),
         });
+      onCleanup(() => request.unsubscribe());
+    });
+    effect(onCleanup => {
+      const id = this.route.id();
+      this.leaveBalances.set([]);
+      this.leaveBalancesFailed.set(false);
+      if (!id) return;
+      const request = this.leaveService.getBalances(Number(id)).subscribe({
+        next: balances => this.leaveBalances.set(balances),
+        error: () => this.leaveBalancesFailed.set(true),
+      });
       onCleanup(() => request.unsubscribe());
     });
   }

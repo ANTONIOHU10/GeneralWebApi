@@ -1659,12 +1659,14 @@
       "upcomingEmpty": "No approved leave can be cancelled",
       "cancelTitle": "Cancel leave",
       "cancelMessage": "Cancel the approved leave of {{name}} for {{period}}? Annual leave days are given back.",
-      "keep": "Keep leave"
+      "keep": "Keep leave",
+      "leftIfApproved": "{{days}} days left if approved"
     },
     "balance": {
       "title": "Annual leave {{year}}",
       "left": "{{days}} days left",
-      "note": "{{entitled}} days per year · {{used}} approved · {{pending}} pending"
+      "note": "{{entitled}} days per year · {{used}} approved · {{pending}} pending",
+      "failed": "The leave balance could not be loaded"
     },
     "search": {
       "title": "Team leave",

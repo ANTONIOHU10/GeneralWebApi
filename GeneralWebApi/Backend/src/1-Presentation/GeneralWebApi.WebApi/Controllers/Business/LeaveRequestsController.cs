@@ -58,6 +58,13 @@ public class LeaveRequestsController : ControllerBase
         return Ok(ApiResponse<PagedResult<LeaveSearchRowDto>>.SuccessResult(result, "Leave retrieved successfully"));
     }
 
+    [HttpGet("balances/{employeeId:int}")]
+    public async Task<ActionResult<ApiResponse<List<LeaveBalanceDto>>>> GetBalances(int employeeId)
+    {
+        var result = await _mediator.Send(new GetLeaveBalancesQuery { EmployeeId = employeeId, UserId = UserId, IsAdmin = IsAdmin });
+        return Ok(ApiResponse<List<LeaveBalanceDto>>.SuccessResult(result, "Leave balances retrieved successfully"));
+    }
+
     [HttpPost]
     public Task<ActionResult<ApiResponse<LeaveRequestDto>>> Create([FromBody] CreateLeaveRequestDto createDto) =>
         SendAsync(new CreateLeaveRequestCommand { UserId = UserId, CreateDto = createDto }, "Leave requested successfully");

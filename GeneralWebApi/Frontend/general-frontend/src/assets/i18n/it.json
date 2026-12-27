@@ -1655,12 +1655,14 @@
       "upcomingEmpty": "Nessuna assenza approvata può essere annullata",
       "cancelTitle": "Annulla assenza",
       "cancelMessage": "Annullare l'assenza approvata di {{name}} per {{period}}? I giorni di ferie vengono restituiti.",
-      "keep": "Mantieni assenza"
+      "keep": "Mantieni assenza",
+      "leftIfApproved": "{{days}} giorni rimasti se approvi"
     },
     "balance": {
       "title": "Ferie {{year}}",
       "left": "{{days}} giorni rimasti",
-      "note": "{{entitled}} giorni all'anno · {{used}} approvati · {{pending}} in attesa"
+      "note": "{{entitled}} giorni all'anno · {{used}} approvati · {{pending}} in attesa",
+      "failed": "Impossibile caricare il saldo ferie"
     },
     "search": {
       "title": "Assenze del team",

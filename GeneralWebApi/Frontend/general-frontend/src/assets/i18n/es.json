@@ -1709,12 +1709,14 @@
       "upcomingEmpty": "Ninguna ausencia aprobada se puede cancelar",
       "cancelTitle": "Cancelar ausencia",
       "cancelMessage": "¿Cancelar la ausencia aprobada de {{name}} para {{period}}? Se devuelven los días de vacaciones.",
-      "keep": "Mantener ausencia"
+      "keep": "Mantener ausencia",
+      "leftIfApproved": "Quedarán {{days}} días"
     },
     "balance": {
       "title": "Vacaciones {{year}}",
       "left": "Quedan {{days}} días",
-      "note": "{{entitled}} días al año · {{used}} aprobados · {{pending}} pendientes"
+      "note": "{{entitled}} días al año · {{used}} aprobados · {{pending}} pendientes",
+      "failed": "No se pudo cargar el saldo de vacaciones"
     },
     "search": {
       "title": "Ausencias del equipo",

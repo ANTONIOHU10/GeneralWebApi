@@ -194,6 +194,40 @@
         </div>
 
         <div class="side-column">
+          @if (leaveBalances().length || leaveBalancesFailed()) {
+            <section class="leave-balances">
+              <h3>{{ 'leave.types.Annual' | translate }}</h3>
+              @if (leaveBalancesFailed()) {
+                <p class="muted">{{ 'leave.balance.failed' | translate }}</p>
+              } @else {
+                <dl>
+                  @for (balance of leaveBalances(); track balance.year) {
+                    <div>
+                      <dt>{{ balance.year }}</dt>
+                      <dd>
+                        {{
+                          'leave.balance.left'
+                            | translate: { days: balance.remainingDays }
+                        }}
+                        <div class="note">
+                          {{
+                            'leave.balance.note'
+                              | translate
+                                : {
+                                    entitled: balance.entitledDays,
+                                    used: balance.usedDays,
+                                    pending: balance.pendingDays,
+                                  }
+                          }}
+                        </div>
+                      </dd>
+                    </div>
+                  }
+                </dl>
+              }
+            </section>
+          }
+
           <section>
             <h3>{{ 'employees.detail.sections.contact' | translate }}</h3>
             <dl>

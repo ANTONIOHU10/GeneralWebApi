@@ -1659,12 +1659,14 @@
       "upcomingEmpty": "目前没有可以取消的请假",
       "cancelTitle": "取消请假",
       "cancelMessage": "要取消 {{name}} 在 {{period}} 已批准的请假吗？年假天数会退回。",
-      "keep": "保留请假"
+      "keep": "保留请假",
+      "leftIfApproved": "批准后剩余 {{days}} 天"
     },
     "balance": {
       "title": "{{year}} 年年假",
       "left": "剩余 {{days}} 天",
-      "note": "全年 {{entitled}} 天 · 已批准 {{used}} 天 · 待审批 {{pending}} 天"
+      "note": "全年 {{entitled}} 天 · 已批准 {{used}} 天 · 待审批 {{pending}} 天",
+      "failed": "无法加载年假余额"
     },
     "search": {
       "title": "团队请假",

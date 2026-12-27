@@ -104,7 +104,7 @@ export class LeaveApprovalListComponent implements OnInit {
     {
       key: 'employeeName',
       label: this.t('approvals.columns.employee'),
-      width: '28%',
+      width: '21%',
       type: 'custom',
       templateKey: 'name', // Matches ContentChild reference name
       sortable: true,
@@ -112,7 +112,7 @@ export class LeaveApprovalListComponent implements OnInit {
     {
       key: 'type',
       label: this.t('common.type'),
-      width: '14%',
+      width: '19%',
       type: 'custom',
       templateKey: 'type',
       sortable: true,
@@ -120,7 +120,7 @@ export class LeaveApprovalListComponent implements OnInit {
     {
       key: 'startDate',
       label: this.t('leave.columns.period'),
-      width: '26%',
+      width: '25%',
       type: 'custom',
       templateKey: 'date',
       sortable: true,
@@ -128,7 +128,7 @@ export class LeaveApprovalListComponent implements OnInit {
     {
       key: 'workingDays',
       label: this.t('leave.columns.workingDays'),
-      width: '13%',
+      width: '16%',
       type: 'text',
       sortable: true,
     },
@@ -237,15 +237,16 @@ export class LeaveApprovalListComponent implements OnInit {
     action: Observable<LeaveRequest>,
     request: LeaveRequest
   ): void {
-    this.state.save(action, request.employeeName, ({ id }) =>
+    this.state.save(action, request.employeeName, ({ id }) => {
       this.list.all.update(requests =>
         requests.filter(other => other.id !== id)
-      )
-    );
+      );
+      this.load(false); // Other requests of the employee have fewer or more days left
+    });
   }
 
-  private load(): void {
-    this.loading$.next(true);
+  private load(showLoading = true): void {
+    this.loading$.next(showLoading);
     this.error$.next(null);
     this.loading?.unsubscribe(); // An answer for the other choice would be wrong
     const requests$ =

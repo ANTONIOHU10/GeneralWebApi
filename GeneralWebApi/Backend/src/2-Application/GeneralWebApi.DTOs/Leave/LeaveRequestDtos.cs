@@ -14,6 +14,11 @@ public class LeaveRequestDto
     public DateTime CreatedAt { get; set; }
     public DateTime? DecidedAt { get; set; }
     public string? RejectionReason { get; set; }
+
+    /// <summary>
+    /// For the person who decides: annual leave left in that year with this request approved. Null for other types.
+    /// </summary>
+    public int? DaysLeft { get; set; }
 }
 
 /// <summary>

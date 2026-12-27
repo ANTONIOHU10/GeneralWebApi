@@ -5,6 +5,7 @@ import { BaseHttpService } from './base-http.service';
 import { PagedResult } from './audit-log.service';
 import {
   CreateLeaveRequest,
+  LeaveBalance,
   LeaveRequest,
   LeaveSearch,
   LeaveSearchRow,
@@ -37,6 +38,11 @@ export class LeaveService extends BaseHttpService {
       `${this.endpoint}/search`,
       search as unknown as Record<string, unknown>
     );
+  }
+
+  /** Empty unless the user is the employee, the direct manager or an admin */
+  getBalances(employeeId: number): Observable<LeaveBalance[]> {
+    return this.get<LeaveBalance[]>(`${this.endpoint}/balances/${employeeId}`);
   }
 
   create(request: CreateLeaveRequest): Observable<LeaveRequest> {
