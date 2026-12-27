@@ -229,7 +229,6 @@
     "identityDocuments": "Documentos de identidad",
     "education": "Formación académica",
     "certifications": "Certificaciones",
-    "companyDocuments": "Documentos de la empresa",
     "systemManagement": "Gestión del sistema",
     "users": "Usuarios",
     "roles": "Roles",
@@ -262,7 +261,6 @@
     "identityDocuments": "Documentos de identidad",
     "education": "Formación académica",
     "certifications": "Certificaciones",
-    "companyDocuments": "Documentos de la empresa",
     "systemManagement": "Gestión del sistema",
     "users": "Usuarios",
     "roles": "Roles",
@@ -270,9 +268,7 @@
     "settings": "Configuración",
     "monitoringAudit": "Monitoreo y auditoría",
     "auditLogs": "Registros de auditoría",
-    "systemMonitor": "Monitor del sistema",
-    "securityAudit": "Auditoría de seguridad",
-    "backupRecovery": "Respaldo y recuperación"
+    "systemMonitor": "Monitor del sistema"
   },
   "notifications": {
     "title": "Notificaciones",
@@ -489,8 +485,7 @@
       "list": "Lista de Empleados",
       "add": "Agregar empleado",
       "search": "Buscar",
-      "reports": "Informes",
-      "settings": "Configuración"
+      "reports": "Informes"
     },
     "add": {
       "title": "Agregar Nuevo Empleado",
@@ -626,44 +621,6 @@
       "errors": {
         "loadFailed": "Error al Cargar",
         "loadFailedMessage": "Ocurrió un error al cargar los datos de empleados"
-      }
-    },
-    "settings": {
-      "title": "Configuración de Empleados",
-      "subtitle": "Configurar preferencias de gestión de empleados y configuración del sistema",
-      "generalSettings": "Configuración General",
-      "autoGenerateId": "Generar ID de empleado automáticamente",
-      "autoGenerateIdDescription": "Generar automáticamente IDs únicos para nuevos empleados",
-      "sendWelcomeEmail": "Enviar correo de bienvenida",
-      "sendWelcomeEmailDescription": "Enviar correo de bienvenida a nuevos empleados al crearlos",
-      "requireManagerApproval": "Requerir aprobación del gerente",
-      "requireManagerApprovalDescription": "Requerir aprobación del gerente para agregar nuevos empleados",
-      "notificationSettings": "Configuración de Notificaciones",
-      "enableNotifications": "Habilitar notificaciones",
-      "enableNotificationsDescription": "Recibir notificaciones para eventos importantes de empleados",
-      "emailNotifications": "Notificaciones por correo",
-      "emailNotificationsDescription": "Enviar notificaciones por correo electrónico",
-      "smsNotifications": "Notificaciones por SMS",
-      "smsNotificationsDescription": "Enviar notificaciones por SMS",
-      "dataManagement": "Gestión de Datos",
-      "autoBackup": "Respaldo automático de datos de empleados",
-      "autoBackupDescription": "Respaldar automáticamente datos de empleados diariamente",
-      "archiveInactive": "Archivar empleados inactivos",
-      "archiveInactiveDescription": "Mover empleados inactivos al archivo después de 1 año",
-      "accessControl": "Control de Acceso",
-      "restrictPersonalData": "Restringir acceso a datos personales",
-      "restrictPersonalDataDescription": "Solo RRHH y gerentes pueden ver datos personales de empleados",
-      "requireTwoFactor": "Requerir autenticación de dos factores",
-      "requireTwoFactorDescription": "Requerir 2FA para acceder a datos de empleados",
-      "resetToDefault": "Restablecer a Valores Predeterminados",
-      "saveSettings": "Guardar Configuración",
-      "success": {
-        "title": "Configuración Guardada",
-        "message": "La configuración de empleados se ha guardado exitosamente"
-      },
-      "errors": {
-        "saveFailed": "Error al Guardar",
-        "saveFailedMessage": "Ocurrió un error al guardar la configuración. Por favor, intente de nuevo"
       }
     },
     "hierarchy": {

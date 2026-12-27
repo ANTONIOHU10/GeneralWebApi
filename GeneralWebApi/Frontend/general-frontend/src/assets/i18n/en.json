@@ -229,7 +229,6 @@
     "identityDocuments": "Identity Documents",
     "education": "Education",
     "certifications": "Certifications",
-    "companyDocuments": "Company Documents",
     "systemManagement": "System Management",
     "users": "Users",
     "roles": "Roles",
@@ -262,7 +261,6 @@
     "identityDocuments": "Identity Documents",
     "education": "Education",
     "certifications": "Certifications",
-    "companyDocuments": "Company Documents",
     "systemManagement": "System Management",
     "users": "Users",
     "roles": "Roles",
@@ -270,9 +268,7 @@
     "settings": "Settings",
     "monitoringAudit": "Monitoring & Audit",
     "auditLogs": "Audit Logs",
-    "systemMonitor": "System Monitor",
-    "securityAudit": "Security Audit",
-    "backupRecovery": "Backup & Recovery"
+    "systemMonitor": "System Monitor"
   },
   "notifications": {
     "title": "Notifications",
@@ -489,8 +485,7 @@
       "list": "Employee List",
       "add": "Add employee",
       "search": "Search",
-      "reports": "Reports",
-      "settings": "Settings"
+      "reports": "Reports"
     },
     "add": {
       "title": "Add New Employee",
@@ -619,44 +614,6 @@
       "errors": {
         "loadFailed": "Load Failed",
         "loadFailedMessage": "An error occurred while loading employee data"
-      }
-    },
-    "settings": {
-      "title": "Employee Settings",
-      "subtitle": "Configure employee management preferences and system settings",
-      "generalSettings": "General Settings",
-      "autoGenerateId": "Auto-generate employee ID",
-      "autoGenerateIdDescription": "Automatically generate unique employee IDs for new employees",
-      "sendWelcomeEmail": "Send welcome email",
-      "sendWelcomeEmailDescription": "Send welcome email to new employees upon creation",
-      "requireManagerApproval": "Require manager approval",
-      "requireManagerApprovalDescription": "Require manager approval for new employee additions",
-      "notificationSettings": "Notification Settings",
-      "enableNotifications": "Enable notifications",
-      "enableNotificationsDescription": "Receive notifications for important employee events",
-      "emailNotifications": "Email notifications",
-      "emailNotificationsDescription": "Send notifications via email",
-      "smsNotifications": "SMS notifications",
-      "smsNotificationsDescription": "Send notifications via SMS",
-      "dataManagement": "Data Management",
-      "autoBackup": "Auto-backup employee data",
-      "autoBackupDescription": "Automatically backup employee data daily",
-      "archiveInactive": "Archive inactive employees",
-      "archiveInactiveDescription": "Move inactive employees to archive after 1 year",
-      "accessControl": "Access Control",
-      "restrictPersonalData": "Restrict personal data access",
-      "restrictPersonalDataDescription": "Only HR and managers can view personal employee data",
-      "requireTwoFactor": "Require two-factor authentication",
-      "requireTwoFactorDescription": "Require 2FA for accessing employee data",
-      "resetToDefault": "Reset to Default",
-      "saveSettings": "Save Settings",
-      "success": {
-        "title": "Settings Saved",
-        "message": "Employee settings have been saved successfully"
-      },
-      "errors": {
-        "saveFailed": "Save Failed",
-        "saveFailedMessage": "An error occurred while saving settings. Please try again"
       }
     },
     "hierarchy": {

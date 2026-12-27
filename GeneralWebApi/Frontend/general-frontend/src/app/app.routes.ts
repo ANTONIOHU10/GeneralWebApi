@@ -29,18 +29,11 @@ import { ContractReminderListComponent } from './features/contract-reminders/con
 import { IdentityDocumentListComponent } from './features/identity-documents/identity-document-list/identity-document-list.component';
 import { EducationListComponent } from './features/education/education-list/education-list.component';
 import { CertificationListComponent } from './features/certifications/certification-list/certification-list.component';
-import { CompanyDocumentListComponent } from './features/company-documents/company-document-list/company-document-list.component';
 import { UserListComponent } from './features/users/user-list/user-list.component';
 import { RoleListComponent } from './features/roles/role-list/role-list.component';
 import { PermissionListComponent } from './features/permissions/permission-list/permission-list.component';
 import { AuditLogListComponent } from './features/audit-logs/audit-log-list/audit-log-list.component';
 import { SystemMonitorComponent } from './features/system-monitor/system-monitor/system-monitor.component';
-import { SecurityAuditComponent } from './features/security-audit/security-audit/security-audit.component';
-import { BackupComponent } from './features/backup-component/backup.component';
-import { NotificationDemoComponent } from './features/demo/notification-demo/notification-demo.component';
-import { BaseComponentsDemoComponent } from './features/demo/base-components-demo/base-components-demo.component';
-import { PrivatePageContainerDemoComponent } from './features/demo/private-page-container-demo/private-page-container-demo.component';
-import { BaseFormDemoComponent } from './features/demo/base-form-demo/base-form-demo.component';
 
 export const routes: Routes = [
   {
@@ -119,7 +112,6 @@ export const routes: Routes = [
       { path: 'identity-documents', component: IdentityDocumentListComponent },
       { path: 'education', component: EducationListComponent },
       { path: 'certifications', component: CertificationListComponent },
-      { path: 'company-documents', component: CompanyDocumentListComponent },
 
       // ⚙️ System Management
       { path: 'users', component: UserListComponent },
@@ -129,17 +121,8 @@ export const routes: Routes = [
       // 📊 Monitoring & Audit
       { path: 'audit-logs', component: AuditLogListComponent },
       { path: 'system-monitor', component: SystemMonitorComponent },
-      { path: 'security-audit', component: SecurityAuditComponent },
-      { path: 'backup', component: BackupComponent },
-
-      // 🧪 Development & Testing
-      { path: 'notification-demo', component: NotificationDemoComponent },
-      { path: 'base-components-demo', component: BaseComponentsDemoComponent },
-      {
-        path: 'private-page-container-demo',
-        component: PrivatePageContainerDemoComponent,
-      },
-      { path: 'base-form-demo', component: BaseFormDemoComponent },
     ],
   },
+  // An unknown address would show an empty page
+  { path: '**', redirectTo: 'private' },
 ];

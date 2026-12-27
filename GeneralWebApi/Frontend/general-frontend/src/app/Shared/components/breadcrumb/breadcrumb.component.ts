@@ -105,10 +105,6 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
         { labelKey: 'breadcrumb.documentCenter', icon: 'folder' },
         { labelKey: 'breadcrumb.certifications', icon: 'emoji_events' },
       ],
-      '/private/company-documents': [
-        { labelKey: 'breadcrumb.documentCenter', icon: 'folder' },
-        { labelKey: 'breadcrumb.companyDocuments', icon: 'folder' },
-      ],
       '/private/users': [
         { labelKey: 'breadcrumb.systemManagement', icon: 'settings' },
         { labelKey: 'breadcrumb.users', icon: 'person' },
@@ -132,14 +128,6 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
       '/private/system-monitor': [
         { labelKey: 'breadcrumb.monitoringAudit', icon: 'monitor' },
         { labelKey: 'breadcrumb.systemMonitor', icon: 'monitor' },
-      ],
-      '/private/security-audit': [
-        { labelKey: 'breadcrumb.monitoringAudit', icon: 'monitor' },
-        { labelKey: 'breadcrumb.securityAudit', icon: 'shield' },
-      ],
-      '/private/backup': [
-        { labelKey: 'breadcrumb.monitoringAudit', icon: 'monitor' },
-        { labelKey: 'breadcrumb.backupRecovery', icon: 'backup' },
       ],
     };
   }
@@ -247,7 +235,6 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
       'breadcrumb.identityDocuments': '/private/identity-documents',
       'breadcrumb.education': '/private/education',
       'breadcrumb.certifications': '/private/certifications',
-      'breadcrumb.companyDocuments': '/private/company-documents',
       'breadcrumb.systemManagement': '/private/users',
       'breadcrumb.users': '/private/users',
       'breadcrumb.roles': '/private/roles',
@@ -256,8 +243,6 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
       'breadcrumb.monitoringAudit': '/private/audit-logs',
       'breadcrumb.auditLogs': '/private/audit-logs',
       'breadcrumb.systemMonitor': '/private/system-monitor',
-      'breadcrumb.securityAudit': '/private/security-audit',
-      'breadcrumb.backupRecovery': '/private/backup',
     };
     return routeMap[labelKey];
   }

@@ -25,7 +25,6 @@ import {
 import { EmployeeFormComponent } from '../employee-form/employee-form.component';
 import { EmployeeCardComponent } from '../employee-card/employee-card.component';
 import { EmployeeReportsComponent } from '../employee-reports/employee-reports.component';
-import { EmployeeSettingsComponent } from '../employee-settings/employee-settings.component';
 import { SearchEmployeeComponent } from '../search-employee/search-employee.component';
 import {
   BasePrivatePageContainerComponent,
@@ -83,7 +82,6 @@ const SORT_FIELDS: Record<string, string> = {
     EmployeeFormComponent,
     EmployeeCardComponent,
     EmployeeReportsComponent,
-    EmployeeSettingsComponent,
     SearchEmployeeComponent,
     BasePrivatePageContainerComponent,
     BaseSearchComponent,
@@ -128,9 +126,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   private filters = toSignal(this.filters$, { requireSync: true });
   operationInProgress$ = this.employeeFacade.operationInProgress$;
   // Local state
-  activeTab = signal<'list' | 'add' | 'reports' | 'settings' | 'byDepartment'>(
-    'list'
-  );
+  activeTab = signal<'list' | 'add' | 'reports' | 'byDepartment'>('list');
 
   totalItems$: Observable<number> = this.pagination$.pipe(
     map(pagination => pagination.totalItems)
@@ -288,11 +284,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         label: t('employees.advancedSearch'),
         icon: 'manage_search',
         onClick: () => this.onTabChange('byDepartment'),
-      },
-      {
-        label: t('employees.tabs.settings'),
-        icon: 'settings',
-        onClick: () => this.onTabChange('settings'),
       },
     ];
 
@@ -468,8 +459,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         return 'employees.advancedSearch';
       case 'reports':
         return 'employees.tabs.reports';
-      case 'settings':
-        return 'employees.tabs.settings';
       default:
         return 'employees.title';
     }
@@ -624,46 +613,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       });
   }
 
-  /**
-   * Handle status change with confirmation
-   * Uses Observable pattern for dialog confirmation
-   */
-  onChangeStatus(employee: Employee, newStatus: string) {
-    const statusMessages: Record<string, string> = {
-      terminated: `Are you sure you want to terminate ${employee.firstName} ${employee.lastName}? This action will deactivate their account.`,
-      inactive: `Are you sure you want to deactivate ${employee.firstName} ${employee.lastName}?`,
-      active: `Are you sure you want to activate ${employee.firstName} ${employee.lastName}?`,
-    };
-
-    const message =
-      statusMessages[newStatus.toLowerCase()] ||
-      `Change status to ${newStatus}?`;
-
-    const confirm$: Observable<boolean> = this.dialogService.confirm({
-      title: 'Change Employee Status',
-      message,
-      confirmText: 'Confirm',
-      cancelText: 'Cancel',
-      confirmVariant:
-        newStatus.toLowerCase() === 'terminated' ? 'danger' : 'primary',
-      icon: 'info',
-    });
-
-    confirm$
-      .pipe(
-        take(1),
-        takeUntil(this.destroy$),
-        filter((confirmed: boolean) => confirmed)
-      )
-      .subscribe(() => {
-        // TODO: Implement status change
-        this.notificationService.success(
-          'Status Updated',
-          `${employee.firstName} ${employee.lastName}'s status has been changed to ${newStatus}.`
-        );
-      });
-  }
-
   onAddEmployee() {
     this.setActiveTab('add');
   }
@@ -680,9 +629,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   /**
    * 设置活动标签页
    */
-  setActiveTab(
-    tab: 'list' | 'add' | 'reports' | 'settings' | 'byDepartment'
-  ): void {
+  setActiveTab(tab: 'list' | 'add' | 'reports' | 'byDepartment'): void {
     this.activeTab.set(tab);
   }
 
@@ -691,12 +638,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
    * Clear error state when switching to list tab (unless there's an active operation)
    */
   onTabChange(tabId: string): void {
-    const newTab = tabId as
-      | 'list'
-      | 'add'
-      | 'reports'
-      | 'settings'
-      | 'byDepartment';
+    const newTab = tabId as 'list' | 'add' | 'reports' | 'byDepartment';
     this.setActiveTab(newTab);
 
     // Clear error when switching to list tab

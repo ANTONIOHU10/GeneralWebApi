@@ -283,7 +283,6 @@ npm run e2e            # Run e2e tests
 - **Identity Documents** - Personal document management
 - **Education Records** - Academic background tracking
 - **Certifications** - Professional certifications
-- **Company Documents** - Corporate document library
 
 ### System Management
 
@@ -296,8 +295,6 @@ npm run e2e            # Run e2e tests
 
 - **Audit Logs** - Comprehensive activity tracking
 - **System Monitor** - Performance monitoring
-- **Security Audit** - Security compliance
-- **Backup Management** - Data backup and recovery
 
 ---
 

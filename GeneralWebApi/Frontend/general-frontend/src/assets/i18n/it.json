@@ -229,7 +229,6 @@
     "identityDocuments": "Documenti di Identità",
     "education": "Titoli di Studio",
     "certifications": "Certificazioni",
-    "companyDocuments": "Documenti Aziendali",
     "systemManagement": "Gestione Sistema",
     "users": "Utenti",
     "roles": "Ruoli",
@@ -262,7 +261,6 @@
     "identityDocuments": "Documenti di Identità",
     "education": "Titoli di Studio",
     "certifications": "Certificazioni",
-    "companyDocuments": "Documenti Aziendali",
     "systemManagement": "Gestione Sistema",
     "users": "Utenti",
     "roles": "Ruoli",
@@ -270,9 +268,7 @@
     "settings": "Impostazioni",
     "monitoringAudit": "Monitoraggio e Audit",
     "auditLogs": "Log di Audit",
-    "systemMonitor": "Monitor Sistema",
-    "securityAudit": "Audit Sicurezza",
-    "backupRecovery": "Backup e Ripristino"
+    "systemMonitor": "Monitor Sistema"
   },
   "notifications": {
     "title": "Notifiche",
@@ -489,8 +485,7 @@
       "list": "Elenco Dipendenti",
       "add": "Aggiungi dipendente",
       "search": "Cerca",
-      "reports": "Report",
-      "settings": "Impostazioni"
+      "reports": "Report"
     },
     "add": {
       "title": "Aggiungi Nuovo Dipendente",
@@ -619,44 +614,6 @@
       "errors": {
         "loadFailed": "Caricamento Fallito",
         "loadFailedMessage": "Si è verificato un errore durante il caricamento dei dati dei dipendenti"
-      }
-    },
-    "settings": {
-      "title": "Impostazioni Dipendenti",
-      "subtitle": "Configura le preferenze di gestione dipendenti e le impostazioni del sistema",
-      "generalSettings": "Impostazioni Generali",
-      "autoGenerateId": "Genera automaticamente ID dipendente",
-      "autoGenerateIdDescription": "Genera automaticamente ID univoci per i nuovi dipendenti",
-      "sendWelcomeEmail": "Invia email di benvenuto",
-      "sendWelcomeEmailDescription": "Invia email di benvenuto ai nuovi dipendenti alla creazione",
-      "requireManagerApproval": "Richiedi approvazione manager",
-      "requireManagerApprovalDescription": "Richiedi approvazione manager per l'aggiunta di nuovi dipendenti",
-      "notificationSettings": "Impostazioni Notifiche",
-      "enableNotifications": "Abilita notifiche",
-      "enableNotificationsDescription": "Ricevi notifiche per eventi importanti dei dipendenti",
-      "emailNotifications": "Notifiche email",
-      "emailNotificationsDescription": "Invia notifiche via email",
-      "smsNotifications": "Notifiche SMS",
-      "smsNotificationsDescription": "Invia notifiche via SMS",
-      "dataManagement": "Gestione Dati",
-      "autoBackup": "Backup automatico dati dipendenti",
-      "autoBackupDescription": "Esegui backup automatico dei dati dipendenti quotidianamente",
-      "archiveInactive": "Archivia dipendenti inattivi",
-      "archiveInactiveDescription": "Sposta dipendenti inattivi in archivio dopo 1 anno",
-      "accessControl": "Controllo Accesso",
-      "restrictPersonalData": "Limita accesso dati personali",
-      "restrictPersonalDataDescription": "Solo HR e manager possono visualizzare dati personali dei dipendenti",
-      "requireTwoFactor": "Richiedi autenticazione a due fattori",
-      "requireTwoFactorDescription": "Richiedi 2FA per accedere ai dati dei dipendenti",
-      "resetToDefault": "Reimposta ai Predefiniti",
-      "saveSettings": "Salva Impostazioni",
-      "success": {
-        "title": "Impostazioni Salvate",
-        "message": "Le impostazioni dei dipendenti sono state salvate con successo"
-      },
-      "errors": {
-        "saveFailed": "Salvataggio Fallito",
-        "saveFailedMessage": "Si è verificato un errore durante il salvataggio delle impostazioni. Riprova"
       }
     },
     "hierarchy": {
