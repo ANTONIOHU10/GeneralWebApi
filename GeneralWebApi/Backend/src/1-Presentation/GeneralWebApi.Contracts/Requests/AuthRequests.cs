@@ -8,6 +8,30 @@ public class LoginRequest
     public bool RememberMe { get; set; } = false;
 }
 
+public class TwoFactorLoginRequest
+{
+    public string TwoFactorToken { get; set; } = string.Empty;
+
+    // A code of the authenticator app or a recovery code
+    public string Code { get; set; } = string.Empty;
+}
+
+public class TwoFactorSetupRequest
+{
+    public string Password { get; set; } = string.Empty;
+}
+
+public class TwoFactorCodeRequest
+{
+    public string Code { get; set; } = string.Empty;
+}
+
+public class TwoFactorEnableRequest : TwoFactorCodeRequest
+{
+    // The caller's own refresh token, so that only the other sessions are signed out
+    public string? RefreshToken { get; set; }
+}
+
 
 public class RefreshTokenRequest
 {

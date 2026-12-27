@@ -41,6 +41,9 @@ public class AuditMiddleware
         "/api/v1/employees/import/preview", // Saves nothing, and its answer is full of personal data
     };
 
+    // Logged without request and response: they consist of passwords, codes and keys
+    private const string PathWithoutContent = "/api/v1/auth/two-factor";
+
     public AuditMiddleware(
         RequestDelegate next,
         ILogger<AuditMiddleware> logger,
@@ -93,7 +96,8 @@ public class AuditMiddleware
 
         // Capture request body for UPDATE/CREATE operations (new values)
         string? requestBody = null;
-        if (httpMethod == "POST" || httpMethod == "PUT" || httpMethod == "PATCH")
+        var withContent = !requestPath.StartsWith(PathWithoutContent, StringComparison.OrdinalIgnoreCase);
+        if (withContent && (httpMethod == "POST" || httpMethod == "PUT" || httpMethod == "PATCH"))
         {
             // Enable buffering to allow reading request body multiple times
             context.Request.EnableBuffering();
@@ -156,7 +160,7 @@ public class AuditMiddleware
                 // For UPDATE/CREATE, request body contains new values
                 newValues = requestBody;
                 // For UPDATE, response body may contain the updated entity
-                if (isSuccess && !string.IsNullOrEmpty(responseBody))
+                if (withContent && isSuccess && !string.IsNullOrEmpty(responseBody))
                 {
                     // Try to extract meaningful data from response
                     newValues = responseBody;

@@ -17,61 +17,71 @@
     </div>
 
     <main>
-      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="column">
-        <h1>{{ 'login.title' | translate }}</h1>
+      @if (twoFactorToken(); as twoFactorToken) {
+        <app-login-code
+          [twoFactorToken]="twoFactorToken"
+          [rememberMe]="loginForm.value.rememberMe"
+          (signedIn)="onSignedIn()"
+          (cancelled)="this.twoFactorToken.set(null)"
+          (expired)="onCodeExpired()"
+        ></app-login-code>
+      } @else {
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="column">
+          <h1>{{ 'login.title' | translate }}</h1>
 
-        <app-base-input
-          formControlName="username"
-          size="large"
-          [label]="'login.username' | translate"
-          [required]="true"
-          [error]="getFieldError('username')"
-          autocomplete="username"
-          inputId="login-username"
-        ></app-base-input>
-
-        <div class="password">
-          <div class="label-row">
-            <label for="login-password">{{
-              'login.password' | translate
-            }}</label>
-            <a class="link" routerLink="/forgot-password">{{
-              'login.forgotPassword' | translate
-            }}</a>
-          </div>
           <app-base-input
-            formControlName="password"
-            type="password"
+            formControlName="username"
             size="large"
+            [label]="'login.username' | translate"
             [required]="true"
-            [error]="getFieldError('password')"
-            autocomplete="current-password"
-            inputId="login-password"
+            [error]="getFieldError('username')"
+            autocomplete="username"
+            inputId="login-username"
           ></app-base-input>
-        </div>
 
-        <app-base-checkbox
-          formControlName="rememberMe"
-          [label]="'login.rememberMe' | translate"
-          inputId="login-remember-me"
-        ></app-base-checkbox>
+          <div class="password">
+            <div class="label-row">
+              <label for="login-password">{{
+                'login.password' | translate
+              }}</label>
+              <a class="link" routerLink="/forgot-password">{{
+                'login.forgotPassword' | translate
+              }}</a>
+            </div>
+            <app-base-input
+              formControlName="password"
+              type="password"
+              size="large"
+              [required]="true"
+              [error]="getFieldError('password')"
+              autocomplete="current-password"
+              inputId="login-password"
+            ></app-base-input>
+          </div>
 
-        <app-base-button
-          class="wide"
-          type="submit"
-          [text]="'login.signIn' | translate"
-          size="large"
-          [disabled]="loading()"
-          [loading]="loading()"
-        ></app-base-button>
+          <app-base-checkbox
+            formControlName="rememberMe"
+            [label]="'login.rememberMe' | translate"
+            inputId="login-remember-me"
+          ></app-base-checkbox>
 
-        <p class="description">
-          {{ 'login.dontHaveAccount' | translate }}
-          <a class="link" routerLink="/contact-admin">{{
-            'login.contactAdministrator' | translate
-          }}</a>
-        </p>
-      </form>
+          <app-base-button
+            class="wide"
+            type="submit"
+            [text]="'login.signIn' | translate"
+            size="large"
+            [disabled]="loading()"
+            [loading]="loading()"
+          ></app-base-button>
+
+          <p class="description">
+            {{ 'login.dontHaveAccount' | translate }}
+            <a class="link" routerLink="/contact-admin">{{
+              'login.contactAdministrator' | translate
+            }}</a>
+          </p>
+        </form>
+      }
     </main>
   </div>
 

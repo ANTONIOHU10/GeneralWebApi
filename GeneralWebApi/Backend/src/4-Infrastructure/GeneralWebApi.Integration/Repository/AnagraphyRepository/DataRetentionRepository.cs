@@ -178,6 +178,7 @@ public partial class DataRetentionRepository : IDataRetentionRepository
             await _context.UserSessions.Where(s => s.UserId == userId).ExecuteDeleteAsync(cancellationToken);
             await _context.RefreshTokens.Where(t => t.UserId == userId).ExecuteDeleteAsync(cancellationToken);
             await _context.PasswordResetTokens.Where(t => t.UserId == userId).ExecuteDeleteAsync(cancellationToken);
+            await _context.UserTwoFactors.Where(t => t.UserId == userId).ExecuteDeleteAsync(cancellationToken);
             await _context.Tasks.Where(t => t.UserId == id).ExecuteDeleteAsync(cancellationToken);
             await _context.Notifications.Where(n => n.UserId == id).ExecuteDeleteAsync(cancellationToken);
 

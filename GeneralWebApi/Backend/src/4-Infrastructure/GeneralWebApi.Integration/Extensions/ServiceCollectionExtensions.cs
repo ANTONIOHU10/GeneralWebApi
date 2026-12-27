@@ -170,6 +170,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
         services.AddScoped<IUserSessionRepository, UserSessionRepository>();
+        services.AddScoped<IUserTwoFactorRepository, UserTwoFactorRepository>();
 
         // Permission repositories
         services.AddScoped<IRoleRepository, RoleRepository>();

@@ -4,6 +4,9 @@ using GeneralWebApi.DTOs.Users;
 using GeneralWebApi.Contracts.Common;
 using GeneralWebApi.Controllers.Base;
 using GeneralWebApi.Identity.Helpers;
+using GeneralWebApi.Identity.Services;
+using GeneralWebApi.Application.Services;
+using GeneralWebApi.DTOs.Notification;
 using GeneralWebApi.DTOs.Users;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -19,10 +22,20 @@ namespace GeneralWebApi.Controllers.Business;
 public class UsersController : BaseController
 {
     private readonly IMediator _mediator;
+    private readonly ITwoFactorService _twoFactorService;
+    private readonly INotificationService _notificationService;
+    private readonly ILogger<UsersController> _logger;
 
-    public UsersController(IMediator mediator)
+    public UsersController(
+        IMediator mediator,
+        ITwoFactorService twoFactorService,
+        INotificationService notificationService,
+        ILogger<UsersController> logger)
     {
         _mediator = mediator;
+        _twoFactorService = twoFactorService;
+        _notificationService = notificationService;
+        _logger = logger;
     }
 
     /// <summary>
@@ -136,6 +149,59 @@ public class UsersController : BaseController
             // Service throws KeyNotFoundException if not found, handled by global exception handler
             return Ok(ApiResponse<bool>.SuccessResult(result, "User deleted successfully"));
         });
+    }
+
+    /// <summary>
+    /// Tells an admin when a user has turned on two-factor authentication. It is not part of the list,
+    /// which every role can read: it would show which accounts are easier to attack.
+    /// </summary>
+    [HttpGet("{id:int}/two-factor")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<ActionResult<ApiResponse<TwoFactorStatus>>> GetTwoFactor(int id, CancellationToken cancellationToken)
+    {
+        return Ok(ApiResponse<TwoFactorStatus>.SuccessResult(
+            await _twoFactorService.GetStatusAsync(id, cancellationToken), "Status retrieved successfully"));
+    }
+
+    /// <summary>
+    /// Turn off two-factor authentication of a user who has lost the phone and the recovery codes
+    /// </summary>
+    [HttpPost("{id:int}/two-factor/reset")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<ActionResult<ApiResponse<bool>>> ResetTwoFactor(int id, CancellationToken cancellationToken)
+    {
+        if (AuthorizationHelper.GetUserId(User) == id.ToString())
+        {
+            // Otherwise a stolen session would be enough to turn it off
+            throw new InvalidOperationException("Turn off your own two-factor authentication on the security page.");
+        }
+
+        if (!await _twoFactorService.ResetAsync(id, cancellationToken))
+        {
+            throw new KeyNotFoundException("This user has no two-factor authentication.");
+        }
+
+        try
+        {
+            await _notificationService.CreateAsync(new CreateNotificationDto
+            {
+                UserId = id.ToString(),
+                Type = "system",
+                Priority = "High",
+                Title = "Two-Factor Authentication Reset",
+                Message = "An administrator has turned off your two-factor authentication. Please set it up again.",
+                Icon = "security",
+                ActionUrl = "/security",
+                ActionLabel = "Security"
+            }, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            // The reset is done, so it must not be reported as failed
+            _logger.LogError(ex, "Failed to notify user {UserId} about the two-factor reset", id);
+        }
+
+        return Ok(ApiResponse<bool>.SuccessResult(true, "Two-factor authentication reset successfully"));
     }
 }
 

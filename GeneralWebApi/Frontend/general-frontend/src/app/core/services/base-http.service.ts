@@ -12,6 +12,7 @@ import { environment } from '@environments/environment';
 import { ApiResponse } from 'app/contracts/common/api-response';
 import { RuntimeConfigService } from '@core/config/runtime-config.service';
 import { ConnectionError } from '@core/services/connection.service';
+import { ApiError } from '@core/utils/api-error';
 
 /**
  * Base HTTP Service - Provides common HTTP operations with unified response handling
@@ -112,8 +113,8 @@ export class BaseHttpService {
    */
   protected handleError(defaultMessage = 'An error occurred') {
     return catchError((error: unknown) => {
-      // Keep the type, callers need to recognize connection failures
-      if (error instanceof ConnectionError) {
+      // Keep the type, callers need to recognize connection failures and statuses
+      if (error instanceof ConnectionError || error instanceof ApiError) {
         return throwError(() => error) as Observable<never>;
       }
       // HTTP interceptor already extracted the message

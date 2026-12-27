@@ -107,7 +107,7 @@ public sealed class UserCreationTestContainerTests
         await using var db = new ApplicationDbContext(_options);
         return await new AccountService(Mock.Of<IJwtService>(), Mock.Of<ILoggingService>(), Users(db), Employees(db),
             Mock.Of<IRedisCacheService>(), Mock.Of<IRefreshTokenRepository>(), Mock.Of<IPasswordResetTokenRepository>(),
-            Mock.Of<IEmailMessagePublisher>(), Mock.Of<IEmailDeduplicator>()).RegisterUserAsync(name, "Test@123", Email);
+            Mock.Of<IEmailMessagePublisher>(), Mock.Of<IEmailDeduplicator>(), Mock.Of<ITwoFactorService>()).RegisterUserAsync(name, "Test@123", Email);
     }
 
     private static UserAdministration Administration(ApplicationDbContext db) =>

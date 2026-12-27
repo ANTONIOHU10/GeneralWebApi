@@ -1,0 +1,128 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/security/security.component.html -->
+<app-base-private-page-container
+  [title]="'security.title' | translate"
+  [backLabel]="step() ? ('common.cancel' | translate) : ''"
+  (backClick)="open(null)"
+>
+  @if (codes(); as codes) {
+    <section>
+      <h2>{{ 'security.recovery.title' | translate }}</h2>
+      <p>{{ 'security.recovery.description' | translate }}</p>
+      <ul class="codes">
+        @for (code of codes; track code) {
+          <li>{{ code }}</li>
+        }
+      </ul>
+      <div class="actions">
+        <app-base-button
+          [text]="'security.recovery.copy' | translate"
+          icon="content_copy"
+          variant="outline"
+          (buttonClick)="copyCodes()"
+        ></app-base-button>
+        <app-base-button
+          [text]="'security.recovery.download' | translate"
+          icon="download"
+          variant="outline"
+          (buttonClick)="downloadCodes()"
+        ></app-base-button>
+        <app-base-button
+          [text]="'security.recovery.saved' | translate"
+          (buttonClick)="closeCodes()"
+        ></app-base-button>
+      </div>
+    </section>
+  } @else if (step()) {
+    @let current = step();
+    <form (ngSubmit)="submit()">
+      <h2>{{ 'security.steps.' + current + '.title' | translate }}</h2>
+      <p>{{ 'security.steps.' + current + '.description' | translate }}</p>
+      @if (setup(); as setup) {
+        <img [src]="setup.qrCode" [alt]="'security.qrCode' | translate" />
+        <p>
+          {{ 'security.manual' | translate }}
+          <code>{{ secret() }}</code>
+        </p>
+      }
+      <app-base-input
+        [formControl]="value"
+        [type]="current === 'password' ? 'password' : 'text'"
+        [label]="
+          (current === 'password' ? 'login.password' : 'security.code')
+            | translate
+        "
+        [error]="error()"
+        [required]="true"
+        [autocomplete]="
+          current === 'password' ? 'current-password' : 'one-time-code'
+        "
+        inputId="security-value"
+      ></app-base-input>
+      <div class="actions">
+        <app-base-button
+          type="submit"
+          [text]="'security.steps.' + current + '.button' | translate"
+          [variant]="current === 'disable' ? 'danger' : 'primary'"
+          [loading]="sending()"
+          [disabled]="sending()"
+        ></app-base-button>
+      </div>
+    </form>
+  } @else if (status()) {
+    @let details = status()!;
+    <section>
+      <div class="heading">
+        <h2>{{ 'security.twoFactor' | translate }}</h2>
+        <app-base-badge
+          [text]="
+            (details.enabledAt ? 'security.on' : 'security.off') | translate
+          "
+          [variant]="details.enabledAt ? 'success' : 'secondary'"
+          shape="status"
+        ></app-base-badge>
+      </div>
+      <p>{{ 'security.description' | translate }}</p>
+      @if (details.enabledAt) {
+        <p>
+          {{ 'security.since' | translate: { date: enabledSince() } }}
+          {{
+            'security.recovery.left'
+              | translate: { count: details.recoveryCodesLeft }
+          }}
+        </p>
+        @if (details.recoveryCodesLeft < 3) {
+          <p class="warning">{{ 'security.recovery.few' | translate }}</p>
+        }
+        <div class="actions">
+          <app-base-button
+            [text]="'security.steps.renew.title' | translate"
+            variant="outline"
+            (buttonClick)="open('renew')"
+          ></app-base-button>
+          <app-base-button
+            [text]="'security.steps.disable.title' | translate"
+            variant="outline"
+            (buttonClick)="open('disable')"
+          ></app-base-button>
+        </div>
+      } @else {
+        <div class="actions">
+          <app-base-button
+            [text]="'security.turnOn' | translate"
+            (buttonClick)="open('password')"
+          ></app-base-button>
+        </div>
+      }
+    </section>
+  } @else if (loadError()) {
+    <app-base-error
+      [message]="loadError()!"
+      [retryButtonText]="'common.retry' | translate"
+      (retry)="load()"
+    ></app-base-error>
+  } @else {
+    <app-base-loading
+      [message]="'common.loading' | translate"
+    ></app-base-loading>
+  }
+</app-base-private-page-container>

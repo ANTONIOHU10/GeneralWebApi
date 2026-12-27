@@ -155,6 +155,7 @@ dotnet run --project src/1-Presentation/GeneralWebApi.WebApi --launch-profile "I
 |---|---|
 | `Database__ConnectionString` | SQL Server connection string |
 | `JWT_SECRET` | Token signing key, at least 32 random characters |
+| `TWO_FACTOR_SECRET` | Key that encrypts the data of two-factor authentication, at least 32 random characters. Without it `JWT_SECRET` is used. Never change the one in use: all users with two-factor authentication would be locked out until an admin resets them (for the only admin: delete the row in `UserTwoFactors`) |
 | `Email__SmtpUsername`, `Email__SmtpPassword` | SMTP credentials |
 | `AppName` | Optional: name shown in the pages and the emails (default `Accordo`) |
 | `Database__InitialAdminPassword` | Only for an empty database: password of the first `admin` user. Remove it after the first start |

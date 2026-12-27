@@ -1980,5 +1980,66 @@
       "employeeDescription": "这是谁的证件。",
       "description": "请按证件上的内容填写。"
     }
+  },
+  "security": {
+    "title": "安全设置",
+    "twoFactor": "双重验证",
+    "on": "已开启",
+    "off": "未开启",
+    "turnOn": "开启",
+    "turnedOff": "双重验证已关闭。",
+    "description": "登录时除了密码，还要输入手机应用上的验证码。这样即使密码被盗，别人也无法登录。",
+    "since": "开启日期：{{date}}。",
+    "code": "验证码",
+    "qrCode": "验证器应用的二维码",
+    "manual": "无法扫描？请在应用中输入此密钥：",
+    "steps": {
+      "password": {
+        "title": "确认密码",
+        "description": "手机上需要安装验证器应用，例如 Google Authenticator 或 Microsoft Authenticator。",
+        "button": "继续"
+      },
+      "enable": {
+        "title": "连接验证器应用",
+        "description": "用验证器应用扫描二维码，然后输入应用显示的 6 位验证码。其他设备上的登录会被退出。",
+        "button": "开启"
+      },
+      "renew": {
+        "title": "更换恢复码",
+        "description": "请输入应用上的验证码。旧的恢复码将失效。",
+        "button": "生成恢复码"
+      },
+      "disable": {
+        "title": "关闭双重验证",
+        "description": "请输入应用上的验证码或恢复码。关闭后，只需密码即可登录。",
+        "button": "关闭"
+      }
+    },
+    "recovery": {
+      "title": "恢复码",
+      "description": "手机丢失时，可以用恢复码登录，每个只能用一次。请妥善保存：它们只显示这一次。",
+      "copy": "复制",
+      "copied": "已复制",
+      "download": "下载",
+      "saved": "我已保存",
+      "left": "剩余恢复码：{{count}} 个。",
+      "few": "恢复码所剩不多，请更换新的。"
+    },
+    "login": {
+      "title": "输入验证码",
+      "description": "打开验证器应用，输入此账户的 6 位验证码。",
+      "hint": "手机不在身边？可以输入恢复码。",
+      "expired": "验证码输入超时，请重新输入密码。"
+    },
+    "errors": {
+      "password": "密码不正确。",
+      "code": "验证码不正确或已使用过。",
+      "locked": "尝试次数过多，请等待 15 分钟。"
+    },
+    "reset": {
+      "title": "重置双重验证",
+      "message": "{{name}} 将被退出登录，之后只需密码即可登录。请先确认确实是本人提出的请求。",
+      "button": "重置"
+    }
   }
 }

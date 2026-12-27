@@ -1,0 +1,9 @@
+/* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/auth/login/login-code.component.scss */
+@use '../../../../styles/core/variable' as *;
+@use '../../../../styles/core/mixin' as *;
+
+@include sign-in-page;
+
+:host {
+  display: contents;
+}

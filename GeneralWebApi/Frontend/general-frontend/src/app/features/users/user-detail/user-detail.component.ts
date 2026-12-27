@@ -1,11 +1,21 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/users/user-detail/user-detail.component.ts
-import { Component, computed, inject, input, output } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { filter, take } from 'rxjs/operators';
 import {
   BaseDetailComponent,
   DetailSection,
   DropdownItem,
   FormValues,
 } from '../../../Shared/components/base';
+import { DialogService } from '../../../Shared/services/dialog.service';
 import { FormOptionsService } from '../../../Shared/services/form-options.service';
 import { DetailState } from '../../../Shared/utils/detail-state';
 import { SaveState } from '../../../Shared/utils/save-state';
@@ -13,6 +23,7 @@ import { createTranslator } from '../../../Shared/utils/translator';
 import { AuthService } from '@core/services/auth.service';
 import { LocaleService } from '@core/services/locale.service';
 import { UserService, UserWithEmployee } from '@core/services/user.service';
+import { TwoFactorService } from '@core/services/two-factor.service';
 import { asUtc } from '@core/utils/date.util';
 import { getRoleLabel, getUserForm, getUserValues } from '../user-form';
 
@@ -47,6 +58,8 @@ import { getRoleLabel, getUserForm, getUserValues } from '../user-form';
 export class UserDetailComponent {
   private userService = inject(UserService);
   private authService = inject(AuthService);
+  private twoFactorService = inject(TwoFactorService);
+  private dialogService = inject(DialogService);
   private localeService = inject(LocaleService);
   private formOptions = inject(FormOptionsService);
   private t = createTranslator();
@@ -85,9 +98,36 @@ export class UserDetailComponent {
     showButtons: false,
   }));
 
+  /** Only an admin can read it; null while unknown */
+  private twoFactor = signal<boolean | null>(null);
+
+  constructor() {
+    effect(onCleanup => {
+      const user = this.state.item();
+      this.twoFactor.set(null);
+      if (!user || !this.isAdmin) return;
+      const request = this.twoFactorService.getStatusOf(user.userId).subscribe({
+        next: status => this.twoFactor.set(!!status.enabledAt),
+        error: () => this.twoFactor.set(null),
+      });
+      onCleanup(() => request.unsubscribe());
+    });
+  }
+
   menuItems = computed<DropdownItem[]>(() =>
     this.isAdmin
       ? [
+          // The own one is turned off with a code on the security page
+          ...(this.twoFactor() &&
+          String(this.state.item()?.userId) !== this.ownId
+            ? [
+                {
+                  label: this.t('security.reset.title'),
+                  icon: 'lock_reset',
+                  onClick: () => this.resetTwoFactor(),
+                },
+              ]
+            : []),
           {
             label: this.t('common.delete'),
             icon: 'delete',
@@ -110,6 +150,16 @@ export class UserDetailComponent {
           { label: field('email'), value: user.email },
           { label: field('phone'), value: user.phoneNumber },
           { label: field('role'), value: getRoleLabel(this.t, user.role) },
+          ...(this.twoFactor() === null
+            ? []
+            : [
+                {
+                  label: this.t('security.twoFactor'),
+                  value: this.t(
+                    this.twoFactor() ? 'security.on' : 'security.off'
+                  ),
+                },
+              ]),
           {
             label: this.t('common.created'),
             value: this.localeService.formatLongDay(asUtc(user.createdAt)),
@@ -172,6 +222,27 @@ export class UserDetailComponent {
         this.userUpdated.emit();
       }
     );
+  }
+
+  private resetTwoFactor(): void {
+    const user = this.state.item()!;
+    this.dialogService
+      .confirm({
+        title: this.t('security.reset.title'),
+        message: this.t('security.reset.message', { name: user.username }),
+        confirmText: this.t('security.reset.button'),
+        cancelText: this.t('common.cancel'),
+        confirmVariant: 'danger',
+        icon: 'lock_reset',
+      })
+      .pipe(take(1), filter(Boolean))
+      .subscribe(() =>
+        this.saveState.save(
+          this.twoFactorService.reset(user.userId),
+          user.username,
+          () => this.state.load()
+        )
+      );
   }
 
   /** Same rule as the API: a manager edits only users and the own account */

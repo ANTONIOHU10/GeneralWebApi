@@ -1980,5 +1980,66 @@
       "employeeDescription": "Whose document it is.",
       "description": "As printed on the document."
     }
+  },
+  "security": {
+    "title": "Security",
+    "twoFactor": "Two-factor authentication",
+    "on": "On",
+    "off": "Off",
+    "turnOn": "Turn on",
+    "turnedOff": "Two-factor authentication is off.",
+    "description": "When you sign in, you enter your password and a code from an app on your phone. A stolen password alone is then not enough.",
+    "since": "On since {{date}}.",
+    "code": "Code",
+    "qrCode": "QR code for the authenticator app",
+    "manual": "You cannot scan it? Enter this key in the app:",
+    "steps": {
+      "password": {
+        "title": "Confirm your password",
+        "description": "You need an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator.",
+        "button": "Continue"
+      },
+      "enable": {
+        "title": "Connect the app",
+        "description": "Scan the QR code with the authenticator app, then enter the 6-digit code that it shows. Your other devices will be signed out.",
+        "button": "Turn on"
+      },
+      "renew": {
+        "title": "New recovery codes",
+        "description": "Enter a code from the app. The earlier recovery codes stop working.",
+        "button": "Create codes"
+      },
+      "disable": {
+        "title": "Turn off",
+        "description": "Enter a code from the app or a recovery code. After that, the password alone is enough to sign in.",
+        "button": "Turn off"
+      }
+    },
+    "recovery": {
+      "title": "Recovery codes",
+      "description": "If you lose your phone, you can sign in with one of these codes. Each one works once. Keep them in a safe place: they are shown only now.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "download": "Download",
+      "saved": "I have saved them",
+      "left": "Unused recovery codes: {{count}}.",
+      "few": "Only a few recovery codes are left. Create new ones."
+    },
+    "login": {
+      "title": "Enter the code",
+      "description": "Open the authenticator app and enter the 6-digit code for this account.",
+      "hint": "No phone? Enter a recovery code.",
+      "expired": "The code was not entered in time. Please enter your password again."
+    },
+    "errors": {
+      "password": "The password is incorrect.",
+      "code": "The code is incorrect or was already used.",
+      "locked": "Too many attempts. Please wait 15 minutes."
+    },
+    "reset": {
+      "title": "Reset two-factor authentication",
+      "message": "{{name}} will be signed out and can then sign in with the password alone. Do this only if you are sure that this person is asking for it.",
+      "button": "Reset"
+    }
   }
 }

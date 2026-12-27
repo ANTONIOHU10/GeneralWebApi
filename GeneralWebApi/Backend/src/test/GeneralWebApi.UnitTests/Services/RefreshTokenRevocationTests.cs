@@ -36,7 +36,7 @@ public sealed class RefreshTokenRevocationTests
 
         _sut = new UserService(jwt.Object, Mock.Of<ILoggingService>(), users.Object, Mock.Of<IEmployeeRepository>(),
             cache.Object, _tokens.Object, Mock.Of<IPasswordResetTokenRepository>(), Mock.Of<IEmailMessagePublisher>(),
-            Mock.Of<IEmailDeduplicator>());
+            Mock.Of<IEmailDeduplicator>(), Mock.Of<ITwoFactorService>());
         user.PasswordHash = _sut.GeneratePasswordHash("Old@12345");
     }
 

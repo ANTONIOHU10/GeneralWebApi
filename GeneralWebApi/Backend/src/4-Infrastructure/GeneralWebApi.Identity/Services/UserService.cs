@@ -29,6 +29,7 @@ public class UserService : IUserService
     private readonly IEmailService? _emailService;
     private readonly IEmailMessagePublisher _emailMessagePublisher;
     private readonly IEmailDeduplicator _emailDeduplicator;
+    private readonly ITwoFactorService _twoFactorService;
 
     // the registration of the UserService is in the ServiceCollectionExtensions.cs file
     public UserService(
@@ -41,6 +42,7 @@ public class UserService : IUserService
         IPasswordResetTokenRepository passwordResetTokenRepository,
         IEmailMessagePublisher emailMessagePublisher,
         IEmailDeduplicator emailDeduplicator,
+        ITwoFactorService twoFactorService,
         IEmailService? emailService = null)
     {
         _jwtService = jwtService;
@@ -52,39 +54,81 @@ public class UserService : IUserService
         _passwordResetTokenRepository = passwordResetTokenRepository;
         _emailMessagePublisher = emailMessagePublisher;
         _emailDeduplicator = emailDeduplicator;
+        _twoFactorService = twoFactorService;
         _emailService = emailService;
     }
 
-    public async Task<(bool Success, string? AccessToken, string? RefreshToken)> LoginAsync(string username, string password, bool rememberMe = false)
+    public async Task<LoginResult> LoginAsync(string username, string password, bool rememberMe = false)
     {
         try
         {
             if (!await ValidateUserAsync(username, password))
             {
                 _logger.LogWarning(LogTemplates.Identity.UserLoginFailed, username, "Invalid credentials");
-                return (false, null, null);
+                return new LoginResult(LoginStatus.Failed);
             }
 
-            var claims = await GetUserClaimsAsync(username);
-            if (claims == null)
+            var user = await _userRepository.GetByNameAsync(username);
+            if (await _twoFactorService.IsEnabledAsync(user.Id))
             {
-                return (false, null, null);
+                return new LoginResult(LoginStatus.TwoFactorRequired)
+                {
+                    Username = username,
+                    TwoFactorToken = _twoFactorService.CreateLoginToken(new TwoFactorLogin(user.Id, rememberMe))
+                };
             }
 
-            var accessToken = _jwtService.GenerateAccessToken(claims.Claims);
-            var refreshToken = _jwtService.GenerateRefreshToken();
-
-            // Use longer expiration for "Remember Me" (30 days) vs normal (7 days)
-            await StoreRefreshTokenAsync(refreshToken, username, claims.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value ?? string.Empty, rememberMe);
-
-            _logger.LogInformation(LogTemplates.Identity.UserLoginSuccess, username);
-            return (true, accessToken, refreshToken);
+            return await StartSessionAsync(username, rememberMe);
         }
         catch (Exception ex)
         {
             _logger.LogError(LogTemplates.Identity.UserLoginFailed, username, ex.Message);
-            return (false, null, null);
+            return new LoginResult(LoginStatus.Failed);
         }
+    }
+
+    public async Task<LoginResult> CompleteTwoFactorLoginAsync(string twoFactorToken, string code)
+    {
+        var login = _twoFactorService.ReadLoginToken(twoFactorToken);
+        // The account can have been deleted since the first step
+        var user = login == null ? null : await _userRepository.GetByIdAsync(login.UserId);
+        if (login == null || user == null || user.IsDeleted)
+        {
+            return new LoginResult(LoginStatus.Failed);
+        }
+
+        return await _twoFactorService.VerifyAsync(user.Id, code) switch
+        {
+            TwoFactorOutcome.Accepted => await StartSessionAsync(user.Name, login.RememberMe),
+            TwoFactorOutcome.WrongCode => new LoginResult(LoginStatus.WrongCode),
+            TwoFactorOutcome.Locked => new LoginResult(LoginStatus.Locked),
+            // Turned off since the first step: sign in again without a code
+            _ => new LoginResult(LoginStatus.Failed)
+        };
+    }
+
+    private async Task<LoginResult> StartSessionAsync(string username, bool rememberMe)
+    {
+        var claims = await GetUserClaimsAsync(username);
+        if (claims == null)
+        {
+            return new LoginResult(LoginStatus.Failed);
+        }
+
+        var accessToken = _jwtService.GenerateAccessToken(claims.Claims);
+        var refreshToken = _jwtService.GenerateRefreshToken();
+
+        // Use longer expiration for "Remember Me" (30 days) vs normal (7 days)
+        await StoreRefreshTokenAsync(refreshToken, username, claims.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value ?? string.Empty, rememberMe);
+
+        _logger.LogInformation(LogTemplates.Identity.UserLoginSuccess, username);
+        return new LoginResult(LoginStatus.Success)
+        {
+            Username = username,
+            RememberMe = rememberMe,
+            AccessToken = accessToken,
+            RefreshToken = refreshToken
+        };
     }
 
     public async Task<(bool Success, string? AccessToken, string? RefreshToken)> RefreshTokenAsync(string refreshToken)

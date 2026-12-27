@@ -7,6 +7,8 @@
     <!--JWT
     Authentication, middleware, headers and claims atuhentication-->
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.7" />
+    <!--QR code for the authenticator app-->
+    <PackageReference Include="QRCoder" Version="1.7.0" />
 
     <!--Default
     Identity-->

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
@@ -36,6 +37,8 @@ public static class ServiceCollectionExtensions
         // register the services
         services.AddScoped<IJwtService, JwtService>();
         services.AddScoped<IUserService, UserService>();
+        services.AddScoped<ITwoFactorService, TwoFactorService>();
+        services.AddSingleton(provider => new TwoFactorProtector(provider.GetRequiredService<IOptions<JwtSettings>>()));
 
         // configure the authentication
         var authBuilder = services.AddAuthentication(options =>

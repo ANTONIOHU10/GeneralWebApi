@@ -2030,5 +2030,66 @@
       "employeeDescription": "De quién es el documento.",
       "description": "Como figura en el documento."
     }
+  },
+  "security": {
+    "title": "Seguridad",
+    "twoFactor": "Autenticación en dos pasos",
+    "on": "Activada",
+    "off": "Desactivada",
+    "turnOn": "Activar",
+    "turnedOff": "La autenticación en dos pasos está desactivada.",
+    "description": "Para iniciar sesión introduces la contraseña y un código de una aplicación del teléfono. Así una contraseña robada no basta por sí sola.",
+    "since": "Activada desde el {{date}}.",
+    "code": "Código",
+    "qrCode": "Código QR para la aplicación de autenticación",
+    "manual": "¿No puedes escanearlo? Introduce esta clave en la aplicación:",
+    "steps": {
+      "password": {
+        "title": "Confirma la contraseña",
+        "description": "Necesitas una aplicación de autenticación en el teléfono, como Google Authenticator o Microsoft Authenticator.",
+        "button": "Continuar"
+      },
+      "enable": {
+        "title": "Conecta la aplicación",
+        "description": "Escanea el código QR con la aplicación de autenticación e introduce el código de 6 cifras que muestra. Se cerrará la sesión en tus otros dispositivos.",
+        "button": "Activar"
+      },
+      "renew": {
+        "title": "Nuevos códigos de recuperación",
+        "description": "Introduce un código de la aplicación. Los códigos de recuperación anteriores dejarán de funcionar.",
+        "button": "Crear códigos"
+      },
+      "disable": {
+        "title": "Desactivar",
+        "description": "Introduce un código de la aplicación o un código de recuperación. Después bastará la contraseña para iniciar sesión.",
+        "button": "Desactivar"
+      }
+    },
+    "recovery": {
+      "title": "Códigos de recuperación",
+      "description": "Si pierdes el teléfono, puedes iniciar sesión con uno de estos códigos. Cada uno funciona una sola vez. Guárdalos en un lugar seguro: solo se muestran ahora.",
+      "copy": "Copiar",
+      "copied": "Copiados",
+      "download": "Descargar",
+      "saved": "Los he guardado",
+      "left": "Códigos de recuperación sin usar: {{count}}.",
+      "few": "Quedan pocos códigos de recuperación. Crea nuevos."
+    },
+    "login": {
+      "title": "Introduce el código",
+      "description": "Abre la aplicación de autenticación e introduce el código de 6 cifras de esta cuenta.",
+      "hint": "¿No tienes el teléfono? Introduce un código de recuperación.",
+      "expired": "El código no se introdujo a tiempo. Vuelve a introducir la contraseña."
+    },
+    "errors": {
+      "password": "La contraseña no es correcta.",
+      "code": "El código no es correcto o ya se ha usado.",
+      "locked": "Demasiados intentos. Espera 15 minutos."
+    },
+    "reset": {
+      "title": "Restablecer la autenticación en dos pasos",
+      "message": "Se cerrará la sesión de {{name}}, que después podrá entrar solo con la contraseña. Hazlo solo si tienes la certeza de que lo pide esa persona.",
+      "button": "Restablecer"
+    }
   }
 }

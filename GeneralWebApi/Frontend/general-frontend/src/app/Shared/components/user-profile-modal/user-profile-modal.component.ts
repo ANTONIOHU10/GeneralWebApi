@@ -53,7 +53,7 @@ import { getRoleLabel } from '../../../features/users/user-form';
             [text]="'selfService.change' | translate"
             icon="edit"
             variant="outline"
-            (buttonClick)="openDetails()"
+            (buttonClick)="openPage('/private/my-details')"
           ></app-base-button>
           <app-base-button
             [text]="'employees.personalData.exportOwn' | translate"
@@ -64,6 +64,12 @@ import { getRoleLabel } from '../../../features/users/user-form';
             (buttonClick)="personalData.start(employee.id, name())"
           ></app-base-button>
         }
+        <app-base-button
+          [text]="'security.title' | translate"
+          icon="security"
+          variant="outline"
+          (buttonClick)="openPage('/private/security')"
+        ></app-base-button>
         <app-base-button
           [text]="'auth.logout' | translate"
           icon="logout"
@@ -196,9 +202,9 @@ export class UserProfileModalComponent {
     return sections;
   });
 
-  openDetails(): void {
+  openPage(path: string): void {
     this.closeEvent.emit();
-    this.router.navigate(['/private/my-details']);
+    this.router.navigate([path]);
   }
 
   logout(): void {

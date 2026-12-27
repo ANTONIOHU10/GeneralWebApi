@@ -206,6 +206,7 @@ public partial class PersonalDataExportRepository : IPersonalDataExportRepositor
                     Email = u.Email,
                     PhoneNumber = u.PhoneNumber,
                     Role = u.Role,
+                    TwoFactorEnabledAt = _context.UserTwoFactors.Where(t => t.UserId == u.Id).Select(t => t.EnabledAt).FirstOrDefault(),
                     CreatedAt = u.CreatedAt,
                     DeletedAt = u.DeletedAt
                 })

@@ -7,6 +7,7 @@ import { TokenService } from './token.service';
 import {
   LoginRequest,
   LoginData,
+  TwoFactorLoginRequest,
   RefreshTokenRequest,
   RefreshTokenData,
   LogoutRequest,
@@ -31,36 +32,31 @@ export class AuthService extends BaseHttpService {
   private refreshInFlight$: Observable<RefreshTokenData> | null = null;
   private readonly endpoint = '/auth';
 
-  // Login - automatically extracts data and handles token storage
+  // Login - with two-factor authentication the answer has no token, only a twoFactorToken for loginWithCode
   login(payload: LoginRequest): Observable<LoginData> {
-    const rememberMe = payload.rememberMe ?? false;
-
     return this.post<LoginData>(`${this.endpoint}/login`, payload).pipe(
-      tap(data => {
-        // Extract token from response data
-        const tokenData = data?.token;
-
-        if (tokenData?.accessToken) {
-          // Use rememberMe to determine storage strategy
-          this.token.setAccessToken(tokenData.accessToken, rememberMe);
-        } else {
-          console.error('AuthService: No access token in response!');
-        }
-
-        if (tokenData?.refreshToken) {
-          // Use rememberMe to determine storage strategy
-          this.token.setRefreshToken(tokenData.refreshToken, rememberMe);
-        }
-
-        // Save refresh token expiration time if provided
-        if (tokenData?.refreshTokenExpiresAt) {
-          this.token.setRefreshTokenExpiresAt(tokenData.refreshTokenExpiresAt);
-        }
-
-        // Save remember me preference
-        this.token.setRememberMe(rememberMe);
-      })
+      tap(data => this.storeTokens(data, payload.rememberMe ?? false))
     );
+  }
+
+  // Second step of the login. Fails with ApiError: 400 wrong code, 429 locked, 401 password needed again
+  loginWithCode(
+    payload: TwoFactorLoginRequest,
+    rememberMe: boolean
+  ): Observable<LoginData> {
+    return this.post<LoginData>(
+      `${this.endpoint}/login/two-factor`,
+      payload
+    ).pipe(tap(data => this.storeTokens(data, rememberMe)));
+  }
+
+  private storeTokens({ token }: LoginData, rememberMe: boolean): void {
+    if (!token) return;
+    // Use rememberMe to determine storage strategy
+    this.token.setAccessToken(token.accessToken, rememberMe);
+    this.token.setRefreshToken(token.refreshToken, rememberMe);
+    this.token.setRefreshTokenExpiresAt(token.refreshTokenExpiresAt);
+    this.token.setRememberMe(rememberMe);
   }
 
   // Refresh token - automatically extracts data and handles token storage

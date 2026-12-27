@@ -22,6 +22,7 @@ import { DepartmentListComponent } from './features/departments/department-list/
 import { PositionListComponent } from './features/positions/position-list/position-list.component';
 import { OnboardingListComponent } from './features/onboarding/onboarding-list/onboarding-list.component';
 import { ContactChangeListComponent } from './features/self-service/contact-change-list/contact-change-list.component';
+import { SecurityComponent } from './features/security/security.component';
 import { MyDetailsComponent } from './features/self-service/my-details/my-details.component';
 import { ContractDetailComponent } from './features/contracts/contract-detail/contract-detail.component';
 import { ContractListComponent } from './features/contracts/contract-list/contract-list.component';
@@ -89,6 +90,7 @@ export const routes: Routes = [
       { path: 'leave-approvals', component: LeaveApprovalListComponent },
       { path: 'leave-search', component: LeaveSearchComponent },
       { path: 'my-details', component: MyDetailsComponent },
+      { path: 'security', component: SecurityComponent },
 
       // 👥 HR Management
       { path: 'employees', component: EmployeeListComponent },

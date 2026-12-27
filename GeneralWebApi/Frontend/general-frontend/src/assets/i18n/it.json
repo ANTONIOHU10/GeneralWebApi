@@ -1976,5 +1976,66 @@
       "employeeDescription": "Di chi è il documento.",
       "description": "Come riportato sul documento."
     }
+  },
+  "security": {
+    "title": "Sicurezza",
+    "twoFactor": "Autenticazione a due fattori",
+    "on": "Attiva",
+    "off": "Non attiva",
+    "turnOn": "Attiva",
+    "turnedOff": "L'autenticazione a due fattori è disattivata.",
+    "description": "Per accedere inserisci la password e un codice da un'app sul telefono. Così una password rubata da sola non basta.",
+    "since": "Attiva dal {{date}}.",
+    "code": "Codice",
+    "qrCode": "Codice QR per l'app di autenticazione",
+    "manual": "Non riesci a scansionarlo? Inserisci questa chiave nell'app:",
+    "steps": {
+      "password": {
+        "title": "Conferma la password",
+        "description": "Ti serve un'app di autenticazione sul telefono, ad esempio Google Authenticator o Microsoft Authenticator.",
+        "button": "Continua"
+      },
+      "enable": {
+        "title": "Collega l'app",
+        "description": "Scansiona il codice QR con l'app di autenticazione, poi inserisci il codice di 6 cifre che mostra. Gli altri dispositivi verranno disconnessi.",
+        "button": "Attiva"
+      },
+      "renew": {
+        "title": "Nuovi codici di recupero",
+        "description": "Inserisci un codice dell'app. I codici di recupero precedenti non funzioneranno più.",
+        "button": "Crea codici"
+      },
+      "disable": {
+        "title": "Disattiva",
+        "description": "Inserisci un codice dell'app o un codice di recupero. Dopo, per accedere basterà la password.",
+        "button": "Disattiva"
+      }
+    },
+    "recovery": {
+      "title": "Codici di recupero",
+      "description": "Se perdi il telefono, puoi accedere con uno di questi codici. Ognuno funziona una sola volta. Conservali in un posto sicuro: vengono mostrati solo adesso.",
+      "copy": "Copia",
+      "copied": "Copiati",
+      "download": "Scarica",
+      "saved": "Li ho salvati",
+      "left": "Codici di recupero non usati: {{count}}.",
+      "few": "Restano pochi codici di recupero. Creane di nuovi."
+    },
+    "login": {
+      "title": "Inserisci il codice",
+      "description": "Apri l'app di autenticazione e inserisci il codice di 6 cifre di questo account.",
+      "hint": "Non hai il telefono? Inserisci un codice di recupero.",
+      "expired": "Il codice non è stato inserito in tempo. Inserisci di nuovo la password."
+    },
+    "errors": {
+      "password": "La password non è corretta.",
+      "code": "Il codice non è corretto o è già stato usato.",
+      "locked": "Troppi tentativi. Attendi 15 minuti."
+    },
+    "reset": {
+      "title": "Reimposta l'autenticazione a due fattori",
+      "message": "{{name}} verrà disconnesso e potrà poi accedere con la sola password. Procedi solo se hai la certezza che la richiesta venga da questa persona.",
+      "button": "Reimposta"
+    }
   }
 }

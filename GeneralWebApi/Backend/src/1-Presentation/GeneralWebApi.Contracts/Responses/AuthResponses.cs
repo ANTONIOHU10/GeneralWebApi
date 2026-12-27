@@ -20,7 +20,10 @@ public class LoginResponseData
     public string? Email { get; set; }
     public string[]? Roles { get; set; }
     public Dictionary<string, object>? Profile { get; set; }
-    public TokenInfo Token { get; set; } = new();
+
+    // Null while the code of the second step is missing: then only TwoFactorToken is set
+    public TokenInfo? Token { get; set; }
+    public string? TwoFactorToken { get; set; }
 }
 
 public class RegisterResponseData

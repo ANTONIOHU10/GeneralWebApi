@@ -77,6 +77,7 @@ public sealed class DataRetentionTestContainerTests : IDisposable
         account.Should().Match<User>(u => u.IsDeleted && !u.IsActive && u.EmployeeId == null
             && u.Name == $"former-user-{u.Id}" && u.PasswordHash == "" && u.PhoneNumber == null);
         (await db.UserSessions.CountAsync(s => s.UserId == account.Id)).Should().Be(0);
+        (await db.UserTwoFactors.CountAsync(t => t.UserId == account.Id)).Should().Be(0);
 
         // The copies in the log go with the data, the copies of what is kept stay
         (await LogsAsync(db, "LeaveRequests")).Should().OnlyContain(l => l.NewValues == null || !l.NewValues.Contains("surgery"));
@@ -233,7 +234,8 @@ public sealed class DataRetentionTestContainerTests : IDisposable
             new EmploymentChange { Employee = person, EmploymentStatus = "Active", EmploymentType = "FullTime", Salary = 1 },
             new EmploymentChange { Employee = colleague, Manager = person, EmploymentStatus = "Active", EmploymentType = "FullTime", Salary = 1 },
             new Domain.Entities.Tasks.Task { UserId = userId, Title = $"Call Rossi{_key}" },
-            new UserSession { Id = Guid.NewGuid(), UserId = user.Id, Username = user.Name, AccessToken = "a", RefreshToken = "r", CreatedAt = leftOn, LastAccessedAt = leftOn, ExpiresAt = leftOn });
+            new UserSession { Id = Guid.NewGuid(), UserId = user.Id, Username = user.Name, AccessToken = "a", RefreshToken = "r", CreatedAt = leftOn, LastAccessedAt = leftOn, ExpiresAt = leftOn },
+            new UserTwoFactor { UserId = user.Id, Secret = "s", EnabledAt = leftOn });
         var approval = new ContractApproval { Contract = contract, RequestedBy = "1", Comments = $"for Rossi{_key}", ApprovalSteps = [new() { StepOrder = 1, StepName = "HR", ApproverRole = "Admin" }] };
         // The person decided about the contract of the colleague
         var decided = new ContractApproval { Contract = otherContract, RequestedBy = "1", ApprovalSteps = [new() { StepOrder = 1, StepName = "HR", ApproverRole = "Manager", ApproverUserId = userId, ApproverUserName = user.Name }] };

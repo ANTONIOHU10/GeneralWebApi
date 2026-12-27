@@ -125,6 +125,9 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("PUT", "/api/v1/checklists/1/items/1")]
     [InlineData("GET", "/api/v1/contracts/1/files")]
     [InlineData("GET", "/api/v1/contracts/1/files/1")]
+    [InlineData("GET", "/api/v1/auth/two-factor")]
+    [InlineData("POST", "/api/v1/auth/two-factor/setup")]
+    [InlineData("POST", "/api/v1/auth/two-factor/disable")]
     public async Task Anonymous_IsUnauthorized(string method, string path)
     {
         (await SendAsync(method, path, role: null)).Should().Be(HttpStatusCode.Unauthorized);
@@ -163,6 +166,8 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("GET", "/api/v1/data-retention", "Manager")]
     [InlineData("POST", "/api/v1/data-retention/1/clean-up", "Manager")]
     [InlineData("POST", "/api/v1/data-retention/1/hold", "Manager")]
+    [InlineData("GET", "/api/v1/users/1/two-factor", "Manager")]
+    [InlineData("POST", "/api/v1/users/1/two-factor/reset", "Manager")]
     public async Task InsufficientRole_IsForbidden(string method, string path, string role)
     {
         (await SendAsync(method, path, role)).Should().Be(HttpStatusCode.Forbidden);
@@ -188,6 +193,9 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("GET", "/api/v1/contracts/1/files/1", "User")]
     [InlineData("DELETE", "/api/v1/contracts/1/files/1", "Admin")]
     [InlineData("PUT", "/api/v1/leave-requests/1/approve", "User")]
+    [InlineData("GET", "/api/v1/auth/two-factor", "User")]
+    [InlineData("POST", "/api/v1/auth/two-factor/setup", "User")]
+    [InlineData("GET", "/api/v1/users/1/two-factor", "Admin")]
     public async Task SufficientRole_PassesAuthorization(string method, string path, string role)
     {
         (await SendAsync(method, path, role)).Should()

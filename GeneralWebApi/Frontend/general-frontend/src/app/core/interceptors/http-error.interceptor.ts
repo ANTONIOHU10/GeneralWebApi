@@ -7,6 +7,7 @@ import {
   ConnectionService,
 } from '@core/services/connection.service';
 import { TranslationService } from '@core/services/translation.service';
+import { ApiError } from '@core/utils/api-error';
 
 export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
   const connectionService = inject(ConnectionService);
@@ -99,7 +100,7 @@ export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       console.log('📤 HTTP Interceptor throwing error with message:', message);
-      return throwError(() => new Error(message));
+      return throwError(() => new ApiError(message, error.status));
     })
   );
 };

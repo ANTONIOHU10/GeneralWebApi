@@ -10,7 +10,7 @@ A modern enterprise management system built with .NET 9 and Angular, featuring e
 - **Entity Framework Core 9.0.7** - ORM for database operations
 - **SQL Server** - Primary database
 - **Redis** - Distributed caching
-- **JWT Authentication** - Secure token-based authentication
+- **JWT Authentication** - Secure token-based authentication, with optional two-factor authentication
 
 ### Frontend
 - **Angular 19** - Modern web framework

@@ -10,7 +10,8 @@ export interface LoginData {
   email: string;
   roles: string[];
   profile: string;
-  token: {
+  /** Missing while the code of the second step is not entered */
+  token?: {
     accessToken: string;
     refreshToken: string;
     tokenType: string;
@@ -18,7 +19,14 @@ export interface LoginData {
     expiresAt: string;
     refreshTokenExpiresAt: string;
     scope: string;
-  };
+  } | null;
+  /** Only with two-factor authentication: to be sent with the code */
+  twoFactorToken?: string | null;
+}
+export interface TwoFactorLoginRequest {
+  twoFactorToken: string;
+  /** Of the authenticator app, or a recovery code */
+  code: string;
 }
 export interface RefreshTokenRequest {
   refreshToken: string;

@@ -26,6 +26,7 @@ import {
   BaseBadgeComponent,
 } from '../../../Shared/components/base';
 import { HeaderBrandComponent } from '../../../Shared/components/header/components/header-brand/header-brand.component';
+import { LoginCodeComponent } from './login-code.component';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 
 @Component({
@@ -40,6 +41,7 @@ import { TranslatePipe } from '@core/pipes/translate.pipe';
     BaseAvatarComponent,
     BaseBadgeComponent,
     HeaderBrandComponent,
+    LoginCodeComponent,
     TranslatePipe,
   ],
   templateUrl: './login.component.html',
@@ -60,6 +62,9 @@ export class LoginComponent implements OnInit {
 
   // Loading state
   loading = signal(false);
+
+  // Set while the code of the second step is missing
+  twoFactorToken = signal<string | null>(null);
 
   // Theme state
   isDarkMode = this.themeService.isDarkMode;
@@ -119,33 +124,14 @@ export class LoginComponent implements OnInit {
     const rememberMe = formValue.rememberMe || false;
 
     this.auth.login({ username, password, rememberMe }).subscribe({
-      next: () => {
-        // Save or clear remembered username based on rememberMe
-        if (rememberMe) {
-          this.tokenService.setRememberedUsername(username);
-        } else {
-          this.tokenService.clearRememberedUsername();
-        }
-
-        this.router
-          .navigate(['/private/employees'])
-          .then(success => {
-            if (!success) {
-              this.notificationService.error(
-                this.translationService.translate('auth.loginFailed'),
-                this.translationService.translate('auth.errors.navigationError')
-              );
-            }
-          })
-          .catch(err => {
-            console.error('❌ Navigation error:', err);
-            this.notificationService.error(
-              this.translationService.translate('auth.loginFailed'),
-              this.translationService.translate('auth.errors.navigationError')
-            );
-          });
-
+      next: data => {
         this.loading.set(false);
+        if (data.twoFactorToken) {
+          this.loginForm.controls['password'].reset();
+          this.twoFactorToken.set(data.twoFactorToken);
+        } else {
+          this.onSignedIn();
+        }
       },
       error: (err: unknown) => {
         const errorMessage = this.translateErrorMessage(err);
@@ -156,6 +142,49 @@ export class LoginComponent implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  /**
+   * Open the application after a successful login
+   */
+  onSignedIn(): void {
+    // Save or clear remembered username based on rememberMe
+    if (this.loginForm.value.rememberMe) {
+      this.tokenService.setRememberedUsername(
+        this.loginForm.value.username.trim()
+      );
+    } else {
+      this.tokenService.clearRememberedUsername();
+    }
+
+    this.router
+      .navigate(['/private/employees'])
+      .then(success => {
+        if (!success) {
+          this.notificationService.error(
+            this.translationService.translate('auth.loginFailed'),
+            this.translationService.translate('auth.errors.navigationError')
+          );
+        }
+      })
+      .catch(err => {
+        console.error('❌ Navigation error:', err);
+        this.notificationService.error(
+          this.translationService.translate('auth.loginFailed'),
+          this.translationService.translate('auth.errors.navigationError')
+        );
+      });
+  }
+
+  /**
+   * The code was not entered in time: start again with the password
+   */
+  onCodeExpired(): void {
+    this.twoFactorToken.set(null);
+    this.notificationService.error(
+      this.translationService.translate('auth.loginFailed'),
+      this.translationService.translate('security.login.expired')
+    );
   }
 
   /**

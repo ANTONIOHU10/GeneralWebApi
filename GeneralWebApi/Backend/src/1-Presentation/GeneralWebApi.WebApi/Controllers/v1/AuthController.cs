@@ -25,49 +25,74 @@ public class AuthController(IUserService userService) : BaseController
     {
         return await ValidateAndExecuteAsync(request, async (req) =>
         {
-            var (success, accessToken, refreshToken) = await _userService.LoginAsync(request.Username, request.Password, request.RememberMe);
-
-            if (!success)
+            var result = await _userService.LoginAsync(req.Username, req.Password, req.RememberMe);
+            if (result.Status == LoginStatus.TwoFactorRequired)
             {
-                return Unauthorized(ApiResponse<LoginResponseData>.ErrorResult(
-                    ErrorTitles.Authentication.InvalidCredentials,
-                    401,
-                    ErrorMessages.Authentication.InvalidCredentials
-                ));
+                return Ok(ApiResponse<LoginResponseData>.SuccessResult(
+                    new LoginResponseData { Username = result.Username, TwoFactorToken = result.TwoFactorToken },
+                    "Code required"));
             }
 
-            // get the user claims
-            var userClaims = await _userService.GetUserClaimsAsync(request.Username);
-            var roles = userClaims?.Claims
-                .Where(c => c.Type == ClaimTypes.Role)
-                .Select(c => c.Value)
-                .ToArray() ?? [];
-
-            // Calculate refresh token expiration based on RememberMe
-            // RememberMe = true: 30 days, false: 7 days
-            var refreshTokenExpirationDays = request.RememberMe ? 30 : 7;
-
-            // here we don't use the AutoMapper to map the response data
-            // because the LoginResponseData is not a complex object
-            var responseData = new LoginResponseData
-            {
-                UserId = request.Username,
-                Username = request.Username,
-                Email = userClaims?.FindFirst(ClaimTypes.Email)?.Value,
-                Roles = roles,
-                Token = new TokenInfo
-                {
-                    AccessToken = accessToken,
-                    RefreshToken = refreshToken,
-                    TokenType = "Bearer",
-                    ExpiresIn = 3600, // 1 hour
-                    ExpiresAt = DateTime.UtcNow.AddHours(1),
-                    RefreshTokenExpiresAt = DateTime.UtcNow.AddDays(refreshTokenExpirationDays)
-                }
-            };
-
-            return Ok(ApiResponse<LoginResponseData>.SuccessResult(responseData, "Login successful"));
+            return await LoginResponseAsync(result);
         });
+    }
+
+    /// <summary>
+    /// Second step of a login with two-factor authentication. 401 means that the first step has expired.
+    /// </summary>
+    [HttpPost("login/two-factor")]
+    [EnableRateLimiting("Default")]
+    [AllowAnonymous]
+    public async Task<ActionResult> LoginWithCode([FromBody] TwoFactorLoginRequest request)
+    {
+        var result = await _userService.CompleteTwoFactorLoginAsync(request.TwoFactorToken, request.Code);
+        return result.Status switch
+        {
+            LoginStatus.WrongCode => TwoFactorErrors.ToResult(TwoFactorOutcome.WrongCode),
+            LoginStatus.Locked => TwoFactorErrors.ToResult(TwoFactorOutcome.Locked),
+            _ => await LoginResponseAsync(result)
+        };
+    }
+
+    private async Task<ActionResult> LoginResponseAsync(LoginResult result)
+    {
+        if (result.Status != LoginStatus.Success)
+        {
+            return Unauthorized(ApiResponse<LoginResponseData>.ErrorResult(
+                ErrorTitles.Authentication.InvalidCredentials,
+                401,
+                ErrorMessages.Authentication.InvalidCredentials
+            ));
+        }
+
+        // get the user claims
+        var userClaims = await _userService.GetUserClaimsAsync(result.Username);
+        var roles = userClaims?.Claims
+            .Where(c => c.Type == ClaimTypes.Role)
+            .Select(c => c.Value)
+            .ToArray() ?? [];
+
+        // here we don't use the AutoMapper to map the response data
+        // because the LoginResponseData is not a complex object
+        var responseData = new LoginResponseData
+        {
+            UserId = result.Username,
+            Username = result.Username,
+            Email = userClaims?.FindFirst(ClaimTypes.Email)?.Value,
+            Roles = roles,
+            Token = new TokenInfo
+            {
+                AccessToken = result.AccessToken,
+                RefreshToken = result.RefreshToken,
+                TokenType = "Bearer",
+                ExpiresIn = 3600, // 1 hour
+                ExpiresAt = DateTime.UtcNow.AddHours(1),
+                // RememberMe = true: 30 days, false: 7 days
+                RefreshTokenExpiresAt = DateTime.UtcNow.AddDays(result.RememberMe ? 30 : 7)
+            }
+        };
+
+        return Ok(ApiResponse<LoginResponseData>.SuccessResult(responseData, "Login successful"));
     }
 
     [HttpPost("refresh")]

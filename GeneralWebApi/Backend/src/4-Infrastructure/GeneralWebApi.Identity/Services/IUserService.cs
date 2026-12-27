@@ -2,10 +2,22 @@ using System.Security.Claims;
 
 namespace GeneralWebApi.Identity.Services;
 
+public enum LoginStatus { Failed, Success, TwoFactorRequired, WrongCode, Locked }
+
+public record LoginResult(LoginStatus Status)
+{
+    public string Username { get; init; } = string.Empty;
+    public bool RememberMe { get; init; }
+    public string? AccessToken { get; init; }
+    public string? RefreshToken { get; init; }
+    public string? TwoFactorToken { get; init; }
+}
+
 public interface IUserService
 {
-    // Login with optional RememberMe parameter (defaults to false for backward compatibility)
-    Task<(bool Success, string? AccessToken, string? RefreshToken)> LoginAsync(string username, string password, bool rememberMe = false);
+    // With two-factor authentication the result has only a TwoFactorToken, for CompleteTwoFactorLoginAsync
+    Task<LoginResult> LoginAsync(string username, string password, bool rememberMe = false);
+    Task<LoginResult> CompleteTwoFactorLoginAsync(string twoFactorToken, string code);
     Task<(bool Success, string? AccessToken, string? RefreshToken)> RefreshTokenAsync(string refreshToken);
     Task<bool> LogoutAsync(string refreshToken);
     Task<ClaimsPrincipal?> GetUserClaimsAsync(string userName);

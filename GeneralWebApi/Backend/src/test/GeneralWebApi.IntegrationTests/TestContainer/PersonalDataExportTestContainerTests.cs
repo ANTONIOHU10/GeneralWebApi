@@ -1,10 +1,12 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Anagraphy;
 using GeneralWebApi.Domain.Entities.Documents;
 using GeneralWebApi.Domain.Entities.Documents.Approvals;
+using GeneralWebApi.DTOs.Employee;
 using GeneralWebApi.Integration.Context;
 using GeneralWebApi.Integration.Repository.AnagraphyRepository;
 using GeneralWebApi.IntegrationTests.Infrastructure;
@@ -40,12 +42,15 @@ public class PersonalDataExportTestContainerTests
             new ContractFile { Contract = contract, FileName = "a.pdf", FilePath = "x", Size = 1 },
             new User { Name = "export-test", Email = "export@test.local", PasswordHash = "x", Role = "User", Employee = employee });
         await db.SaveChangesAsync();
+        db.Add(new UserTwoFactor { UserId = db.Users.Single(u => u.Name == "export-test").Id, Secret = "s", EnabledAt = new DateTime(2026, 1, 2) });
+        await db.SaveChangesAsync();
 
         var result = await new PersonalDataExportRepository(db).GetAsync(employee.Id);
 
         result!.Contracts.Should().ContainSingle();
         result.Contracts[0].Files.Should().ContainSingle();
         result.Contracts[0].Approvals.Should().ContainSingle().Which.Steps.Should().ContainSingle();
-        result.Accounts.Should().ContainSingle().Which.Username.Should().Be("export-test");
+        result.Accounts.Should().ContainSingle().Which.Should().Match<ExportedAccount>(a =>
+            a.Username == "export-test" && a.TwoFactorEnabledAt == new DateTime(2026, 1, 2));
     }
 }

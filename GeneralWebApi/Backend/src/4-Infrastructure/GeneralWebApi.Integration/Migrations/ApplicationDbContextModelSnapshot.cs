@@ -3199,6 +3199,38 @@ namespace GeneralWebApi.Integration.Migrations
                     b.ToTable("UserSessions");
                 });
 
+            modelBuilder.Entity("GeneralWebApi.Domain.Entities.UserTwoFactor", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("EnabledAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FailedAttempts")
+                        .HasColumnType("int");
+
+                    b.Property<long>("LastUsedStep")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("LockedUntil")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RecoveryCodes")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Secret")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("UserTwoFactors", (string)null);
+                });
+
             modelBuilder.Entity("GeneralWebApi.Domain.Entities.Anagraphy.Department", b =>
                 {
                     b.HasOne("GeneralWebApi.Domain.Entities.Anagraphy.Department", "ParentDepartment")
@@ -3500,6 +3532,17 @@ namespace GeneralWebApi.Integration.Migrations
                     b.HasOne("GeneralWebApi.Domain.Entities.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("GeneralWebApi.Domain.Entities.UserTwoFactor", b =>
+                {
+                    b.HasOne("GeneralWebApi.Domain.Entities.User", "User")
+                        .WithOne()
+                        .HasForeignKey("GeneralWebApi.Domain.Entities.UserTwoFactor", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
