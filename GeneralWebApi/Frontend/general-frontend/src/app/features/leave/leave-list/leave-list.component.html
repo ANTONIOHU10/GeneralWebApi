@@ -26,20 +26,25 @@
               'leave.balance.title' | translate: { year: balance.year }
             }}</span>
             <span class="balance-value">{{
-              'leave.balance.left' | translate: { days: balance.remainingDays }
+              'leave.balance.left'
+                | translate: { days: formatDays(balance.remainingDays) }
             }}</span>
             <span class="balance-note">{{
               'leave.balance.note'
                 | translate
                   : {
                       entitled: balance.entitledDays,
-                      used: balance.usedDays,
-                      pending: balance.pendingDays,
+                      used: formatDays(balance.usedDays),
+                      pending: formatDays(balance.pendingDays),
                     }
             }}</span>
           </div>
         }
       </div>
+    }
+
+    @if (nextHolidays(); as days) {
+      <p class="holidays">{{ 'leave.nextHolidays' | translate: { days } }}</p>
     }
 
     <div class="filter-bar" *ngIf="list.all().length">
@@ -132,6 +137,7 @@
   <ng-template #formView>
     <app-leave-form
       [balances]="balances()"
+      [holidays]="holidays()"
       (requested)="onRequested()"
       (cancelled)="view.set('list')"
     ></app-leave-form>

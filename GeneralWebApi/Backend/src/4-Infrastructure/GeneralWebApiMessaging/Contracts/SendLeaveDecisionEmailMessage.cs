@@ -12,8 +12,9 @@ public record SendLeaveDecisionEmailMessage(
     string Status,
     DateOnly StartDate,
     DateOnly EndDate,
-    int WorkingDays,
-    string? Reason)
+    decimal WorkingDays,
+    string? Reason,
+    string? DayPart = null)
 {
     /// <summary>
     /// ID of the outbox message, set when it is sent: every copy has the same one
@@ -26,8 +27,10 @@ public record SendLeaveDecisionEmailMessage(
     {
         RecipientName = ToName,
         Decision = Status.ToLowerInvariant(),
-        Period = StartDate == EndDate ? Format(StartDate) : $"{Format(StartDate)} – {Format(EndDate)}",
-        WorkingDays = WorkingDays,
+        Period = DayPart != null ? $"{Format(StartDate)}, {DayPart.ToLowerInvariant()}"
+            : StartDate == EndDate ? Format(StartDate)
+            : $"{Format(StartDate)} – {Format(EndDate)}",
+        WorkingDays = WorkingDays.ToString("0.#", CultureInfo.InvariantCulture),
         Reason = Reason
     };
 

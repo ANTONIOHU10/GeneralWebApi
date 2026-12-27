@@ -159,7 +159,7 @@ export class LeaveSearchComponent {
       key: 'workingDays',
       label: this.t('leave.columns.workingDays'),
       width: '17%',
-      type: 'text',
+      type: 'number',
       sortable: true,
     },
     {
@@ -214,7 +214,7 @@ export class LeaveSearchComponent {
   }
 
   formatPeriod(row: LeaveSearchRow): string {
-    return formatPeriod(row, this.localeService);
+    return formatPeriod(row, this.localeService, this.t);
   }
 
   getStatusVariant(status: LeaveStatus): BadgeVariant {

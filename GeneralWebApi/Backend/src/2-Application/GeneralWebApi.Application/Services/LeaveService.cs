@@ -1,3 +1,4 @@
+using System.Globalization;
 using GeneralWebApi.Application.Configuration;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Leave;
@@ -60,7 +61,8 @@ public class LeaveService : ILeaveService
         {
             HasEmployee = true,
             Requests = requests.Select(MapToDto).ToList(),
-            Balances = await GetBalancesAsync(employeeId.Value, cancellationToken)
+            Balances = await GetBalancesAsync(employeeId.Value, cancellationToken),
+            Holidays = Enumerable.Range(DateTime.Today.Year - 1, 3).SelectMany(GetHolidays).ToList()
         };
     }
 
@@ -115,6 +117,7 @@ public class LeaveService : ILeaveService
 
         var (start, end) = (createDto.StartDate, createDto.EndDate);
         var reason = Clean(createDto.Reason);
+        var dayPart = Clean(createDto.DayPart);
 
         if (!LeaveTypes.All.Contains(createDto.Type))
             throw new ArgumentException($"Leave type must be one of: {string.Join(", ", LeaveTypes.All)}");
@@ -124,12 +127,18 @@ public class LeaveService : ILeaveService
             throw new ArgumentException("The end date cannot be before the start date");
         if (start.Year != end.Year)
             throw new ArgumentException("A request must stay within one year: create one for each year");
+        if (dayPart != null && !DayParts.All.Contains(dayPart))
+            throw new ArgumentException($"The part of the day must be one of: {string.Join(", ", DayParts.All)}");
+        if (dayPart != null && start != end)
+            throw new ArgumentException("Half a day must start and end on the same day");
         CheckLength(reason);
 
-        var workingDays = LeaveRequest.CountWorkingDays(start, end);
+        decimal workingDays = LeaveRequest.CountWorkingDays(start, end, GetHolidays(start.Year).Select(h => h.Date).ToHashSet());
+        if (dayPart != null)
+            workingDays /= 2;
         if (workingDays == 0)
             throw new ArgumentException("The period has no working day");
-        if (await _leaveRepository.HasOverlapAsync(employeeId, start, end, cancellationToken))
+        if (await _leaveRepository.HasOverlapAsync(employeeId, start, end, dayPart, cancellationToken))
             throw new InvalidOperationException("You already have leave requested in this period");
         if (createDto.Type == LeaveTypes.Annual)
             CheckDaysLeft((await GetBalanceDtoAsync(employeeId, start.Year, cancellationToken)).RemainingDays, workingDays, start.Year);
@@ -140,6 +149,7 @@ public class LeaveService : ILeaveService
             Type = createDto.Type,
             StartDate = start,
             EndDate = end,
+            DayPart = dayPart,
             WorkingDays = workingDays,
             Reason = reason
         }, cancellationToken);
@@ -254,13 +264,13 @@ public class LeaveService : ILeaveService
 
         _outboxRepository.Enqueue(new SendLeaveDecisionEmailMessage(
             request.Employee.Email, GetEmployeeName(request), request.Status,
-            request.StartDate, request.EndDate, request.WorkingDays, request.RejectionReason));
+            request.StartDate, request.EndDate, request.WorkingDays, request.RejectionReason, request.DayPart));
     }
 
     /// <summary>
     /// Saved together with the request
     /// </summary>
-    private async Task ChangeBalanceAsync(LeaveRequest request, int days, CancellationToken cancellationToken)
+    private async Task ChangeBalanceAsync(LeaveRequest request, decimal days, CancellationToken cancellationToken)
     {
         var year = request.StartDate.Year;
         var balance = await _balanceRepository.GetOrCreateAsync(request.EmployeeId, year, _settings.AnnualDays, cancellationToken);
@@ -268,6 +278,16 @@ public class LeaveService : ILeaveService
             CheckDaysLeft(balance.EntitledDays - balance.UsedDays, days, year);
         _balanceRepository.ChangeUsedDays(balance, days);
     }
+
+    /// <summary>
+    /// The national holidays and those of the company
+    /// </summary>
+    private IEnumerable<HolidayDto> GetHolidays(int year) =>
+        ItalianHolidays.Get(year).Select(h => new HolidayDto { Date = h.Date, Key = h.Key })
+            .Concat(_settings.CompanyHolidays.Where(h => h.GetDate(year) != null)
+                .Select(h => new HolidayDto { Date = h.GetDate(year)!.Value, Name = h.Name }))
+            .DistinctBy(h => h.Date)
+            .OrderBy(h => h.Date);
 
     /// <summary>
     /// The balances are read together, not once for each request
@@ -319,10 +339,10 @@ public class LeaveService : ILeaveService
         };
     }
 
-    private static void CheckDaysLeft(int left, int days, int year)
+    private static void CheckDaysLeft(decimal left, decimal days, int year)
     {
         if (days > left)
-            throw new InvalidOperationException($"Not enough annual leave in {year}: {days} days requested, {Math.Max(0, left)} left");
+            throw new InvalidOperationException($"Not enough annual leave in {year}: {Format(days)} days requested, {Format(Math.Max(0, left))} left");
     }
 
     /// <summary>
@@ -398,7 +418,11 @@ public class LeaveService : ILeaveService
     }
 
     private static string GetPeriod(LeaveRequest request) =>
-        $"from {request.StartDate:yyyy-MM-dd} to {request.EndDate:yyyy-MM-dd} ({request.WorkingDays} working days)";
+        request.DayPart != null
+            ? $"on {request.StartDate:yyyy-MM-dd} in the {request.DayPart.ToLowerInvariant()}"
+            : $"from {request.StartDate:yyyy-MM-dd} to {request.EndDate:yyyy-MM-dd} ({Format(request.WorkingDays)} working days)";
+
+    private static string Format(decimal days) => days.ToString("0.#", CultureInfo.InvariantCulture);
 
     private static string GetEmployeeName(LeaveRequest request) =>
         $"{request.Employee.FirstName} {request.Employee.LastName}".Trim();
@@ -411,6 +435,7 @@ public class LeaveService : ILeaveService
         Type = request.Type,
         StartDate = request.StartDate,
         EndDate = request.EndDate,
+        DayPart = request.DayPart,
         WorkingDays = request.WorkingDays,
         Reason = request.Reason,
         Status = request.Status,

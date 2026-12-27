@@ -8,7 +8,11 @@ public class LeaveRequestDto
     public string Type { get; set; } = string.Empty;
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
-    public int WorkingDays { get; set; }
+    /// <summary>
+    /// Morning or Afternoon for half a day, null for whole days
+    /// </summary>
+    public string? DayPart { get; set; }
+    public decimal WorkingDays { get; set; }
     public string? Reason { get; set; }
     public string Status { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
@@ -18,7 +22,7 @@ public class LeaveRequestDto
     /// <summary>
     /// For the person who decides: annual leave left in that year with this request approved. Null for other types.
     /// </summary>
-    public int? DaysLeft { get; set; }
+    public decimal? DaysLeft { get; set; }
 }
 
 /// <summary>
@@ -36,19 +40,35 @@ public class MyLeaveDto
     /// Annual leave of this year and the next one
     /// </summary>
     public List<LeaveBalanceDto> Balances { get; set; } = [];
+
+    /// <summary>
+    /// Days that are not counted as leave, from last year to the next one
+    /// </summary>
+    public List<HolidayDto> Holidays { get; set; } = [];
+}
+
+public class HolidayDto
+{
+    public DateOnly Date { get; set; }
+
+    /// <summary>
+    /// Of a national holiday, to translate its name; null for one of the company, which has a name
+    /// </summary>
+    public string? Key { get; set; }
+    public string? Name { get; set; }
 }
 
 public class LeaveBalanceDto
 {
     public int Year { get; set; }
     public int EntitledDays { get; set; }
-    public int UsedDays { get; set; }
-    public int PendingDays { get; set; }
+    public decimal UsedDays { get; set; }
+    public decimal PendingDays { get; set; }
 
     /// <summary>
     /// What can still be requested: without the used and the pending days
     /// </summary>
-    public int RemainingDays { get; set; }
+    public decimal RemainingDays { get; set; }
 }
 
 public class CreateLeaveRequestDto
@@ -56,6 +76,11 @@ public class CreateLeaveRequestDto
     public string Type { get; set; } = string.Empty;
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
+
+    /// <summary>
+    /// Morning or Afternoon for half a day, only when both dates are the same
+    /// </summary>
+    public string? DayPart { get; set; }
     public string? Reason { get; set; }
 }
 

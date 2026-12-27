@@ -8,8 +8,17 @@ import {
 import { SaveState } from '../../../Shared/utils/save-state';
 import { createTranslator } from '../../../Shared/utils/translator';
 import { LeaveService } from '@core/services/leave.service';
-import { LEAVE_TYPES, LeaveBalance } from 'app/contracts/leave/leave.model';
-import { countWorkingDays } from '../leave-period';
+import { LocaleService } from '@core/services/locale.service';
+import {
+  DAY_PARTS,
+  Holiday,
+  LEAVE_TYPES,
+  LeaveBalance,
+} from 'app/contracts/leave/leave.model';
+import { countWorkingDays, getHolidayName, getHolidays } from '../leave-period';
+
+/** Value of the option for whole days: an empty one would look like no choice */
+const WHOLE_DAY = 'Full';
 
 /**
  * Form to request leave
@@ -30,9 +39,11 @@ import { countWorkingDays } from '../leave-period';
 })
 export class LeaveFormComponent {
   private leaveService = inject(LeaveService);
+  private localeService = inject(LocaleService);
   private t = createTranslator();
 
   balances = input<LeaveBalance[]>([]);
+  holidays = input<Holiday[]>([]);
   requested = output<void>();
   cancelled = output<void>();
 
@@ -41,6 +52,7 @@ export class LeaveFormComponent {
     type: 'Annual',
     startDate: null,
     endDate: null,
+    dayPart: WHOLE_DAY,
     reason: '',
   };
 
@@ -82,6 +94,21 @@ export class LeaveFormComponent {
         section: 'leave',
       },
       {
+        key: 'dayPart',
+        type: 'select',
+        label: this.t('leave.form.dayPart'),
+        options: [WHOLE_DAY, ...DAY_PARTS].map(value => ({
+          value,
+          label: this.t(`leave.dayParts.${value}`),
+        })),
+        visibleWhen: values => {
+          const { start, end } = getPeriod(values);
+          return !!start && start === end;
+        },
+        section: 'leave',
+        colSpan: 2,
+      },
+      {
         key: 'reason',
         type: 'textarea',
         label: this.t('leave.form.reason'),
@@ -103,8 +130,18 @@ export class LeaveFormComponent {
           format: (value, values) => {
             const { start, end } = getPeriod(values);
             return start && end && start <= end
-              ? String(countWorkingDays(start, end))
+              ? this.localeService.formatNumber(this.countDays(values))
               : '';
+          },
+        },
+        {
+          key: 'endDate',
+          label: this.t('leave.form.holidays'),
+          format: (value, values) => {
+            const { start, end } = getPeriod(values);
+            return getHolidays(start, end, this.holidays())
+              .map(holiday => getHolidayName(holiday, this.t))
+              .join(', ');
           },
         },
         {
@@ -112,7 +149,9 @@ export class LeaveFormComponent {
           label: this.t('leave.form.daysLeft'),
           format: (value, values) => {
             const balance = this.getBalance(values);
-            return balance ? String(balance.remainingDays) : '';
+            return balance
+              ? this.localeService.formatNumber(balance.remainingDays)
+              : '';
           },
         },
       ],
@@ -127,6 +166,7 @@ export class LeaveFormComponent {
         type: String(values['type']),
         startDate: start,
         endDate: end,
+        dayPart: getDayPart(values),
         reason: String(values['reason'] ?? '').trim() || undefined,
       }),
       this.t('leave.requested'),
@@ -142,12 +182,21 @@ export class LeaveFormComponent {
     if (end.slice(0, 4) !== start.slice(0, 4)) {
       return this.t('leave.form.sameYear');
     }
-    const days = countWorkingDays(start, end);
+    const days = this.countDays(values);
     if (!days) return this.t('leave.form.noWorkingDay');
     const left = this.getBalance(values)?.remainingDays ?? days;
     return days > left
-      ? this.t('leave.form.notEnoughDays', { days, left })
+      ? this.t('leave.form.notEnoughDays', {
+          days: this.localeService.formatNumber(days),
+          left: this.localeService.formatNumber(left),
+        })
       : null;
+  }
+
+  private countDays(values: FormValues): number {
+    const { start, end } = getPeriod(values);
+    const days = countWorkingDays(start, end, this.holidays());
+    return getDayPart(values) ? days / 2 : days;
   }
 
   /** Annual leave of the requested year; other types have no limit */
@@ -156,6 +205,13 @@ export class LeaveFormComponent {
     const year = getPeriod(values).start.slice(0, 4);
     return this.balances().find(balance => String(balance.year) === year);
   }
+}
+
+/** Undefined for whole days */
+function getDayPart(values: FormValues): string | undefined {
+  const { start, end } = getPeriod(values);
+  const part = values['dayPart'];
+  return start === end && part && part !== WHOLE_DAY ? String(part) : undefined;
 }
 
 function getPeriod(values: FormValues): { start: string; end: string } {

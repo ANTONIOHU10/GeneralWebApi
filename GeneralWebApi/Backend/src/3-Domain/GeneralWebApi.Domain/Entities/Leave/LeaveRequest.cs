@@ -14,8 +14,11 @@ public class LeaveRequest : BaseEntity
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
 
-    // Without weekends; stored, so that later rule changes don't alter old requests
-    public int WorkingDays { get; set; }
+    // See DayParts
+    public string? DayPart { get; set; }
+
+    // Without weekends and holidays; stored, so that later rule changes don't alter old requests
+    public decimal WorkingDays { get; set; }
 
     public string? Reason { get; set; }
 
@@ -31,14 +34,14 @@ public class LeaveRequest : BaseEntity
     public Employee Employee { get; set; } = null!;
 
     /// <summary>
-    /// Days from Monday to Friday in a period, first and last day included. Public holidays are not known.
+    /// Days from Monday to Friday in a period without the holidays, first and last day included
     /// </summary>
-    public static int CountWorkingDays(DateOnly start, DateOnly end)
+    public static int CountWorkingDays(DateOnly start, DateOnly end, IReadOnlyCollection<DateOnly> holidays)
     {
         var count = 0;
         for (var day = start; day <= end; day = day.AddDays(1))
         {
-            if (day.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday))
+            if (day.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday) && !holidays.Contains(day))
                 count++;
         }
         return count;

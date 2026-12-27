@@ -302,7 +302,8 @@
                       <dd>
                         {{
                           'leave.balance.left'
-                            | translate: { days: balance.remainingDays }
+                            | translate
+                              : { days: formatDays(balance.remainingDays) }
                         }}
                         <div class="note">
                           {{
@@ -310,8 +311,8 @@
                               | translate
                                 : {
                                     entitled: balance.entitledDays,
-                                    used: balance.usedDays,
-                                    pending: balance.pendingDays,
+                                    used: formatDays(balance.usedDays),
+                                    pending: formatDays(balance.pendingDays),
                                   }
                           }}
                         </div>

@@ -35,10 +35,10 @@ public interface ILeaveRequestRepository : IBaseRepository<LeaveRequest>
     /// <summary>
     /// Working days of annual leave that wait for approval in a year
     /// </summary>
-    Task<int> GetPendingAnnualDaysAsync(int employeeId, int year, CancellationToken cancellationToken = default);
+    Task<decimal> GetPendingAnnualDaysAsync(int employeeId, int year, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Whether a pending or approved request of the employee has a day in common with the period
+    /// Whether a pending or approved request of the employee has a day in common with the period. The two halves of a day do not overlap
     /// </summary>
-    Task<bool> HasOverlapAsync(int employeeId, DateOnly start, DateOnly end, CancellationToken cancellationToken = default);
+    Task<bool> HasOverlapAsync(int employeeId, DateOnly start, DateOnly end, string? dayPart = null, CancellationToken cancellationToken = default);
 }

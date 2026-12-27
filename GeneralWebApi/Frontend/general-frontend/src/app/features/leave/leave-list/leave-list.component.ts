@@ -38,12 +38,14 @@ import { LocaleService } from '@core/services/locale.service';
 import {
   LEAVE_STATUSES,
   LEAVE_TYPES,
+  Holiday,
   LeaveBalance,
   LeaveRequest,
   LeaveStatus,
 } from 'app/contracts/leave/leave.model';
+import { getToday } from '../../contracts/contract-dates';
 import { LeaveFormComponent } from '../leave-form/leave-form.component';
-import { formatPeriod } from '../leave-period';
+import { formatPeriod, getHolidayName, getHolidays } from '../leave-period';
 import { STATUS_VARIANTS } from '../leave-status';
 
 /**
@@ -79,6 +81,7 @@ export class LeaveListComponent implements OnInit {
   view = signal<'list' | 'form'>('list');
   hasEmployee = signal(true);
   balances = signal<LeaveBalance[]>([]);
+  holidays = signal<Holiday[]>([]);
   type = signal('');
   status = signal('');
 
@@ -92,6 +95,17 @@ export class LeaveListComponent implements OnInit {
   page$ = toObservable(this.list.page);
   loading$ = new BehaviorSubject<boolean>(false);
   error$ = new BehaviorSubject<string | null>(null);
+
+  /** The next three that are not on a weekend */
+  nextHolidays = computed(() =>
+    getHolidays(getToday(), '9999-12-31', this.holidays())
+      .slice(0, 3)
+      .map(
+        holiday =>
+          `${getHolidayName(holiday, this.t)} (${this.localeService.formatDay(`${holiday.date}T00:00:00`)})`
+      )
+      .join(' · ')
+  );
 
   emptyDescriptionKey = computed(() => {
     if (!this.hasEmployee()) return 'leave.notLinkedDescription';
@@ -134,7 +148,7 @@ export class LeaveListComponent implements OnInit {
       key: 'workingDays',
       label: this.t('leave.columns.workingDays'),
       width: '12%',
-      type: 'text',
+      type: 'number',
       sortable: true,
     },
     {
@@ -183,7 +197,11 @@ export class LeaveListComponent implements OnInit {
   }
 
   formatPeriod(request: LeaveRequest): string {
-    return formatPeriod(request, this.localeService);
+    return formatPeriod(request, this.localeService, this.t);
+  }
+
+  formatDays(days: number): string {
+    return this.localeService.formatNumber(days);
   }
 
   getStatusVariant(status: LeaveStatus): BadgeVariant {
@@ -213,9 +231,10 @@ export class LeaveListComponent implements OnInit {
       .getMine()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ hasEmployee, requests, balances }) => {
+        next: ({ hasEmployee, requests, balances, holidays }) => {
           this.hasEmployee.set(hasEmployee);
           this.balances.set(balances);
+          this.holidays.set(holidays);
           this.list.all.set(requests);
           this.loading$.next(false);
         },

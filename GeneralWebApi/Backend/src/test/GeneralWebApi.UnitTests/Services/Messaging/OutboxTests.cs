@@ -198,6 +198,8 @@ public sealed class OutboxTests : IDisposable
         templates.RenderHtmlTemplate("LeaveDecisionEmail", model).Should().Contain("1 Mar 2027").And.Contain("Too &lt;busy&gt;");
         templates.RenderTextTemplate("LeaveDecisionEmailText", model).Should().Contain("Hello Anna D'Amico,").And.Contain("Reason: Too <busy>");
         templates.RenderTextTemplate("LeaveDecisionEmailText", (Message with { Reason = null }).ToLeaveDecision()).Should().NotContain("Reason");
+        templates.RenderTextTemplate("LeaveDecisionEmailText", (Message with { EndDate = Message.StartDate, DayPart = "Morning", WorkingDays = 0.5m }).ToLeaveDecision())
+            .Should().Contain("1 Mar 2027, morning (working days: 0.5)");
         templates.RenderHtmlTemplate("PasswordResetEmail", new PasswordResetEmailModel { ResetLink = "https://x.it/a" }).Should().Contain("https://x.it/a");
     }
 

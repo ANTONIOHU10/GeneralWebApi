@@ -77,7 +77,7 @@
                 (scope() === 'pending'
                   ? 'leave.approvals.leftIfApproved'
                   : 'leave.balance.left'
-                ) | translate: { days: request.daysLeft }
+                ) | translate: { days: formatDays(request.daysLeft) }
               }}
             </div>
           }

@@ -1953,8 +1953,9 @@ namespace GeneralWebApi.Integration.Migrations
                     b.Property<string>("UpdatedBy")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("UsedDays")
-                        .HasColumnType("int");
+                    b.Property<decimal>("UsedDays")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("decimal(5,1)");
 
                     b.Property<int>("Version")
                         .IsConcurrencyToken()
@@ -1985,6 +1986,10 @@ namespace GeneralWebApi.Integration.Migrations
                     b.Property<string>("CreatedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DayPart")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<DateTime?>("DecidedAt")
                         .HasColumnType("datetime2");
@@ -2048,8 +2053,9 @@ namespace GeneralWebApi.Integration.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("int");
 
-                    b.Property<int>("WorkingDays")
-                        .HasColumnType("int");
+                    b.Property<decimal>("WorkingDays")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("decimal(5,1)");
 
                     b.HasKey("Id");
 

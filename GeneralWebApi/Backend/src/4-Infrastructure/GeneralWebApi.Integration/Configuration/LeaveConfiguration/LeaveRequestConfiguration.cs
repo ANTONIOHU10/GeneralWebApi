@@ -14,6 +14,8 @@ public class LeaveRequestConfiguration : IEntityTypeConfiguration<LeaveRequest>
 
         builder.Property(x => x.Type).HasMaxLength(20).IsRequired();
         builder.Property(x => x.Status).HasMaxLength(20).IsRequired();
+        builder.Property(x => x.DayPart).HasMaxLength(20);
+        builder.Property(x => x.WorkingDays).HasPrecision(5, 1);
         builder.Property(x => x.Reason).HasMaxLength(500);
         builder.Property(x => x.DecidedBy).HasMaxLength(100);
         builder.Property(x => x.RejectionReason).HasMaxLength(500);

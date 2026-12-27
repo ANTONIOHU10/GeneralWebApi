@@ -56,7 +56,7 @@ public class LeaveBalanceRepository : BaseRepository<LeaveBalance>, ILeaveBalanc
         return balances;
     }
 
-    public void ChangeUsedDays(LeaveBalance balance, int days)
+    public void ChangeUsedDays(LeaveBalance balance, decimal days)
     {
         balance.UsedDays += days;
         if (balance.Id == 0)

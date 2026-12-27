@@ -12,6 +12,8 @@ public class LeaveBalanceConfiguration : IEntityTypeConfiguration<LeaveBalance>
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).ValueGeneratedOnAdd();
 
+        builder.Property(x => x.UsedDays).HasPrecision(5, 1);
+
         // Checked on every update: two approvals at the same time cannot both use the last days
         builder.Property(x => x.Version).IsConcurrencyToken();
 

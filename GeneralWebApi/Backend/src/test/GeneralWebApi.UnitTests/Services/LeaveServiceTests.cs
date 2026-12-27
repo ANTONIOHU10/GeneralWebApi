@@ -55,8 +55,70 @@ public sealed class LeaveServiceTests : IDisposable
     [InlineData(1, 14, 10)] // two weeks
     public void CountWorkingDays_SkipsWeekends(int start, int end, int expected)
     {
-        LeaveRequest.CountWorkingDays(new(2027, 3, start), new(2027, 3, end)).Should().Be(expected);
+        LeaveRequest.CountWorkingDays(new(2027, 3, start), new(2027, 3, end), []).Should().Be(expected);
     }
+
+    [Theory]
+    [InlineData(2025, "2025-04-21")]
+    [InlineData(2026, "2026-04-06")]
+    [InlineData(2027, "2027-03-29")]
+    [InlineData(2038, "2038-04-26")] // after 25 April
+    public void Holidays_OfAYear(int year, string easterMonday)
+    {
+        var days = ItalianHolidays.Get(year).ToList();
+        days.Should().BeInAscendingOrder(h => h.Date).And.HaveCount(year >= 2026 ? 12 : 11);
+        days.Single(h => h.Key == "EasterMonday").Date.Should().Be(DateOnly.Parse(easterMonday));
+        days.Any(h => h.Key == "SaintFrancis").Should().Be(year >= 2026);
+    }
+
+    [Theory]
+    [InlineData("12-07", true)]
+    [InlineData("02-29", true)]
+    [InlineData("2027-12-24", true)]
+    [InlineData("7/12", false)]
+    [InlineData("13-01", false)]
+    public void CompanyHoliday_HasADay(string day, bool valid)
+    {
+        new CompanyHoliday { Day = day, Name = "x" }.IsValid.Should().Be(valid);
+        new CompanyHoliday { Day = "02-29", Name = "x" }.GetDate(2027).Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData("2027-10-04", "2027-10-05", 1)] // Monday, Saint Francis
+    [InlineData("2027-12-06", "2027-12-10", 3)] // patron saint on Tuesday, Immaculate Conception on Wednesday
+    [InlineData("2027-12-23", "2027-12-27", 2)] // the company is closed on the 24th
+    [InlineData("2028-12-22", "2028-12-26", 1)] // Friday to Tuesday
+    public async Task Create_DoesNotCountHolidays(string start, string end, int expected)
+    {
+        var created = await _sut.CreateAsync(Worker, new() { Type = "Annual", StartDate = DateOnly.Parse(start), EndDate = DateOnly.Parse(end) });
+        created.WorkingDays.Should().Be(expected);
+    }
+
+    [Fact]
+    public async Task HalfDays_CountHalf_AndTheOtherHalfStaysFree()
+    {
+        (await HalfAsync("Morning")).Should().BeEquivalentTo(new { WorkingDays = 0.5m, DayPart = "Morning" });
+        await FluentActions.Awaiting(() => HalfAsync("Morning")).Should().ThrowAsync<InvalidOperationException>().WithMessage("*already have leave*");
+        await FluentActions.Awaiting(() => RequestAsync(Worker)).Should().ThrowAsync<InvalidOperationException>().WithMessage("*already have leave*");
+        await HalfAsync("Afternoon");
+        await RequestAsync(Worker, 1, 3); // 4 of 5 days with the two halves
+        await HalfAsync("Morning", 4);
+
+        await FluentActions.Awaiting(() => RequestAsync(Worker, 7, 7)).Should().ThrowAsync<InvalidOperationException>()
+            .WithMessage("Not enough annual leave in 2027: 1 days requested, 0.5 left");
+        await HalfAsync("Afternoon", 7);
+
+        await _sut.ApproveAsync(1, Manager, false);
+        (await BalanceAsync()).UsedDays.Should().Be(0.5m);
+        VerifyNotified(Worker, "Leave Approved");
+    }
+
+    [Theory]
+    [InlineData("Night", 0, 0, "*must be one of*")]
+    [InlineData("Morning", 0, 1, "*same day*")]
+    [InlineData("Morning", 28, 28, "*no working day*")] // Easter Monday
+    public async Task HalfDay_RefusesInvalidValues(string part, int from, int to, string message) =>
+        await FluentActions.Awaiting(() => HalfAsync(part, from, to)).Should().ThrowAsync<ArgumentException>().WithMessage(message);
 
     [Fact]
     public async Task Create_SavesAPendingRequestAndNotifiesTheManager()
@@ -401,7 +463,7 @@ public sealed class LeaveServiceTests : IDisposable
     private async Task<List<string>> NamesAsync(int userId, bool isAdmin) =>
         (await _sut.SearchAsync(userId, isAdmin, new LeaveSearchDto())).Items.Select(r => r.EmployeeName).ToList();
 
-    private async Task<List<int>> DaysAsync(LeaveSearchDto search) =>
+    private async Task<List<decimal>> DaysAsync(LeaveSearchDto search) =>
         (await _sut.SearchAsync(Admin, true, search)).Items.Select(r => r.WorkingDays).ToList();
 
     private Task<LeaveBalance> BalanceAsync() => _context.LeaveBalances.AsNoTracking().SingleAsync();
@@ -413,11 +475,23 @@ public sealed class LeaveServiceTests : IDisposable
         new UserRepository(context, NullLogger<UserRepository>.Instance),
         new OutboxRepository(context, NullLogger<OutboxRepository>.Instance),
         _notifications.Object,
-        Options.Create(new LeaveSettings { AnnualDays = 5 }),
+        Options.Create(new LeaveSettings
+        {
+            AnnualDays = 5,
+            CompanyHolidays = [new() { Day = "12-07", Name = "Sant'Ambrogio" }, new() { Day = "2027-12-24", Name = "Closed" }]
+        }),
         NullLogger<LeaveService>.Instance);
 
     private Task<LeaveRequestDto> RequestAsync(int userId, int from = 0, int to = 0, string type = "Annual") =>
         _sut.CreateAsync(userId, new CreateLeaveRequestDto { Type = type, StartDate = Monday.AddDays(from), EndDate = Monday.AddDays(to) });
+
+    private Task<LeaveRequestDto> HalfAsync(string part, int from = 0, int? to = null) => _sut.CreateAsync(Worker, new CreateLeaveRequestDto
+    {
+        Type = "Annual",
+        StartDate = Monday.AddDays(from),
+        EndDate = Monday.AddDays(to ?? from),
+        DayPart = part
+    });
 
     private async Task<int> SeedAsync(int employeeId, string status = "Pending", int from = 0, int to = 0,
         int days = 1, string type = "Annual", int? year = null, DateOnly? start = null)

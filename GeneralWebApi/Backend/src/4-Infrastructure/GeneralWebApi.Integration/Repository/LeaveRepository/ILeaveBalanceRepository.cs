@@ -19,5 +19,5 @@ public interface ILeaveBalanceRepository : IBaseRepository<LeaveBalance>
     /// <summary>
     /// Change the used days without saving: the next save, the one of the request, writes both or neither
     /// </summary>
-    void ChangeUsedDays(LeaveBalance balance, int days);
+    void ChangeUsedDays(LeaveBalance balance, decimal days);
 }

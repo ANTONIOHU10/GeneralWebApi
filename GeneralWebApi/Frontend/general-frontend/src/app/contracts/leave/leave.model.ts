@@ -8,6 +8,9 @@ export const LEAVE_STATUSES = [
   'Cancelled',
 ] as const;
 
+export const DAY_PARTS = ['Morning', 'Afternoon'] as const;
+
+export type DayPart = (typeof DAY_PARTS)[number];
 export type LeaveType = (typeof LEAVE_TYPES)[number];
 export type LeaveStatus = (typeof LEAVE_STATUSES)[number];
 
@@ -18,6 +21,8 @@ export interface LeaveRequest {
   type: LeaveType;
   startDate: string; // Day without time: 2027-03-01
   endDate: string;
+  /** Half of the only day, null for whole days */
+  dayPart: DayPart | null;
   workingDays: number;
   reason: string | null;
   status: LeaveStatus;
@@ -34,6 +39,16 @@ export interface MyLeave {
   requests: LeaveRequest[];
   /** Annual leave of this year and the next one */
   balances: LeaveBalance[];
+  /** From last year to the next one */
+  holidays: Holiday[];
+}
+
+/** Day that is not counted as leave */
+export interface Holiday {
+  date: string;
+  /** Of a national holiday; one of the company has a name */
+  key: string | null;
+  name: string | null;
 }
 
 export interface LeaveBalance {
@@ -49,6 +64,7 @@ export interface CreateLeaveRequest {
   type: string;
   startDate: string;
   endDate: string;
+  dayPart?: string;
   reason?: string;
 }
 
@@ -72,6 +88,8 @@ export interface LeaveSearchRow {
   type: LeaveType;
   startDate: string;
   endDate: string;
+  /** Half of the only day, null for whole days */
+  dayPart: DayPart | null;
   workingDays: number;
   status: LeaveStatus;
 }

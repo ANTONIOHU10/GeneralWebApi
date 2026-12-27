@@ -1625,7 +1625,7 @@
     },
     "form": {
       "leave": "Assenza",
-      "leaveDescription": "I fine settimana non sono conteggiati.",
+      "leaveDescription": "I fine settimana e i giorni festivi non sono conteggiati.",
       "startDate": "Primo giorno",
       "endDate": "Ultimo giorno",
       "reason": "Motivo",
@@ -1634,7 +1634,9 @@
       "sameYear": "Crea una richiesta per ogni anno",
       "noWorkingDay": "Questo periodo non ha giorni lavorativi",
       "daysLeft": "Ferie rimaste",
-      "notEnoughDays": "{{days}} giorni richiesti, solo {{left}} rimasti"
+      "notEnoughDays": "{{days}} giorni richiesti, solo {{left}} rimasti",
+      "dayPart": "Parte del giorno",
+      "holidays": "Festività"
     },
     "approvals": {
       "title": "Approvazione assenze",
@@ -1664,6 +1666,26 @@
       "empty": "Nessuna assenza corrisponde alla ricerca e ai filtri",
       "month": "Questo mese",
       "year": "Quest'anno"
+    },
+    "nextHolidays": "Prossime festività: {{days}}",
+    "dayParts": {
+      "Full": "Giornata intera",
+      "Morning": "Mattina",
+      "Afternoon": "Pomeriggio"
+    },
+    "holidays": {
+      "NewYear": "Capodanno",
+      "Epiphany": "Epifania",
+      "EasterMonday": "Lunedì dell'Angelo",
+      "Liberation": "Festa della Liberazione",
+      "Labour": "Festa dei Lavoratori",
+      "Republic": "Festa della Repubblica",
+      "Assumption": "Ferragosto",
+      "SaintFrancis": "San Francesco",
+      "AllSaints": "Ognissanti",
+      "ImmaculateConception": "Immacolata Concezione",
+      "Christmas": "Natale",
+      "SaintStephen": "Santo Stefano"
     }
   },
   "select": {

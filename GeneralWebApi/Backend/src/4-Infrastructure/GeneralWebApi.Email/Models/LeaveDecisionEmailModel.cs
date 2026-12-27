@@ -13,7 +13,7 @@ public class LeaveDecisionEmailModel
     public string Decision { get; set; } = string.Empty;
 
     public string Period { get; set; } = string.Empty;
-    public int WorkingDays { get; set; }
+    public string WorkingDays { get; set; } = string.Empty;
     public string? Reason { get; set; }
 
     // Set by the email service

@@ -1679,7 +1679,7 @@
     },
     "form": {
       "leave": "Ausencia",
-      "leaveDescription": "Los fines de semana no se cuentan.",
+      "leaveDescription": "Los fines de semana y los festivos no se cuentan.",
       "startDate": "Primer día",
       "endDate": "Último día",
       "reason": "Motivo",
@@ -1688,7 +1688,9 @@
       "sameYear": "Crea una solicitud para cada año",
       "noWorkingDay": "Este período no tiene días laborables",
       "daysLeft": "Vacaciones restantes",
-      "notEnoughDays": "{{days}} días solicitados, solo quedan {{left}}"
+      "notEnoughDays": "{{days}} días solicitados, solo quedan {{left}}",
+      "dayPart": "Parte del día",
+      "holidays": "Festivos"
     },
     "approvals": {
       "title": "Aprobación de ausencias",
@@ -1718,6 +1720,26 @@
       "empty": "Ninguna ausencia coincide con la búsqueda y los filtros",
       "month": "Este mes",
       "year": "Este año"
+    },
+    "nextHolidays": "Próximos festivos: {{days}}",
+    "dayParts": {
+      "Full": "Día completo",
+      "Morning": "Mañana",
+      "Afternoon": "Tarde"
+    },
+    "holidays": {
+      "NewYear": "Año Nuevo",
+      "Epiphany": "Epifanía",
+      "EasterMonday": "Lunes de Pascua",
+      "Liberation": "Día de la Liberación",
+      "Labour": "Día del Trabajo",
+      "Republic": "Día de la República",
+      "Assumption": "Asunción",
+      "SaintFrancis": "San Francisco",
+      "AllSaints": "Todos los Santos",
+      "ImmaculateConception": "Inmaculada Concepción",
+      "Christmas": "Navidad",
+      "SaintStephen": "San Esteban"
     }
   },
   "select": {

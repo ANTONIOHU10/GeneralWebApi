@@ -1629,7 +1629,7 @@
     },
     "form": {
       "leave": "请假",
-      "leaveDescription": "周末不计算在内。",
+      "leaveDescription": "周末和法定节假日不计算在内。",
       "startDate": "第一天",
       "endDate": "最后一天",
       "reason": "原因",
@@ -1638,7 +1638,9 @@
       "sameYear": "请为每一年分别提交申请",
       "noWorkingDay": "这段时间没有工作日",
       "daysLeft": "剩余年假",
-      "notEnoughDays": "申请了 {{days}} 天，只剩 {{left}} 天"
+      "notEnoughDays": "申请了 {{days}} 天，只剩 {{left}} 天",
+      "dayPart": "时段",
+      "holidays": "节假日"
     },
     "approvals": {
       "title": "请假审批",
@@ -1668,6 +1670,26 @@
       "empty": "没有符合搜索和筛选条件的请假",
       "month": "本月",
       "year": "今年"
+    },
+    "nextHolidays": "最近的节假日：{{days}}",
+    "dayParts": {
+      "Full": "全天",
+      "Morning": "上午",
+      "Afternoon": "下午"
+    },
+    "holidays": {
+      "NewYear": "元旦",
+      "Epiphany": "主显节",
+      "EasterMonday": "复活节星期一",
+      "Liberation": "解放日",
+      "Labour": "劳动节",
+      "Republic": "共和国日",
+      "Assumption": "圣母升天节",
+      "SaintFrancis": "圣方济各节",
+      "AllSaints": "诸圣节",
+      "ImmaculateConception": "圣母无染原罪节",
+      "Christmas": "圣诞节",
+      "SaintStephen": "圣斯德望日"
     }
   },
   "select": {

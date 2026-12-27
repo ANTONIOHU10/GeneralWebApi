@@ -13,7 +13,7 @@ public class LeaveBalance : BaseEntity
     public int EntitledDays { get; set; }
 
     // Days of approved requests; pending ones are not included
-    public int UsedDays { get; set; }
+    public decimal UsedDays { get; set; }
 
     // Navigation
     public Employee Employee { get; set; } = null!;

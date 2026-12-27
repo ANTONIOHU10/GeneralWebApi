@@ -29,6 +29,12 @@
   background: var(--page-bg);
 }
 
+.holidays {
+  margin: 0 0 $spacing-5;
+  font-size: $font-size-sm;
+  color: var(--text-tertiary);
+}
+
 .balance-label {
   color: var(--text-secondary);
 }

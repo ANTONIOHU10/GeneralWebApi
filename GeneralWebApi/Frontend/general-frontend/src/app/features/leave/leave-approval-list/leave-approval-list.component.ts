@@ -129,7 +129,7 @@ export class LeaveApprovalListComponent implements OnInit {
       key: 'workingDays',
       label: this.t('leave.columns.workingDays'),
       width: '16%',
-      type: 'text',
+      type: 'number',
       sortable: true,
     },
     {
@@ -175,7 +175,11 @@ export class LeaveApprovalListComponent implements OnInit {
   }
 
   formatPeriod(request: LeaveRequest): string {
-    return formatPeriod(request, this.localeService);
+    return formatPeriod(request, this.localeService, this.t);
+  }
+
+  formatDays(days: number): string {
+    return this.localeService.formatNumber(days);
   }
 
   setScope(scope: LeaveScope): void {

@@ -36,6 +36,7 @@ public class LeaveSearchRowDto
     public string Type { get; set; } = string.Empty;
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
-    public int WorkingDays { get; set; }
+    public string? DayPart { get; set; }
+    public decimal WorkingDays { get; set; }
     public string Status { get; set; } = string.Empty;
 }

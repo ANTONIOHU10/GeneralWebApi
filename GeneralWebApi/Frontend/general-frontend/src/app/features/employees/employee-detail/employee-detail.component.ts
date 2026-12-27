@@ -224,6 +224,10 @@ export class EmployeeDetailComponent {
     this.state.load();
   }
 
+  formatDays(days: number): string {
+    return this.localeService.formatNumber(days);
+  }
+
   formatDay(day?: string | null, month?: 'short' | 'long'): string {
     return day ? this.localeService.formatDay(day, month) : '';
   }

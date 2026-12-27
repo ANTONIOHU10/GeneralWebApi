@@ -75,6 +75,7 @@ public class LeaveRequestRepository : BaseRepository<LeaveRequest>, ILeaveReques
                 Type = r.Type,
                 StartDate = r.StartDate,
                 EndDate = r.EndDate,
+                DayPart = r.DayPart,
                 WorkingDays = r.WorkingDays,
                 Status = r.Status
             })
@@ -101,7 +102,7 @@ public class LeaveRequestRepository : BaseRepository<LeaveRequest>, ILeaveReques
             (descending ? query.OrderByDescending(key) : query.OrderBy(key)).ThenByDescending(r => r.Id);
     }
 
-    public async Task<int> GetPendingAnnualDaysAsync(int employeeId, int year, CancellationToken cancellationToken = default)
+    public async Task<decimal> GetPendingAnnualDaysAsync(int employeeId, int year, CancellationToken cancellationToken = default)
     {
         return await GetActiveAndEnabledEntities()
             .Where(r => r.EmployeeId == employeeId && r.Type == LeaveTypes.Annual &&
@@ -129,11 +130,12 @@ public class LeaveRequestRepository : BaseRepository<LeaveRequest>, ILeaveReques
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<bool> HasOverlapAsync(int employeeId, DateOnly start, DateOnly end, CancellationToken cancellationToken = default)
+    public async Task<bool> HasOverlapAsync(int employeeId, DateOnly start, DateOnly end, string? dayPart = null, CancellationToken cancellationToken = default)
     {
         return await GetActiveAndEnabledEntities()
             .AnyAsync(r => r.EmployeeId == employeeId &&
                 (r.Status == LeaveStatuses.Pending || r.Status == LeaveStatuses.Approved) &&
-                r.StartDate <= end && r.EndDate >= start, cancellationToken);
+                r.StartDate <= end && r.EndDate >= start &&
+                (dayPart == null || r.DayPart == null || r.DayPart == dayPart), cancellationToken);
     }
 }
