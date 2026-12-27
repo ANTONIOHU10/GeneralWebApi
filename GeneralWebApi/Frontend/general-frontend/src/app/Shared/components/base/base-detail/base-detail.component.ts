@@ -28,6 +28,8 @@ export interface DetailField {
   badgeVariant?: BadgeVariant;
   link?: string | unknown[];
   queryParams?: Params;
+  /** Address of another website */
+  href?: string;
 }
 
 export interface DetailSection {

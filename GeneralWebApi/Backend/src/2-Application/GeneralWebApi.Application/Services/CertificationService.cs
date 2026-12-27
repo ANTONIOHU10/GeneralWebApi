@@ -52,7 +52,7 @@ public class CertificationService : ICertificationService
     {
         _logger.LogInformation("Getting certification by ID: {CertificationId}", id);
 
-        var certification = await _certificationRepository.GetByIdAsync(id, cancellationToken);
+        var certification = await _certificationRepository.GetWithEmployeeAsync(id, cancellationToken);
         if (certification == null)
         {
             _logger.LogWarning("Certification with ID {CertificationId} not found", id);
@@ -71,6 +71,8 @@ public class CertificationService : ICertificationService
             searchDto.PageSize,
             searchDto.SearchTerm,
             searchDto.EmployeeId,
+            searchDto.ExpiryDateFrom,
+            searchDto.ExpiryDateTo,
             searchDto.SortBy,
             searchDto.SortDescending,
             cancellationToken);

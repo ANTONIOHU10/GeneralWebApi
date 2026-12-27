@@ -77,6 +77,13 @@
                         [queryParams]="field.queryParams"
                         >{{ field.value }}</a
                       >
+                    } @else if (field.href && field.value) {
+                      <a
+                        [href]="field.href"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >{{ field.value }}</a
+                      >
                     } @else {
                       <span
                         [textContent]="

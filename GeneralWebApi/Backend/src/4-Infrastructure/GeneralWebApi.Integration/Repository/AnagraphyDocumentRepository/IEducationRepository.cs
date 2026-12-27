@@ -7,6 +7,11 @@ namespace GeneralWebApi.Integration.Repository.DocumentRepository;
 public interface IEducationRepository : IBaseRepository<Education>
 {
     /// <summary>
+    /// With the name of the employee, to show it. Null when it does not exist or was deleted.
+    /// </summary>
+    Task<Education?> GetWithEmployeeAsync(int id, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Get paged education records with search and filtering
     /// </summary>
     Task<PagedResult<Education>> GetPagedAsync(

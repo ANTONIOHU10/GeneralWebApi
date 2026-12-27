@@ -1,0 +1,148 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/employee-documents/document-list/document-list.component.html -->
+<app-base-private-page-container
+  [title]="text(activeTab() === 'list' ? 'title' : 'add')"
+  [count]="activeTab() === 'list' ? totalItems() : null"
+  [backLabel]="activeTab() === 'list' ? '' : text('title')"
+  (backClick)="activeTab.set('list')"
+>
+  @if (activeTab() === 'list' && canEdit) {
+    <div slot="actions" class="page-actions">
+      <app-base-button
+        [text]="text('add')"
+        icon="add"
+        (buttonClick)="activeTab.set('add')"
+      ></app-base-button>
+    </div>
+  }
+
+  @if (activeTab() === 'list') {
+    <div class="list-view">
+      <div class="filter-bar">
+        <app-base-search
+          [config]="searchConfig()"
+          [value]="searchTerm()"
+          (searchChange)="filterBy(searchTerm, $event)"
+          inputId="document-search"
+          class="filter-search"
+        ></app-base-search>
+        @if (kind().hasTypes) {
+          <app-base-select
+            class="filter-select"
+            selectId="document-type"
+            [options]="typeOptions()"
+            [placeholder]="'employeeDocuments.allTypes' | translate"
+            [ngModel]="type()"
+            (ngModelChange)="filterBy(type, $event)"
+          ></app-base-select>
+        }
+        @if (kind().expiry) {
+          <app-base-select
+            class="filter-select"
+            selectId="document-validity"
+            [options]="validityOptions()"
+            [placeholder]="'employeeDocuments.anyValidity' | translate"
+            [ngModel]="validity()"
+            (ngModelChange)="filterBy(validity, $event)"
+          ></app-base-select>
+        }
+      </div>
+
+      <app-base-async-state
+        [loading$]="loading$"
+        [error$]="error$"
+        [data$]="documents$"
+        [loadingMessage]="'common.loading' | translate"
+        [emptyTitle]="text('emptyTitle')"
+        [emptyDescription]="
+          (searchTerm() || type() || validity()
+            ? 'employeeDocuments.noMatch'
+            : 'employeeDocuments.empty'
+          ) | translate
+        "
+        [onRetry]="onRetryLoad"
+      >
+        <app-base-table
+          [data]="(documents$ | async) || []"
+          [columns]="tableColumns()"
+          [actions]="tableActions()"
+          [config]="tableConfig"
+          [sortColumn]="sortColumn()"
+          [sortDirection]="sortDirection()"
+          (rowClick)="open($event)"
+          (sortChange)="onSort($event)"
+          class="list-table"
+        >
+          <ng-template #nameTemplate let-document="$implicit">
+            <div class="name-cell">
+              <app-base-avatar
+                [fallbackText]="getInitials(getEmployeeName(document))"
+                [alt]="getEmployeeName(document)"
+                size="small"
+                shape="circle"
+              ></app-base-avatar>
+              <div class="name-text">
+                <div class="name-main">{{ getEmployeeName(document) }}</div>
+              </div>
+            </div>
+          </ng-template>
+
+          <ng-template #typeTemplate let-document="$implicit">
+            <div class="name-text">
+              <div>{{ kind().getTitle(document, t) }}</div>
+              <div class="name-sub">{{ kind().getSubtitle(document) }}</div>
+            </div>
+          </ng-template>
+
+          <ng-template #levelTemplate let-document="$implicit">
+            <div class="name-text">
+              <div>{{ kind().getIssuer(document) }}</div>
+              <div class="name-sub">{{ kind().getPlace?.(document) }}</div>
+            </div>
+          </ng-template>
+
+          <ng-template #dateTemplate let-document="$implicit">
+            {{ formatDate(document) }}
+          </ng-template>
+
+          <ng-template #statusTemplate let-document="$implicit">
+            <app-base-badge
+              [text]="
+                'employeeDocuments.validity.' + getValidity(document).key
+                  | translate
+              "
+              [variant]="getValidity(document).variant"
+              shape="status"
+            ></app-base-badge>
+          </ng-template>
+        </app-base-table>
+      </app-base-async-state>
+
+      @if (totalItems() > 10) {
+        <app-base-pagination
+          [currentPage]="currentPage()"
+          [totalPages]="totalPages()"
+          [totalItems]="totalItems()"
+          [pageSize]="pageSize()"
+          [config]="paginationConfig"
+          [showQuickJump]="false"
+          (pageChange)="onPageChange($event)"
+          (pageSizeChange)="onPageSizeChange($event)"
+        ></app-base-pagination>
+      }
+    </div>
+  } @else {
+    <app-document-form
+      [kind]="kind()"
+      (created)="onCreated()"
+      (cancelled)="activeTab.set('list')"
+    ></app-document-form>
+  }
+</app-base-private-page-container>
+
+<app-document-detail
+  [kind]="kind()"
+  [documentId]="panel.openId()"
+  [startWithEdit]="panel.startWithEdit()"
+  (closeEvent)="panel.close()"
+  (changed)="load()"
+></app-document-detail>

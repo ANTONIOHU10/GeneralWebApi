@@ -1693,5 +1693,89 @@
       "max": "Enter {{value}} or less",
       "invalid": "Check this value"
     }
+  },
+  "employeeDocuments": {
+    "employee": "Employee",
+    "summary": "Summary",
+    "period": "Period",
+    "ongoing": "ongoing",
+    "noExpiry": "No expiry",
+    "allTypes": "All types",
+    "anyValidity": "Any validity",
+    "empty": "Documents that are added are shown here",
+    "noMatch": "No document matches the filters",
+    "deleteMessage": "Do you want to delete “{{title}}” of {{name}}?",
+    "inFuture": "The date cannot be in the future",
+    "tooEarly": "Must be later than: {{field}}",
+    "invalidUrl": "Enter an address that starts with http:// or https://",
+    "validity": {
+      "valid": "Valid",
+      "soon": "Expires soon",
+      "expired": "Expired"
+    },
+    "years": {
+      "1": "1 year",
+      "2": "2 years",
+      "3": "3 years",
+      "5": "5 years",
+      "10": "10 years"
+    },
+    "types": {
+      "IdentityCard": "Identity card",
+      "Passport": "Passport",
+      "ResidencePermit": "Residence permit",
+      "DrivingLicence": "Driving licence",
+      "HealthCard": "Health card"
+    },
+    "fields": {
+      "degree": "Degree",
+      "fieldOfStudy": "Field of study",
+      "institution": "Institution",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "grade": "Grade",
+      "description": "Description",
+      "name": "Certification",
+      "issuingOrganization": "Issued by",
+      "issueDate": "Issue date",
+      "expiryDate": "Expiry date",
+      "credentialId": "Credential ID",
+      "credentialUrl": "Credential link",
+      "notes": "Notes",
+      "documentType": "Document type",
+      "documentNumber": "Document number",
+      "expirationDate": "Expiry date",
+      "issuingAuthority": "Issued by",
+      "issuingPlace": "Place of issue",
+      "issuingState": "State or province",
+      "issuingCountry": "Country"
+    },
+    "education": {
+      "title": "Education",
+      "add": "Add education",
+      "edit": "Edit education",
+      "emptyTitle": "No education records",
+      "searchPlaceholder": "Search name, degree or institution",
+      "employeeDescription": "Whose education it is.",
+      "description": "Leave the end date empty while the studies are ongoing."
+    },
+    "certifications": {
+      "title": "Certifications",
+      "add": "Add certification",
+      "edit": "Edit certification",
+      "emptyTitle": "No certifications",
+      "searchPlaceholder": "Search name or certification",
+      "employeeDescription": "Who holds the certification.",
+      "description": "Leave the expiry date empty if it does not expire."
+    },
+    "identityDocuments": {
+      "title": "Identity Documents",
+      "add": "Add document",
+      "edit": "Edit document",
+      "emptyTitle": "No identity documents",
+      "searchPlaceholder": "Search name or number",
+      "employeeDescription": "Whose document it is.",
+      "description": "As printed on the document."
+    }
   }
 }

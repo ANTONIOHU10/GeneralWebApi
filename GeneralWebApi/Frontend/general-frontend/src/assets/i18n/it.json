@@ -227,7 +227,7 @@
     "contractReminders": "Promemoria Contratti",
     "documentCenter": "Centro Documenti",
     "identityDocuments": "Documenti di Identità",
-    "education": "Formazione",
+    "education": "Titoli di Studio",
     "certifications": "Certificazioni",
     "companyDocuments": "Documenti Aziendali",
     "systemManagement": "Gestione Sistema",
@@ -260,7 +260,7 @@
     "expiryReminders": "Promemoria Contratti",
     "documentCenter": "Centro Documenti",
     "identityDocuments": "Documenti di Identità",
-    "education": "Formazione",
+    "education": "Titoli di Studio",
     "certifications": "Certificazioni",
     "companyDocuments": "Documenti Aziendali",
     "systemManagement": "Gestione Sistema",
@@ -1688,6 +1688,90 @@
       "min": "Inserisci almeno {{value}}",
       "max": "Inserisci al massimo {{value}}",
       "invalid": "Controlla questo valore"
+    }
+  },
+  "employeeDocuments": {
+    "employee": "Dipendente",
+    "summary": "Riepilogo",
+    "period": "Periodo",
+    "ongoing": "in corso",
+    "noExpiry": "Senza scadenza",
+    "allTypes": "Tutti i tipi",
+    "anyValidity": "Qualsiasi validità",
+    "empty": "I documenti aggiunti vengono mostrati qui",
+    "noMatch": "Nessun documento corrisponde ai filtri",
+    "deleteMessage": "Eliminare “{{title}}” di {{name}}?",
+    "inFuture": "La data non può essere futura",
+    "tooEarly": "Deve essere successiva a: {{field}}",
+    "invalidUrl": "Inserire un indirizzo che inizia con http:// o https://",
+    "validity": {
+      "valid": "Valido",
+      "soon": "In scadenza",
+      "expired": "Scaduto"
+    },
+    "years": {
+      "1": "1 anno",
+      "2": "2 anni",
+      "3": "3 anni",
+      "5": "5 anni",
+      "10": "10 anni"
+    },
+    "types": {
+      "IdentityCard": "Carta d’identità",
+      "Passport": "Passaporto",
+      "ResidencePermit": "Permesso di soggiorno",
+      "DrivingLicence": "Patente di guida",
+      "HealthCard": "Tessera sanitaria"
+    },
+    "fields": {
+      "degree": "Titolo",
+      "fieldOfStudy": "Indirizzo di studio",
+      "institution": "Istituto",
+      "startDate": "Data di inizio",
+      "endDate": "Data di fine",
+      "grade": "Voto",
+      "description": "Descrizione",
+      "name": "Certificazione",
+      "issuingOrganization": "Rilasciata da",
+      "issueDate": "Data di rilascio",
+      "expiryDate": "Scadenza",
+      "credentialId": "Codice credenziale",
+      "credentialUrl": "Link alla credenziale",
+      "notes": "Note",
+      "documentType": "Tipo di documento",
+      "documentNumber": "Numero del documento",
+      "expirationDate": "Scadenza",
+      "issuingAuthority": "Rilasciato da",
+      "issuingPlace": "Luogo di rilascio",
+      "issuingState": "Provincia o stato",
+      "issuingCountry": "Paese"
+    },
+    "education": {
+      "title": "Titoli di Studio",
+      "add": "Aggiungi titolo",
+      "edit": "Modifica titolo",
+      "emptyTitle": "Nessun titolo di studio",
+      "searchPlaceholder": "Cerca nome, titolo o istituto",
+      "employeeDescription": "Di chi è il titolo di studio.",
+      "description": "Lasciare vuota la data di fine se gli studi sono in corso."
+    },
+    "certifications": {
+      "title": "Certificazioni",
+      "add": "Aggiungi certificazione",
+      "edit": "Modifica certificazione",
+      "emptyTitle": "Nessuna certificazione",
+      "searchPlaceholder": "Cerca nome o certificazione",
+      "employeeDescription": "Chi possiede la certificazione.",
+      "description": "Lasciare vuota la scadenza se non scade."
+    },
+    "identityDocuments": {
+      "title": "Documenti di Identità",
+      "add": "Aggiungi documento",
+      "edit": "Modifica documento",
+      "emptyTitle": "Nessun documento di identità",
+      "searchPlaceholder": "Cerca nome o numero",
+      "employeeDescription": "Di chi è il documento.",
+      "description": "Come riportato sul documento."
     }
   }
 }

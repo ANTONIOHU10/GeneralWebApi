@@ -27,9 +27,9 @@ public class IdentityDocumentService : IIdentityDocumentService
         // Check if identity document record already exists for this employee
         if (await _identityDocumentRepository.ExistsForEmployeeAsync(createDto.EmployeeId, createDto.DocumentType, createDto.DocumentNumber, cancellationToken))
         {
-            _logger.LogWarning("Identity document record already exists for employee {EmployeeId} with type {DocumentType} and number {DocumentNumber}", 
-                createDto.EmployeeId, createDto.DocumentType, createDto.DocumentNumber);
-            throw new InvalidOperationException($"Identity document record already exists for this employee with type {createDto.DocumentType} and number {createDto.DocumentNumber}");
+            _logger.LogWarning("Identity document record already exists for employee {EmployeeId} with type {DocumentType}", 
+                createDto.EmployeeId, createDto.DocumentType);
+            throw new InvalidOperationException("The employee already has a document of this type with this number");
         }
 
         var identityDocument = _mapper.Map<IdentityDocument>(createDto);
@@ -43,7 +43,7 @@ public class IdentityDocumentService : IIdentityDocumentService
     {
         _logger.LogInformation("Getting identity document record by ID: {DocumentId}", id);
 
-        var identityDocument = await _identityDocumentRepository.GetByIdAsync(id, cancellationToken);
+        var identityDocument = await _identityDocumentRepository.GetWithEmployeeAsync(id, cancellationToken);
         if (identityDocument == null)
         {
             _logger.LogWarning("Identity document record with ID {DocumentId} not found", id);
@@ -95,9 +95,9 @@ public class IdentityDocumentService : IIdentityDocumentService
         if (await _identityDocumentRepository.ExistsForEmployeeAsync(updateDto.EmployeeId, updateDto.DocumentType, updateDto.DocumentNumber, cancellationToken) &&
             (existingDocument.EmployeeId != updateDto.EmployeeId || existingDocument.DocumentType != updateDto.DocumentType || existingDocument.DocumentNumber != updateDto.DocumentNumber))
         {
-            _logger.LogWarning("Identity document record already exists for employee {EmployeeId} with type {DocumentType} and number {DocumentNumber}", 
-                updateDto.EmployeeId, updateDto.DocumentType, updateDto.DocumentNumber);
-            throw new InvalidOperationException($"Identity document record already exists for this employee with type {updateDto.DocumentType} and number {updateDto.DocumentNumber}");
+            _logger.LogWarning("Identity document record already exists for employee {EmployeeId} with type {DocumentType}", 
+                updateDto.EmployeeId, updateDto.DocumentType);
+            throw new InvalidOperationException("The employee already has a document of this type with this number");
         }
 
         _mapper.Map(updateDto, existingDocument);

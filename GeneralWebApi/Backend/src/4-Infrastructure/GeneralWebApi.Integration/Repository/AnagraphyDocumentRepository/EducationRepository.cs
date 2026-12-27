@@ -13,6 +13,21 @@ public class EducationRepository : BaseRepository<Education>, IEducationReposito
     {
     }
 
+    public override async Task<Education> GetByIdAsync(object id, CancellationToken cancellationToken = default)
+    {
+        return await GetActiveAndEnabledEntities().FirstOrDefaultAsync(e => e.Id.Equals(id), cancellationToken)
+            ?? throw new KeyNotFoundException($"Education with ID {id} not found");
+    }
+
+    // Not tracked: saving a change would write the employee too
+    public async Task<Education?> GetWithEmployeeAsync(int id, CancellationToken cancellationToken = default)
+    {
+        return await GetActiveAndEnabledEntities()
+            .AsNoTracking()
+            .Include(e => e.Employee)
+            .FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+    }
+
     public async Task<PagedResult<Education>> GetPagedAsync(int pageNumber, int pageSize, string? searchTerm = null, int? employeeId = null, string? institution = null, string? degree = null, string? fieldOfStudy = null, string? sortBy = null, bool sortDescending = false, CancellationToken cancellationToken = default)
     {
         // Count without Include to avoid unnecessary JOIN and reduce query cost
@@ -23,7 +38,8 @@ public class EducationRepository : BaseRepository<Education>, IEducationReposito
             .Include(e => e.Employee)
             .AsQueryable();
         dataQuery = ApplySearchFilters(dataQuery, searchTerm, employeeId, institution, degree, fieldOfStudy);
-        dataQuery = ApplySorting(dataQuery, sortBy, sortDescending);
+        // The ID makes the order of equal rows stable between pages
+        dataQuery = ApplySorting(dataQuery, sortBy, sortDescending).ThenBy(e => e.Id);
 
         var educations = await dataQuery
             .Skip((pageNumber - 1) * pageSize)
@@ -89,7 +105,8 @@ public class EducationRepository : BaseRepository<Education>, IEducationReposito
     {
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
-            query = query.Where(e => e.Institution.Contains(searchTerm) ||
+            query = query.Where(e => (e.Employee.FirstName + " " + e.Employee.LastName).Contains(searchTerm) ||
+                                   e.Institution.Contains(searchTerm) ||
                                    e.Degree.Contains(searchTerm) ||
                                    e.FieldOfStudy.Contains(searchTerm) ||
                                    e.Grade!.Contains(searchTerm) ||
@@ -119,13 +136,16 @@ public class EducationRepository : BaseRepository<Education>, IEducationReposito
         return query;
     }
 
-    private static IQueryable<Education> ApplySorting(
+    private static IOrderedQueryable<Education> ApplySorting(
         IQueryable<Education> query,
         string? sortBy,
         bool sortDescending)
     {
         return sortBy?.ToLower() switch
         {
+            "employeename" => sortDescending
+                ? query.OrderByDescending(e => e.Employee.FirstName).ThenByDescending(e => e.Employee.LastName)
+                : query.OrderBy(e => e.Employee.FirstName).ThenBy(e => e.Employee.LastName),
             "institution" => sortDescending ? query.OrderByDescending(e => e.Institution) : query.OrderBy(e => e.Institution),
             "degree" => sortDescending ? query.OrderByDescending(e => e.Degree) : query.OrderBy(e => e.Degree),
             "fieldofstudy" => sortDescending ? query.OrderByDescending(e => e.FieldOfStudy) : query.OrderBy(e => e.FieldOfStudy),

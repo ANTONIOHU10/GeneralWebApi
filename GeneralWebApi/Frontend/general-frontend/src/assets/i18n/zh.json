@@ -226,8 +226,8 @@
     "contractTemplates": "合同模板",
     "contractReminders": "合同提醒",
     "documentCenter": "文档中心",
-    "identityDocuments": "身份文档",
-    "education": "教育",
+    "identityDocuments": "身份证件",
+    "education": "学历",
     "certifications": "证书",
     "companyDocuments": "公司文档",
     "systemManagement": "系统管理",
@@ -259,8 +259,8 @@
     "contractTemplates": "合同模板",
     "expiryReminders": "合同提醒",
     "documentCenter": "文档中心",
-    "identityDocuments": "身份文档",
-    "education": "教育",
+    "identityDocuments": "身份证件",
+    "education": "学历",
     "certifications": "证书",
     "companyDocuments": "公司文档",
     "systemManagement": "系统管理",
@@ -1692,6 +1692,90 @@
       "min": "不能小于 {{value}}",
       "max": "不能大于 {{value}}",
       "invalid": "请检查此项"
+    }
+  },
+  "employeeDocuments": {
+    "employee": "员工",
+    "summary": "摘要",
+    "period": "时间",
+    "ongoing": "至今",
+    "noExpiry": "长期有效",
+    "allTypes": "所有类型",
+    "anyValidity": "所有有效期",
+    "empty": "添加的记录会显示在这里",
+    "noMatch": "没有符合筛选条件的记录",
+    "deleteMessage": "要删除 {{name}} 的“{{title}}”吗？",
+    "inFuture": "日期不能晚于今天",
+    "tooEarly": "必须晚于：{{field}}",
+    "invalidUrl": "请输入以 http:// 或 https:// 开头的网址",
+    "validity": {
+      "valid": "有效",
+      "soon": "即将到期",
+      "expired": "已过期"
+    },
+    "years": {
+      "1": "1 年",
+      "2": "2 年",
+      "3": "3 年",
+      "5": "5 年",
+      "10": "10 年"
+    },
+    "types": {
+      "IdentityCard": "身份证",
+      "Passport": "护照",
+      "ResidencePermit": "居留许可",
+      "DrivingLicence": "驾驶证",
+      "HealthCard": "医保卡"
+    },
+    "fields": {
+      "degree": "学位",
+      "fieldOfStudy": "专业",
+      "institution": "学校",
+      "startDate": "开始日期",
+      "endDate": "结束日期",
+      "grade": "成绩",
+      "description": "说明",
+      "name": "证书",
+      "issuingOrganization": "颁发机构",
+      "issueDate": "颁发日期",
+      "expiryDate": "到期日期",
+      "credentialId": "证书编号",
+      "credentialUrl": "证书链接",
+      "notes": "备注",
+      "documentType": "证件类型",
+      "documentNumber": "证件号码",
+      "expirationDate": "到期日期",
+      "issuingAuthority": "签发机关",
+      "issuingPlace": "签发地",
+      "issuingState": "省 / 州",
+      "issuingCountry": "国家"
+    },
+    "education": {
+      "title": "学历",
+      "add": "添加学历",
+      "edit": "编辑学历",
+      "emptyTitle": "还没有学历",
+      "searchPlaceholder": "搜索姓名、学位或学校",
+      "employeeDescription": "这是谁的学历。",
+      "description": "仍在就读时，结束日期可以留空。"
+    },
+    "certifications": {
+      "title": "证书",
+      "add": "添加证书",
+      "edit": "编辑证书",
+      "emptyTitle": "还没有证书",
+      "searchPlaceholder": "搜索姓名或证书",
+      "employeeDescription": "这是谁的证书。",
+      "description": "长期有效的证书，到期日期可以留空。"
+    },
+    "identityDocuments": {
+      "title": "身份证件",
+      "add": "添加证件",
+      "edit": "编辑证件",
+      "emptyTitle": "还没有身份证件",
+      "searchPlaceholder": "搜索姓名或证件号码",
+      "employeeDescription": "这是谁的证件。",
+      "description": "请按证件上的内容填写。"
     }
   }
 }

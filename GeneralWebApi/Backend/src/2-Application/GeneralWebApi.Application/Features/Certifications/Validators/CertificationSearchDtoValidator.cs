@@ -28,7 +28,7 @@ public class CertificationSearchDtoValidator : AbstractValidator<CertificationSe
         if (string.IsNullOrEmpty(sortBy))
             return true;
 
-        var validFields = new[] { "Name", "IssuingOrganization", "IssueDate", "ExpiryDate", "CreatedAt" };
+        var validFields = new[] { "EmployeeName", "Name", "IssuingOrganization", "IssueDate", "ExpiryDate", "CreatedAt" };
         return validFields.Contains(sortBy, StringComparer.OrdinalIgnoreCase);
     }
 }

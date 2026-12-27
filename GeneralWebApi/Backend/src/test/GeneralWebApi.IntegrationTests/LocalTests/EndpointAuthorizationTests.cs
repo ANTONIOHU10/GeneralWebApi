@@ -100,6 +100,8 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("GET", "/api/v1/educations")]
     [InlineData("PUT", "/api/v1/educations/1")]
     [InlineData("DELETE", "/api/v1/educations/1")]
+    [InlineData("GET", "/api/v1/certifications")]
+    [InlineData("PUT", "/api/v1/certifications/1")]
     [InlineData("GET", "/api/v1/positions")]
     [InlineData("POST", "/api/v1/positions")]
     [InlineData("DELETE", "/api/v1/positions/1")]
@@ -132,6 +134,9 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("DELETE", "/api/v1/identitydocuments/1", "Manager")]
     [InlineData("POST", "/api/v1/educations", "User")]
     [InlineData("DELETE", "/api/v1/educations/1", "Manager")]
+    [InlineData("POST", "/api/v1/certifications", "User")]
+    [InlineData("DELETE", "/api/v1/certifications/1", "Manager")]
+    [InlineData("GET", "/api/v1/identitydocuments/1", "User")]
     [InlineData("POST", "/api/v1/positions", "User")]
     [InlineData("DELETE", "/api/v1/positions/1", "Manager")]
     public async Task InsufficientRole_IsForbidden(string method, string path, string role)

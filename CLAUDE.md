@@ -63,6 +63,7 @@ Things to know:
 
 - `core` (HTTP services, interceptors, guards, runtime config), `Shared/components/base` (in-house `app-base-*` UI kit), `features/<entity>`, `layout`, `contracts` (API models)
 - NgRx (`store/`) covers only employee, department and position, through facades. Other features call services directly.
+- Education, certifications and identity documents share one page (`features/employee-documents`). What differs is in `document-kinds.ts`: a field added there appears in the form and in the details.
 - Services extend `BaseHttpService`, which unwraps `ApiResponse<T>` to `T`.
 - The API base URL and the application name are loaded at startup from `/app-config`, falling back to `environments/*`.
 - Look and light/dark mode are switched only through `ThemeService`. In SCSS, `$primary-500`, `$spacing-4` etc. are CSS variables: use `with-alpha($color, 0.3)`, not `rgba()`, and no hard-coded colors, sizes or radii (see `docs/frontend/STYLE_ARCHITECTURE.md`).

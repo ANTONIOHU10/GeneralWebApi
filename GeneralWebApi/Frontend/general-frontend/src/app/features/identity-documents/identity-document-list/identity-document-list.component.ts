@@ -1,23 +1,14 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/identity-documents/identity-document-list/identity-document-list.component.ts
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { DocumentListComponent } from '../../employee-documents/document-list/document-list.component';
+import { IDENTITY_DOCUMENTS } from '../../employee-documents/document-kinds';
 
 @Component({
   selector: 'app-identity-document-list',
   standalone: true,
-  imports: [CommonModule],
-  template: `
-    <div class="identity-document-container">
-      <h1>🆔 Identity Documents</h1>
-      <p>Identity document management functionality coming soon...</p>
-    </div>
-  `,
-  styles: [
-    `
-      .identity-document-container {
-        padding: 2rem;
-      }
-    `,
-  ],
+  imports: [DocumentListComponent],
+  template: `<app-document-list [kind]="kind"></app-document-list>`,
 })
-export class IdentityDocumentListComponent {}
+export class IdentityDocumentListComponent {
+  readonly kind = IDENTITY_DOCUMENTS;
+}

@@ -13,6 +13,21 @@ public class IdentityDocumentRepository : BaseRepository<IdentityDocument>, IIde
     {
     }
 
+    public override async Task<IdentityDocument> GetByIdAsync(object id, CancellationToken cancellationToken = default)
+    {
+        return await GetActiveAndEnabledEntities().FirstOrDefaultAsync(e => e.Id.Equals(id), cancellationToken)
+            ?? throw new KeyNotFoundException($"IdentityDocument with ID {id} not found");
+    }
+
+    // Not tracked: saving a change would write the employee too
+    public async Task<IdentityDocument?> GetWithEmployeeAsync(int id, CancellationToken cancellationToken = default)
+    {
+        return await GetActiveAndEnabledEntities()
+            .AsNoTracking()
+            .Include(e => e.Employee)
+            .FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+    }
+
     public async Task<PagedResult<IdentityDocument>> GetPagedAsync(int pageNumber, int pageSize, string? searchTerm = null, int? employeeId = null, string? documentType = null, string? issuingAuthority = null, string? issuingCountry = null, DateTime? expirationDateFrom = null, DateTime? expirationDateTo = null, string? sortBy = null, bool sortDescending = false, CancellationToken cancellationToken = default)
     {
         // Count without Include to avoid unnecessary JOIN and reduce query cost
@@ -23,7 +38,8 @@ public class IdentityDocumentRepository : BaseRepository<IdentityDocument>, IIde
             .Include(e => e.Employee)
             .AsQueryable();
         dataQuery = ApplySearchFilters(dataQuery, searchTerm, employeeId, documentType, issuingAuthority, issuingCountry, expirationDateFrom, expirationDateTo);
-        dataQuery = ApplySorting(dataQuery, sortBy, sortDescending);
+        // The ID makes the order of equal rows stable between pages
+        dataQuery = ApplySorting(dataQuery, sortBy, sortDescending).ThenBy(e => e.Id);
 
         var documents = await dataQuery
             .Skip((pageNumber - 1) * pageSize)
@@ -110,7 +126,8 @@ public class IdentityDocumentRepository : BaseRepository<IdentityDocument>, IIde
     {
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
-            query = query.Where(e => e.DocumentType.Contains(searchTerm) ||
+            query = query.Where(e => (e.Employee.FirstName + " " + e.Employee.LastName).Contains(searchTerm) ||
+                                   e.DocumentType.Contains(searchTerm) ||
                                    e.DocumentNumber.Contains(searchTerm) ||
                                    e.IssuingAuthority.Contains(searchTerm) ||
                                    e.IssuingPlace.Contains(searchTerm) ||
@@ -152,13 +169,16 @@ public class IdentityDocumentRepository : BaseRepository<IdentityDocument>, IIde
         return query;
     }
 
-    private static IQueryable<IdentityDocument> ApplySorting(
+    private static IOrderedQueryable<IdentityDocument> ApplySorting(
         IQueryable<IdentityDocument> query,
         string? sortBy,
         bool sortDescending)
     {
         return sortBy?.ToLower() switch
         {
+            "employeename" => sortDescending
+                ? query.OrderByDescending(e => e.Employee.FirstName).ThenByDescending(e => e.Employee.LastName)
+                : query.OrderBy(e => e.Employee.FirstName).ThenBy(e => e.Employee.LastName),
             "documenttype" => sortDescending ? query.OrderByDescending(e => e.DocumentType) : query.OrderBy(e => e.DocumentType),
             "documentnumber" => sortDescending ? query.OrderByDescending(e => e.DocumentNumber) : query.OrderBy(e => e.DocumentNumber),
             "issuedate" => sortDescending ? query.OrderByDescending(e => e.IssueDate) : query.OrderBy(e => e.IssueDate),

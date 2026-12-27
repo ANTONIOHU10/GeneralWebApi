@@ -43,7 +43,7 @@ public class EducationService : IEducationService
     {
         _logger.LogInformation("Getting education record by ID: {EducationId}", id);
 
-        var education = await _educationRepository.GetByIdAsync(id, cancellationToken);
+        var education = await _educationRepository.GetWithEmployeeAsync(id, cancellationToken);
         if (education == null)
         {
             _logger.LogWarning("Education record with ID {EducationId} not found", id);
@@ -91,7 +91,7 @@ public class EducationService : IEducationService
 
         // Check if another education record exists for this employee with same institution and degree
         if (await _educationRepository.ExistsForEmployeeAsync(updateDto.EmployeeId, updateDto.Institution, updateDto.Degree, cancellationToken) &&
-            existingEducation.EmployeeId != updateDto.EmployeeId)
+            (existingEducation.EmployeeId != updateDto.EmployeeId || existingEducation.Institution != updateDto.Institution || existingEducation.Degree != updateDto.Degree))
         {
             _logger.LogWarning("Education record already exists for employee {EmployeeId} at {Institution} with degree {Degree}", 
                 updateDto.EmployeeId, updateDto.Institution, updateDto.Degree);

@@ -16,6 +16,7 @@ import {
   RouterLinkActive,
 } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '@core/services/auth.service';
 import { TranslationService } from '@core/services/translation.service';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { Subject } from 'rxjs';
@@ -26,6 +27,8 @@ export interface NavItem {
   label: string;
   icon: string;
   route: string;
+  /** Only shown to these roles. Default: everybody. */
+  roles?: string[];
 }
 
 export interface NavSection {
@@ -57,6 +60,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   private translationService = inject(TranslationService);
   private router = inject(Router);
+  private userRoles = inject(AuthService).getRolesFromToken();
   private destroy$ = new Subject<void>();
 
   @Input() navSections: NavSection[] = [
@@ -148,6 +152,29 @@ export class SidebarComponent implements OnInit, OnDestroy {
       expanded: true,
     },
     {
+      title: 'sidebar.documentCenter',
+      items: [
+        {
+          label: 'sidebar.education',
+          icon: 'school',
+          route: '/private/education',
+        },
+        {
+          label: 'sidebar.certifications',
+          icon: 'workspace_premium',
+          route: '/private/certifications',
+        },
+        {
+          label: 'sidebar.identityDocuments',
+          icon: 'badge',
+          route: '/private/identity-documents',
+          roles: ['Admin', 'Manager'], // Same rule as the API
+        },
+      ],
+      expandable: true,
+      expanded: true,
+    },
+    {
       title: 'sidebar.systemManagement',
       items: [
         { label: 'sidebar.users', icon: 'person', route: '/private/users' },
@@ -187,6 +214,11 @@ export class SidebarComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    for (const section of this.navSections) {
+      section.items = section.items.filter(
+        ({ roles }) => !roles || roles.some(r => this.userRoles.includes(r))
+      );
+    }
     this.applyTranslations();
 
     // Keep the section of the current page open

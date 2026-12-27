@@ -227,7 +227,7 @@
     "contractReminders": "Recordatorios de contratos",
     "documentCenter": "Centro de documentos",
     "identityDocuments": "Documentos de identidad",
-    "education": "Educación",
+    "education": "Formación académica",
     "certifications": "Certificaciones",
     "companyDocuments": "Documentos de la empresa",
     "systemManagement": "Gestión del sistema",
@@ -260,7 +260,7 @@
     "expiryReminders": "Recordatorios de contratos",
     "documentCenter": "Centro de documentos",
     "identityDocuments": "Documentos de identidad",
-    "education": "Educación",
+    "education": "Formación académica",
     "certifications": "Certificaciones",
     "companyDocuments": "Documentos de la empresa",
     "systemManagement": "Gestión del sistema",
@@ -1742,6 +1742,90 @@
       "min": "Introduce {{value}} o más",
       "max": "Introduce {{value}} o menos",
       "invalid": "Revisa este valor"
+    }
+  },
+  "employeeDocuments": {
+    "employee": "Empleado",
+    "summary": "Resumen",
+    "period": "Periodo",
+    "ongoing": "en curso",
+    "noExpiry": "Sin caducidad",
+    "allTypes": "Todos los tipos",
+    "anyValidity": "Cualquier validez",
+    "empty": "Los documentos añadidos se muestran aquí",
+    "noMatch": "Ningún documento coincide con los filtros",
+    "deleteMessage": "¿Eliminar «{{title}}» de {{name}}?",
+    "inFuture": "La fecha no puede ser futura",
+    "tooEarly": "Debe ser posterior a: {{field}}",
+    "invalidUrl": "Introduzca una dirección que empiece por http:// o https://",
+    "validity": {
+      "valid": "Válido",
+      "soon": "Caduca pronto",
+      "expired": "Caducado"
+    },
+    "years": {
+      "1": "1 año",
+      "2": "2 años",
+      "3": "3 años",
+      "5": "5 años",
+      "10": "10 años"
+    },
+    "types": {
+      "IdentityCard": "Documento de identidad",
+      "Passport": "Pasaporte",
+      "ResidencePermit": "Permiso de residencia",
+      "DrivingLicence": "Permiso de conducir",
+      "HealthCard": "Tarjeta sanitaria"
+    },
+    "fields": {
+      "degree": "Título",
+      "fieldOfStudy": "Área de estudio",
+      "institution": "Centro",
+      "startDate": "Fecha de inicio",
+      "endDate": "Fecha de fin",
+      "grade": "Calificación",
+      "description": "Descripción",
+      "name": "Certificación",
+      "issuingOrganization": "Emitida por",
+      "issueDate": "Fecha de emisión",
+      "expiryDate": "Caducidad",
+      "credentialId": "ID de la credencial",
+      "credentialUrl": "Enlace a la credencial",
+      "notes": "Notas",
+      "documentType": "Tipo de documento",
+      "documentNumber": "Número de documento",
+      "expirationDate": "Caducidad",
+      "issuingAuthority": "Emitido por",
+      "issuingPlace": "Lugar de emisión",
+      "issuingState": "Provincia o estado",
+      "issuingCountry": "País"
+    },
+    "education": {
+      "title": "Formación académica",
+      "add": "Añadir formación",
+      "edit": "Editar formación",
+      "emptyTitle": "No hay formación académica",
+      "searchPlaceholder": "Buscar nombre, título o centro",
+      "employeeDescription": "De quién es la formación.",
+      "description": "Deje vacía la fecha de fin si los estudios están en curso."
+    },
+    "certifications": {
+      "title": "Certificaciones",
+      "add": "Añadir certificación",
+      "edit": "Editar certificación",
+      "emptyTitle": "No hay certificaciones",
+      "searchPlaceholder": "Buscar nombre o certificación",
+      "employeeDescription": "Quién tiene la certificación.",
+      "description": "Deje vacía la caducidad si no caduca."
+    },
+    "identityDocuments": {
+      "title": "Documentos de identidad",
+      "add": "Añadir documento",
+      "edit": "Editar documento",
+      "emptyTitle": "No hay documentos de identidad",
+      "searchPlaceholder": "Buscar nombre o número",
+      "employeeDescription": "De quién es el documento.",
+      "description": "Como figura en el documento."
     }
   }
 }

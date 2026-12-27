@@ -1,23 +1,14 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/certifications/certification-list/certification-list.component.ts
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { DocumentListComponent } from '../../employee-documents/document-list/document-list.component';
+import { CERTIFICATIONS } from '../../employee-documents/document-kinds';
 
 @Component({
   selector: 'app-certification-list',
   standalone: true,
-  imports: [CommonModule],
-  template: `
-    <div class="certification-container">
-      <h1>🏆 Professional Certifications</h1>
-      <p>Professional certification management functionality coming soon...</p>
-    </div>
-  `,
-  styles: [
-    `
-      .certification-container {
-        padding: 2rem;
-      }
-    `,
-  ],
+  imports: [DocumentListComponent],
+  template: `<app-document-list [kind]="kind"></app-document-list>`,
 })
-export class CertificationListComponent {}
+export class CertificationListComponent {
+  readonly kind = CERTIFICATIONS;
+}

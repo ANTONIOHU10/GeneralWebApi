@@ -7,6 +7,11 @@ namespace GeneralWebApi.Integration.Repository.DocumentRepository;
 public interface IIdentityDocumentRepository : IBaseRepository<IdentityDocument>
 {
     /// <summary>
+    /// With the name of the employee, to show it. Null when it does not exist or was deleted.
+    /// </summary>
+    Task<IdentityDocument?> GetWithEmployeeAsync(int id, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Get paged identity document records with search and filtering
     /// </summary>
     Task<PagedResult<IdentityDocument>> GetPagedAsync(
