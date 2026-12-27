@@ -212,6 +212,7 @@
     "myApprovals": "My Approvals",
     "leave": "My Leave",
     "leaveApprovals": "Leave Approvals",
+    "leaveSearch": "Team Leave",
     "notifications": "Notifications",
     "approvals": "Approvals",
     "hrManagement": "HR Management",
@@ -243,6 +244,7 @@
     "myApprovals": "My Approvals",
     "leave": "My Leave",
     "leaveApprovals": "Leave Approvals",
+    "leaveSearch": "Team Leave",
     "notifications": "Notifications",
     "notificationDetail": "Notification Details",
     "notificationId": "Notification Id #{{id}}",
@@ -1663,6 +1665,13 @@
       "title": "Annual leave {{year}}",
       "left": "{{days}} days left",
       "note": "{{entitled}} days per year · {{used}} approved · {{pending}} pending"
+    },
+    "search": {
+      "title": "Team leave",
+      "emptyTitle": "No leave found",
+      "empty": "No leave matches the search and filters",
+      "month": "This month",
+      "year": "This year"
     }
   },
   "select": {

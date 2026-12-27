@@ -1,0 +1,41 @@
+namespace GeneralWebApi.DTOs.Leave;
+
+public class LeaveSearchDto
+{
+    /// <summary>
+    /// Part of the name of the employee
+    /// </summary>
+    public string? SearchTerm { get; set; }
+    public string? Type { get; set; }
+    public string? Status { get; set; }
+
+    /// <summary>
+    /// Leave with at least one day in the period; each end can be left open
+    /// </summary>
+    public DateOnly? From { get; set; }
+    public DateOnly? To { get; set; }
+
+    /// <summary>
+    /// employeeName, type, startDate (default), workingDays or status
+    /// </summary>
+    public string? SortBy { get; set; }
+    public bool SortDescending { get; set; }
+
+    public int PageNumber { get; set; } = 1;
+    public int PageSize { get; set; } = 10;
+}
+
+/// <summary>
+/// Only what the table shows: the query reads these columns and not the whole request and employee
+/// </summary>
+public class LeaveSearchRowDto
+{
+    public int Id { get; set; }
+    public string EmployeeName { get; set; } = string.Empty;
+    public string? DepartmentName { get; set; }
+    public string Type { get; set; } = string.Empty;
+    public DateOnly StartDate { get; set; }
+    public DateOnly EndDate { get; set; }
+    public int WorkingDays { get; set; }
+    public string Status { get; set; } = string.Empty;
+}

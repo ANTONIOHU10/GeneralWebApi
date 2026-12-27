@@ -2,9 +2,12 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { BaseHttpService } from './base-http.service';
+import { PagedResult } from './audit-log.service';
 import {
   CreateLeaveRequest,
   LeaveRequest,
+  LeaveSearch,
+  LeaveSearchRow,
   MyLeave,
 } from 'app/contracts/leave/leave.model';
 
@@ -26,6 +29,14 @@ export class LeaveService extends BaseHttpService {
   /** Approved leave that has not started: the same people can cancel it */
   getUpcoming(): Observable<LeaveRequest[]> {
     return this.get<LeaveRequest[]>(`${this.endpoint}/upcoming`);
+  }
+
+  /** Leave of the direct reports, or of everybody for an admin */
+  search(search: LeaveSearch): Observable<PagedResult<LeaveSearchRow>> {
+    return this.get<PagedResult<LeaveSearchRow>>(
+      `${this.endpoint}/search`,
+      search as unknown as Record<string, unknown>
+    );
   }
 
   create(request: CreateLeaveRequest): Observable<LeaveRequest> {

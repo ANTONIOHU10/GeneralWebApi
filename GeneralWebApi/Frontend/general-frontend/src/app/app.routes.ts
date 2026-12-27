@@ -12,6 +12,7 @@ import { NotificationCenterComponent } from './features/notifications/notificati
 import { NotificationDetailComponent } from './features/notifications/notification-detail/notification-detail.component';
 import { ApprovalListComponent } from './features/approvals/approval-list/approval-list.component';
 import { LeaveListComponent } from './features/leave/leave-list/leave-list.component';
+import { LeaveSearchComponent } from './features/leave/leave-search/leave-search.component';
 import { LeaveApprovalListComponent } from './features/leave/leave-approval-list/leave-approval-list.component';
 import { ContractApprovalDetailComponent } from './features/contract-approvals/contract-approval-detail/contract-approval-detail.component';
 import { EmployeeListComponent } from './features/employees/employee-list/employee-list.component';
@@ -90,6 +91,7 @@ export const routes: Routes = [
       { path: 'approvals/:id', component: ContractApprovalDetailComponent },
       { path: 'leave', component: LeaveListComponent },
       { path: 'leave-approvals', component: LeaveApprovalListComponent },
+      { path: 'leave-search', component: LeaveSearchComponent },
 
       // 👥 HR Management
       { path: 'employees', component: EmployeeListComponent },

@@ -1,5 +1,7 @@
 using System.Linq.Expressions;
+using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Leave;
+using GeneralWebApi.DTOs.Leave;
 using GeneralWebApi.Integration.Context;
 using GeneralWebApi.Integration.Repository.Base;
 using Microsoft.EntityFrameworkCore;
@@ -38,6 +40,65 @@ public class LeaveRequestRepository : BaseRepository<LeaveRequest>, ILeaveReques
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
         return GetForManagerAsync(r => r.Status == LeaveStatuses.Approved && r.StartDate > today, managerId, exceptEmployeeId, cancellationToken);
+    }
+
+    public async Task<PagedResult<LeaveSearchRowDto>> SearchAsync(LeaveSearchDto search, int? managerId, CancellationToken cancellationToken = default)
+    {
+        var query = GetActiveAndEnabledEntities();
+        if (managerId.HasValue)
+            query = query.Where(r => r.Employee.ManagerId == managerId);
+        if (!string.IsNullOrWhiteSpace(search.SearchTerm))
+        {
+            var name = search.SearchTerm.Trim();
+            query = query.Where(r => (r.Employee.FirstName + " " + r.Employee.LastName).Contains(name));
+        }
+        if (!string.IsNullOrEmpty(search.Type))
+            query = query.Where(r => r.Type == search.Type);
+        if (!string.IsNullOrEmpty(search.Status))
+            query = query.Where(r => r.Status == search.Status);
+        if (search.From.HasValue)
+            query = query.Where(r => r.EndDate >= search.From);
+        if (search.To.HasValue)
+            query = query.Where(r => r.StartDate <= search.To);
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        // Select puts only these columns into the SQL: no Include and no change tracking are needed
+        var rows = await ApplySorting(query, search.SortBy, search.SortDescending)
+            .Skip((search.PageNumber - 1) * search.PageSize)
+            .Take(search.PageSize)
+            .Select(r => new LeaveSearchRowDto
+            {
+                Id = r.Id,
+                EmployeeName = r.Employee.FirstName + " " + r.Employee.LastName,
+                DepartmentName = r.Employee.Department!.Name,
+                Type = r.Type,
+                StartDate = r.StartDate,
+                EndDate = r.EndDate,
+                WorkingDays = r.WorkingDays,
+                Status = r.Status
+            })
+            .ToListAsync(cancellationToken);
+        return new PagedResult<LeaveSearchRowDto>(rows, totalCount, search.PageNumber, search.PageSize);
+    }
+
+    /// <summary>
+    /// The latest leave first by default. The ID makes the order of equal rows stable between pages.
+    /// </summary>
+    private static IQueryable<LeaveRequest> ApplySorting(IQueryable<LeaveRequest> query, string? sortBy, bool descending)
+    {
+        return sortBy?.ToLowerInvariant() switch
+        {
+            "employeename" => Sort(r => r.Employee.FirstName + " " + r.Employee.LastName),
+            "type" => Sort(r => r.Type),
+            "startdate" => Sort(r => r.StartDate),
+            "workingdays" => Sort(r => r.WorkingDays),
+            "status" => Sort(r => r.Status),
+            _ => query.OrderByDescending(r => r.StartDate).ThenByDescending(r => r.Id)
+        };
+
+        IQueryable<LeaveRequest> Sort<TKey>(Expression<Func<LeaveRequest, TKey>> key) =>
+            (descending ? query.OrderByDescending(key) : query.OrderBy(key)).ThenByDescending(r => r.Id);
     }
 
     public async Task<int> GetPendingAnnualDaysAsync(int employeeId, int year, CancellationToken cancellationToken = default)

@@ -212,6 +212,7 @@
     "myApprovals": "我的审批",
     "leave": "我的请假",
     "leaveApprovals": "请假审批",
+    "leaveSearch": "团队请假",
     "notifications": "通知",
     "approvals": "审批",
     "hrManagement": "人力资源管理",
@@ -243,6 +244,7 @@
     "myApprovals": "我的审批",
     "leave": "我的请假",
     "leaveApprovals": "请假审批",
+    "leaveSearch": "团队请假",
     "notifications": "通知",
     "notificationDetail": "通知详情",
     "notificationId": "通知 #{{id}}",
@@ -1663,6 +1665,13 @@
       "title": "{{year}} 年年假",
       "left": "剩余 {{days}} 天",
       "note": "全年 {{entitled}} 天 · 已批准 {{used}} 天 · 待审批 {{pending}} 天"
+    },
+    "search": {
+      "title": "团队请假",
+      "emptyTitle": "没有找到请假记录",
+      "empty": "没有符合搜索和筛选条件的请假",
+      "month": "本月",
+      "year": "今年"
     }
   },
   "select": {

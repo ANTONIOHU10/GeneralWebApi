@@ -49,3 +49,27 @@ export interface CreateLeaveRequest {
   endDate: string;
   reason?: string;
 }
+
+export interface LeaveSearch {
+  searchTerm?: string;
+  type?: string;
+  status?: string;
+  /** Leave with at least one day in the period */
+  from?: string;
+  to?: string;
+  sortBy?: string;
+  sortDescending?: boolean;
+  pageNumber: number;
+  pageSize: number;
+}
+
+export interface LeaveSearchRow {
+  id: number;
+  employeeName: string;
+  departmentName: string | null;
+  type: LeaveType;
+  startDate: string;
+  endDate: string;
+  workingDays: number;
+  status: LeaveStatus;
+}

@@ -304,6 +304,47 @@ public sealed class LeaveServiceTests : IDisposable
         (await _sut.CancelAsync(tomorrow, Manager, false)).Status.Should().Be("Cancelled");
     }
 
+    [Fact]
+    public async Task Search_ShowsTheDirectReports_AndEverybodyToAnAdmin()
+    {
+        await SeedAsync(1, "Approved");
+        await SeedAsync(2, "Rejected", 7, 7);
+        await SeedAsync(3, "Pending", 1, 1);
+
+        (await NamesAsync(Manager, false)).Should().Equal("F2 L2", "F3 L3");
+        (await NamesAsync(Admin, true)).Should().Equal("F2 L2", "F3 L3", "F1 L1");
+        (await NamesAsync(Worker, false)).Should().BeEmpty();
+        (await NamesAsync(Unlinked, false)).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Search_FiltersSortsAndPages()
+    {
+        await SeedAsync(2, "Approved", 0, 4, days: 5);
+        await SeedAsync(3, "Pending", 7, 8, days: 2, type: "Sick");
+        await SeedAsync(3, "Pending", 14, 14);
+
+        (await DaysAsync(new() { SearchTerm = " F3 L" })).Should().Equal(1, 2);
+        (await DaysAsync(new() { Type = "Sick" })).Should().Equal(2);
+        (await DaysAsync(new() { Status = "Approved" })).Should().Equal(5);
+        // one common day is enough
+        (await DaysAsync(new() { From = Monday.AddDays(4), To = Monday.AddDays(7) })).Should().Equal(2, 5);
+        (await DaysAsync(new() { From = Monday.AddDays(9) })).Should().Equal(1);
+        (await DaysAsync(new() { To = Monday.AddDays(-1) })).Should().BeEmpty();
+        (await DaysAsync(new() { SortBy = "workingDays" })).Should().Equal(1, 2, 5);
+        (await DaysAsync(new() { SortBy = "employeeName", SortDescending = true })).Should().Equal(1, 2, 5);
+        (await DaysAsync(new() { PageNumber = 2, PageSize = 2 })).Should().Equal(5);
+
+        var page = await _sut.SearchAsync(Admin, true, new() { PageNumber = 0, PageSize = 1000 });
+        page.Should().BeEquivalentTo(new { TotalCount = 3, PageNumber = 1, PageSize = 100 });
+    }
+
+    private async Task<List<string>> NamesAsync(int userId, bool isAdmin) =>
+        (await _sut.SearchAsync(userId, isAdmin, new LeaveSearchDto())).Items.Select(r => r.EmployeeName).ToList();
+
+    private async Task<List<int>> DaysAsync(LeaveSearchDto search) =>
+        (await _sut.SearchAsync(Admin, true, search)).Items.Select(r => r.WorkingDays).ToList();
+
     private Task<LeaveBalance> BalanceAsync() => _context.LeaveBalances.AsNoTracking().SingleAsync();
 
     private LeaveService CreateService(ApplicationDbContext context) => new(

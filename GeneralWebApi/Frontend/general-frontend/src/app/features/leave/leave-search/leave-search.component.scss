@@ -1,0 +1,10 @@
+/* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/leave/leave-search/leave-search.component.scss */
+@use '../../../../styles/core/variable' as *;
+@use '../../../../styles/core/mixin' as *;
+
+@include list-page;
+
+.filter-day {
+  flex: 0 1 180px;
+  min-width: 150px;
+}

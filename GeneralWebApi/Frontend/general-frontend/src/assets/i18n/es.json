@@ -212,6 +212,7 @@
     "myApprovals": "Mis aprobaciones",
     "leave": "Mis ausencias",
     "leaveApprovals": "Aprobación de ausencias",
+    "leaveSearch": "Ausencias del equipo",
     "notifications": "Notificaciones",
     "approvals": "Aprobaciones",
     "hrManagement": "Gestión de RRHH",
@@ -243,6 +244,7 @@
     "myApprovals": "Mis aprobaciones",
     "leave": "Mis ausencias",
     "leaveApprovals": "Aprobación de ausencias",
+    "leaveSearch": "Ausencias del equipo",
     "notifications": "Notificaciones",
     "notificationDetail": "Detalles de Notificación",
     "notificationId": "Notificación Id #{{id}}",
@@ -1713,6 +1715,13 @@
       "title": "Vacaciones {{year}}",
       "left": "Quedan {{days}} días",
       "note": "{{entitled}} días al año · {{used}} aprobados · {{pending}} pendientes"
+    },
+    "search": {
+      "title": "Ausencias del equipo",
+      "emptyTitle": "No se encontraron ausencias",
+      "empty": "Ninguna ausencia coincide con la búsqueda y los filtros",
+      "month": "Este mes",
+      "year": "Este año"
     }
   },
   "select": {

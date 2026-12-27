@@ -53,7 +53,7 @@ Things to know:
 - Controllers require login by default (`MapControllers().RequireAuthorization()`); public endpoints need `[AllowAnonymous]`, test-only ones `[DevelopmentOnly]`.
 - Responses are wrapped in `ApiResponse<T>`.
 - `RequestLoggingBehavior` logs the duration of every MediatR request (Debug, or Warning from 1 s) and never its content.
-- Leave requests (`Features/Leave`): the direct manager (`Employee.ManagerId`) or an admin decides, whatever the manager's role is. `LeaveRequest.Version` is a concurrency token, checked on every update. Approving or cancelling annual leave changes `LeaveBalance` (one row per employee and year, created by the first approval, days from `Leave:AnnualDays`) in the same `SaveChangesAsync`.
+- Leave requests (`Features/Leave`): the direct manager (`Employee.ManagerId`) or an admin decides, whatever the manager's role is. `LeaveRequest.Version` is a concurrency token, checked on every update. Approving or cancelling annual leave changes `LeaveBalance` (one row per employee and year, created by the first approval, days from `Leave:AnnualDays`) in the same `SaveChangesAsync`. The search (`SearchAsync`) projects straight to a DTO; follow it for new read-only lists.
 - Cached in Redis: the first page of the department and position selects and the unfiltered employee count (`CacheKeys`). Code that writes these tables must remove the key.
 
 ## Frontend layout (`GeneralWebApi/Frontend/general-frontend/src/app`)

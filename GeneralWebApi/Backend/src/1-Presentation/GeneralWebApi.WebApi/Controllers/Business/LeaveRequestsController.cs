@@ -2,6 +2,7 @@ using System.Security.Claims;
 using GeneralWebApi.Application.Features.Leave.Commands;
 using GeneralWebApi.Application.Features.Leave.Queries;
 using GeneralWebApi.Contracts.Common;
+using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Enums;
 using GeneralWebApi.DTOs.Leave;
 using MediatR;
@@ -48,6 +49,13 @@ public class LeaveRequestsController : ControllerBase
     {
         var result = await _mediator.Send(new GetUpcomingLeaveQuery { UserId = UserId, IsAdmin = IsAdmin });
         return Ok(ApiResponse<List<LeaveRequestDto>>.SuccessResult(result, "Upcoming leave retrieved successfully"));
+    }
+
+    [HttpGet("search")]
+    public async Task<ActionResult<ApiResponse<PagedResult<LeaveSearchRowDto>>>> Search([FromQuery] LeaveSearchDto searchDto)
+    {
+        var result = await _mediator.Send(new SearchLeaveQuery { UserId = UserId, IsAdmin = IsAdmin, SearchDto = searchDto });
+        return Ok(ApiResponse<PagedResult<LeaveSearchRowDto>>.SuccessResult(result, "Leave retrieved successfully"));
     }
 
     [HttpPost]

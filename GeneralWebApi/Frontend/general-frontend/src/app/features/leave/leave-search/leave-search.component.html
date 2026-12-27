@@ -1,0 +1,123 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/leave/leave-search/leave-search.component.html -->
+<app-base-private-page-container
+  [title]="'leave.search.title' | translate"
+  [count]="totalItems()"
+>
+  <div class="list-view">
+    <div class="filter-bar">
+      <app-base-search
+        [config]="searchConfig()"
+        [value]="searchTerm()"
+        (searchChange)="filterBy(searchTerm, $event)"
+        inputId="leave-search"
+        class="filter-search"
+      ></app-base-search>
+      <app-base-select
+        class="filter-select"
+        selectId="leave-search-type"
+        [options]="typeOptions()"
+        [placeholder]="'leave.allTypes' | translate"
+        [ngModel]="type()"
+        (ngModelChange)="filterBy(type, $event)"
+      ></app-base-select>
+      <app-base-select
+        class="filter-select"
+        selectId="leave-search-status"
+        [options]="statusOptions()"
+        [placeholder]="'leave.anyStatus' | translate"
+        [ngModel]="status()"
+        (ngModelChange)="filterBy(status, $event)"
+      ></app-base-select>
+      <app-base-select
+        class="filter-select"
+        selectId="leave-search-period"
+        [options]="periodOptions()"
+        [placeholder]="'auditLogs.anyTime' | translate"
+        [ngModel]="period()"
+        (ngModelChange)="filterBy(period, $event)"
+      ></app-base-select>
+      @if (period() === 'custom') {
+        <app-base-datepicker
+          class="filter-day"
+          datepickerId="leave-search-from"
+          [placeholder]="'auditLogs.from' | translate"
+          [maxDate]="to()"
+          [ngModel]="from()"
+          (ngModelChange)="filterBy(from, $event)"
+        ></app-base-datepicker>
+        <app-base-datepicker
+          class="filter-day"
+          datepickerId="leave-search-to"
+          [placeholder]="'auditLogs.to' | translate"
+          [minDate]="from()"
+          [ngModel]="to()"
+          (ngModelChange)="filterBy(to, $event)"
+        ></app-base-datepicker>
+      }
+    </div>
+
+    <app-base-async-state
+      [loading$]="loading$"
+      [error$]="error$"
+      [data$]="rows$"
+      [loadingMessage]="'leave.loading' | translate"
+      [emptyTitle]="'leave.search.emptyTitle' | translate"
+      [emptyDescription]="'leave.search.empty' | translate"
+      [onRetry]="onRetryLoad"
+    >
+      <app-base-table
+        [data]="(rows$ | async) || []"
+        [columns]="tableColumns()"
+        [config]="tableConfig"
+        [sortColumn]="sortColumn()"
+        [sortDirection]="sortDirection()"
+        (sortChange)="onSort($event)"
+        class="list-table"
+      >
+        <!-- Name Template: avatar, employee and department -->
+        <ng-template #nameTemplate let-row="$implicit">
+          <div class="name-cell">
+            <app-base-avatar
+              [fallbackText]="getInitials(row.employeeName)"
+              [alt]="row.employeeName"
+              size="small"
+              shape="circle"
+            ></app-base-avatar>
+            <div class="name-text">
+              <div class="name-main">{{ row.employeeName }}</div>
+              <div class="name-sub">{{ row.departmentName }}</div>
+            </div>
+          </div>
+        </ng-template>
+
+        <ng-template #typeTemplate let-row="$implicit">
+          {{ 'leave.types.' + row.type | translate }}
+        </ng-template>
+
+        <ng-template #dateTemplate let-row="$implicit">
+          {{ formatPeriod(row) }}
+        </ng-template>
+
+        <ng-template #statusTemplate let-row="$implicit">
+          <app-base-badge
+            [text]="'leave.statuses.' + row.status | translate"
+            [variant]="getStatusVariant(row.status)"
+            shape="status"
+          ></app-base-badge>
+        </ng-template>
+      </app-base-table>
+    </app-base-async-state>
+
+    <app-base-pagination
+      *ngIf="totalItems() > 10"
+      [currentPage]="currentPage()"
+      [totalPages]="totalPages()"
+      [totalItems]="totalItems()"
+      [pageSize]="pageSize()"
+      [config]="paginationConfig"
+      [showQuickJump]="false"
+      (pageChange)="onPageChange($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
+    ></app-base-pagination>
+  </div>
+</app-base-private-page-container>

@@ -55,6 +55,9 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
       '/private/leave-approvals': [
         { labelKey: 'breadcrumb.leaveApprovals', icon: 'rule' },
       ],
+      '/private/leave-search': [
+        { labelKey: 'breadcrumb.leaveSearch', icon: 'date_range' },
+      ],
       '/private/notifications': [
         { labelKey: 'breadcrumb.notifications', icon: 'notifications' },
       ],
@@ -228,6 +231,7 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
       'breadcrumb.myApprovals': '/private/approvals',
       'breadcrumb.leave': '/private/leave',
       'breadcrumb.leaveApprovals': '/private/leave-approvals',
+      'breadcrumb.leaveSearch': '/private/leave-search',
       'breadcrumb.notifications': '/private/notifications',
       'breadcrumb.hrManagement': '/private/employees',
       'breadcrumb.employeeList': '/private/employees',

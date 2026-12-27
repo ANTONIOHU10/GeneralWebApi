@@ -212,6 +212,7 @@
     "myApprovals": "Le Mie Approvazioni",
     "leave": "Le Mie Assenze",
     "leaveApprovals": "Approvazione Assenze",
+    "leaveSearch": "Assenze del Team",
     "notifications": "Notifiche",
     "approvals": "Approvazioni",
     "hrManagement": "Gestione Risorse Umane",
@@ -243,6 +244,7 @@
     "myApprovals": "Le Mie Approvazioni",
     "leave": "Le Mie Assenze",
     "leaveApprovals": "Approvazione Assenze",
+    "leaveSearch": "Assenze del Team",
     "notifications": "Notifiche",
     "notificationDetail": "Dettagli Notifica",
     "notificationId": "Notifica #{{id}}",
@@ -1659,6 +1661,13 @@
       "title": "Ferie {{year}}",
       "left": "{{days}} giorni rimasti",
       "note": "{{entitled}} giorni all'anno · {{used}} approvati · {{pending}} in attesa"
+    },
+    "search": {
+      "title": "Assenze del team",
+      "emptyTitle": "Nessuna assenza trovata",
+      "empty": "Nessuna assenza corrisponde alla ricerca e ai filtri",
+      "month": "Questo mese",
+      "year": "Quest'anno"
     }
   },
   "select": {

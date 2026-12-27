@@ -1,4 +1,6 @@
+using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Leave;
+using GeneralWebApi.DTOs.Leave;
 using GeneralWebApi.Integration.Repository.Base;
 
 namespace GeneralWebApi.Integration.Repository.LeaveRepository;
@@ -23,6 +25,12 @@ public interface ILeaveRequestRepository : IBaseRepository<LeaveRequest>
     /// Approved requests that have not started, with the same parameters
     /// </summary>
     Task<List<LeaveRequest>> GetUpcomingAsync(int? managerId, int? exceptEmployeeId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// One page of the requests that match, read without loading entities
+    /// </summary>
+    /// <param name="managerId">Only those of the direct reports of this employee; null for all</param>
+    Task<PagedResult<LeaveSearchRowDto>> SearchAsync(LeaveSearchDto search, int? managerId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Working days of annual leave that wait for approval in a year

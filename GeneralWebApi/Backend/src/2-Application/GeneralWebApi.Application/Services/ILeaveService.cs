@@ -1,3 +1,4 @@
+using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.DTOs.Leave;
 
 namespace GeneralWebApi.Application.Services;
@@ -15,6 +16,11 @@ public interface ILeaveService
     /// Approved requests that the same people can still cancel, because the leave has not started
     /// </summary>
     Task<List<LeaveRequestDto>> GetUpcomingAsync(int userId, bool isAdmin, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Leave of the direct reports with any status; of everybody for an admin
+    /// </summary>
+    Task<PagedResult<LeaveSearchRowDto>> SearchAsync(int userId, bool isAdmin, LeaveSearchDto searchDto, CancellationToken cancellationToken = default);
 
     Task<LeaveRequestDto> CreateAsync(int userId, CreateLeaveRequestDto createDto, CancellationToken cancellationToken = default);
     Task<LeaveRequestDto> WithdrawAsync(int id, int userId, CancellationToken cancellationToken = default);

@@ -109,6 +109,7 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("PUT", "/api/v1/leave-requests/1/approve")]
     [InlineData("PUT", "/api/v1/leave-requests/1/cancel")]
     [InlineData("GET", "/api/v1/leave-requests/upcoming")]
+    [InlineData("GET", "/api/v1/leave-requests/search")]
     public async Task Anonymous_IsUnauthorized(string method, string path)
     {
         (await SendAsync(method, path, role: null)).Should().Be(HttpStatusCode.Unauthorized);

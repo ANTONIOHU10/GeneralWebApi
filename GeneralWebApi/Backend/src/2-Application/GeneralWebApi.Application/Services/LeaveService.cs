@@ -1,4 +1,5 @@
 using GeneralWebApi.Application.Configuration;
+using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Leave;
 using GeneralWebApi.Domain.Enums;
 using GeneralWebApi.DTOs.Leave;
@@ -14,6 +15,7 @@ namespace GeneralWebApi.Application.Services;
 public class LeaveService : ILeaveService
 {
     private const int MaxReasonLength = 500;
+    private const int MaxPageSize = 100;
 
     private readonly ILeaveRequestRepository _leaveRepository;
     private readonly ILeaveBalanceRepository _balanceRepository;
@@ -76,6 +78,19 @@ public class LeaveService : ILeaveService
 
         var requests = await _leaveRepository.GetUpcomingAsync(isAdmin ? null : employeeId, employeeId, cancellationToken);
         return requests.Select(MapToDto).ToList();
+    }
+
+    public async Task<PagedResult<LeaveSearchRowDto>> SearchAsync(int userId, bool isAdmin, LeaveSearchDto searchDto, CancellationToken cancellationToken = default)
+    {
+        searchDto.PageNumber = Math.Max(1, searchDto.PageNumber);
+        searchDto.PageSize = Math.Clamp(searchDto.PageSize, 1, MaxPageSize);
+        if (isAdmin)
+            return await _leaveRepository.SearchAsync(searchDto, null, cancellationToken);
+
+        var employeeId = await GetEmployeeIdAsync(userId, cancellationToken);
+        return employeeId == null
+            ? new PagedResult<LeaveSearchRowDto>([], 0, searchDto.PageNumber, searchDto.PageSize)
+            : await _leaveRepository.SearchAsync(searchDto, employeeId, cancellationToken);
     }
 
     public async Task<LeaveRequestDto> CreateAsync(int userId, CreateLeaveRequestDto createDto, CancellationToken cancellationToken = default)

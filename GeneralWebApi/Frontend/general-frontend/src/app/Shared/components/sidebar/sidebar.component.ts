@@ -85,6 +85,11 @@ export class SidebarComponent implements OnInit, OnDestroy {
           route: '/private/leave-approvals',
         },
         {
+          label: 'sidebar.leaveSearch',
+          icon: 'date_range',
+          route: '/private/leave-search',
+        },
+        {
           label: 'sidebar.notifications',
           icon: 'notifications',
           route: '/private/notifications',

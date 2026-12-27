@@ -44,14 +44,7 @@ import {
 } from 'app/contracts/leave/leave.model';
 import { LeaveFormComponent } from '../leave-form/leave-form.component';
 import { formatPeriod } from '../leave-period';
-
-const STATUS_VARIANTS: Record<LeaveStatus, BadgeVariant> = {
-  Pending: 'warning',
-  Approved: 'success',
-  Rejected: 'danger',
-  Withdrawn: 'secondary',
-  Cancelled: 'secondary',
-};
+import { STATUS_VARIANTS } from '../leave-status';
 
 /**
  * Leave of the current user
