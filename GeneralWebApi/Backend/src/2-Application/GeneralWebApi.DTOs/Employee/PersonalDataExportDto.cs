@@ -20,6 +20,7 @@ public class PersonalDataExportDto
     public List<ExportedContract> Contracts { get; set; } = [];
     public List<ExportedLeaveRequest> LeaveRequests { get; set; } = [];
     public List<ExportedLeaveBalance> LeaveBalances { get; set; } = [];
+    public List<ExportedContactChange> ContactChanges { get; set; } = [];
     public List<ExportedChecklist> Checklists { get; set; } = [];
     public List<ExportedEducation> Education { get; set; } = [];
     public List<ExportedCertification> Certifications { get; set; } = [];
@@ -78,6 +79,20 @@ public class ExportedEmployee
 /// <summary>
 /// Onboarding or offboarding
 /// </summary>
+public class ExportedContactChange
+{
+    public DateTime RequestedAt { get; set; }
+    public string? PhoneNumber { get; set; }
+    public string? Address { get; set; }
+    public string? City { get; set; }
+    public string? PostalCode { get; set; }
+    public string? Country { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public DateTime? DecidedAt { get; set; }
+    public string? RejectionReason { get; set; }
+    public DateTime? DeletedAt { get; set; }
+}
+
 public class ExportedChecklist
 {
     public string Kind { get; set; } = string.Empty;

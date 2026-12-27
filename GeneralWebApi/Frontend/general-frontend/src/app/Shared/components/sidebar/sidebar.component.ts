@@ -94,6 +94,11 @@ export class SidebarComponent implements OnInit, OnDestroy {
           route: '/private/leave-search',
         },
         {
+          label: 'sidebar.myDetails',
+          icon: 'contact_mail',
+          route: '/private/my-details',
+        },
+        {
           label: 'sidebar.notifications',
           icon: 'notifications',
           route: '/private/notifications',
@@ -124,6 +129,12 @@ export class SidebarComponent implements OnInit, OnDestroy {
           label: 'sidebar.onboarding',
           icon: 'checklist',
           route: '/private/onboarding',
+        },
+        {
+          label: 'sidebar.contactChanges',
+          icon: 'edit_location_alt',
+          route: '/private/contact-changes',
+          roles: ['Admin', 'Manager'], // Same rule as the API
         },
       ],
       expandable: true,

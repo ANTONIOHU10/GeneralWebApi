@@ -1,0 +1,114 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/self-service/my-details/my-details.component.html -->
+<app-base-private-page-container
+  [title]="
+    (view() === 'form' ? 'selfService.change' : 'selfService.title') | translate
+  "
+  [backLabel]="view() === 'form' ? ('selfService.title' | translate) : ''"
+  (backClick)="view.set('details')"
+>
+  @if (!error() && details(); as details) {
+    @if (!details.hasEmployee) {
+      <app-base-empty
+        [title]="'leave.notLinkedTitle' | translate"
+        [description]="'leave.notLinkedDescription' | translate"
+      ></app-base-empty>
+    } @else if (view() === 'form') {
+      <app-contact-form
+        [current]="details.current"
+        [loading]="state.saving()"
+        (save)="onSave($event)"
+        (cancelled)="view.set('details')"
+      ></app-contact-form>
+    } @else {
+      <div class="page">
+        <section>
+          <div class="section-title">
+            <h2>{{ 'selfService.current' | translate }}</h2>
+            <app-base-button
+              [text]="'selfService.change' | translate"
+              variant="outline"
+              size="small"
+              [disabled]="!!pending()"
+              (buttonClick)="view.set('form')"
+            ></app-base-button>
+          </div>
+          <dl>
+            <div>
+              <dt>{{ 'employees.form.phone' | translate }}</dt>
+              <dd>{{ details.current.phoneNumber || '—' }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'employees.form.address' | translate }}</dt>
+              <dd>{{ formatAddress(details.current) || '—' }}</dd>
+            </div>
+          </dl>
+          <p class="note">
+            {{
+              (pending() ? 'selfService.waiting' : 'selfService.intro')
+                | translate
+            }}
+          </p>
+        </section>
+
+        @if (details.requests.length) {
+          <section>
+            <h2>{{ 'selfService.requests' | translate }}</h2>
+            <ul>
+              @for (request of details.requests; track request.id) {
+                <li>
+                  <div class="request">
+                    @if (request.requested.phoneNumber; as phone) {
+                      <div>
+                        {{ 'employees.form.phone' | translate }}: {{ phone }}
+                      </div>
+                    }
+                    @if (formatAddress(request.requested); as address) {
+                      <div>
+                        {{ 'employees.form.address' | translate }}:
+                        {{ address }}
+                      </div>
+                    }
+                    <div class="note">
+                      {{ formatDate(request.createdAt) }}
+                      @if (request.rejectionReason) {
+                        ·
+                        {{
+                          'leave.rejectedBecause'
+                            | translate: { reason: request.rejectionReason }
+                        }}
+                      }
+                    </div>
+                  </div>
+                  <app-base-badge
+                    [text]="'leave.statuses.' + request.status | translate"
+                    [variant]="variants[request.status]"
+                    shape="status"
+                  ></app-base-badge>
+                  @if (request.status === 'Pending') {
+                    <app-base-button
+                      [text]="'leave.withdraw' | translate"
+                      variant="outline"
+                      size="small"
+                      [disabled]="state.saving()"
+                      (buttonClick)="onWithdraw(request)"
+                    ></app-base-button>
+                  }
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    }
+  } @else if (error()) {
+    <app-base-error
+      [message]="error()!"
+      [retryButtonText]="'common.retry' | translate"
+      (retry)="load()"
+    ></app-base-error>
+  } @else {
+    <app-base-loading
+      [message]="'common.loading' | translate"
+    ></app-base-loading>
+  }
+</app-base-private-page-container>

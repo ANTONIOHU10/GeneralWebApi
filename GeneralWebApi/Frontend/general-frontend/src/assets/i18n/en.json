@@ -214,6 +214,8 @@
     "leave": "My Leave",
     "leaveApprovals": "Leave Approvals",
     "leaveSearch": "Team Leave",
+    "myDetails": "My details",
+    "contactChanges": "Contact changes",
     "notifications": "Notifications",
     "approvals": "Approvals",
     "hrManagement": "HR Management",
@@ -246,6 +248,8 @@
     "leave": "My Leave",
     "leaveApprovals": "Leave Approvals",
     "leaveSearch": "Team Leave",
+    "myDetails": "My details",
+    "contactChanges": "Contact changes",
     "notifications": "Notifications",
     "notificationDetail": "Notification Details",
     "notificationId": "Notification Id #{{id}}",
@@ -312,6 +316,7 @@
     "viewApproval": "Review approval",
     "viewLeave": "View leave",
     "viewChecklist": "View checklist",
+    "viewRequest": "View request",
     "viewDetails": "View details",
     "readAt": "Read at",
     "detail": {
@@ -1322,6 +1327,32 @@
       "minSalary": "Minimum",
       "maxSalary": "Maximum",
       "maxSalaryTooLow": "Enter more than the minimum"
+    }
+  },
+  "selfService": {
+    "title": "My details",
+    "change": "Request a change",
+    "current": "Contact details",
+    "intro": "A new phone number or address is saved after HR has approved it.",
+    "waiting": "Your request is waiting for HR. Withdraw it to send another one.",
+    "requests": "My requests",
+    "sent": "Request sent to HR",
+    "withdrawMessage": "Withdraw this request? Your contact details stay as they are.",
+    "loadFailed": "The contact details could not be loaded",
+    "form": {
+      "description": "How the company can reach you.",
+      "addressDescription": "Where you live. Enter it completely.",
+      "addressIncomplete": "Enter the complete address",
+      "phoneInvalid": "Enter a valid phone number, for example +39 333 1234567",
+      "send": "Send request"
+    },
+    "approvals": {
+      "title": "Contact changes",
+      "change": "Old and new",
+      "empty": "No employee is waiting for new contact details.",
+      "approveTitle": "Approve change",
+      "approveMessage": "Save the new contact details of {{name}}?",
+      "rejectTitle": "Reject change"
     }
   },
   "onboarding": {

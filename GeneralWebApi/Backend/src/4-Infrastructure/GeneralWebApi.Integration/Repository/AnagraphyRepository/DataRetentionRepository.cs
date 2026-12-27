@@ -7,6 +7,7 @@ using GeneralWebApi.Domain.Entities.Documents;
 using GeneralWebApi.Domain.Entities.Documents.Approvals;
 using GeneralWebApi.Domain.Entities.Leave;
 using GeneralWebApi.Domain.Entities.Onboarding;
+using GeneralWebApi.Domain.Entities.SelfService;
 using GeneralWebApi.DTOs.Employee;
 using GeneralWebApi.Integration.Context;
 using Microsoft.EntityFrameworkCore;
@@ -166,6 +167,11 @@ public partial class DataRetentionRepository : IDataRetentionRepository
         var leaveIds = await IdsAsync(_context.LeaveRequests.Where(l => l.EmployeeId == employeeId).Select(l => l.Id), cancellationToken);
         await DeleteNotificationsAsync(nameof(LeaveRequest), leaveIds, cancellationToken);
 
+        // The current address stays with the employee, the earlier ones are of no use
+        var contactIds = await IdsAsync(_context.ContactChangeRequests.Where(r => r.EmployeeId == employeeId).Select(r => r.Id), cancellationToken);
+        await DeleteNotificationsAsync(nameof(ContactChangeRequest), contactIds, cancellationToken);
+        await _context.ContactChangeRequests.Where(r => r.EmployeeId == employeeId).ExecuteDeleteAsync(cancellationToken);
+
         foreach (var userId in await _context.Users.Where(u => u.EmployeeId == employeeId).Select(u => u.Id).ToListAsync(cancellationToken))
         {
             var id = userId.ToString(CultureInfo.InvariantCulture);
@@ -302,11 +308,16 @@ public partial class DataRetentionRepository : IDataRetentionRepository
             // Changes of leave are saved with the ID of the request, also when they failed
             var leaveIds = await IdsAsync(_context.LeaveRequests.Where(l => l.EmployeeId == person.Id).Select(l => l.Id), cancellationToken);
             ids.AddRange(await FindEntityAsync(logs, "LeaveRequests", leaveIds, cancellationToken));
+
+            // The reasons of a refusal, and the address in a request that failed, which only the account leads to
+            var userIds = await IdsAsync(
+                _context.Users.Where(u => u.EmployeeId == person.Id || u.FormerEmployeeId == person.Id).Select(u => u.Id), cancellationToken);
+            var contactIds = await IdsAsync(_context.ContactChangeRequests.Where(r => r.EmployeeId == person.Id).Select(r => r.Id), cancellationToken);
+            ids.AddRange(await FindEntityAsync(logs, "ContactChanges", contactIds, cancellationToken));
+            ids.AddRange(await logs.Where(a => a.EntityType == "ContactChanges" && userIds.Contains(a.UserId!)).Select(a => a.Id).ToListAsync(cancellationToken));
             if (!all)
                 return ids.Distinct().ToList();
 
-            var userIds = await IdsAsync(
-                _context.Users.Where(u => u.EmployeeId == person.Id || u.FormerEmployeeId == person.Id).Select(u => u.Id), cancellationToken);
             var contractIds = await IdsAsync(_context.Contracts.Where(c => c.EmployeeId == person.Id).Select(c => c.Id), cancellationToken);
             ids.AddRange(await FindEntityAsync(logs, "Employees", [person.Id.ToString(CultureInfo.InvariantCulture)], cancellationToken));
             ids.AddRange(await FindEntityAsync(logs, "Users", userIds, cancellationToken));

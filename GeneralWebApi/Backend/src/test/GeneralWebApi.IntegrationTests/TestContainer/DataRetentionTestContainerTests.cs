@@ -16,6 +16,7 @@ using GeneralWebApi.Domain.Entities.Documents.Approvals;
 using GeneralWebApi.Domain.Entities.Leave;
 using GeneralWebApi.Domain.Entities.Notifications;
 using GeneralWebApi.Domain.Entities.Onboarding;
+using GeneralWebApi.Domain.Entities.SelfService;
 using GeneralWebApi.DTOs.Employee;
 using GeneralWebApi.FileOperation.Services;
 using GeneralWebApi.Integration.Context;
@@ -69,6 +70,8 @@ public sealed class DataRetentionTestContainerTests : IDisposable
         (await db.IdentityDocuments.CountAsync(d => d.EmployeeId == person)).Should().Be(0);
         (await db.Contracts.CountAsync(c => c.EmployeeId == person)).Should().Be(2);
         (await db.LeaveRequests.SingleAsync(l => l.EmployeeId == person)).Reason.Should().BeNull();
+        (await db.ContactChangeRequests.CountAsync(r => r.EmployeeId == person)).Should().Be(0);
+        (await LogsAsync(db, "ContactChanges")).Should().OnlyContain(l => l.NewValues == null);
 
         var account = await db.Users.SingleAsync(u => u.FormerEmployeeId == person);
         account.Should().Match<User>(u => u.IsDeleted && !u.IsActive && u.EmployeeId == null
@@ -239,7 +242,8 @@ public sealed class DataRetentionTestContainerTests : IDisposable
         var checklist = Checklist.Create(ChecklistKinds.Offboarding, DateOnly.FromDateTime(leftOn));
         checklist.Employee = person;
         checklist.Items.Add(new ChecklistItem { Title = $"Car of Rossi{_key}", DueDate = DateOnly.FromDateTime(leftOn) });
-        db.AddRange(approval, decided, leave, otherLeave, checklist);
+        var contactChange = new ContactChangeRequest { Employee = person, Address = $"Via {_key}", RejectionReason = $"Rossi{_key} moved", Status = ContactChangeStatuses.Rejected };
+        db.AddRange(approval, decided, leave, otherLeave, checklist, contactChange, new ContactChangeRequest { Employee = colleague, PhoneNumber = "222222" });
         await db.SaveChangesAsync();
 
         var name = $"Anna Rossi{_key}";
@@ -249,7 +253,9 @@ public sealed class DataRetentionTestContainerTests : IDisposable
             new Notification { UserId = "1", Type = "approval", Title = "t", Message = name, SourceType = nameof(ContractApproval), SourceId = approval.Id.ToString() },
             new Notification { UserId = "1", Type = "leave", Title = "t", Message = "colleague", SourceType = nameof(LeaveRequest), SourceId = otherLeave.Id.ToString() },
             new Notification { UserId = "1", Type = "task", Title = name, Message = "m", SourceType = nameof(Checklist), SourceId = checklist.Id.ToString() },
+            new Notification { UserId = "1", Type = "employee", Title = name, Message = "m", SourceType = nameof(ContactChangeRequest), SourceId = contactChange.Id.ToString() },
             // What the audit middleware saves
+            NewLog("ContactChanges", contactChange.Id.ToString(), null, $"{{\"reason\":\"Rossi{_key} moved\"}}"),
             NewLog("Checklists", checklist.Id.ToString(), null, $"{{\"title\":\"Car of Rossi{_key}\"}}"),
             NewLog("Employees", "N/A", null, $$"""{"data":{"id":{{person.Id}},"firstName":"Anna","lastName":"Rossi{{_key}}","address":"Via {{_key}}"},"success":true}"""),
             NewLog("Employees", person.Id.ToString(), JsonSerializer.Serialize(new { person.Id, person.LastName, person.TaxCode }), null),
@@ -263,7 +269,9 @@ public sealed class DataRetentionTestContainerTests : IDisposable
             NewLog("Contracts", "N/A", null, $$"""{"data":{"id":0,"employeeId":{{person.Id}}7,"employeeName":"Bianchi{{_key}}"} }"""));
         var own = NewLog("Departments", "1", null, "{}");
         (own.UserId, own.UserName, own.IpAddress) = (userId, user.Name, "10.0.0.1");
-        db.Add(own);
+        var refused = NewLog("ContactChanges", "N/A", null, $"{{\"address\":\"Via {_key}\",\"city\":\"\"}}");
+        refused.UserId = userId;
+        db.AddRange(own, refused);
         await db.SaveChangesAsync();
         return (person.Id, colleague.Id);
     }
@@ -278,6 +286,7 @@ public sealed class DataRetentionTestContainerTests : IDisposable
         (await db.EmploymentChanges.CountAsync(c => c.EmployeeId == colleague)).Should().Be(1);
         var leave = await db.LeaveRequests.SingleAsync(l => l.EmployeeId == colleague);
         leave.Reason.Should().Be("trip");
+        (await db.ContactChangeRequests.CountAsync(r => r.EmployeeId == colleague)).Should().Be(1);
         (await db.Notifications.CountAsync(n => n.SourceType == nameof(LeaveRequest) && n.SourceId == leave.Id.ToString())).Should().Be(1);
         File.Exists(PathOf("colleague")).Should().BeTrue();
         (await db.Set<AuditLog>().CountAsync(l => l.NewValues != null && l.NewValues.Contains($"Bianchi{_key}"))).Should().Be(2);

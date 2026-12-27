@@ -50,6 +50,12 @@ import { getRoleLabel } from '../../../features/users/user-form';
       <div class="actions">
         @if (employee(); as employee) {
           <app-base-button
+            [text]="'selfService.change' | translate"
+            icon="edit"
+            variant="outline"
+            (buttonClick)="openDetails()"
+          ></app-base-button>
+          <app-base-button
             [text]="'employees.personalData.exportOwn' | translate"
             icon="download"
             variant="outline"
@@ -189,6 +195,11 @@ export class UserProfileModalComponent {
     }
     return sections;
   });
+
+  openDetails(): void {
+    this.closeEvent.emit();
+    this.router.navigate(['/private/my-details']);
+  }
 
   logout(): void {
     this.dialogService

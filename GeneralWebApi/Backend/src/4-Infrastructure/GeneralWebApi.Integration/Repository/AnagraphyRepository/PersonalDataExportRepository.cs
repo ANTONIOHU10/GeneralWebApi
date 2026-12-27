@@ -105,6 +105,23 @@ public partial class PersonalDataExportRepository : IPersonalDataExportRepositor
                 .OrderBy(b => b.Year)
                 .Select(b => new ExportedLeaveBalance { Year = b.Year, EntitledDays = b.EntitledDays, UsedDays = b.UsedDays })
                 .ToListAsync(cancellationToken),
+            ContactChanges = await _context.ContactChangeRequests
+                .Where(r => r.EmployeeId == employeeId)
+                .OrderBy(r => r.Id)
+                .Select(r => new ExportedContactChange
+                {
+                    RequestedAt = r.CreatedAt,
+                    PhoneNumber = r.PhoneNumber,
+                    Address = r.Address,
+                    City = r.City,
+                    PostalCode = r.PostalCode,
+                    Country = r.Country,
+                    Status = r.Status,
+                    DecidedAt = r.DecidedAt,
+                    RejectionReason = r.RejectionReason,
+                    DeletedAt = r.DeletedAt
+                })
+                .ToListAsync(cancellationToken),
             Checklists = await _context.Checklists
                 .Where(c => c.EmployeeId == employeeId)
                 .OrderBy(c => c.Id)

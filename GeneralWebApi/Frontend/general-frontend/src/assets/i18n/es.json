@@ -214,6 +214,8 @@
     "leave": "Mis ausencias",
     "leaveApprovals": "Aprobación de ausencias",
     "leaveSearch": "Ausencias del equipo",
+    "myDetails": "Mis datos",
+    "contactChanges": "Cambios de contacto",
     "notifications": "Notificaciones",
     "approvals": "Aprobaciones",
     "hrManagement": "Gestión de RRHH",
@@ -246,6 +248,8 @@
     "leave": "Mis ausencias",
     "leaveApprovals": "Aprobación de ausencias",
     "leaveSearch": "Ausencias del equipo",
+    "myDetails": "Mis datos",
+    "contactChanges": "Cambios de contacto",
     "notifications": "Notificaciones",
     "notificationDetail": "Detalles de Notificación",
     "notificationId": "Notificación Id #{{id}}",
@@ -312,6 +316,7 @@
     "viewApproval": "Ver aprobación",
     "viewLeave": "Ver ausencias",
     "viewChecklist": "Ver lista",
+    "viewRequest": "Ver solicitud",
     "viewDetails": "Ver detalles",
     "readAt": "Leída el",
     "detail": {
@@ -1372,6 +1377,32 @@
       "lastName": "Apellidos",
       "confirmPassword": "Repite la contraseña",
       "passwordsDiffer": "Las contraseñas no coinciden"
+    }
+  },
+  "selfService": {
+    "title": "Mis datos",
+    "change": "Solicitar cambio",
+    "current": "Datos de contacto",
+    "intro": "Un teléfono o una dirección nuevos se guardan cuando RR. HH. los aprueba.",
+    "waiting": "Tu solicitud está pendiente de RR. HH. Retírala para enviar otra.",
+    "requests": "Mis solicitudes",
+    "sent": "Solicitud enviada a RR. HH.",
+    "withdrawMessage": "¿Retirar esta solicitud? Tus datos de contacto no cambian.",
+    "loadFailed": "No se pudieron cargar los datos de contacto",
+    "form": {
+      "description": "Cómo puede contactarte la empresa.",
+      "addressDescription": "Dónde vives. Escríbela completa.",
+      "addressIncomplete": "Escribe la dirección completa",
+      "phoneInvalid": "Escribe un teléfono válido, por ejemplo +39 333 1234567",
+      "send": "Enviar solicitud"
+    },
+    "approvals": {
+      "title": "Cambios de contacto",
+      "change": "Antes y después",
+      "empty": "Ningún empleado espera nuevos datos de contacto.",
+      "approveTitle": "Aprobar cambio",
+      "approveMessage": "¿Guardar los nuevos datos de contacto de {{name}}?",
+      "rejectTitle": "Rechazar cambio"
     }
   },
   "onboarding": {

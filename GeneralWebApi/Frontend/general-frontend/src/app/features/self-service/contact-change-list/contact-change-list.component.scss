@@ -1,0 +1,41 @@
+/* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/self-service/contact-change-list/contact-change-list.component.scss */
+@use '../../../../styles/core/variable' as *;
+@use '../../../../styles/core/mixin' as *;
+
+@include list-page;
+
+.name-main {
+  color: $primary-600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.change {
+  display: flex;
+  flex-direction: column;
+  white-space: normal;
+  overflow-wrap: anywhere;
+
+  + .change {
+    margin-top: $spacing-2;
+  }
+}
+
+.old {
+  font-size: $font-size-sm;
+  color: var(--text-tertiary);
+  text-decoration: line-through;
+}
+
+.new {
+  color: var(--text-primary);
+}
+
+.row-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: $spacing-2;
+}

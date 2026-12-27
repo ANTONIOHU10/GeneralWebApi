@@ -83,6 +83,9 @@ export class NotificationDetailComponent implements OnInit, OnDestroy {
     if (actionUrl.startsWith('/private/onboarding')) {
       return 'notifications.viewChecklist';
     }
+    if (/^\/private\/(my-details|contact-changes)/.test(actionUrl)) {
+      return 'notifications.viewRequest';
+    }
     return actionUrl.startsWith('/private/approvals')
       ? 'notifications.viewApproval'
       : actionLabel || 'notifications.viewDetails';

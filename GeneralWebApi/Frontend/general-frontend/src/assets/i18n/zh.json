@@ -214,6 +214,8 @@
     "leave": "我的请假",
     "leaveApprovals": "请假审批",
     "leaveSearch": "团队请假",
+    "myDetails": "我的资料",
+    "contactChanges": "资料修改审批",
     "notifications": "通知",
     "approvals": "审批",
     "hrManagement": "人力资源管理",
@@ -246,6 +248,8 @@
     "leave": "我的请假",
     "leaveApprovals": "请假审批",
     "leaveSearch": "团队请假",
+    "myDetails": "我的资料",
+    "contactChanges": "资料修改审批",
     "notifications": "通知",
     "notificationDetail": "通知详情",
     "notificationId": "通知 #{{id}}",
@@ -312,6 +316,7 @@
     "viewApproval": "查看审批",
     "viewLeave": "查看请假",
     "viewChecklist": "查看清单",
+    "viewRequest": "查看申请",
     "viewDetails": "查看详情",
     "readAt": "已读时间",
     "detail": {
@@ -1322,6 +1327,32 @@
       "minSalary": "最低",
       "maxSalary": "最高",
       "maxSalaryTooLow": "必须高于最低薪资"
+    }
+  },
+  "selfService": {
+    "title": "我的资料",
+    "change": "申请修改",
+    "current": "联系方式",
+    "intro": "新的电话或地址经 HR 批准后才会保存。",
+    "waiting": "你的申请正在等待 HR 审批。如需重新提交，请先撤回。",
+    "requests": "我的申请",
+    "sent": "申请已提交给 HR",
+    "withdrawMessage": "要撤回这份申请吗？你的联系方式保持不变。",
+    "loadFailed": "无法加载联系方式",
+    "form": {
+      "description": "公司如何联系你。",
+      "addressDescription": "你的居住地址，请填写完整。",
+      "addressIncomplete": "请填写完整地址",
+      "phoneInvalid": "请输入有效的电话号码，例如 +39 333 1234567",
+      "send": "提交申请"
+    },
+    "approvals": {
+      "title": "资料修改审批",
+      "change": "原内容和新内容",
+      "empty": "目前没有等待审批的联系方式修改。",
+      "approveTitle": "批准修改",
+      "approveMessage": "要保存 {{name}} 的新联系方式吗？",
+      "rejectTitle": "拒绝修改"
     }
   },
   "onboarding": {

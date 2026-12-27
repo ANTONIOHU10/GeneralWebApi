@@ -35,7 +35,7 @@ export function getNotificationLook(
 }
 
 /**
- * Result reported by an approval or leave notification, null if it is still open.
+ * Result reported by an approval, leave or contact change notification, null if it is still open.
  * The list has no field for it: "required" and "approved" have the same icon.
  */
 export function getApprovalResult({
@@ -43,7 +43,7 @@ export function getApprovalResult({
   icon,
   title,
 }: Notification): 'approved' | 'rejected' | null {
-  if (type !== 'approval' && type !== 'leave') return null;
+  if (!['approval', 'leave', 'employee'].includes(type)) return null;
   if (icon === 'cancel') return 'rejected';
   return icon === 'check_circle' && !/required/i.test(title)
     ? 'approved'

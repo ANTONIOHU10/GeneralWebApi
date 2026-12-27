@@ -1,0 +1,95 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/self-service/contact-change-list/contact-change-list.component.html -->
+<app-base-private-page-container
+  [title]="'selfService.approvals.title' | translate"
+  [count]="list.totalItems()"
+>
+  <div class="list-view">
+    <app-base-async-state
+      [loading$]="loading$"
+      [error$]="error$"
+      [data$]="page$"
+      [loadingMessage]="'common.loading' | translate"
+      [emptyTitle]="'leave.approvals.emptyTitle' | translate"
+      [emptyDescription]="'selfService.approvals.empty' | translate"
+      [onRetry]="onRetryLoad"
+    >
+      <app-base-table
+        [data]="list.page()"
+        [columns]="tableColumns()"
+        [config]="tableConfig"
+        [sortColumn]="list.sortColumn()"
+        [sortDirection]="list.sortDirection()"
+        (sortChange)="list.sort($event)"
+        class="list-table"
+      >
+        <ng-template #nameTemplate let-request="$implicit">
+          <div class="name-text">
+            <a
+              class="name-main"
+              [routerLink]="['/private/employees', request.employeeId]"
+              >{{ request.employeeName }}</a
+            >
+            <div class="name-sub">{{ request.departmentName }}</div>
+          </div>
+        </ng-template>
+
+        <!-- Type Template: old and new value of what changes -->
+        <ng-template #typeTemplate let-request="$implicit">
+          @if (request.requested.phoneNumber) {
+            <div class="change">
+              <span class="old">{{ request.current.phoneNumber || '—' }}</span>
+              <span class="new">{{ request.requested.phoneNumber }}</span>
+            </div>
+          }
+          @if (request.requested.address) {
+            <div class="change">
+              <span class="old">{{
+                formatAddress(request.current) || '—'
+              }}</span>
+              <span class="new">{{ formatAddress(request.requested) }}</span>
+            </div>
+          }
+        </ng-template>
+
+        <ng-template #actionsTemplate let-request="$implicit">
+          <div class="row-actions">
+            <app-base-button
+              [text]="'approvals.actions.reject' | translate"
+              variant="outline"
+              size="small"
+              [disabled]="state.saving()"
+              (buttonClick)="rejected.set(request)"
+            ></app-base-button>
+            <app-base-button
+              [text]="'approvals.actions.approve' | translate"
+              variant="outline"
+              size="small"
+              [disabled]="state.saving()"
+              (buttonClick)="onApprove(request)"
+            ></app-base-button>
+          </div>
+        </ng-template>
+      </app-base-table>
+    </app-base-async-state>
+
+    <app-base-pagination
+      *ngIf="list.totalItems() > 10"
+      [currentPage]="list.currentPage()"
+      [totalPages]="list.totalPages()"
+      [totalItems]="list.totalItems()"
+      [pageSize]="list.pageSize()"
+      [config]="paginationConfig"
+      [showQuickJump]="false"
+      (pageChange)="list.goToPage($event)"
+      (pageSizeChange)="list.setPageSize($event)"
+    ></app-base-pagination>
+  </div>
+</app-base-private-page-container>
+
+<app-base-prompt-dialog
+  [isOpen]="!!rejected()"
+  [config]="rejectDialogConfig()"
+  (confirm)="onReject($event)"
+  (cancelAction)="rejected.set(null)"
+  (dialogClose)="rejected.set(null)"
+></app-base-prompt-dialog>

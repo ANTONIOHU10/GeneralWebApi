@@ -1,0 +1,70 @@
+/* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/self-service/my-details/my-details.component.scss */
+@use '../../../../styles/core/variable' as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-8;
+  max-width: 760px;
+}
+
+.section-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-3;
+}
+
+h2 {
+  margin: 0;
+  font-size: $font-size-lg;
+}
+
+dl {
+  margin: $spacing-3 0;
+
+  > div {
+    display: grid;
+    grid-template-columns: minmax(100px, 1fr) 3fr;
+    gap: $spacing-3;
+    padding: $spacing-3 0;
+    border-top: 1px solid var(--border-secondary);
+  }
+}
+
+dt {
+  color: var(--text-tertiary);
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin: 0;
+  font-size: $font-size-sm;
+  color: var(--text-tertiary);
+}
+
+ul {
+  margin: $spacing-3 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-3;
+  padding: $spacing-3 0;
+  border-top: 1px solid var(--border-secondary);
+}
+
+.request {
+  flex: 1 1 300px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

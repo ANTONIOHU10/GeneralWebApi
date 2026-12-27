@@ -214,6 +214,8 @@
     "leave": "Le Mie Assenze",
     "leaveApprovals": "Approvazione Assenze",
     "leaveSearch": "Assenze del Team",
+    "myDetails": "I miei dati",
+    "contactChanges": "Modifiche recapiti",
     "notifications": "Notifiche",
     "approvals": "Approvazioni",
     "hrManagement": "Gestione Risorse Umane",
@@ -246,6 +248,8 @@
     "leave": "Le Mie Assenze",
     "leaveApprovals": "Approvazione Assenze",
     "leaveSearch": "Assenze del Team",
+    "myDetails": "I miei dati",
+    "contactChanges": "Modifiche recapiti",
     "notifications": "Notifiche",
     "notificationDetail": "Dettagli Notifica",
     "notificationId": "Notifica #{{id}}",
@@ -312,6 +316,7 @@
     "viewApproval": "Vedi approvazione",
     "viewLeave": "Vedi assenze",
     "viewChecklist": "Vedi checklist",
+    "viewRequest": "Vedi richiesta",
     "viewDetails": "Vedi dettagli",
     "readAt": "Letta il",
     "detail": {
@@ -1318,6 +1323,32 @@
       "minSalary": "Minimo",
       "maxSalary": "Massimo",
       "maxSalaryTooLow": "Inserisci più del minimo"
+    }
+  },
+  "selfService": {
+    "title": "I miei dati",
+    "change": "Richiedi modifica",
+    "current": "Recapiti",
+    "intro": "Un nuovo telefono o indirizzo viene salvato dopo l’approvazione delle HR.",
+    "waiting": "La tua richiesta è in attesa delle HR. Ritirala per inviarne un’altra.",
+    "requests": "Le mie richieste",
+    "sent": "Richiesta inviata alle HR",
+    "withdrawMessage": "Ritirare questa richiesta? I tuoi recapiti restano invariati.",
+    "loadFailed": "Impossibile caricare i recapiti",
+    "form": {
+      "description": "Come può contattarti l’azienda.",
+      "addressDescription": "Dove abiti. Inseriscilo completo.",
+      "addressIncomplete": "Inserisci l’indirizzo completo",
+      "phoneInvalid": "Inserisci un numero valido, ad esempio +39 333 1234567",
+      "send": "Invia richiesta"
+    },
+    "approvals": {
+      "title": "Modifiche recapiti",
+      "change": "Prima e dopo",
+      "empty": "Nessun dipendente attende nuovi recapiti.",
+      "approveTitle": "Approva modifica",
+      "approveMessage": "Salvare i nuovi recapiti di {{name}}?",
+      "rejectTitle": "Rifiuta modifica"
     }
   },
   "onboarding": {
