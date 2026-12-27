@@ -48,7 +48,9 @@ Things to know:
 - Application references Integration directly, so this is not strict Clean Architecture.
 - There are two `UserService` classes: `GeneralWebApi.Identity` (login, tokens, passwords) and `GeneralWebApi.Application` (user CRUD).
 - Deletes are soft (`IsDeleted`), with no global query filter. In repositories, query through `GetActiveEntities()` / `GetActiveAndEnabledEntities()`. The base `GetAllAsync` and `GetByIdAsync` include deleted rows unless overridden.
-- Every repository write calls `SaveChangesAsync` itself; there is no unit of work.
+- Every repository write calls `SaveChangesAsync` itself; there is no unit of work. To save two entities together, set the navigation property (e.g. `user.Employee = new Employee`) and save once.
+- The exception middleware turns `KeyNotFoundException` into 404, `InvalidOperationException` into 400 and `UnauthorizedAccessException` into 401 with their message, anything else into 500 without details. Controllers catch only to answer 403. Never return `ex.Message` of an unknown exception.
+- The role and permission tables (`/roles`, `/permissions`) are only stored and checked by no endpoint; their pages are not in the menu.
 - Role policies: `AdminOnly`, `ManagerOrAdmin`, `UserOrAdmin` (excludes Manager), `AllRoles`.
 - Salaries, addresses, contracts and their approvals: Admin and Manager see all, others only their own (and contracts they approve), through `IPersonalDataService`. A new endpoint that returns them must use it.
 - A contract becomes `Active` only through its approval or an admin. A manager who changes the terms of an active one sets it back to `Pending` (`ContractService.UpdateAsync`). `Contract.Version` and `ContractApproval.Version` are concurrency tokens: save an approval only through `SaveWithContractAsync`, in one `SaveChangesAsync` with its contract, and create notifications after it.

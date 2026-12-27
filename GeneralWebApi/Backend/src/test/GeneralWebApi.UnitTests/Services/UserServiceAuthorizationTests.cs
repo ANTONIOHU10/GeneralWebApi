@@ -186,7 +186,7 @@ public sealed class UserServiceAuthorizationTests
         _users.Setup(r => r.GetAllAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync([new User { Id = 1, Name = "alice", PasswordHash = "SECRET-HASH" }]);
         var export = new CSVExportService(Mock.Of<ILogger<CSVExportService>>(), _users.Object,
-            Mock.Of<IProductRepository>(), Mock.Of<IFileDocumentRepository>());
+            Mock.Of<IFileDocumentRepository>());
 
         var csv = Encoding.UTF8.GetString(await export.ExportUsersToCSVAsync());
 

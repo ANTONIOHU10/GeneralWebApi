@@ -24,7 +24,7 @@ A modern enterprise management system built with .NET 9 and Angular, featuring e
 -  **Employee Management** - Comprehensive employee data management
 -  **Department & Position Management** - Organizational structure management
 -  **Contract Management** - Contract lifecycle and approval workflows
--  **Role-Based Access Control** - Granular permission management
+-  **Role-Based Access Control** - Fixed roles (Admin, Manager, User) checked by every endpoint
 -  **Theme Support** - Light and dark mode
 -  **Responsive Design** - Mobile-friendly interface
 -  **Multi-language Support** - Internationalization ready

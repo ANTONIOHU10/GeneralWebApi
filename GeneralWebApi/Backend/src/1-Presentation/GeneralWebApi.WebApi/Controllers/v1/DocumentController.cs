@@ -1,7 +1,5 @@
 using System.Threading;
 using GeneralWebApi.Contracts.Common;
-using GeneralWebApi.Logging.Services;
-using GeneralWebApi.Logging.Templates;
 using GeneralWebApi.Controllers.Base;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -20,19 +18,16 @@ namespace GeneralWebApi.Controllers.v1;
 [Authorize] // Require authentication for document operations
 public class DocumentController : BaseController
 {
-    private readonly ILoggingService _log;
     private readonly IFileUploadService _fileUploadService;
     private readonly IFileCommonService _fileCommonService;
 
     private readonly ICSVExportService _csvExportService;
 
     public DocumentController(
-        ILoggingService log,
         IFileUploadService fileUploadService,
         IFileCommonService fileCommonService,
         ICSVExportService csvExportService)
     {
-        _log = log;
         _fileUploadService = fileUploadService;
         _fileCommonService = fileCommonService;
         _csvExportService = csvExportService;
@@ -45,35 +40,27 @@ public class DocumentController : BaseController
     // Upload file to local file system using multipart/form-data
     public async Task<ActionResult<ApiResponse<FileUploadResponse>>> UploadDocumentAsync()
     {
-        try
+        // Get the file from multipart/form-data request
+        var file = Request.Form.Files.FirstOrDefault();
+
+        if (file == null || file.Length == 0)
         {
-            // Get the file from multipart/form-data request
-            var file = Request.Form.Files.FirstOrDefault();
-
-            if (file == null || file.Length == 0)
-            {
-                return BadRequest(DocumentResponse.UploadFailed("No file provided"));
-            }
-
-            // Upload file to local file system and save metadata to database
-            var fileDocument = await _fileUploadService.UploadFileAsync(file);
-
-            if (fileDocument == null)
-            {
-                return BadRequest(DocumentResponse.UploadFailed("Upload failed"));
-            }
-
-            return Ok(DocumentResponse.UploadSuccess(
-                fileDocument.FileName,
-                fileDocument.FileSize,
-                fileDocument.FileContentType,
-                fileDocument.Id));
+            return BadRequest(DocumentResponse.UploadFailed("No file provided"));
         }
-        catch (Exception ex)
+
+        // Upload file to local file system and save metadata to database
+        var fileDocument = await _fileUploadService.UploadFileAsync(file);
+
+        if (fileDocument == null)
         {
-            _log.LogError(ex, LogTemplates.DocumentController.FileUploadError, ex.Message);
-            return BadRequest(DocumentResponse.UploadFailed(ex.Message));
+            return BadRequest(DocumentResponse.UploadFailed("Upload failed"));
         }
+
+        return Ok(DocumentResponse.UploadSuccess(
+            fileDocument.FileName,
+            fileDocument.FileSize,
+            fileDocument.FileContentType,
+            fileDocument.Id));
     }
 
 
@@ -84,21 +71,13 @@ public class DocumentController : BaseController
     // Stream upload for large files using multipart/form-data
     public async Task<IActionResult> StreamUploadAsync(CancellationToken cancellationToken)
     {
-        try
-        {
-            var fileDocument = await _fileUploadService.StreamUploadAsync(HttpContext, cancellationToken);
+        var fileDocument = await _fileUploadService.StreamUploadAsync(HttpContext, cancellationToken);
 
-            return Ok(DocumentResponse.UploadSuccess(
-                fileDocument.FileName,
-                fileDocument.FileSize,
-                fileDocument.FileContentType,
-                fileDocument.Id));
-        }
-        catch (Exception ex)
-        {
-            _log.LogError(ex, LogTemplates.DocumentController.StreamUploadError, ex.Message);
-            return BadRequest(DocumentResponse.UploadFailed(ex.Message));
-        }
+        return Ok(DocumentResponse.UploadSuccess(
+            fileDocument.FileName,
+            fileDocument.FileSize,
+            fileDocument.FileContentType,
+            fileDocument.Id));
     }
 
     #region File Management Operations
@@ -108,18 +87,10 @@ public class DocumentController : BaseController
     // Get all files
     public async Task<ActionResult<ApiResponse<FileListResponse>>> GetAllFilesAsync(CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var files = await _fileCommonService.GetAllFilesAsync(cancellationToken);
-            var totalCount = await _fileCommonService.GetFileCountAsync(cancellationToken);
+        var files = await _fileCommonService.GetAllFilesAsync(cancellationToken);
+        var totalCount = await _fileCommonService.GetFileCountAsync(cancellationToken);
 
-            return Ok(DocumentResponse.FileListSuccess(files, totalCount));
-        }
-        catch (Exception ex)
-        {
-            _log.LogError(ex, LogTemplates.DocumentController.GetFilesError, ex.Message);
-            return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
-        }
+        return Ok(DocumentResponse.FileListSuccess(files, totalCount));
     }
 
     [HttpPost("files/{id}/content")]
@@ -129,44 +100,31 @@ public class DocumentController : BaseController
     // Update file content (multipart/form-data)
     public async Task<ActionResult<ApiResponse<FileDocument>>> UpdateFileContentAsync(int id, CancellationToken cancellationToken = default)
     {
-        try
+        if (id <= 0)
         {
-            if (id <= 0)
-            {
-                return BadRequest(ApiResponse<FileDocument>.ErrorResult("Invalid file ID"));
-            }
-
-            // Get the file from multipart/form-data request
-            var file = Request.Form.Files.FirstOrDefault();
-
-            if (file == null || file.Length == 0)
-            {
-                return BadRequest(ApiResponse<FileDocument>.ErrorResult("No file provided"));
-            }
-
-            // Check if file exists
-            var existingFile = await _fileCommonService.GetFileByIdAsync(id, cancellationToken);
-
-            // Update file content
-            var updatedFile = await _fileUploadService.UpdateFileContentAsync(id, file, cancellationToken);
-
-            if (updatedFile == null)
-            {
-                return BadRequest(ApiResponse<FileDocument>.ErrorResult("File content update failed"));
-            }
-
-            return Ok(DocumentResponse.FileUpdateSuccess(updatedFile));
+            return BadRequest(ApiResponse<FileDocument>.ErrorResult("Invalid file ID"));
         }
-        catch (FileNotFoundException ex)
+
+        // Get the file from multipart/form-data request
+        var file = Request.Form.Files.FirstOrDefault();
+
+        if (file == null || file.Length == 0)
         {
-            _log.LogWarning(LogTemplates.DocumentController.FileNotFound, id, ex.Message);
-            return NotFound(ApiResponse<FileDocument>.NotFound($"File with ID {id} not found"));
+            return BadRequest(ApiResponse<FileDocument>.ErrorResult("No file provided"));
         }
-        catch (Exception ex)
+
+        // Check if file exists
+        var existingFile = await _fileCommonService.GetFileByIdAsync(id, cancellationToken);
+
+        // Update file content
+        var updatedFile = await _fileUploadService.UpdateFileContentAsync(id, file, cancellationToken);
+
+        if (updatedFile == null)
         {
-            _log.LogError(ex, LogTemplates.DocumentController.UpdateFileContentError, id, ex.Message);
-            return BadRequest(ApiResponse<FileDocument>.ErrorResult(ex.Message));
+            return BadRequest(ApiResponse<FileDocument>.ErrorResult("File content update failed"));
         }
+
+        return Ok(DocumentResponse.FileUpdateSuccess(updatedFile));
     }
 
 
@@ -175,44 +133,31 @@ public class DocumentController : BaseController
     // Download file by ID
     public async Task<IActionResult> DownloadFileByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        try
+        if (id <= 0)
         {
-            if (id <= 0)
-            {
-                return BadRequest(ApiResponse<object>.ErrorResult("Invalid file ID"));
-            }
-
-            var fileDocument = await _fileCommonService.GetFileByIdAsync(id, cancellationToken);
-
-            // Check if file exists in local storage
-            if (!await _fileCommonService.FileExistsAsync(id, cancellationToken))
-            {
-                return NotFound(ApiResponse<object>.NotFound($"File with ID {id} not found in storage"));
-            }
-
-            var fileStream = await _fileCommonService.GetFileStreamAsync(id, cancellationToken);
-
-            // Create a safe filename for download (handle Chinese characters)
-            var safeFileName = GetSafeFileName(fileDocument.OriginalFileName);
-
-            // Use FileStreamResult for better control
-            var result = new FileStreamResult(fileStream, fileDocument.FileContentType)
-            {
-                FileDownloadName = safeFileName
-            };
-
-            return result;
+            return BadRequest(ApiResponse<object>.ErrorResult("Invalid file ID"));
         }
-        catch (FileNotFoundException ex)
+
+        var fileDocument = await _fileCommonService.GetFileByIdAsync(id, cancellationToken);
+
+        // Check if file exists in local storage
+        if (!await _fileCommonService.FileExistsAsync(id, cancellationToken))
         {
-            _log.LogWarning(LogTemplates.DocumentController.FileNotFound, id, ex.Message);
-            return NotFound(ApiResponse<object>.NotFound($"File with ID {id} not found"));
+            return NotFound(ApiResponse<object>.NotFound($"File with ID {id} not found in storage"));
         }
-        catch (Exception ex)
+
+        var fileStream = await _fileCommonService.GetFileStreamAsync(id, cancellationToken);
+
+        // Create a safe filename for download (handle Chinese characters)
+        var safeFileName = GetSafeFileName(fileDocument.OriginalFileName);
+
+        // Use FileStreamResult for better control
+        var result = new FileStreamResult(fileStream, fileDocument.FileContentType)
         {
-            _log.LogError(ex, LogTemplates.DocumentController.DownloadFileError, id, ex.Message);
-            return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
-        }
+            FileDownloadName = safeFileName
+        };
+
+        return result;
     }
 
     private string GetSafeFileName(string originalFileName)
@@ -260,26 +205,13 @@ public class DocumentController : BaseController
     // Delete file by ID (both database record and local file)
     public async Task<ActionResult<ApiResponse<FileDeleteResponse>>> DeleteFileByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        try
+        if (id <= 0)
         {
-            if (id <= 0)
-            {
-                return BadRequest(ApiResponse<FileDeleteResponse>.ErrorResult("Invalid file ID"));
-            }
+            return BadRequest(ApiResponse<FileDeleteResponse>.ErrorResult("Invalid file ID"));
+        }
 
-            var deletedFile = await _fileCommonService.DeleteFileByIdAsync(id, cancellationToken);
-            return Ok(DocumentResponse.FileDeleteSuccess());
-        }
-        catch (FileNotFoundException ex)
-        {
-            _log.LogWarning(LogTemplates.DocumentController.FileNotFound, id, ex.Message);
-            return NotFound(ApiResponse<FileDeleteResponse>.NotFound($"File with ID {id} not found"));
-        }
-        catch (Exception ex)
-        {
-            _log.LogError(ex, LogTemplates.DocumentController.DeleteFileError, id, ex.Message);
-            return BadRequest(ApiResponse<FileDeleteResponse>.ErrorResult(ex.Message));
-        }
+        var deletedFile = await _fileCommonService.DeleteFileByIdAsync(id, cancellationToken);
+        return Ok(DocumentResponse.FileDeleteSuccess());
     }
 
     [HttpGet("export/csv/{entityType}")]
@@ -287,37 +219,25 @@ public class DocumentController : BaseController
     [EnableRateLimiting("Default")]
     public async Task<IActionResult> ExportCSVAsync(string entityType, CancellationToken cancellationToken = default)
     {
-        try
-        {
-            byte[] csvData;
-            string fileName;
+        byte[] csvData;
+        string fileName;
 
-            // format the type to lowercase
-            switch (entityType.ToLower())
-            {
-                case "products":
-                    csvData = await _csvExportService.ExportProductsToCSVAsync(cancellationToken);
-                    fileName = $"products_{DateTime.UtcNow:yyyyMMddHHmmss}.csv";
-                    break;
-                case "users":
-                    csvData = await _csvExportService.ExportUsersToCSVAsync(cancellationToken);
-                    fileName = $"users_{DateTime.UtcNow:yyyyMMddHHmmss}.csv";
-                    break;
-                case "filedocuments":
-                    csvData = await _csvExportService.ExportFileDocumentsToCSVAsync(cancellationToken);
-                    fileName = $"fileDocuments_{DateTime.UtcNow:yyyyMMddHHmmss}.csv";
-                    break;
-                default:
-                    return BadRequest(ApiResponse<object>.ErrorResult($"Invalid entity type '{entityType}'. Supported types: products, users, fileDocuments"));
-            }
-
-            return File(csvData, "text/csv", fileName);
-        }
-        catch (Exception ex)
+        // format the type to lowercase
+        switch (entityType.ToLower())
         {
-            _log.LogError(ex, LogTemplates.DocumentController.ExportCSVError, ex.Message);
-            return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
+            case "users":
+                csvData = await _csvExportService.ExportUsersToCSVAsync(cancellationToken);
+                fileName = $"users_{DateTime.UtcNow:yyyyMMddHHmmss}.csv";
+                break;
+            case "filedocuments":
+                csvData = await _csvExportService.ExportFileDocumentsToCSVAsync(cancellationToken);
+                fileName = $"fileDocuments_{DateTime.UtcNow:yyyyMMddHHmmss}.csv";
+                break;
+            default:
+                return BadRequest(ApiResponse<object>.ErrorResult($"Invalid entity type '{entityType}'. Supported types: users, fileDocuments"));
         }
+
+        return File(csvData, "text/csv", fileName);
     }
 
     #endregion

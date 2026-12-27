@@ -37,7 +37,7 @@ A comprehensive, enterprise-grade Angular frontend application built with the la
 - **JWT Decode 4.0.0** - JWT token handling
 - **Angular Guards** - Route protection
 - **HTTP Interceptors** - Request/response handling
-- **Role-based Access Control** - Granular permissions
+- **Role-based Access Control** - Fixed roles: Admin, Manager, User
 
 ### Development Tools & Quality
 
@@ -143,7 +143,7 @@ src/app/
 ### Authentication & Authorization
 
 - ✅ **JWT Authentication** - Secure token-based auth
-- ✅ **Role-based Access** - Granular permission system
+- ✅ **Role-based Access** - Fixed roles: Admin, Manager, User
 - ✅ **Route Guards** - Protected route access
 - ✅ **Session Management** - Automatic token refresh
 - ✅ **Multi-factor Auth** - Enhanced security (planned)
@@ -287,8 +287,7 @@ npm run e2e            # Run e2e tests
 ### System Management
 
 - **User Management** - User account administration
-- **Role Management** - Role-based access control
-- **Permission Management** - Granular permissions
+- **Role and Permission Management** - Not in the menu: the API does not check these permissions yet
 - **System Settings** - Application configuration
 
 ### Monitoring & Audit

@@ -17,14 +17,10 @@ namespace GeneralWebApi.WebApi.Controllers.v1;
 public class EmployeeAuditLogsController : BaseController
 {
     private readonly IEmployeeAuditLogRepository _employeeAuditLogRepository;
-    private readonly ILogger<EmployeeAuditLogsController> _logger;
 
-    public EmployeeAuditLogsController(
-        IEmployeeAuditLogRepository employeeAuditLogRepository,
-        ILogger<EmployeeAuditLogsController> logger)
+    public EmployeeAuditLogsController(IEmployeeAuditLogRepository employeeAuditLogRepository)
     {
         _employeeAuditLogRepository = employeeAuditLogRepository ?? throw new ArgumentNullException(nameof(employeeAuditLogRepository));
-        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
     /// <summary>
@@ -159,17 +155,9 @@ public class EmployeeAuditLogsController : BaseController
     [Authorize(Policy = "ManagerOrAdmin")]
     public async Task<ActionResult<ApiResponse<List<EmployeeAuditLogDto>>>> GetUnapprovedEmployeeAuditLogs()
     {
-        try
-        {
-            var auditLogs = await _employeeAuditLogRepository.GetUnapprovedLogsAsync();
-            var auditLogDtos = auditLogs.Select(MapToDto).ToList();
-            return Ok(ApiResponse<List<EmployeeAuditLogDto>>.SuccessResult(auditLogDtos, "Unapproved employee audit logs retrieved successfully"));
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to retrieve unapproved employee audit logs");
-            return StatusCode(500, ApiResponse<List<EmployeeAuditLogDto>>.ErrorResult("Failed to retrieve unapproved employee audit logs"));
-        }
+        var auditLogs = await _employeeAuditLogRepository.GetUnapprovedLogsAsync();
+        var auditLogDtos = auditLogs.Select(MapToDto).ToList();
+        return Ok(ApiResponse<List<EmployeeAuditLogDto>>.SuccessResult(auditLogDtos, "Unapproved employee audit logs retrieved successfully"));
     }
 
     /// <summary>
@@ -180,34 +168,26 @@ public class EmployeeAuditLogsController : BaseController
     [Authorize(Policy = "ManagerOrAdmin")]
     public async Task<ActionResult<ApiResponse<object>>> GetEmployeeAuditLogStatistics()
     {
-        try
-        {
-            var allLogs = await _employeeAuditLogRepository.GetAllAsync();
+        var allLogs = await _employeeAuditLogRepository.GetAllAsync();
 
-            var statistics = new
-            {
-                TotalLogs = allLogs.Count(),
-                ApprovedLogs = allLogs.Count(l => l.IsApproved),
-                UnapprovedLogs = allLogs.Count(l => !l.IsApproved),
-                SuccessfulLogs = allLogs.Count(l => l.IsSuccess),
-                FailedLogs = allLogs.Count(l => !l.IsSuccess),
-                LogsByAction = allLogs.GroupBy(l => l.Action)
-                    .ToDictionary(g => g.Key, g => g.Count()),
-                LogsByField = allLogs.GroupBy(l => l.FieldName)
-                    .Where(g => !string.IsNullOrEmpty(g.Key))
-                    .ToDictionary(g => g.Key!, g => g.Count()),
-                LogsBySeverity = allLogs.GroupBy(l => l.Severity)
-                    .ToDictionary(g => g.Key, g => g.Count()),
-                RecentLogs = allLogs.OrderByDescending(l => l.CreatedAt).Take(10).Select(MapToDto).ToList()
-            };
-
-            return Ok(ApiResponse<object>.SuccessResult(statistics, "Employee audit log statistics retrieved successfully"));
-        }
-        catch (Exception ex)
+        var statistics = new
         {
-            _logger.LogError(ex, "Failed to retrieve employee audit log statistics");
-            return StatusCode(500, ApiResponse<object>.ErrorResult("Failed to retrieve employee audit log statistics"));
-        }
+            TotalLogs = allLogs.Count(),
+            ApprovedLogs = allLogs.Count(l => l.IsApproved),
+            UnapprovedLogs = allLogs.Count(l => !l.IsApproved),
+            SuccessfulLogs = allLogs.Count(l => l.IsSuccess),
+            FailedLogs = allLogs.Count(l => !l.IsSuccess),
+            LogsByAction = allLogs.GroupBy(l => l.Action)
+                .ToDictionary(g => g.Key, g => g.Count()),
+            LogsByField = allLogs.GroupBy(l => l.FieldName)
+                .Where(g => !string.IsNullOrEmpty(g.Key))
+                .ToDictionary(g => g.Key!, g => g.Count()),
+            LogsBySeverity = allLogs.GroupBy(l => l.Severity)
+                .ToDictionary(g => g.Key, g => g.Count()),
+            RecentLogs = allLogs.OrderByDescending(l => l.CreatedAt).Take(10).Select(MapToDto).ToList()
+        };
+
+        return Ok(ApiResponse<object>.SuccessResult(statistics, "Employee audit log statistics retrieved successfully"));
     }
 
     #region Private Helper Methods

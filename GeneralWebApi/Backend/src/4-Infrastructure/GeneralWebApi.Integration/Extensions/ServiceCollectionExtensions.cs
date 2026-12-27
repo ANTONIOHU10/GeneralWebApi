@@ -150,7 +150,6 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddRepositories(this IServiceCollection services)
     {
         services.AddScoped<IUserRepository, UserRepository>();
-        services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IFileDocumentRepository, FileRepository>();
         services.AddScoped<IExternalApiConfigRepository, ExternalApiConfigRepository>();
         services.AddScoped<IEmployeeRepository, EmployeeRepository>();

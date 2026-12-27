@@ -46,6 +46,8 @@ public class LocalFileStorageService
         catch (Exception ex)
         {
             _logger.LogError(ex, LogTemplates.FileOperation.FileSaveError, file.FileName, category);
+            if (ex is UnauthorizedAccessException)
+                throw new IOException("The file storage is not accessible", ex); // Not a 401 with the path for the user
             throw;
         }
     }
@@ -73,6 +75,8 @@ public class LocalFileStorageService
         catch (Exception ex)
         {
             _logger.LogError(ex, LogTemplates.FileOperation.FileSaveFromStreamError, fileName, category);
+            if (ex is UnauthorizedAccessException)
+                throw new IOException("The file storage is not accessible", ex); // Not a 401 with the path for the user
             throw;
         }
     }

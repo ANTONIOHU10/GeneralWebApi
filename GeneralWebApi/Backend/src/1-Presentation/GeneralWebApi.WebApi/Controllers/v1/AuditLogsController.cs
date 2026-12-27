@@ -19,14 +19,10 @@ namespace GeneralWebApi.WebApi.Controllers.v1;
 public class AuditLogsController : BaseController
 {
     private readonly IAuditLogRepository _auditLogRepository;
-    private readonly ILogger<AuditLogsController> _logger;
 
-    public AuditLogsController(
-        IAuditLogRepository auditLogRepository,
-        ILogger<AuditLogsController> logger)
+    public AuditLogsController(IAuditLogRepository auditLogRepository)
     {
         _auditLogRepository = auditLogRepository ?? throw new ArgumentNullException(nameof(auditLogRepository));
-        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
     /// <summary>
@@ -144,17 +140,9 @@ public class AuditLogsController : BaseController
     [Authorize(Policy = "ManagerOrAdmin")]
     public async Task<ActionResult<ApiResponse<List<AuditLogDto>>>> GetFailedAuditLogs()
     {
-        try
-        {
-            var auditLogs = await _auditLogRepository.GetFailedLogsAsync();
-            var auditLogDtos = auditLogs.Select(MapToDto).ToList();
-            return Ok(ApiResponse<List<AuditLogDto>>.SuccessResult(auditLogDtos, "Failed audit logs retrieved successfully"));
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to retrieve failed audit logs");
-            return StatusCode(500, ApiResponse<List<AuditLogDto>>.ErrorResult("Failed to retrieve failed audit logs"));
-        }
+        var auditLogs = await _auditLogRepository.GetFailedLogsAsync();
+        var auditLogDtos = auditLogs.Select(MapToDto).ToList();
+        return Ok(ApiResponse<List<AuditLogDto>>.SuccessResult(auditLogDtos, "Failed audit logs retrieved successfully"));
     }
 
     /// <summary>
@@ -165,28 +153,20 @@ public class AuditLogsController : BaseController
     [Authorize(Policy = "ManagerOrAdmin")]
     public async Task<ActionResult<ApiResponse<object>>> GetAuditLogStatistics()
     {
-        try
-        {
-            var stats = await _auditLogRepository.GetStatisticsAsync();
+        var stats = await _auditLogRepository.GetStatisticsAsync();
 
-            var statistics = new
-            {
-                stats.TotalLogs,
-                stats.SuccessfulLogs,
-                stats.FailedLogs,
-                stats.LogsByAction,
-                stats.LogsBySeverity,
-                stats.LogsByCategory,
-                RecentLogs = stats.RecentLogs.OrderByDescending(l => l.CreatedAt).Take(10).Select(MapToDto).ToList()
-            };
-
-            return Ok(ApiResponse<object>.SuccessResult(statistics, "Audit log statistics retrieved successfully"));
-        }
-        catch (Exception ex)
+        var statistics = new
         {
-            _logger.LogError(ex, "Failed to retrieve audit log statistics");
-            return StatusCode(500, ApiResponse<object>.ErrorResult("Failed to retrieve audit log statistics"));
-        }
+            stats.TotalLogs,
+            stats.SuccessfulLogs,
+            stats.FailedLogs,
+            stats.LogsByAction,
+            stats.LogsBySeverity,
+            stats.LogsByCategory,
+            RecentLogs = stats.RecentLogs.OrderByDescending(l => l.CreatedAt).Take(10).Select(MapToDto).ToList()
+        };
+
+        return Ok(ApiResponse<object>.SuccessResult(statistics, "Audit log statistics retrieved successfully"));
     }
 
     #region Private Helper Methods

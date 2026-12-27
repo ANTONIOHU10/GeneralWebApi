@@ -12,18 +12,6 @@ public static class LogTemplates
     public const string RequestProcessingError = "An error occurred while processing the request";
     public const string UnhandledException = "Unhandled exception {Method} {Path}: {ExceptionType}";
     public const string TestEndpointWorking = "Test endpoint {Version} is working";
-
-    public static class DocumentController
-    {
-        public const string FileUploadError = "Error during file upload: {ErrorMessage}";
-        public const string StreamUploadError = "Error during stream upload: {ErrorMessage}";
-        public const string GetFilesError = "Error getting files: {ErrorMessage}";
-        public const string FileNotFound = "File not found with ID {Id}: {ErrorMessage}";
-        public const string UpdateFileContentError = "Error updating file content for ID {Id}: {ErrorMessage}";
-        public const string DownloadFileError = "Error downloading file with ID {Id}: {ErrorMessage}";
-        public const string DeleteFileError = "Error deleting file with ID {Id}: {ErrorMessage}";
-        public const string ExportCSVError = "Error exporting CSV: {ErrorMessage}";
-    }
     #endregion
 
     #region Application Layer

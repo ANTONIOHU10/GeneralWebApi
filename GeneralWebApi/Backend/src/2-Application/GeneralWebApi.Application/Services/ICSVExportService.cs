@@ -3,7 +3,6 @@ namespace GeneralWebApi.Application.Services;
 public interface ICSVExportService
 {
     Task<byte[]> ExportToCSVAsync<T>(IEnumerable<T> data, string? fileName = null) where T : class;
-    Task<byte[]> ExportProductsToCSVAsync(CancellationToken cancellationToken = default);
     Task<byte[]> ExportUsersToCSVAsync(CancellationToken cancellationToken = default);
     Task<byte[]> ExportFileDocumentsToCSVAsync(CancellationToken cancellationToken = default);
     // The type of the data is not known at compile time

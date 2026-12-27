@@ -36,32 +36,25 @@ public class ExternalApiController : BaseController
     [HttpGet("call-external-api")]
     public async Task<ActionResult> CallExternalApiAsync(CancellationToken cancellationToken)
     {
-        try
+        // get the config from the database
+        var config = await _configRepository.GetByNameAsync("TestExternalApi", cancellationToken);
+        if (config == null)
         {
-            // get the config from the database
-            var config = await _configRepository.GetByNameAsync("TestExternalApi", cancellationToken);
-            if (config == null)
-            {
-                return NotFound("External API config not found");
-            }
-
-            // call the external API
-            var response = await _externalHttpClientService.GetAsync(config.Name, cancellationToken: cancellationToken);
-
-            if (response.IsSuccess)
-            {
-                // return the response
-                return Ok(response.Data);
-            }
-            else
-            {
-                // return the error message
-                return BadRequest($"External API call failed: {response.ErrorMessage}");
-            }
+            return NotFound("External API config not found");
         }
-        catch (Exception ex)
+
+        // call the external API
+        var response = await _externalHttpClientService.GetAsync(config.Name, cancellationToken: cancellationToken);
+
+        if (response.IsSuccess)
         {
-            return BadRequest($"Failed to call external API: {ex.Message}");
+            // return the response
+            return Ok(response.Data);
+        }
+        else
+        {
+            // return the error message
+            return BadRequest("External API call failed. See the server log for details.");
         }
     }
 
@@ -82,21 +75,14 @@ public class ExternalApiController : BaseController
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ApiResponse<ExternalApiConfigResponse>>> GetByIdAsync([FromRoute] int id, CancellationToken cancellationToken)
     {
-        try
-        {
-            var item = await _configRepository.GetByIdAsync(id, cancellationToken);
-            if (item == null)
-            {
-                return NotFound<ExternalApiConfigResponse>("ExternalApiConfig not found");
-            }
-
-            var responseDto = _mapper.Map<ExternalApiConfigResponse>(item);
-            return Success(responseDto, "Fetched external API config successfully");
-        }
-        catch (Exception)
+        var item = await _configRepository.GetByIdAsync(id, cancellationToken);
+        if (item == null)
         {
             return NotFound<ExternalApiConfigResponse>("ExternalApiConfig not found");
         }
+
+        var responseDto = _mapper.Map<ExternalApiConfigResponse>(item);
+        return Success(responseDto, "Fetched external API config successfully");
     }
 
     // GET: api/v1/externalapi/by-name/{name}
@@ -172,16 +158,9 @@ public class ExternalApiController : BaseController
     [HttpDelete("{id:int}")]
     public async Task<ActionResult<ApiResponse<ExternalApiConfigResponse>>> DeleteAsync([FromRoute] int id, CancellationToken cancellationToken)
     {
-        try
-        {
-            var deleted = await _configRepository.DeleteAsync(id, cancellationToken);
-            var responseDto = _mapper.Map<ExternalApiConfigResponse>(deleted);
-            return Success(responseDto, "Deleted external API config successfully");
-        }
-        catch (Exception)
-        {
-            return NotFound<ExternalApiConfigResponse>("ExternalApiConfig not found");
-        }
+        var deleted = await _configRepository.DeleteAsync(id, cancellationToken);
+        var responseDto = _mapper.Map<ExternalApiConfigResponse>(deleted);
+        return Success(responseDto, "Deleted external API config successfully");
     }
 
     #endregion

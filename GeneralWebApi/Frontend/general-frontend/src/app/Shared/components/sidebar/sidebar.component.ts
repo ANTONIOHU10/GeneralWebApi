@@ -178,12 +178,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
       title: 'sidebar.systemManagement',
       items: [
         { label: 'sidebar.users', icon: 'person', route: '/private/users' },
-        { label: 'sidebar.roles', icon: 'key', route: '/private/roles' },
-        {
-          label: 'sidebar.permissions',
-          icon: 'security',
-          route: '/private/permissions',
-        },
+        // Roles and permissions are left out: the API does not check them yet
         {
           label: 'sidebar.dataRetention',
           icon: 'auto_delete',

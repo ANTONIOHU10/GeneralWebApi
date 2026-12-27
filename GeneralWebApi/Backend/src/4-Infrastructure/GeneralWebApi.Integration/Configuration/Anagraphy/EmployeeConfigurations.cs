@@ -94,7 +94,8 @@ public class EmployeeConfigurations : IEntityTypeConfiguration<Employee>
               builder.HasIndex(e => e.DepartmentId);
               builder.HasIndex(e => e.PositionId);
               builder.HasIndex(e => e.ManagerId);
-              builder.HasIndex(e => e.TaxCode).IsUnique();
+              // Empty until HR fills it in, e.g. for somebody who registered
+              builder.HasIndex(e => e.TaxCode).IsUnique().HasFilter("[TaxCode] <> ''");
               builder.HasIndex(e => e.EmploymentStatus);
               builder.HasIndex(e => e.HireDate);
               builder.HasIndex(e => e.IsManager);

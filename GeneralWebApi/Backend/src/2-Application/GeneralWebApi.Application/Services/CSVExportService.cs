@@ -11,12 +11,11 @@ namespace GeneralWebApi.Application.Services;
 
 public record UserCsvRow(int Id, string Username, string Email, string? PhoneNumber, string Role, int? EmployeeId, DateTime CreatedAt);
 
-public class CSVExportService(ILogger<CSVExportService> logger, IUserRepository userRepository, IProductRepository productRepository, IFileDocumentRepository fileDocumentRepository) : ICSVExportService
+public class CSVExportService(ILogger<CSVExportService> logger, IUserRepository userRepository, IFileDocumentRepository fileDocumentRepository) : ICSVExportService
 {
 
     private readonly ILogger<CSVExportService> _logger = logger;
     private readonly IUserRepository _userRepository = userRepository;
-    private readonly IProductRepository _productRepository = productRepository;
     private readonly IFileDocumentRepository _fileDocumentRepository = fileDocumentRepository;
     public async Task<byte[]> ExportToCSVAsync<T>(IEnumerable<T> data, string? fileName = null) where T : class
     {
@@ -55,21 +54,6 @@ public class CSVExportService(ILogger<CSVExportService> logger, IUserRepository 
         catch (Exception ex)
         {
             _logger.LogError(ex, LogTemplates.CSVExport.ExportFailed, "FileDocuments", ex.Message);
-            throw;
-        }
-    }
-
-    public async Task<byte[]> ExportProductsToCSVAsync(CancellationToken cancellationToken = default)
-    {
-        try
-        {
-            _logger.LogDebug(LogTemplates.CSVExport.ExportStarted, "Products");
-            var products = await _productRepository.GetAllAsync(cancellationToken);
-            return await ExportToCSVAsync(products, "products.csv");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, LogTemplates.CSVExport.ExportFailed, "Products", ex.Message);
             throw;
         }
     }

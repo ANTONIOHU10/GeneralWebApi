@@ -376,6 +376,8 @@ Authorization: Bearer {accessToken}
 
 ## 🔑 Permission Management API
 
+> These roles and permissions are only stored. Access is decided by the role of the account (Admin, Manager, User).
+
 ### Get Permission List
 
 ```http

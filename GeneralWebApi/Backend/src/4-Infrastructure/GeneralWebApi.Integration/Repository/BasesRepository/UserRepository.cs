@@ -229,6 +229,25 @@ public class UserRepository : BaseRepository<User>, IUserRepository
 
     #region Override base methods if needed
 
+    // A new employee set on the account is saved with it
+    protected override void SetAuditFieldsForCreation(User entity)
+    {
+        base.SetAuditFieldsForCreation(entity);
+        SetDatesOfNewEmployee(entity);
+    }
+
+    protected override void SetAuditFieldsForUpdate(User entity)
+    {
+        base.SetAuditFieldsForUpdate(entity);
+        SetDatesOfNewEmployee(entity);
+    }
+
+    private static void SetDatesOfNewEmployee(User user)
+    {
+        if (user.Employee is { Id: 0 } employee)
+            employee.UpdatedAt = employee.CreatedAt = DateTime.UtcNow;
+    }
+
     // override GetActiveEntities to filter out deleted users
     protected override IQueryable<User> GetActiveEntities()
     {

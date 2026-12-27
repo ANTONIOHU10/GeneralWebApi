@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using GeneralWebApi.Caching;
@@ -30,13 +29,6 @@ public class UserService : IUserService
     private readonly IEmailService? _emailService;
     private readonly IEmailMessagePublisher _emailMessagePublisher;
     private readonly IEmailDeduplicator _emailDeduplicator;
-
-    // need to save the refresh token in static, because it's a random byte array
-    // but access token is a decoded string, it contains all users' information to be validated
-    // temporary refresh token storage - should use Redis or database in production
-    // static to avoid multiple instances of the dictionary
-    // TODO: use Redis or database in production
-    private static readonly ConcurrentDictionary<string, (string UserId, DateTime Expiry)> _refreshTokens = new();
 
     // the registration of the UserService is in the ServiceCollectionExtensions.cs file
     public UserService(
@@ -360,11 +352,8 @@ public class UserService : IUserService
             // Log user creation start
             _logger.LogInformation(LogTemplates.Identity.UserCreationStarted, username, email, user.Role);
 
-            // Save user to database
-            await _userRepository.RegisterUserAsync(user);
-
-            // Create basic Employee record
-            var employee = new Employee
+            // Basic employee record, saved together with the account
+            user.Employee = new Employee
             {
                 FirstName = username, // Use username as default first name
                 LastName = "", // Can be updated later
@@ -376,13 +365,8 @@ public class UserService : IUserService
                 CreatedBy = "System"
             };
 
-            // Save Employee to database
-            await _employeeRepository.AddAsync(employee);
+            await _userRepository.RegisterUserAsync(user);
             await _cacheService.RemoveAsync(CacheKeys.EmployeeCount);
-
-            // Update User with EmployeeId
-            user.EmployeeId = employee.Id;
-            await _userRepository.UpdateAsync(user);
 
             // Log successful completion
             _logger.LogInformation(LogTemplates.Identity.UserCreationCompleted, username, user.Id);
@@ -392,8 +376,8 @@ public class UserService : IUserService
         }
         catch (Exception ex)
         {
-            _logger.LogError(LogTemplates.Identity.UserRegistrationError, ex.Message);
-            return (false, $"Registration failed due to a system error: {ex.Message}");
+            _logger.LogError(ex, LogTemplates.Identity.UserRegistrationError, ex.Message);
+            return (false, "Registration failed due to a system error. Please try again later.");
         }
     }
 

@@ -110,29 +110,30 @@ public class GlobalExceptionMiddleware
                 context.Response.StatusCode = (int)HttpStatusCode.RequestTimeout;
                 break;
 
-            case HttpRequestException ex:
+            case HttpRequestException:
                 response = ApiResponse<object>.ErrorResult(
                     ErrorTitles.ExternalService.ServiceError,
                     (int)HttpStatusCode.BadGateway,
-                    $"{ErrorMessages.ExternalService.ServiceError}: {ex.Message}"
+                    ErrorMessages.ExternalService.ServiceError
                 );
                 context.Response.StatusCode = (int)HttpStatusCode.BadGateway;
                 break;
 
-            case FileNotFoundException ex:
+            // Their messages can contain a path of the server
+            case FileNotFoundException:
                 response = ApiResponse<object>.ErrorResult(
                     ErrorTitles.File.FileNotFound,
                     (int)HttpStatusCode.NotFound,
-                    ex.Message
+                    ErrorMessages.File.FileNotFound
                 );
                 context.Response.StatusCode = (int)HttpStatusCode.NotFound;
                 break;
 
-            case DirectoryNotFoundException ex:
+            case DirectoryNotFoundException:
                 response = ApiResponse<object>.ErrorResult(
                     ErrorTitles.File.DirectoryNotFound,
                     (int)HttpStatusCode.NotFound,
-                    ex.Message
+                    ErrorMessages.File.DirectoryNotFound
                 );
                 context.Response.StatusCode = (int)HttpStatusCode.NotFound;
                 break;

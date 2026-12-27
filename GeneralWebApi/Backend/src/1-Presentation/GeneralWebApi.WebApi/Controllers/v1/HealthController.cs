@@ -34,6 +34,7 @@ public class HealthController : ControllerBase
     private readonly RabbitMqSettings _rabbitMqSettings;
     private readonly RedisConfiguration _redisConfiguration;
     private readonly IWebHostEnvironment _environment;
+    private readonly ILogger<HealthController> _logger;
 
     public HealthController(
         IRedisCacheService cacheService,
@@ -45,7 +46,8 @@ public class HealthController : ControllerBase
         IRabbitMqHealthService rabbitMqHealthService,
         IOptions<RabbitMqSettings> rabbitMqOptions,
         IOptions<RedisConfiguration> redisOptions,
-        IWebHostEnvironment environment)
+        IWebHostEnvironment environment,
+        ILogger<HealthController> logger)
     {
         _cacheService = cacheService;
         _refreshTokenRepository = refreshTokenRepository;
@@ -57,6 +59,16 @@ public class HealthController : ControllerBase
         _rabbitMqSettings = rabbitMqOptions.Value;
         _redisConfiguration = redisOptions.Value;
         _environment = environment;
+        _logger = logger;
+    }
+
+    /// <summary>
+    /// The reason can contain server names or SQL, so it goes to the log and not to the page
+    /// </summary>
+    private string LogProblem(Exception exception, string service)
+    {
+        _logger.LogError(exception, "Health check of {Service} failed", service);
+        return $"The check of the {service} failed. See the server log for details.";
     }
 
     /// <summary>
@@ -67,33 +79,21 @@ public class HealthController : ControllerBase
     [Authorize(Policy = "AllRoles")] // All authenticated users can check system health
     public async Task<IActionResult> GetHealth()
     {
-        try
+        var healthStatus = new
         {
-            var healthStatus = new
+            Status = "Healthy",
+            Timestamp = DateTime.UtcNow,
+            Services = new
             {
-                Status = "Healthy",
-                Timestamp = DateTime.UtcNow,
-                Services = new
-                {
-                    Cache = await CheckCacheHealthAsync(),
-                    Database = await CheckDatabaseHealthAsync(),
-                    Messaging = await _rabbitMqHealthService.CheckAsync(),
-                    RefreshTokens = await CheckRefreshTokenHealthAsync(),
-                    UserSessions = await CheckUserSessionHealthAsync()
-                }
-            };
+                Cache = await CheckCacheHealthAsync(),
+                Database = await CheckDatabaseHealthAsync(),
+                Messaging = await _rabbitMqHealthService.CheckAsync(),
+                RefreshTokens = await CheckRefreshTokenHealthAsync(),
+                UserSessions = await CheckUserSessionHealthAsync()
+            }
+        };
 
-            return Ok(healthStatus);
-        }
-        catch (Exception ex)
-        {
-            return StatusCode(500, new
-            {
-                Status = "Unhealthy",
-                Timestamp = DateTime.UtcNow,
-                Error = ex.Message
-            });
-        }
+        return Ok(healthStatus);
     }
 
     /// <summary>
@@ -104,49 +104,37 @@ public class HealthController : ControllerBase
     [Authorize(Policy = "ManagerOrAdmin")] // Shows internal addresses
     public async Task<IActionResult> GetDetails()
     {
-        try
-        {
-            using var process = Process.GetCurrentProcess();
-            var connectionString = new SqlConnectionStringBuilder(_dbContext.Database.GetConnectionString());
+        using var process = Process.GetCurrentProcess();
+        var connectionString = new SqlConnectionStringBuilder(_dbContext.Database.GetConnectionString());
 
-            return Ok(new
-            {
-                // Only the addresses: the connection strings may contain a password
-                Addresses = new
-                {
-                    Database = connectionString.DataSource.Replace(',', ':'),
-                    Cache = string.Join(", ", ConfigurationOptions.Parse(_redisConfiguration.ConnectionString ?? string.Empty)
-                        .EndPoints.Select(EndPointCollection.ToString)),
-                    Messaging = $"{_rabbitMqSettings.Host}:{_rabbitMqSettings.Port}"
-                },
-                Application = new
-                {
-                    // Without the commit after the plus sign
-                    Version = Assembly.GetExecutingAssembly()
-                        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0],
-                    Environment = _environment.EnvironmentName,
-                    StartedAt = process.StartTime.ToUniversalTime(),
-                    ServerTime = DateTime.UtcNow
-                },
-                Resources = new
-                {
-                    CpuPercent = await MeasureCpuPercentAsync(process),
-                    MemoryMB = process.WorkingSet64 / 1024 / 1024,
-                    DatabaseConnections = await CountDatabaseConnectionsAsync(),
-                    MaxDatabaseConnections = connectionString.MaxPoolSize,
-                    CachedKeys = await CountCachedKeysAsync()
-                }
-            });
-        }
-        catch (Exception ex)
+        return Ok(new
         {
-            return StatusCode(500, new
+            // Only the addresses: the connection strings may contain a password
+            Addresses = new
             {
-                Status = "Unhealthy",
-                Timestamp = DateTime.UtcNow,
-                Error = ex.Message
-            });
-        }
+                Database = connectionString.DataSource.Replace(',', ':'),
+                Cache = string.Join(", ", ConfigurationOptions.Parse(_redisConfiguration.ConnectionString ?? string.Empty)
+                    .EndPoints.Select(EndPointCollection.ToString)),
+                Messaging = $"{_rabbitMqSettings.Host}:{_rabbitMqSettings.Port}"
+            },
+            Application = new
+            {
+                // Without the commit after the plus sign
+                Version = Assembly.GetExecutingAssembly()
+                    .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0],
+                Environment = _environment.EnvironmentName,
+                StartedAt = process.StartTime.ToUniversalTime(),
+                ServerTime = DateTime.UtcNow
+            },
+            Resources = new
+            {
+                CpuPercent = await MeasureCpuPercentAsync(process),
+                MemoryMB = process.WorkingSet64 / 1024 / 1024,
+                DatabaseConnections = await CountDatabaseConnectionsAsync(),
+                MaxDatabaseConnections = connectionString.MaxPoolSize,
+                CachedKeys = await CountCachedKeysAsync()
+            }
+        });
     }
 
     /// <summary>
@@ -157,20 +145,8 @@ public class HealthController : ControllerBase
     [Authorize(Policy = "ManagerOrAdmin")] // Only managers and admins can check cache health
     public async Task<IActionResult> GetCacheHealth()
     {
-        try
-        {
-            var cacheHealth = await CheckCacheHealthAsync();
-            return Ok(cacheHealth);
-        }
-        catch (Exception ex)
-        {
-            return StatusCode(500, new
-            {
-                Status = "Unhealthy",
-                Timestamp = DateTime.UtcNow,
-                Error = ex.Message
-            });
-        }
+        var cacheHealth = await CheckCacheHealthAsync();
+        return Ok(cacheHealth);
     }
 
     /// <summary>
@@ -181,20 +157,8 @@ public class HealthController : ControllerBase
     [Authorize(Policy = "ManagerOrAdmin")]
     public async Task<IActionResult> GetMessagingHealth()
     {
-        try
-        {
-            var messagingHealth = await _rabbitMqHealthService.CheckAsync();
-            return Ok(messagingHealth);
-        }
-        catch (Exception ex)
-        {
-            return StatusCode(500, new
-            {
-                Status = "Unhealthy",
-                Timestamp = DateTime.UtcNow,
-                Error = ex.Message
-            });
-        }
+        var messagingHealth = await _rabbitMqHealthService.CheckAsync();
+        return Ok(messagingHealth);
     }
 
     /// <summary>
@@ -204,20 +168,8 @@ public class HealthController : ControllerBase
     [HttpGet("database")]
     public async Task<IActionResult> GetDatabaseHealth()
     {
-        try
-        {
-            var databaseHealth = await CheckDatabaseHealthAsync();
-            return Ok(databaseHealth);
-        }
-        catch (Exception ex)
-        {
-            return StatusCode(500, new
-            {
-                Status = "Unhealthy",
-                Timestamp = DateTime.UtcNow,
-                Error = ex.Message
-            });
-        }
+        var databaseHealth = await CheckDatabaseHealthAsync();
+        return Ok(databaseHealth);
     }
 
     /// <summary>
@@ -227,20 +179,8 @@ public class HealthController : ControllerBase
     [HttpGet("refresh-tokens")]
     public async Task<IActionResult> GetRefreshTokenHealth()
     {
-        try
-        {
-            var refreshTokenHealth = await CheckRefreshTokenHealthAsync();
-            return Ok(refreshTokenHealth);
-        }
-        catch (Exception ex)
-        {
-            return StatusCode(500, new
-            {
-                Status = "Unhealthy",
-                Timestamp = DateTime.UtcNow,
-                Error = ex.Message
-            });
-        }
+        var refreshTokenHealth = await CheckRefreshTokenHealthAsync();
+        return Ok(refreshTokenHealth);
     }
 
     /// <summary>
@@ -250,20 +190,8 @@ public class HealthController : ControllerBase
     [HttpGet("user-sessions")]
     public async Task<IActionResult> GetUserSessionHealth()
     {
-        try
-        {
-            var userSessionHealth = await CheckUserSessionHealthAsync();
-            return Ok(userSessionHealth);
-        }
-        catch (Exception ex)
-        {
-            return StatusCode(500, new
-            {
-                Status = "Unhealthy",
-                Timestamp = DateTime.UtcNow,
-                Error = ex.Message
-            });
-        }
+        var userSessionHealth = await CheckUserSessionHealthAsync();
+        return Ok(userSessionHealth);
     }
 
     /// <summary>
@@ -273,25 +201,13 @@ public class HealthController : ControllerBase
     [HttpPost("cache/recover")]
     public async Task<IActionResult> RecoverCache()
     {
-        try
+        var recoveryResult = await _cacheService.TryRecoverCacheAsync();
+        return Ok(new
         {
-            var recoveryResult = await _cacheService.TryRecoverCacheAsync();
-            return Ok(new
-            {
-                Status = recoveryResult ? "Recovered" : "Failed",
-                Timestamp = DateTime.UtcNow,
-                CacheAvailable = _cacheService.IsCacheAvailable()
-            });
-        }
-        catch (Exception ex)
-        {
-            return StatusCode(500, new
-            {
-                Status = "Failed",
-                Timestamp = DateTime.UtcNow,
-                Error = ex.Message
-            });
-        }
+            Status = recoveryResult ? "Recovered" : "Failed",
+            Timestamp = DateTime.UtcNow,
+            CacheAvailable = _cacheService.IsCacheAvailable()
+        });
     }
 
     /// <summary>
@@ -301,31 +217,19 @@ public class HealthController : ControllerBase
     [HttpPost("cleanup")]
     public async Task<IActionResult> Cleanup()
     {
-        try
-        {
-            var expiredRefreshTokens = await _refreshTokenRepository.DeleteExpiredTokensAsync();
-            var expiredSessions = await _userSessionRepository.CleanupExpiredSessionsAsync();
+        var expiredRefreshTokens = await _refreshTokenRepository.DeleteExpiredTokensAsync();
+        var expiredSessions = await _userSessionRepository.CleanupExpiredSessionsAsync();
 
-            return Ok(new
-            {
-                Status = "Completed",
-                Timestamp = DateTime.UtcNow,
-                CleanupResults = new
-                {
-                    ExpiredRefreshTokensRemoved = expiredRefreshTokens,
-                    ExpiredSessionsRemoved = expiredSessions
-                }
-            });
-        }
-        catch (Exception ex)
+        return Ok(new
         {
-            return StatusCode(500, new
+            Status = "Completed",
+            Timestamp = DateTime.UtcNow,
+            CleanupResults = new
             {
-                Status = "Failed",
-                Timestamp = DateTime.UtcNow,
-                Error = ex.Message
-            });
-        }
+                ExpiredRefreshTokensRemoved = expiredRefreshTokens,
+                ExpiredSessionsRemoved = expiredSessions
+            }
+        });
     }
 
     /// <summary>
@@ -379,7 +283,7 @@ public class HealthController : ControllerBase
                 {
                     Status = "Unhealthy",
                     Available = false,
-                    Error = ex.Message,
+                    Error = LogProblem(ex, "cache"),
                     Timestamp = DateTime.UtcNow
                 };
             }
@@ -431,7 +335,7 @@ public class HealthController : ControllerBase
             {
                 Status = "Unhealthy",
                 Available = false,
-                Error = ex.Message,
+                Error = LogProblem(ex, "database"),
                 Timestamp = DateTime.UtcNow
             };
         }
@@ -556,7 +460,7 @@ public class HealthController : ControllerBase
                 LogSizeMB = 0,
                 TotalRowCount = 0,
                 LargestTables = new List<object>(),
-                Error = ex.Message
+                Error = LogProblem(ex, "database statistics")
             };
         }
     }
@@ -675,7 +579,7 @@ public class HealthController : ControllerBase
             {
                 Status = "Unhealthy",
                 Available = false,
-                Error = ex.Message
+                Error = LogProblem(ex, "refresh tokens")
             };
         }
     }
@@ -703,7 +607,7 @@ public class HealthController : ControllerBase
             {
                 Status = "Unhealthy",
                 Available = false,
-                Error = ex.Message
+                Error = LogProblem(ex, "user sessions")
             };
         }
     }

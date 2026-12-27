@@ -37,10 +37,10 @@ A comprehensive, modern .NET Web API project built with enterprise-grade archite
 
 - **JWT Bearer Authentication** - Stateless token-based authentication
 - **API Key Authentication** - Alternative authentication method for service-to-service communication
-- **Role-based Authorization (RBAC)** - Granular user permission management
+- **Role-based Authorization (RBAC)** - Fixed roles: Admin, Manager, User
 - **Claims-based Authentication** - Flexible user identity system
 - **Microsoft.AspNetCore.Authentication.JwtBearer 9.0.7** - JWT implementation
-- **Policy-based Authorization** - Fine-grained access control
+- **Policy-based Authorization** - Policies on top of the fixed roles
 
 ### Caching & Performance
 
@@ -147,7 +147,7 @@ A comprehensive, modern .NET Web API project built with enterprise-grade archite
 ### Security Features
 
 - ✅ **Multi-Authentication Support** - JWT + API Key authentication
-- ✅ **Role-based Access Control** - Granular permission management
+- ✅ **Role-based Access Control** - Fixed roles: Admin, Manager, User
 - ✅ **Secure Token Management** - JWT token validation and refresh
 - ✅ **API Key Management** - Client-specific authentication
 - ✅ **Audit Logging** - Comprehensive operation tracking
@@ -293,8 +293,8 @@ A comprehensive, modern .NET Web API project built with enterprise-grade archite
 ### Authorization Policies
 
 - **Role-based Access** - User role management
-- **Resource-based Permissions** - Fine-grained access control
-- **Policy-based Authorization** - Flexible permission system
+- **Policy-based Authorization** - `AdminOnly`, `ManagerOrAdmin`, `UserOrAdmin`, `AllRoles`
+- The roles and permissions in the database are only stored: no endpoint checks them yet (see `docs/ROADMAP.md`)
 
 ### Security Features
 

@@ -8,7 +8,6 @@ public class ExportMappingProfile : Profile
 {
     public ExportMappingProfile()
     {
-        CreateMap<Product, ProductExportDTO>();
         CreateMap<User, UserExportDTO>();
         CreateMap<FileDocument, FileDocumentExportDTO>();
     }

@@ -310,7 +310,8 @@ namespace GeneralWebApi.Integration.Migrations
                     b.HasIndex("PositionId");
 
                     b.HasIndex("TaxCode")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[TaxCode] <> ''");
 
                     b.HasIndex("TerminationDate");
 
@@ -2678,73 +2679,6 @@ namespace GeneralWebApi.Integration.Migrations
                     b.ToTable("RolePermissions", (string)null);
                 });
 
-            modelBuilder.Entity("GeneralWebApi.Domain.Entities.Product", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime2")
-                        .HasDefaultValueSql("GETUTCDATE()");
-
-                    b.Property<string>("CreatedBy")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("DeletedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<decimal>("Price")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<string>("Remarks")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("SortOrder")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("UpdatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("UserId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Version")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("Products", (string)null);
-                });
-
             modelBuilder.Entity("GeneralWebApi.Domain.Entities.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3278,13 +3212,6 @@ namespace GeneralWebApi.Integration.Migrations
                     b.Navigation("Role");
                 });
 
-            modelBuilder.Entity("GeneralWebApi.Domain.Entities.Product", b =>
-                {
-                    b.HasOne("GeneralWebApi.Domain.Entities.User", null)
-                        .WithMany("Products")
-                        .HasForeignKey("UserId");
-                });
-
             modelBuilder.Entity("GeneralWebApi.Domain.Entities.RefreshToken", b =>
                 {
                     b.HasOne("GeneralWebApi.Domain.Entities.User", "User")
@@ -3363,11 +3290,6 @@ namespace GeneralWebApi.Integration.Migrations
                     b.Navigation("EmployeeRoles");
 
                     b.Navigation("RolePermissions");
-                });
-
-            modelBuilder.Entity("GeneralWebApi.Domain.Entities.User", b =>
-                {
-                    b.Navigation("Products");
                 });
 #pragma warning restore 612, 618
         }

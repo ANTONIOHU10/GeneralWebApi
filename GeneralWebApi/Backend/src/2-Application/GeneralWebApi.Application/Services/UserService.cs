@@ -98,7 +98,8 @@ public class UserService : IUserService
             // Generate unique employee number
             var employeeNumber = await GenerateUniqueEmployeeNumberAsync(cancellationToken);
 
-            var employee = new Employee
+            // Saved together with the account
+            user.Employee = new Employee
             {
                 FirstName = createDto.FirstName ?? string.Empty,
                 LastName = createDto.LastName ?? string.Empty,
@@ -111,14 +112,12 @@ public class UserService : IUserService
                 EmploymentType = "FullTime",
                 CreatedBy = "System"
             };
-
-            var createdEmployee = await _employeeRepository.AddAsync(employee, cancellationToken);
-            await _cacheService.RemoveAsync(CacheKeys.EmployeeCount);
-            user.EmployeeId = createdEmployee.Id;
         }
 
         // Save user to database
         var createdUser = await _userRepository.RegisterUserAsync(user, cancellationToken);
+        if (user.Employee != null)
+            await _cacheService.RemoveAsync(CacheKeys.EmployeeCount);
 
         _logger.LogInformation("Successfully created user with ID: {UserId}", createdUser.Id);
 
@@ -190,6 +189,8 @@ public class UserService : IUserService
         user.UpdatedAt = DateTime.UtcNow;
         user.Version = user.Version + 1;
 
+        var employeeAdded = false;
+
         // Update employee information if provided. With a new link it still describes the previous employee.
         if (linkChanged)
         {
@@ -230,9 +231,10 @@ public class UserService : IUserService
         }
         else if (!string.IsNullOrWhiteSpace(updateDto.FirstName) || !string.IsNullOrWhiteSpace(updateDto.LastName))
         {
-            // Create employee if it doesn't exist but employee info is provided
+            // Create employee if it doesn't exist but employee info is provided, saved together with the account
+            employeeAdded = true;
             var employeeNumber = await GenerateUniqueEmployeeNumberAsync(cancellationToken);
-            var employee = new Employee
+            user.Employee = new Employee
             {
                 FirstName = updateDto.FirstName ?? string.Empty,
                 LastName = updateDto.LastName ?? string.Empty,
@@ -245,14 +247,12 @@ public class UserService : IUserService
                 EmploymentType = "FullTime",
                 CreatedBy = "System"
             };
-
-            var createdEmployee = await _employeeRepository.AddAsync(employee, cancellationToken);
-            await _cacheService.RemoveAsync(CacheKeys.EmployeeCount);
-            user.EmployeeId = createdEmployee.Id;
         }
 
         // Update user
         await _userRepository.UpdateAsync(user, cancellationToken);
+        if (employeeAdded)
+            await _cacheService.RemoveAsync(CacheKeys.EmployeeCount);
 
         // Tokens are issued from the cached role and email: drop them so the change applies at the next refresh
         await _cacheService.RemoveAsync(CachedUserInfo.CacheKey(previousUsername));
