@@ -229,6 +229,37 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
         factory.Services.GetRequiredService<IOptions<EmailSettings>>().Value.FromName.Should().Be("Renamed");
     }
 
+    [Theory]
+    [InlineData("/main-A4F7HFA3.js", "public, max-age=31536000, immutable")]
+    [InlineData("/assets/i18n/it.json?v=1", "no-cache")]
+    [InlineData("/index.html", "no-cache")]
+    [InlineData("/", "no-cache")]
+    [InlineData("/login", "no-cache")]
+    public async Task FrontendFiles_AreCachedForLong_OnlyWhenTheirNameHasAHash(string path, string expected)
+    {
+        var webRoot = Directory.CreateTempSubdirectory();
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(webRoot.FullName, "assets", "i18n"));
+            foreach (var file in new[] { "index.html", "main-A4F7HFA3.js", "assets/i18n/it.json" })
+            {
+                await File.WriteAllTextAsync(Path.Combine(webRoot.FullName, file), "{}");
+            }
+
+            using var factory = _factory.WithWebHostBuilder(builder => builder.UseWebRoot(webRoot.FullName));
+            using var client = factory.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
+
+            var response = await client.GetAsync(path);
+
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            response.Headers.GetValues("Cache-Control").Should().Equal(expected);
+        }
+        finally
+        {
+            webRoot.Delete(recursive: true);
+        }
+    }
+
     [Fact]
     public async Task Manager_CreatingAdmin_GetsForbidden()
     {

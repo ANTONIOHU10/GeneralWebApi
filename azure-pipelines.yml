@@ -72,7 +72,9 @@ steps:
   displayName: 'Check code formatting'
 
 # Build Angular
-- script: npm run build -- --configuration test
+# Why BUILD_VERSION: it is part of the address of the translation files, so after a deployment
+# the browser downloads the new texts instead of using the ones it has cached
+- script: npm run build -- --configuration test --define BUILD_VERSION=$(Build.BuildId)
   workingDirectory: '$(Build.SourcesDirectory)/$(angularProjectPath)'
   displayName: 'Build Angular app'
 

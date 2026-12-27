@@ -179,7 +179,8 @@ app.UseDefaultFiles();  // let the browser request the index.html file as the de
 
 
 // enable serving static files from wwwroot (Angular frontend)
-app.UseStaticFiles();
+var staticFileOptions = StaticFilesExtension.CreateOptions();
+app.UseStaticFiles(staticFileOptions);
 
 
 app.UseCustomAuthentication();
@@ -210,7 +211,7 @@ app.MapGet("/app-config", (IConfiguration configuration) =>
 });
 
 // SPA fallback: serve index.html for non-API routes (e.g. /login)
-app.MapFallbackToFile("index.html");
+app.MapFallbackToFile("index.html", staticFileOptions);
 app.UseRateLimiter();
 
 app.Run();

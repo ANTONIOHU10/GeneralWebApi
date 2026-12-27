@@ -51,6 +51,9 @@
             "outputPath": "dist/general-frontend",
             "index": "src/index.html",
             "browser": "src/main.ts",
+            "define": {
+              "BUILD_VERSION": "0"
+            },
             "polyfills": [
               "zone.js"
             ],

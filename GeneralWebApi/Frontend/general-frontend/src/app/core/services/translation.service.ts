@@ -5,6 +5,10 @@ import { BehaviorSubject, Observable, of } from 'rxjs';
 import { catchError, map, shareReplay } from 'rxjs/operators';
 import { LocaleService } from './locale.service';
 
+// Replaced during the build: "define" in angular.json, or the run number in the pipeline.
+// It changes the address of the translations, so a new version never uses the cached old ones.
+declare const BUILD_VERSION: number;
+
 export type TranslationKey = string;
 export type TranslationParams = Record<string, string | number>;
 
@@ -49,13 +53,15 @@ export class TranslationService {
     this.translationsLoaded$.next(false);
 
     this.http
-      .get<any>(`/assets/i18n/${language}.json`)
+      .get<any>(`/assets/i18n/${language}.json?v=${BUILD_VERSION}`)
       .pipe(
         catchError(error => {
           console.error(`Failed to load translations for ${language}:`, error);
           // Fallback to English if translation file not found
           if (language !== 'en') {
-            return this.http.get<any>('/assets/i18n/en.json');
+            return this.http.get<any>(
+              `/assets/i18n/en.json?v=${BUILD_VERSION}`
+            );
           }
           return of({});
         }),
