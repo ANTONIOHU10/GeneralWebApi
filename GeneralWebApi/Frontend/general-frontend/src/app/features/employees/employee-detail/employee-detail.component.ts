@@ -163,12 +163,12 @@ export class EmployeeDetailComponent {
 
     effect(() => this.breadcrumbService.pageName.set(this.fullName()));
     effect(onCleanup => {
-      const id = this.route.id();
+      const employee = this.state.item();
       this.contracts.set(null);
       this.contractsFailed.set(false);
-      if (!id) return;
+      if (!employee || employee.personalDataHidden) return;
       const request = this.contractService
-        .getContractsByEmployee(Number(id))
+        .getContractsByEmployee(Number(employee.id))
         .subscribe({
           next: contracts =>
             this.contracts.set(

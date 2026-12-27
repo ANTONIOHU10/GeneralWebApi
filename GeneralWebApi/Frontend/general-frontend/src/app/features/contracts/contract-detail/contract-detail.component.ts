@@ -108,10 +108,19 @@ export class ContractDetailComponent {
       .join(' · ')
   );
 
+  /** Also after a rejection, or when the terms changed since the last approval */
+  canSubmit = computed(() => {
+    const approval = this.approval();
+    return (
+      this.canEdit &&
+      approval !== undefined &&
+      approval?.status !== 'Pending' &&
+      !(approval && this.state.item()?.status === 'Active')
+    );
+  });
+
   menuItems = computed<DropdownItem[]>(() => [
-    ...(this.canEdit &&
-    this.approval() === null &&
-    this.state.item()?.status !== 'Pending'
+    ...(this.canSubmit() && this.state.item()?.status !== 'Pending'
       ? [
           {
             label: this.t('contracts.tabs.submitApproval'),

@@ -1,5 +1,6 @@
 using GeneralWebApi.Application.Features.Employees.Commands;
 using GeneralWebApi.Application.Features.Employees.Queries;
+using GeneralWebApi.Application.Services;
 using GeneralWebApi.Contracts.Common;
 using GeneralWebApi.Controllers.Base;
 using GeneralWebApi.Domain.Entities;
@@ -18,10 +19,12 @@ namespace GeneralWebApi.Controllers.Business;
 public class EmployeesController : BaseController
 {
     private readonly IMediator _mediator;
+    private readonly IPersonalDataService _personalData;
 
-    public EmployeesController(IMediator mediator)
+    public EmployeesController(IMediator mediator, IPersonalDataService personalData)
     {
         _mediator = mediator;
+        _personalData = personalData;
     }
 
     /// <summary>
@@ -37,6 +40,7 @@ public class EmployeesController : BaseController
         {
             var query = new GetEmployeesQuery { EmployeeSearchDto = validatedDto };
             var result = await _mediator.Send(query);
+            await _personalData.HideAsync(User, result.Items);
             return Ok(ApiResponse<PagedResult<EmployeeDto>>.SuccessResult(result, "Employees retrieved successfully"));
         });
     }
@@ -54,6 +58,7 @@ public class EmployeesController : BaseController
         {
             var query = new SearchEmployeesQuery { EmployeeSearchDto = validatedDto };
             var result = await _mediator.Send(query);
+            await _personalData.HideAsync(User, result.Items);
             return Ok(ApiResponse<PagedResult<EmployeeDto>>.SuccessResult(result, "Employees retrieved successfully"));
         });
     }
@@ -71,6 +76,7 @@ public class EmployeesController : BaseController
         {
             var query = new GetEmployeeByIdQuery { Id = validatedId };
             var result = await _mediator.Send(query);
+            await _personalData.HideAsync(User, [result]);
             return Ok(ApiResponse<EmployeeDto>.SuccessResult(result, "Employee retrieved successfully"));
         });
     }

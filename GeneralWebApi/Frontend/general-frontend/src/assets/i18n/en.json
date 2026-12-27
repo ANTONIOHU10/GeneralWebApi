@@ -792,6 +792,7 @@
       "employeeDescription": "Who the contract is for.",
       "terms": "Terms",
       "termsDescription": "Type, dates and salary.",
+      "termsNeedApproval": "Changing the type, dates or salary needs a new approval.",
       "approval": "Approval",
       "approvalDescription": "Who has to approve it before it becomes active.",
       "summary": "Summary",

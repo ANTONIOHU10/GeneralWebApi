@@ -18,6 +18,7 @@ import {
 import { FormOptionsService, toEmployeeOption } from '../../../Shared/services';
 import { SaveState } from '../../../Shared/utils/save-state';
 import { createTranslator } from '../../../Shared/utils/translator';
+import { AuthService } from '@core/services/auth.service';
 import { ContractService } from '@core/services/contract.service';
 import { EmployeeService } from '@core/services/employee.service';
 import { LocaleService } from '@core/services/locale.service';
@@ -68,6 +69,9 @@ export class ContractFormComponent {
   private formOptions = inject(FormOptionsService);
   private localeService = inject(LocaleService);
   private t = createTranslator();
+
+  // Same rule as the API: without an approval, only an admin makes a contract active
+  private isAdmin = inject(AuthService).getRolesFromToken().includes('Admin');
 
   contract = input<Contract | null>(null);
   /** Employee of a new contract */
@@ -120,7 +124,11 @@ export class ContractFormComponent {
         {
           key: 'terms',
           title: text('terms'),
-          description: text('termsDescription'),
+          description: text(
+            contract?.status === 'Active' && !this.isAdmin
+              ? 'termsNeedApproval'
+              : 'termsDescription'
+          ),
           order: 1,
         },
         {
@@ -138,7 +146,11 @@ export class ContractFormComponent {
           : getApprovalFields(
               this.t,
               this.formOptions,
-              ['standard', 'custom', 'none'],
+              [
+                'standard',
+                'custom',
+                ...(this.isAdmin ? ['none' as const] : []),
+              ],
               'approval'
             )),
       ],
@@ -212,7 +224,7 @@ export class ContractFormComponent {
           })
         : this.contractService.createContract({
             ...terms,
-            Status: 'Active',
+            Status: values['flow'] === 'none' ? 'Active' : 'Pending',
             SubmitForApproval: values['flow'] !== 'none',
             ApprovalComments: (values['comments'] as string) || null,
             ApprovalSteps: toApprovalSteps(this.t, this.formOptions, values),
@@ -276,7 +288,10 @@ export class ContractFormComponent {
         label: this.t('contracts.columns.status'),
         required: true,
         hidden: !contract,
-        options: CONTRACT_STATUSES.map(({ value }) => ({
+        options: CONTRACT_STATUSES.filter(
+          ({ value }) =>
+            value !== 'Active' || this.isAdmin || contract?.status === 'Active'
+        ).map(({ value }) => ({
           value,
           label: this.t(getContractStatusLabelKey(value)),
         })),

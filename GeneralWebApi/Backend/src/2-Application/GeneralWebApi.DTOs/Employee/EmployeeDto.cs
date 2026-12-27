@@ -42,4 +42,9 @@ public class EmployeeDto
     public int SortOrder { get; set; }
     public string? Remarks { get; set; }
     public string? Avatar { get; set; }
+
+    /// <summary>
+    /// True when the salary, contract, address, emergency contact and tax code were left out for this user
+    /// </summary>
+    public bool PersonalDataHidden { get; set; }
 }

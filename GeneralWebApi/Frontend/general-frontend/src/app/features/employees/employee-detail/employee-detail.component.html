@@ -115,82 +115,89 @@
                   }}
                 </dd>
               </div>
-              <div>
-                <dt>{{ 'employees.detail.salary' | translate }}</dt>
-                <dd>{{ formatSalary(item) }}</dd>
-              </div>
+              @if (!item.personalDataHidden) {
+                <div>
+                  <dt>{{ 'employees.detail.salary' | translate }}</dt>
+                  <dd>{{ formatSalary(item) }}</dd>
+                </div>
+              }
             </dl>
           </section>
 
-          <section>
-            <div class="section-title">
-              <h3>{{ 'contracts.title' | translate }}</h3>
-              @if (canEdit) {
-                <a
-                  routerLink="/private/contracts"
-                  [queryParams]="{ view: 'add', employeeId: item.id }"
-                  >{{ 'employees.detail.addContract' | translate }}</a
-                >
-              }
-            </div>
-            @if (contracts(); as found) {
-              @if (found.length) {
-                <div class="table-scroll">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>{{ 'common.type' | translate }}</th>
-                        <th>{{ 'employees.detail.period' | translate }}</th>
-                        <th>{{ 'common.status' | translate }}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @for (contract of found; track contract.id) {
+          @if (!item.personalDataHidden) {
+            <section>
+              <div class="section-title">
+                <h3>{{ 'contracts.title' | translate }}</h3>
+                @if (canEdit) {
+                  <a
+                    routerLink="/private/contracts"
+                    [queryParams]="{ view: 'add', employeeId: item.id }"
+                    >{{ 'employees.detail.addContract' | translate }}</a
+                  >
+                }
+              </div>
+              @if (contracts(); as found) {
+                @if (found.length) {
+                  <div class="table-scroll">
+                    <table>
+                      <thead>
                         <tr>
-                          <td>
-                            <a
-                              [routerLink]="['/private/contracts', contract.id]"
-                              >{{
-                                getContractTypeLabelKey(contract.contractType)
-                                  | translate
-                              }}</a
-                            >
-                          </td>
-                          <td>
-                            {{ formatDay(contract.startDate) }} –
-                            {{
-                              formatDay(contract.endDate) ||
-                                ('contracts.noEndDate' | translate)
-                            }}
-                          </td>
-                          <td>
-                            <app-base-badge
-                              [text]="
-                                getContractStatusLabelKey(contract.status)
-                                  | translate
-                              "
-                              [variant]="
-                                getContractStatusVariant(contract.status)
-                              "
-                              shape="status"
-                            ></app-base-badge>
-                          </td>
+                          <th>{{ 'common.type' | translate }}</th>
+                          <th>{{ 'employees.detail.period' | translate }}</th>
+                          <th>{{ 'common.status' | translate }}</th>
                         </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
-              } @else {
+                      </thead>
+                      <tbody>
+                        @for (contract of found; track contract.id) {
+                          <tr>
+                            <td>
+                              <a
+                                [routerLink]="[
+                                  '/private/contracts',
+                                  contract.id,
+                                ]"
+                                >{{
+                                  getContractTypeLabelKey(contract.contractType)
+                                    | translate
+                                }}</a
+                              >
+                            </td>
+                            <td>
+                              {{ formatDay(contract.startDate) }} –
+                              {{
+                                formatDay(contract.endDate) ||
+                                  ('contracts.noEndDate' | translate)
+                              }}
+                            </td>
+                            <td>
+                              <app-base-badge
+                                [text]="
+                                  getContractStatusLabelKey(contract.status)
+                                    | translate
+                                "
+                                [variant]="
+                                  getContractStatusVariant(contract.status)
+                                "
+                                shape="status"
+                              ></app-base-badge>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                } @else {
+                  <p class="muted">
+                    {{ 'employees.detail.noContracts' | translate }}
+                  </p>
+                }
+              } @else if (contractsFailed()) {
                 <p class="muted">
-                  {{ 'employees.detail.noContracts' | translate }}
+                  {{ 'employees.detail.contractsFailed' | translate }}
                 </p>
               }
-            } @else if (contractsFailed()) {
-              <p class="muted">
-                {{ 'employees.detail.contractsFailed' | translate }}
-              </p>
-            }
-          </section>
+            </section>
+          }
         </div>
 
         <div class="side-column">
@@ -245,32 +252,36 @@
                 <dt>{{ 'employees.columns.phone' | translate }}</dt>
                 <dd>{{ item.phone || '—' }}</dd>
               </div>
-              <div>
-                <dt>{{ 'employees.detail.address' | translate }}</dt>
-                <dd>{{ address() || '—' }}</dd>
-              </div>
+              @if (!item.personalDataHidden) {
+                <div>
+                  <dt>{{ 'employees.detail.address' | translate }}</dt>
+                  <dd>{{ address() || '—' }}</dd>
+                </div>
+              }
             </dl>
           </section>
 
-          <section>
-            <h3>
-              {{ 'employees.detail.sections.emergencyContact' | translate }}
-            </h3>
-            <dl>
-              <div>
-                <dt>{{ 'employees.columns.name' | translate }}</dt>
-                <dd>{{ item.emergencyContact?.name || '—' }}</dd>
-              </div>
-              <div>
-                <dt>{{ 'employees.detail.relation' | translate }}</dt>
-                <dd>{{ item.emergencyContact?.relation || '—' }}</dd>
-              </div>
-              <div>
-                <dt>{{ 'employees.columns.phone' | translate }}</dt>
-                <dd>{{ item.emergencyContact?.phone || '—' }}</dd>
-              </div>
-            </dl>
-          </section>
+          @if (!item.personalDataHidden) {
+            <section>
+              <h3>
+                {{ 'employees.detail.sections.emergencyContact' | translate }}
+              </h3>
+              <dl>
+                <div>
+                  <dt>{{ 'employees.columns.name' | translate }}</dt>
+                  <dd>{{ item.emergencyContact?.name || '—' }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'employees.detail.relation' | translate }}</dt>
+                  <dd>{{ item.emergencyContact?.relation || '—' }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'employees.columns.phone' | translate }}</dt>
+                  <dd>{{ item.emergencyContact?.phone || '—' }}</dd>
+                </div>
+              </dl>
+            </section>
+          }
         </div>
       </div>
     }

@@ -50,6 +50,8 @@ Things to know:
 - Deletes are soft (`IsDeleted`), with no global query filter. In repositories, query through `GetActiveEntities()` / `GetActiveAndEnabledEntities()`. The base `GetAllAsync` and `GetByIdAsync` include deleted rows unless overridden.
 - Every repository write calls `SaveChangesAsync` itself; there is no unit of work.
 - Role policies: `AdminOnly`, `ManagerOrAdmin`, `UserOrAdmin` (excludes Manager), `AllRoles`.
+- Salaries, addresses, contracts and their approvals: Admin and Manager see all, others only their own (and contracts they approve), through `IPersonalDataService`. A new endpoint that returns them must use it.
+- A contract becomes `Active` only through its approval or an admin. A manager who changes the terms of an active one sets it back to `Pending` (`ContractService.UpdateAsync`).
 - Controllers require login by default (`MapControllers().RequireAuthorization()`); public endpoints need `[AllowAnonymous]`, test-only ones `[DevelopmentOnly]`.
 - Responses are wrapped in `ApiResponse<T>`.
 - `RequestLoggingBehavior` logs the duration of every MediatR request (Debug, or Warning from 1 s) and never its content.

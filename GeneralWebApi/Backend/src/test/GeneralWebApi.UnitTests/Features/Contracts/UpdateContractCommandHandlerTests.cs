@@ -32,17 +32,17 @@ public sealed class UpdateContractCommandHandlerTests
         var updated = new ContractDto { Id = 10, EmployeeId = 1, ContractType = "Permanent" };
 
         _contractServiceMock
-            .Setup(s => s.UpdateAsync(updateDto.Id, updateDto, It.IsAny<CancellationToken>()))
+            .Setup(s => s.UpdateAsync(updateDto.Id, updateDto, true, It.IsAny<CancellationToken>()))
             .ReturnsAsync(updated);
 
-        var command = new UpdateContractCommand { UpdateContractDto = updateDto };
+        var command = new UpdateContractCommand { UpdateContractDto = updateDto, IsAdmin = true };
 
         // Act
         var result = await _sut.Handle(command, CancellationToken.None);
 
         // Assert
         result.Should().BeSameAs(updated);
-        _contractServiceMock.Verify(s => s.UpdateAsync(updateDto.Id, updateDto, It.IsAny<CancellationToken>()), Times.Once);
+        _contractServiceMock.Verify(s => s.UpdateAsync(updateDto.Id, updateDto, true, It.IsAny<CancellationToken>()), Times.Once);
     }
 }
 

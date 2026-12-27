@@ -135,6 +135,7 @@ public static class ServiceCollectionExtensions
         // Leave
         services.AddOptions<LeaveSettings>().BindConfiguration(LeaveSettings.SectionName);
         services.AddScoped<ILeaveService, LeaveService>();
+        services.AddScoped<IPersonalDataService, PersonalDataService>();
 
         // Outbox: sends what other services saved with their changes
         services.AddScoped<IOutboxDispatcher, OutboxDispatcher>();

@@ -98,6 +98,12 @@ public class ContractApprovalRepository : BaseRepository<ContractApproval>, ICon
         return query;
     }
 
+    public Task<bool> IsApproverAsync(int contractId, string userId, string[] roles, CancellationToken cancellationToken = default) =>
+        GetActiveAndEnabledEntities().AnyAsync(a => a.ContractId == contractId && a.ApprovalSteps.Any(s =>
+            string.IsNullOrEmpty(s.ApproverUserId)
+                ? !string.IsNullOrEmpty(s.ApproverRole) && roles.Contains(s.ApproverRole)
+                : s.ApproverUserId == userId), cancellationToken);
+
     public async Task<PagedResult<ContractApproval>> GetPendingForApproverAsync(string approverUserId, int pageNumber, int pageSize, CancellationToken cancellationToken = default)
     {
         var query = GetActiveAndEnabledEntities()

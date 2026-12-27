@@ -792,6 +792,7 @@
       "employeeDescription": "合同对应的员工。",
       "terms": "条款",
       "termsDescription": "类型、日期和薪资。",
+      "termsNeedApproval": "修改类型、日期或薪资后，需要重新审批。",
       "approval": "审批",
       "approvalDescription": "生效前需要谁批准。",
       "summary": "摘要",

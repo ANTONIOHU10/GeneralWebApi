@@ -2,6 +2,7 @@ using System.Security.Claims;
 using GeneralWebApi.Application.Features.Contracts.Commands;
 using GeneralWebApi.Application.Services;
 using GeneralWebApi.Application.Services.Contracts.Approvals;
+using GeneralWebApi.Domain.Enums;
 using GeneralWebApi.DTOs.Contract;
 using GeneralWebApi.DTOs.Contracts.Approvals;
 using MediatR;
@@ -27,6 +28,13 @@ public class CreateContractCommandHandler : IRequestHandler<CreateContractComman
 
     public async Task<ContractDto> Handle(CreateContractCommand request, CancellationToken cancellationToken)
     {
+        // Only an approval makes a contract active, or an admin who adds it without one
+        var isAdmin = _httpContextAccessor.HttpContext?.User?.IsInRole(nameof(Role.Admin)) ?? false;
+        if (!isAdmin || request.CreateContractDto.SubmitForApproval)
+        {
+            request.CreateContractDto.Status = "Pending";
+        }
+
         // Create the contract
         var contract = await _contractService.CreateAsync(request.CreateContractDto, cancellationToken);
 

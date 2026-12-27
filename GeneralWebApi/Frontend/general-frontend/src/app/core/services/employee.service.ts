@@ -116,6 +116,7 @@ export class EmployeeService extends BaseHttpService {
       address,
       emergencyContact,
       taxCode: backendEmployee.taxCode || undefined,
+      personalDataHidden: backendEmployee.personalDataHidden,
       createdAt: backendEmployee.createdAt || undefined,
       createdBy: backendEmployee.createdBy || undefined,
       updatedAt: backendEmployee.updatedAt || null,

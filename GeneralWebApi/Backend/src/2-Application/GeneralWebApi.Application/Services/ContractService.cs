@@ -99,17 +99,40 @@ public class ContractService : IContractService
         return new PagedResult<ContractListDto>(contractListDtos, result.TotalCount, result.PageNumber, result.PageSize);
     }
 
-    public async Task<ContractDto> UpdateAsync(int id, UpdateContractDto updateDto, CancellationToken cancellationToken = default)
+    public async Task<ContractDto> UpdateAsync(int id, UpdateContractDto updateDto, bool isAdmin, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Updating contract with ID: {ContractId}", id);
 
         var contract = await _contractRepository.GetByIdAsync(id, cancellationToken);
+        if (!isAdmin)
+            await ApplyApprovalRulesAsync(contract, updateDto, cancellationToken);
         _mapper.Map(updateDto, contract);
         var updatedContract = await _contractRepository.UpdateAsync(contract, cancellationToken);
 
         _logger.LogInformation("Successfully updated contract with ID: {ContractId}", id);
         return _mapper.Map<ContractDto>(updatedContract);
     }
+
+    private async System.Threading.Tasks.Task ApplyApprovalRulesAsync(Contract contract, UpdateContractDto updateDto, CancellationToken cancellationToken)
+    {
+        var staysActive = IsActive(updateDto.Status);
+        if (staysActive && !IsActive(contract.Status))
+            throw new InvalidOperationException("Only an approval makes a contract active. Submit it for approval");
+
+        var termsChanged = updateDto.EmployeeId != contract.EmployeeId || updateDto.ContractType != contract.ContractType ||
+            updateDto.StartDate.Date != contract.StartDate.Date || updateDto.EndDate?.Date != contract.EndDate?.Date ||
+            updateDto.Salary != contract.Salary;
+        if (!termsChanged)
+            return;
+
+        // The approvers must not approve something else than what they were asked for
+        if (await _approvalRepository.GetPendingByContractIdAsync(contract.Id, cancellationToken) != null)
+            throw new InvalidOperationException("The contract is waiting for approval. Its terms cannot be changed now");
+        if (staysActive)
+            updateDto.Status = "Pending";
+    }
+
+    private static bool IsActive(string? status) => string.Equals(status, "Active", StringComparison.OrdinalIgnoreCase);
 
     public async Task<List<ContractDto>> GetByEmployeeIdAsync(int employeeId, CancellationToken cancellationToken = default)
     {
@@ -156,6 +179,9 @@ public class ContractService : IContractService
         _logger.LogInformation("Renewing contract with ID: {ContractId}", id);
 
         var contract = await _contractRepository.GetByIdAsync(id, cancellationToken);
+
+        if (contract.Status is "Pending" or "Terminated")
+            throw new InvalidOperationException("Only an active or expired contract can be renewed");
 
         var today = DateTime.Today;
         var baseDate = contract.EndDate.HasValue && contract.EndDate.Value > today

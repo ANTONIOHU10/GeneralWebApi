@@ -16,7 +16,7 @@ public class UpdateContractCommandHandler : IRequestHandler<UpdateContractComman
 
     public async Task<ContractDto> Handle(UpdateContractCommand request, CancellationToken cancellationToken)
     {
-        return await _contractService.UpdateAsync(request.UpdateContractDto.Id, request.UpdateContractDto, cancellationToken);
+        return await _contractService.UpdateAsync(request.UpdateContractDto.Id, request.UpdateContractDto, request.IsAdmin, cancellationToken);
     }
 }
 

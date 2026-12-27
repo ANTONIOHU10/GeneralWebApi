@@ -56,6 +56,24 @@ public sealed class CreateContractCommandHandlerTests
         _approvalServiceMock.VerifyNoOtherCalls();
     }
 
+    [Theory]
+    [InlineData("Manager", false, "Pending")]
+    [InlineData("Manager", true, "Pending")]
+    [InlineData("Admin", true, "Pending")]
+    [InlineData("Admin", false, "Active")]
+    public async Task Handle_OnlyAnAdminAddsAnActiveContract(string role, bool submit, string expected)
+    {
+        _httpContextAccessorMock.Setup(a => a.HttpContext).Returns(new DefaultHttpContext
+        {
+            User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "1"), new Claim(ClaimTypes.Role, role)], "test"))
+        });
+        _contractServiceMock.Setup(s => s.CreateAsync(It.IsAny<CreateContractDto>(), It.IsAny<CancellationToken>())).ReturnsAsync(new ContractDto());
+
+        await _sut.Handle(new CreateContractCommand { CreateContractDto = new() { Status = "Active", SubmitForApproval = submit } }, CancellationToken.None);
+
+        _contractServiceMock.Verify(s => s.CreateAsync(It.Is<CreateContractDto>(d => d.Status == expected), It.IsAny<CancellationToken>()));
+    }
+
     [Fact]
     public async Task Handle_SubmitsForApproval_WhenFlagIsTrue_AndUserInContext()
     {

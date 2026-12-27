@@ -916,6 +916,7 @@
       "employeeDescription": "Para quién es el contrato.",
       "terms": "Condiciones",
       "termsDescription": "Tipo, fechas y salario.",
+      "termsNeedApproval": "Si cambias el tipo, las fechas o el salario, hace falta una nueva aprobación.",
       "approval": "Aprobación",
       "approvalDescription": "Quién debe aprobarlo antes de que esté activo.",
       "summary": "Resumen",

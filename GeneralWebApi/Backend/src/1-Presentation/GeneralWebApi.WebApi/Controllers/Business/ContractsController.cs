@@ -1,8 +1,10 @@
 using GeneralWebApi.Application.Features.Contracts.Commands;
 using GeneralWebApi.Application.Features.Contracts.Queries;
+using GeneralWebApi.Application.Services;
 using GeneralWebApi.Contracts.Common;
 using GeneralWebApi.Controllers.Base;
 using GeneralWebApi.Domain.Entities;
+using GeneralWebApi.Domain.Enums;
 using GeneralWebApi.DTOs.Contract;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -18,11 +20,15 @@ namespace GeneralWebApi.Controllers.Business;
 public class ContractsController : BaseController
 {
     private readonly IMediator _mediator;
+    private readonly IPersonalDataService _personalData;
 
-    public ContractsController(IMediator mediator)
+    public ContractsController(IMediator mediator, IPersonalDataService personalData)
     {
         _mediator = mediator;
+        _personalData = personalData;
     }
+
+    private bool IsAdmin => User.IsInRole(nameof(Role.Admin));
 
     /// <summary>
     /// Get paginated list of contracts
@@ -30,11 +36,19 @@ public class ContractsController : BaseController
     /// <param name="searchDto">Search criteria</param>
     /// <returns>Paginated contract list</returns>
     [HttpGet]
-    [Authorize(Policy = "AllRoles")] // All authenticated users can view contracts
+    [Authorize(Policy = "AllRoles")] // Employees get their own contracts
     public async Task<ActionResult<ApiResponse<PagedResult<ContractListDto>>>> GetContracts([FromQuery] ContractSearchDto searchDto)
     {
         return await ValidateAndExecuteAsync(searchDto, async (validatedDto) =>
         {
+            if (!_personalData.CanSeeEverybody(User))
+            {
+                validatedDto.EmployeeId = await _personalData.GetOwnEmployeeIdAsync(User);
+                if (validatedDto.EmployeeId == null)
+                    return Ok(ApiResponse<PagedResult<ContractListDto>>.SuccessResult(
+                        new PagedResult<ContractListDto>([], 0, validatedDto.PageNumber, validatedDto.PageSize), "Contracts retrieved successfully"));
+            }
+
             var query = new GetContractsQuery { ContractSearchDto = validatedDto };
             var result = await _mediator.Send(query);
             return Ok(ApiResponse<PagedResult<ContractListDto>>.SuccessResult(result, "Contracts retrieved successfully"));
@@ -47,13 +61,15 @@ public class ContractsController : BaseController
     /// <param name="id">Contract ID</param>
     /// <returns>Contract details</returns>
     [HttpGet("{id}")]
-    [Authorize(Policy = "AllRoles")] // All authenticated users can view contract details
+    [Authorize(Policy = "AllRoles")] // Employees can view their own contracts and those they approve
     public async Task<ActionResult<ApiResponse<ContractDto>>> GetContract(int id)
     {
         return await ValidateAndExecuteAsync(id, async (validatedId) =>
         {
             var query = new GetContractByIdQuery { Id = validatedId };
             var result = await _mediator.Send(query);
+            if (!await _personalData.CanSeeContractAsync(User, result.Id, result.EmployeeId))
+                return StatusCode(403, ApiResponse<ContractDto>.Forbidden("You can only view your own contracts"));
             return Ok(ApiResponse<ContractDto>.SuccessResult(result, "Contract retrieved successfully"));
         });
     }
@@ -87,7 +103,7 @@ public class ContractsController : BaseController
     {
         return await ValidateAndExecuteAsync(updateDto, async (validatedDto) =>
         {
-            var command = new UpdateContractCommand { UpdateContractDto = validatedDto };
+            var command = new UpdateContractCommand { UpdateContractDto = validatedDto, IsAdmin = IsAdmin };
             var result = await _mediator.Send(command);
             return Ok(ApiResponse<ContractDto>.SuccessResult(result, "Contract updated successfully"));
         });
@@ -116,11 +132,14 @@ public class ContractsController : BaseController
     /// <param name="employeeId">Employee ID</param>
     /// <returns>List of employee contracts</returns>
     [HttpGet("employee/{employeeId}")]
-    [Authorize(Policy = "AllRoles")] // All authenticated users can view employee contracts
+    [Authorize(Policy = "AllRoles")] // Employees can view their own contracts
     public async Task<ActionResult<ApiResponse<List<ContractDto>>>> GetContractsByEmployee(int employeeId)
     {
         return await ValidateAndExecuteAsync(employeeId, async (validatedId) =>
         {
+            if (!_personalData.CanSeeEverybody(User) && await _personalData.GetOwnEmployeeIdAsync(User) != validatedId)
+                return StatusCode(403, ApiResponse<List<ContractDto>>.Forbidden("You can only view your own contracts"));
+
             var query = new GetContractsByEmployeeQuery { EmployeeId = validatedId };
             var result = await _mediator.Send(query);
             return Ok(ApiResponse<List<ContractDto>>.SuccessResult(result, "Employee contracts retrieved successfully"));
@@ -166,7 +185,7 @@ public class ContractsController : BaseController
     /// <param name="status">Contract status</param>
     /// <returns>List of contracts by status</returns>
     [HttpGet("status/{status}")]
-    [Authorize(Policy = "AllRoles")] // All authenticated users can view contracts by status
+    [Authorize(Policy = "ManagerOrAdmin")] // Only managers and admins can view the contracts of everybody
     public async Task<ActionResult<ApiResponse<List<ContractDto>>>> GetContractsByStatus(string status)
     {
         return await ValidateAndExecuteAsync(status, async validatedStatus =>

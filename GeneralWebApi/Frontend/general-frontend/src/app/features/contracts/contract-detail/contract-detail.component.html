@@ -40,14 +40,14 @@
           @if (approval(); as found) {
             <app-base-button
               [text]="'contracts.detail.viewApproval' | translate"
+              [variant]="canSubmit() ? 'outline' : 'primary'"
               [routerLink]="[
                 canEdit ? '/private/contract-approvals' : '/private/approvals',
                 found.id,
               ]"
             ></app-base-button>
-          } @else if (
-            canEdit && approval() === null && item.status === 'Pending'
-          ) {
+          }
+          @if (canSubmit() && item.status === 'Pending') {
             <app-base-button
               [text]="'contracts.tabs.submitApproval' | translate"
               (buttonClick)="submitForApproval()"

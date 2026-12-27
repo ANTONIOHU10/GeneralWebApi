@@ -792,6 +792,7 @@
       "employeeDescription": "Per chi è il contratto.",
       "terms": "Condizioni",
       "termsDescription": "Tipo, date e retribuzione.",
+      "termsNeedApproval": "Se cambi tipo, date o retribuzione serve una nuova approvazione.",
       "approval": "Approvazione",
       "approvalDescription": "Chi deve approvarlo prima che diventi attivo.",
       "summary": "Riepilogo",

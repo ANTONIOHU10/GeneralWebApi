@@ -1,8 +1,11 @@
 using System.Security.Claims;
+using GeneralWebApi.Application.Features.Contracts.Queries;
+using GeneralWebApi.Application.Services;
 using GeneralWebApi.Application.Services.Contracts.Approvals;
 using GeneralWebApi.Contracts.Common;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.DTOs.Contracts.Approvals;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -14,16 +17,38 @@ namespace GeneralWebApi.WebApi.Controllers.Business;
 public class ContractApprovalsController : ControllerBase
 {
     private readonly IContractApprovalService _approvalService;
+    private readonly IMediator _mediator;
+    private readonly IPersonalDataService _personalData;
     private readonly ILogger<ContractApprovalsController> _logger;
 
-    public ContractApprovalsController(IContractApprovalService approvalService, ILogger<ContractApprovalsController> logger)
+    public ContractApprovalsController(IContractApprovalService approvalService, IMediator mediator, IPersonalDataService personalData, ILogger<ContractApprovalsController> logger)
     {
         _approvalService = approvalService ?? throw new ArgumentNullException(nameof(approvalService));
+        _mediator = mediator;
+        _personalData = personalData;
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
     private string[] GetUserRoles() =>
         User.FindAll(ClaimTypes.Role).Select(c => c.Value).ToArray();
+
+    /// <summary>
+    /// An approval belongs to its contract: who may not see that one may not see the approval either
+    /// </summary>
+    private async Task<bool> CanSeeContractAsync(int contractId)
+    {
+        if (_personalData.CanSeeEverybody(User))
+            return true; // Also approvals of deleted contracts
+        try
+        {
+            var contract = await _mediator.Send(new GetContractByIdQuery { Id = contractId });
+            return await _personalData.CanSeeContractAsync(User, contract.Id, contract.EmployeeId);
+        }
+        catch (KeyNotFoundException)
+        {
+            return false;
+        }
+    }
 
     [HttpPost("{contractId}/submit-approval")]
     [Authorize(Policy = "ManagerOrAdmin")]
@@ -191,6 +216,10 @@ public class ContractApprovalsController : ControllerBase
             {
                 return NotFound(ApiResponse<object>.NotFound($"Approval with ID {approvalId} not found"));
             }
+            if (!await CanSeeContractAsync(result.ContractId))
+            {
+                return StatusCode(403, ApiResponse<object>.Forbidden("You can only view the approvals of your own contracts"));
+            }
             return Ok(ApiResponse<ContractApprovalDto>.SuccessResult(result, "Approval retrieved successfully"));
         }
         catch (Exception ex)
@@ -205,6 +234,10 @@ public class ContractApprovalsController : ControllerBase
     {
         try
         {
+            if (!await CanSeeContractAsync(contractId))
+            {
+                return StatusCode(403, ApiResponse<object>.Forbidden("You can only view the approvals of your own contracts"));
+            }
             var result = await _approvalService.GetApprovalHistoryAsync(contractId);
             return Ok(ApiResponse<List<ContractApprovalStepDto>>.SuccessResult(result, "Approval history retrieved successfully"));
         }

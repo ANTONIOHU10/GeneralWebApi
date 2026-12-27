@@ -32,6 +32,7 @@ export interface BackendEmployee {
   emergencyContactPhone?: string;
   emergencyContactRelation?: string;
   taxCode: string;
+  personalDataHidden: boolean;
   createdAt: string;
   createdBy: string;
   updatedAt?: string | null;
@@ -83,6 +84,8 @@ export interface Employee {
     relation: string;
   };
   taxCode?: string;
+  /** Salary, contract, address, emergency contact and tax code were left out for this user */
+  personalDataHidden?: boolean;
   createdAt?: string;
   createdBy?: string;
   updatedAt?: string | null;
