@@ -185,6 +185,7 @@ public static class ServiceCollectionExtensions
 
         // Outbox
         services.AddScoped<IOutboxRepository, OutboxRepository>();
+        services.AddScoped<IEmailDeliveryRepository, EmailDeliveryRepository>();
 
         // Notification repositories
         services.AddScoped<INotificationRepository, NotificationRepository>();

@@ -28,6 +28,7 @@ using GeneralWebApi.Application.Features.Permissions.Validators;
 using GeneralWebApi.Application.Services.Contracts.Approvals;
 using GeneralWebApi.Application.Configuration;
 using GeneralWebApi.Application.Services.Outbox;
+using GeneralWebApi.Messaging.Services;
 
 namespace GeneralWebApi.Application.Extensions;
 
@@ -137,6 +138,7 @@ public static class ServiceCollectionExtensions
 
         // Outbox: sends what other services saved with their changes
         services.AddScoped<IOutboxDispatcher, OutboxDispatcher>();
+        services.AddScoped<IEmailDeduplicator, EmailDeduplicator>();
         services.AddHostedService<OutboxWorker>();
 
         // Notifications

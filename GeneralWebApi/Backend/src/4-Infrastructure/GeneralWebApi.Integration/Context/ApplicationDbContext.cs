@@ -61,6 +61,7 @@ public class ApplicationDbContext : DbContext
 
     #region Messaging entities
     public DbSet<OutboxMessage> OutboxMessages { get; set; }
+    public DbSet<EmailDelivery> EmailDeliveries { get; set; }
     #endregion
 
     #region Notifications entities

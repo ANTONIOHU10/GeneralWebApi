@@ -19,7 +19,7 @@ public class PasswordResetEmailDeliveryTests
             c.Message == new SendPasswordResetEmailMessage("a@example.com", "alice", "token"));
 
     private SendPasswordResetEmailConsumer Consumer(bool enabled) =>
-        new(_email.Object, Options.Create(new EmailSettings { Enabled = enabled }));
+        new(_email.Object, new SendAlways(), Options.Create(new EmailSettings { Enabled = enabled }));
 
     [Fact]
     public async Task Consumer_SendFails_ThrowsSoTheMessageIsRetried()
@@ -33,6 +33,11 @@ public class PasswordResetEmailDeliveryTests
     {
         await Consumer(enabled: false).Invoking(c => c.Consume(_context)).Should().NotThrowAsync();
         _email.VerifyNoOtherCalls();
+    }
+
+    private sealed class SendAlways : IEmailDeduplicator
+    {
+        public Task<bool> SendOnceAsync(string key, Func<Task<bool>> send, CancellationToken cancellationToken = default) => send();
     }
 
     [Fact]

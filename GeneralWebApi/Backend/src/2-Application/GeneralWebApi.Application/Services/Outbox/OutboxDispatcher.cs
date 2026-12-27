@@ -22,6 +22,7 @@ public class OutboxDispatcher : IOutboxDispatcher
     private readonly IOutboxRepository _outboxRepository;
     private readonly IEmailMessagePublisher _publisher;
     private readonly IEmailService _emailService;
+    private readonly IEmailDeduplicator _deduplicator;
     private readonly RabbitMqSettings _rabbitMqSettings;
     private readonly EmailSettings _emailSettings;
     private readonly ILogger<OutboxDispatcher> _logger;
@@ -30,6 +31,7 @@ public class OutboxDispatcher : IOutboxDispatcher
         IOutboxRepository outboxRepository,
         IEmailMessagePublisher publisher,
         IEmailService emailService,
+        IEmailDeduplicator deduplicator,
         IOptions<RabbitMqSettings> rabbitMqSettings,
         IOptions<EmailSettings> emailSettings,
         ILogger<OutboxDispatcher> logger)
@@ -37,6 +39,7 @@ public class OutboxDispatcher : IOutboxDispatcher
         _outboxRepository = outboxRepository;
         _publisher = publisher;
         _emailService = emailService;
+        _deduplicator = deduplicator;
         _rabbitMqSettings = rabbitMqSettings.Value;
         _emailSettings = emailSettings.Value;
         _logger = logger;
@@ -64,12 +67,14 @@ public class OutboxDispatcher : IOutboxDispatcher
         switch (message.Type)
         {
             case nameof(SendLeaveDecisionEmailMessage):
-                var email = JsonSerializer.Deserialize<SendLeaveDecisionEmailMessage>(message.Payload)!;
+                var email = JsonSerializer.Deserialize<SendLeaveDecisionEmailMessage>(message.Payload)! with { OutboxId = message.Id };
                 if (_rabbitMqSettings.Enabled)
                     return await _publisher.TryPublishLeaveDecisionAsync(email, cancellationToken);
                 if (!_emailSettings.Enabled)
                     return true; // Nothing to send
-                return await _emailService.SendLeaveDecisionEmailAsync(email.ToEmail, email.ToLeaveDecision(), cancellationToken);
+                return await _deduplicator.SendOnceAsync(email.DeliveryKey,
+                    () => _emailService.SendLeaveDecisionEmailAsync(email.ToEmail, email.ToLeaveDecision(), cancellationToken),
+                    cancellationToken);
             default:
                 _logger.LogError("Unknown outbox message type {Type}", message.Type);
                 return false;

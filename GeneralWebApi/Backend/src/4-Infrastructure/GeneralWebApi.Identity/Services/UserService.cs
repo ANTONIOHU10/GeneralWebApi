@@ -11,6 +11,7 @@ using GeneralWebApi.Integration.Repository.AnagraphyRepository;
 using GeneralWebApi.Logging.Services;
 using GeneralWebApi.Logging.Templates;
 using GeneralWebApi.Email.Services;
+using GeneralWebApi.Messaging.Contracts;
 using GeneralWebApi.Messaging.Services;
 using Microsoft.AspNetCore.Cryptography.KeyDerivation;
 
@@ -28,6 +29,7 @@ public class UserService : IUserService
     private readonly IPasswordResetTokenRepository _passwordResetTokenRepository;
     private readonly IEmailService? _emailService;
     private readonly IEmailMessagePublisher _emailMessagePublisher;
+    private readonly IEmailDeduplicator _emailDeduplicator;
 
     // need to save the refresh token in static, because it's a random byte array
     // but access token is a decoded string, it contains all users' information to be validated
@@ -46,6 +48,7 @@ public class UserService : IUserService
         IRefreshTokenRepository refreshTokenRepository,
         IPasswordResetTokenRepository passwordResetTokenRepository,
         IEmailMessagePublisher emailMessagePublisher,
+        IEmailDeduplicator emailDeduplicator,
         IEmailService? emailService = null)
     {
         _jwtService = jwtService;
@@ -56,6 +59,7 @@ public class UserService : IUserService
         _refreshTokenRepository = refreshTokenRepository;
         _passwordResetTokenRepository = passwordResetTokenRepository;
         _emailMessagePublisher = emailMessagePublisher;
+        _emailDeduplicator = emailDeduplicator;
         _emailService = emailService;
     }
 
@@ -625,7 +629,9 @@ public class UserService : IUserService
             }
             else if (_emailService != null)
             {
-                var emailSent = await _emailService.SendPasswordResetEmailAsync(user.Email, user.Name, token);
+                // RabbitMQ can still deliver a message that it did not confirm in time
+                var emailSent = await _emailDeduplicator.SendOnceAsync(SendPasswordResetEmailMessage.GetDeliveryKey(token),
+                    () => _emailService.SendPasswordResetEmailAsync(user.Email, user.Name, token));
                 if (emailSent)
                 {
                     _logger.LogInformation("Password reset email sent successfully to: {Email}", email);

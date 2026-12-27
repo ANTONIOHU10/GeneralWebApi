@@ -54,7 +54,7 @@ Things to know:
 - Responses are wrapped in `ApiResponse<T>`.
 - `RequestLoggingBehavior` logs the duration of every MediatR request (Debug, or Warning from 1 s) and never its content.
 - Leave requests (`Features/Leave`): the direct manager (`Employee.ManagerId`) or an admin decides, whatever the manager's role is. `LeaveRequest.Version` is a concurrency token, checked on every update. Approving or cancelling annual leave changes `LeaveBalance` (one row per employee and year, created by the first approval, days from `Leave:AnnualDays`) in the same `SaveChangesAsync`. The search (`SearchAsync`) projects straight to a DTO; follow it for new read-only lists.
-- Emails about business changes go through the outbox: `IOutboxRepository.Enqueue` before the save of the change, then `OutboxWorker` sends them (RabbitMQ, or SMTP directly when it is disabled). A new message type needs a case in `OutboxDispatcher`.
+- Emails about business changes go through the outbox: `IOutboxRepository.Enqueue` before the save of the change, then `OutboxWorker` sends them (RabbitMQ, or SMTP directly when it is disabled). A new message type needs a case in `OutboxDispatcher`. A message can arrive twice, so its email is sent through `IEmailDeduplicator.SendOnceAsync` with a key that every copy shares.
 - Cached in Redis: the first page of the department and position selects and the unfiltered employee count (`CacheKeys`). Code that writes these tables must remove the key.
 
 ## Frontend layout (`GeneralWebApi/Frontend/general-frontend/src/app`)

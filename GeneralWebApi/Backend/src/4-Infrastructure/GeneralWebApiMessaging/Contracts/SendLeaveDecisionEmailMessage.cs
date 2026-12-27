@@ -15,6 +15,13 @@ public record SendLeaveDecisionEmailMessage(
     int WorkingDays,
     string? Reason)
 {
+    /// <summary>
+    /// ID of the outbox message, set when it is sent: every copy has the same one
+    /// </summary>
+    public int OutboxId { get; init; }
+
+    public string DeliveryKey => $"outbox:{OutboxId}";
+
     public LeaveDecisionEmailModel ToLeaveDecision() => new()
     {
         RecipientName = ToName,

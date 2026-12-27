@@ -44,7 +44,8 @@ public sealed class OutboxTests : IDisposable
         await Dispatcher().DispatchAsync();
         await Dispatcher().DispatchAsync();
 
-        _publisher.Verify(p => p.TryPublishLeaveDecisionAsync(Message, It.IsAny<CancellationToken>()), Times.Once);
+        var sent = Message with { OutboxId = 1 };
+        _publisher.Verify(p => p.TryPublishLeaveDecisionAsync(sent, It.IsAny<CancellationToken>()), Times.Once);
         var saved = await SavedAsync();
         saved.ProcessedAt.Should().NotBeNull();
         saved.Payload.Should().BeEmpty();
@@ -111,10 +112,66 @@ public sealed class OutboxTests : IDisposable
     [Fact]
     public async Task Consumer_SendFails_ThrowsSoTheMessageIsRetried()
     {
-        var context = Mock.Of<ConsumeContext<SendLeaveDecisionEmailMessage>>(c => c.Message == Message);
-        await new SendLeaveDecisionEmailConsumer(_email.Object, Options.Create(new EmailSettings()))
-            .Invoking(c => c.Consume(context)).Should().ThrowAsync<InvalidOperationException>();
+        await FluentActions.Awaiting(() => ConsumeAsync(1)).Should().ThrowAsync<InvalidOperationException>();
+        MailServerAccepts();
+        await ConsumeAsync(1); // the failed attempt does not block the next one
+        _email.Invocations.Should().HaveCount(2);
     }
+
+    [Fact]
+    public async Task Consumer_RepeatedMessage_SendsOneEmail()
+    {
+        MailServerAccepts();
+        await ConsumeAsync(1);
+        await ConsumeAsync(1);
+        _email.Invocations.Should().HaveCount(1);
+
+        await ConsumeAsync(2); // the same content, but another decision
+        _email.Invocations.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public async Task Consumer_WhileAnotherCopyIsSent_TriesAgainLater()
+    {
+        MailServerAccepts();
+        await using var other = new ApplicationDbContext(_options);
+        await Deliveries(other).TryClaimAsync("outbox:1"); // and never finishes: a crash
+        await FluentActions.Awaiting(() => ConsumeAsync(1)).Should().ThrowAsync<InvalidOperationException>();
+        _email.Invocations.Should().BeEmpty();
+
+        (await _context.EmailDeliveries.SingleAsync()).SendingUntil = DateTime.UtcNow; // the reservation runs out
+        await _context.SaveChangesAsync();
+        await ConsumeAsync(1);
+        _email.Invocations.Should().HaveCount(1);
+    }
+
+    [Fact]
+    public async Task PasswordReset_SentDirectly_IsNotRepeatedByALateMessage()
+    {
+        _email.Setup(e => e.SendPasswordResetEmailAsync("a@example.com", "Anna", "token", It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        var message = new SendPasswordResetEmailMessage("a@example.com", "Anna", "token");
+        await Deduplicator(_context).SendOnceAsync(SendPasswordResetEmailMessage.GetDeliveryKey("token"), () => Task.FromResult(true));
+
+        await new SendPasswordResetEmailConsumer(_email.Object, Deduplicator(_context), Options.Create(new EmailSettings()))
+            .Consume(Mock.Of<ConsumeContext<SendPasswordResetEmailMessage>>(c => c.Message == message));
+        _email.Invocations.Should().BeEmpty();
+        (await _context.EmailDeliveries.SingleAsync()).Key.Should().NotContain("token").And.StartWith("password-reset:");
+    }
+
+    private void MailServerAccepts() => _email.Setup(e => e.SendLeaveDecisionEmailAsync(
+        It.IsAny<string>(), It.IsAny<LeaveDecisionEmailModel>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+    private async Task ConsumeAsync(int outboxId)
+    {
+        await using var context = new ApplicationDbContext(_options); // as for every message
+        var message = Message with { OutboxId = outboxId };
+        await new SendLeaveDecisionEmailConsumer(_email.Object, Deduplicator(context), Options.Create(new EmailSettings()))
+            .Consume(Mock.Of<ConsumeContext<SendLeaveDecisionEmailMessage>>(c => c.Message == message));
+    }
+
+    private static EmailDeliveryRepository Deliveries(ApplicationDbContext context) => new(context, NullLogger<EmailDeliveryRepository>.Instance);
+
+    private static EmailDeduplicator Deduplicator(ApplicationDbContext context) => new(Deliveries(context), NullLogger<EmailDeduplicator>.Instance);
 
     [Fact]
     public void Templates_ContainTheDecision()
@@ -141,7 +198,7 @@ public sealed class OutboxTests : IDisposable
     private static OutboxRepository Repository(ApplicationDbContext context) => new(context, NullLogger<OutboxRepository>.Instance);
 
     private OutboxDispatcher Dispatcher(bool rabbitMq = true, bool emailEnabled = true) => new(
-        Repository(_context), _publisher.Object, _email.Object,
+        Repository(_context), _publisher.Object, _email.Object, Deduplicator(_context),
         Options.Create(new RabbitMqSettings { Enabled = rabbitMq }),
         Options.Create(new EmailSettings { Enabled = emailEnabled }),
         NullLogger<OutboxDispatcher>.Instance);

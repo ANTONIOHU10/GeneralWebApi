@@ -4,7 +4,8 @@ namespace GeneralWebApi.Domain.Entities.Messaging;
 
 /// <summary>
 /// A message that is saved in the same transaction as the change it reports, and sent afterwards in the background.
-/// It is sent at least once: after a crash between sending and saving ProcessedAt it can be sent again.
+/// It is sent at least once: after a crash between sending and saving ProcessedAt it is sent again, and
+/// EmailDelivery stops the second email.
 /// </summary>
 public class OutboxMessage : BaseEntity
 {

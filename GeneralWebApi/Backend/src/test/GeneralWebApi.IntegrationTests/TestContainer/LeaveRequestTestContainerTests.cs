@@ -137,6 +137,21 @@ public class LeaveRequestTestContainerTests
         }
     }
 
+    [Fact]
+    public async Task Only_One_Of_Many_Copies_May_Send_The_Email()
+    {
+        for (var round = 0; round < 5; round++)
+        {
+            var key = $"outbox:test-{round}";
+            var claims = await Task.WhenAll(Enumerable.Range(0, 8).Select(async _ =>
+            {
+                await using var db = new ApplicationDbContext(_options);
+                return await new EmailDeliveryRepository(db, NullLogger<BaseRepository<EmailDelivery>>.Instance).TryClaimAsync(key);
+            }));
+            Assert.Single(claims, claim => claim != null);
+        }
+    }
+
     private static LeaveRequestRepository CreateRepository(ApplicationDbContext db) =>
         new(db, NullLogger<BaseRepository<LeaveRequest>>.Instance);
 }
