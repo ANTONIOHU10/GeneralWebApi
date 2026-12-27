@@ -23,6 +23,11 @@ export class LeaveService extends BaseHttpService {
     return this.get<LeaveRequest[]>(`${this.endpoint}/pending`);
   }
 
+  /** Approved leave that has not started: the same people can cancel it */
+  getUpcoming(): Observable<LeaveRequest[]> {
+    return this.get<LeaveRequest[]>(`${this.endpoint}/upcoming`);
+  }
+
   create(request: CreateLeaveRequest): Observable<LeaveRequest> {
     return this.post<LeaveRequest>(this.endpoint, request);
   }
@@ -37,5 +42,9 @@ export class LeaveService extends BaseHttpService {
 
   reject(id: number, reason: string): Observable<LeaveRequest> {
     return this.put<LeaveRequest>(`${this.endpoint}/${id}/reject`, { reason });
+  }
+
+  cancel(id: number): Observable<LeaveRequest> {
+    return this.put<LeaveRequest>(`${this.endpoint}/${id}/cancel`, {});
   }
 }

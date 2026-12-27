@@ -1,4 +1,5 @@
 using FluentAssertions;
+using GeneralWebApi.Application.Configuration;
 using GeneralWebApi.Application.Services;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Anagraphy;
@@ -10,6 +11,7 @@ using GeneralWebApi.Integration.Repository.BasesRepository;
 using GeneralWebApi.Integration.Repository.LeaveRepository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Moq;
 using Task = System.Threading.Tasks.Task;
 
@@ -57,9 +59,9 @@ public sealed class LeaveServiceTests : IDisposable
     [Fact]
     public async Task Create_SavesAPendingRequestAndNotifiesTheManager()
     {
-        var created = await RequestAsync(Worker, 0, 7);
+        var created = await RequestAsync(Worker, 0, 6);
 
-        created.Should().BeEquivalentTo(new { EmployeeId = 2, WorkingDays = 6, Status = "Pending", EmployeeName = "F2 L2" });
+        created.Should().BeEquivalentTo(new { EmployeeId = 2, WorkingDays = 5, Status = "Pending", EmployeeName = "F2 L2" });
         VerifyNotified(Manager, "Leave Approval Required: F2 L2");
         _notifications.VerifyNoOtherCalls();
     }
@@ -186,6 +188,8 @@ public sealed class LeaveServiceTests : IDisposable
             () => _sut.RejectAsync(id, Manager, false, "no"),
             () => _sut.WithdrawAsync(id, Worker)
         ];
+        if (status != "Approved")
+            actions = [.. actions, () => _sut.CancelAsync(id, Manager, false)];
         foreach (var action in actions)
             await action.Should().ThrowAsync<InvalidOperationException>().WithMessage("*already processed*");
     }
@@ -222,24 +226,109 @@ public sealed class LeaveServiceTests : IDisposable
         (await _sut.GetMineAsync(Colleague)).Requests.Should().HaveCount(2).And.OnlyContain(r => r.EmployeeId == 3);
     }
 
+    [Fact]
+    public async Task Annual_CannotExceedWhatIsLeft_PendingDaysIncluded()
+    {
+        await SeedAsync(2, "Approved", 0, 1, days: 2);
+        await RequestAsync(Worker, 7, 8); // 2 of the 3 days left
+
+        await FluentActions.Awaiting(() => RequestAsync(Worker, 14, 15)).Should().ThrowAsync<InvalidOperationException>()
+            .WithMessage("Not enough annual leave in 2027: 2 days requested, 1 left");
+        await RequestAsync(Worker, 14, 14);
+        await RequestAsync(Worker, 21, 25, "Sick"); // has no limit
+        await RequestAsync(Colleague, 0, 4); // nor do other people's days count
+        (await _context.LeaveBalances.CountAsync()).Should().Be(0); // only approvals create it
+    }
+
+    [Fact]
+    public async Task ApproveAndCancel_MoveTheUsedDays()
+    {
+        var start = DateTime.Today.Year + 1;
+        var (first, second, sick) = (await SeedAsync(2, days: 2, year: start), await SeedAsync(2, from: 7, days: 3, year: start),
+            await SeedAsync(2, from: 14, days: 4, year: start, type: "Sick"));
+
+        await ApproveAsync(first);
+        (await BalanceAsync()).Should().BeEquivalentTo(new { EmployeeId = 2, Year = start, EntitledDays = 5, UsedDays = 2, Version = 1 });
+        await ApproveAsync(second);
+        await ApproveAsync(sick);
+        (await BalanceAsync()).Should().BeEquivalentTo(new { UsedDays = 5, Version = 2 });
+        (await _sut.GetMineAsync(Worker)).Balances.Should().BeEquivalentTo([
+            new { Year = start - 1, UsedDays = 0, PendingDays = 0, RemainingDays = 5 },
+            new { Year = start, UsedDays = 5, PendingDays = 0, RemainingDays = 0 }]);
+
+        await _sut.CancelAsync(second, Manager, false);
+        await _sut.CancelAsync(sick, Manager, false);
+        (await BalanceAsync()).UsedDays.Should().Be(2);
+        VerifyNotified(Worker, "Leave Cancelled", Times.Exactly(2));
+
+        async Task ApproveAsync(int id)
+        {
+            await _sut.ApproveAsync(id, Manager, false);
+            _context.ChangeTracker.Clear();
+        }
+    }
+
+    [Fact]
+    public async Task Balance_StartsWithTheDaysApprovedBeforeItExisted()
+    {
+        var year = DateTime.Today.Year + 1;
+        var old = await SeedAsync(2, "Approved", days: 2, year: year);
+        await _sut.CancelAsync(old, Manager, false);
+        (await BalanceAsync()).UsedDays.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Approve_WithoutEnoughDays_SavesNothing()
+    {
+        await SeedAsync(2, "Approved", days: 4);
+        var id = await SeedAsync(2, from: 7, days: 2);
+        await FluentActions.Awaiting(() => _sut.ApproveAsync(id, Manager, false)).Should().ThrowAsync<InvalidOperationException>().WithMessage("Not enough*");
+
+        _context.ChangeTracker.Clear();
+        (await _context.LeaveRequests.SingleAsync(r => r.Id == id)).Status.Should().Be("Pending");
+        (await _context.LeaveBalances.CountAsync()).Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Cancel_OnlyBeforeTheStart_AndNotTheOwnLeave()
+    {
+        var today = await SeedAsync(2, "Approved", start: DateOnly.FromDateTime(DateTime.Today));
+        var tomorrow = await SeedAsync(2, "Approved", start: DateOnly.FromDateTime(DateTime.Today.AddDays(1)));
+
+        await FluentActions.Awaiting(() => _sut.CancelAsync(today, Manager, false)).Should().ThrowAsync<InvalidOperationException>().WithMessage("*has started*");
+        await FluentActions.Awaiting(() => _sut.CancelAsync(tomorrow, Worker, true)).Should().ThrowAsync<UnauthorizedAccessException>();
+        (await _sut.GetUpcomingAsync(Manager, false)).Select(r => r.Id).Should().Equal(tomorrow);
+        (await _sut.GetUpcomingAsync(Admin, true)).Should().ContainSingle();
+        (await _sut.GetUpcomingAsync(Worker, false)).Should().BeEmpty();
+        (await _sut.GetUpcomingAsync(Unlinked, false)).Should().BeEmpty();
+        (await _sut.CancelAsync(tomorrow, Manager, false)).Status.Should().Be("Cancelled");
+    }
+
+    private Task<LeaveBalance> BalanceAsync() => _context.LeaveBalances.AsNoTracking().SingleAsync();
+
     private LeaveService CreateService(ApplicationDbContext context) => new(
         new LeaveRequestRepository(context, NullLogger<LeaveRequestRepository>.Instance),
+        new LeaveBalanceRepository(context, NullLogger<LeaveBalanceRepository>.Instance),
         new UserRepository(context, NullLogger<UserRepository>.Instance),
         _notifications.Object,
+        Options.Create(new LeaveSettings { AnnualDays = 5 }),
         NullLogger<LeaveService>.Instance);
 
-    private Task<LeaveRequestDto> RequestAsync(int userId, int from = 0, int to = 0) =>
-        _sut.CreateAsync(userId, new CreateLeaveRequestDto { Type = "Annual", StartDate = Monday.AddDays(from), EndDate = Monday.AddDays(to) });
+    private Task<LeaveRequestDto> RequestAsync(int userId, int from = 0, int to = 0, string type = "Annual") =>
+        _sut.CreateAsync(userId, new CreateLeaveRequestDto { Type = type, StartDate = Monday.AddDays(from), EndDate = Monday.AddDays(to) });
 
-    private async Task<int> SeedAsync(int employeeId, string status = "Pending", int from = 0, int to = 0)
+    private async Task<int> SeedAsync(int employeeId, string status = "Pending", int from = 0, int to = 0,
+        int days = 1, string type = "Annual", int? year = null, DateOnly? start = null)
     {
+        var first = start ?? (year.HasValue ? new DateOnly(year.Value, 3, 1) : Monday);
         var request = new LeaveRequest
         {
             EmployeeId = employeeId,
             Status = status,
-            StartDate = Monday.AddDays(from),
-            EndDate = Monday.AddDays(to),
-            WorkingDays = 1
+            Type = type,
+            StartDate = first.AddDays(from),
+            EndDate = first.AddDays(Math.Max(from, to)),
+            WorkingDays = days
         };
         _context.Add(request);
         await _context.SaveChangesAsync();
@@ -247,10 +336,10 @@ public sealed class LeaveServiceTests : IDisposable
         return request.Id;
     }
 
-    private void VerifyNotified(int userId, string title) =>
+    private void VerifyNotified(int userId, string title, Times? times = null) =>
         _notifications.Verify(n => n.CreateAsync(
             It.Is<CreateNotificationDto>(d => d.UserId == userId.ToString() && d.Title == title && d.Type == "leave"),
-            It.IsAny<CancellationToken>()), Times.Once);
+            It.IsAny<CancellationToken>()), times ?? Times.Once());
 
     private static Employee CreateEmployee(int id, int? managerId = null) => new()
     {

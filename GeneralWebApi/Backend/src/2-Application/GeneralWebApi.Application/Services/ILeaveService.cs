@@ -11,8 +11,14 @@ public interface ILeaveService
     /// </summary>
     Task<List<LeaveRequestDto>> GetPendingAsync(int userId, bool isAdmin, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Approved requests that the same people can still cancel, because the leave has not started
+    /// </summary>
+    Task<List<LeaveRequestDto>> GetUpcomingAsync(int userId, bool isAdmin, CancellationToken cancellationToken = default);
+
     Task<LeaveRequestDto> CreateAsync(int userId, CreateLeaveRequestDto createDto, CancellationToken cancellationToken = default);
     Task<LeaveRequestDto> WithdrawAsync(int id, int userId, CancellationToken cancellationToken = default);
     Task<LeaveRequestDto> ApproveAsync(int id, int userId, bool isAdmin, CancellationToken cancellationToken = default);
     Task<LeaveRequestDto> RejectAsync(int id, int userId, bool isAdmin, string reason, CancellationToken cancellationToken = default);
+    Task<LeaveRequestDto> CancelAsync(int id, int userId, bool isAdmin, CancellationToken cancellationToken = default);
 }

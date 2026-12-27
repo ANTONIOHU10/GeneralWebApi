@@ -1623,7 +1623,8 @@
       "Pending": "待审批",
       "Approved": "已批准",
       "Rejected": "已拒绝",
-      "Withdrawn": "已撤回"
+      "Withdrawn": "已撤回",
+      "Cancelled": "已取消"
     },
     "columns": {
       "period": "时间",
@@ -1639,7 +1640,9 @@
       "summary": "摘要",
       "endBeforeStart": "最后一天早于第一天",
       "sameYear": "请为每一年分别提交申请",
-      "noWorkingDay": "这段时间没有工作日"
+      "noWorkingDay": "这段时间没有工作日",
+      "daysLeft": "剩余年假",
+      "notEnoughDays": "申请了 {{days}} 天，只剩 {{left}} 天"
     },
     "approvals": {
       "title": "请假审批",
@@ -1647,7 +1650,19 @@
       "empty": "目前没有等待您处理的请假申请",
       "approveTitle": "批准请假",
       "approveMessage": "要批准 {{name}} 在 {{period}} 的请假吗？",
-      "rejectTitle": "拒绝请假"
+      "rejectTitle": "拒绝请假",
+      "pending": "待审批",
+      "upcoming": "已批准，未开始",
+      "upcomingEmptyTitle": "没有即将开始的请假",
+      "upcomingEmpty": "目前没有可以取消的请假",
+      "cancelTitle": "取消请假",
+      "cancelMessage": "要取消 {{name}} 在 {{period}} 已批准的请假吗？年假天数会退回。",
+      "keep": "保留请假"
+    },
+    "balance": {
+      "title": "{{year}} 年年假",
+      "left": "剩余 {{days}} 天",
+      "note": "全年 {{entitled}} 天 · 已批准 {{used}} 天 · 待审批 {{pending}} 天"
     }
   },
   "select": {

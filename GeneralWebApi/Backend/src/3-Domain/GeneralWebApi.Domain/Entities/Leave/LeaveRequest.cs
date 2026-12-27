@@ -22,7 +22,7 @@ public class LeaveRequest : BaseEntity
     // See LeaveStatuses
     public string Status { get; set; } = LeaveStatuses.Pending;
 
-    // User ID of who approved or rejected the request
+    // User ID of who approved, rejected or cancelled the request
     public string? DecidedBy { get; set; }
     public DateTime? DecidedAt { get; set; }
     public string? RejectionReason { get; set; }

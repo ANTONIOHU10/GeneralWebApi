@@ -55,6 +55,7 @@ public class ApplicationDbContext : DbContext
 
     #region Leave entities
     public DbSet<LeaveRequest> LeaveRequests { get; set; }
+    public DbSet<LeaveBalance> LeaveBalances { get; set; }
     #endregion
 
     #region Notifications entities

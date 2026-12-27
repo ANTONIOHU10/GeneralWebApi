@@ -72,6 +72,64 @@ public class LeaveRequestTestContainerTests
         Assert.DoesNotContain(await repository.GetPendingAsync(null, null), r => r.Id == id);
     }
 
+    [Fact]
+    public async Task Balance_Is_Saved_With_The_Request_Or_Not_At_All()
+    {
+        int employeeId, firstId, secondId, thirdId;
+        await using (var db = new ApplicationDbContext(_options))
+        {
+            var employee = new Employee
+            {
+                FirstName = "Balance",
+                LastName = "Test",
+                EmployeeNumber = "EMPLEAVE2",
+                Email = "balance.test@example.com",
+                TaxCode = "LEAVETEST0000002",
+                HireDate = DateTime.UtcNow,
+                IsActive = true,
+            };
+            var requests = Enumerable.Range(1, 3).Select(week => new LeaveRequest
+            {
+                Employee = employee,
+                StartDate = new DateOnly(2027, 5, 3).AddDays(7 * week),
+                EndDate = new DateOnly(2027, 5, 4).AddDays(7 * week),
+                WorkingDays = 2,
+            }).ToList();
+            await CreateRepository(db).AddRangeAsync(requests);
+            (employeeId, firstId, secondId, thirdId) = (employee.Id, requests[0].Id, requests[1].Id, requests[2].Id);
+        }
+
+        // two requests of the same employee are approved at the same time, before the balance exists (unique index)
+        await ApproveTogetherAsync(firstId, secondId, usedDays: 2);
+        // and again when it exists (version)
+        await ApproveTogetherAsync(secondId, thirdId, usedDays: 4);
+
+        async Task ApproveTogetherAsync(int savedId, int refusedId, int usedDays)
+        {
+            await using var first = new ApplicationDbContext(_options);
+            await using var second = new ApplicationDbContext(_options);
+            var saved = await PrepareAsync(first, savedId);
+            var refused = await PrepareAsync(second, refusedId);
+
+            await CreateRepository(first).UpdateAsync(saved);
+            var error = await Assert.ThrowsAnyAsync<DbUpdateException>(() => CreateRepository(second).UpdateAsync(refused));
+            Assert.Contains(error.Entries, e => e.Entity is LeaveBalance); // what LeaveService looks for
+
+            await using var db = new ApplicationDbContext(_options);
+            Assert.Equal(usedDays, (await db.LeaveBalances.SingleAsync(b => b.EmployeeId == employeeId)).UsedDays);
+            Assert.Equal(LeaveStatuses.Pending, (await db.LeaveRequests.SingleAsync(r => r.Id == refusedId)).Status);
+        }
+
+        async Task<LeaveRequest> PrepareAsync(ApplicationDbContext db, int id)
+        {
+            var balances = new LeaveBalanceRepository(db, NullLogger<BaseRepository<LeaveBalance>>.Instance);
+            balances.ChangeUsedDays(await balances.GetOrCreateAsync(employeeId, 2027, 20), 2);
+            var request = (await CreateRepository(db).GetWithEmployeeAsync(id))!;
+            request.Status = LeaveStatuses.Approved;
+            return request;
+        }
+    }
+
     private static LeaveRequestRepository CreateRepository(ApplicationDbContext db) =>
         new(db, NullLogger<BaseRepository<LeaveRequest>>.Instance);
 }

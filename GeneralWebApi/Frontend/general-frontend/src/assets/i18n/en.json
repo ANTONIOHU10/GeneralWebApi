@@ -1623,7 +1623,8 @@
       "Pending": "Pending",
       "Approved": "Approved",
       "Rejected": "Rejected",
-      "Withdrawn": "Withdrawn"
+      "Withdrawn": "Withdrawn",
+      "Cancelled": "Cancelled"
     },
     "columns": {
       "period": "Period",
@@ -1639,7 +1640,9 @@
       "summary": "Summary",
       "endBeforeStart": "The last day is before the first day",
       "sameYear": "Create one request for each year",
-      "noWorkingDay": "This period has no working day"
+      "noWorkingDay": "This period has no working day",
+      "daysLeft": "Annual leave left",
+      "notEnoughDays": "{{days}} days requested, only {{left}} left"
     },
     "approvals": {
       "title": "Leave approvals",
@@ -1647,7 +1650,19 @@
       "empty": "No leave request is waiting for you",
       "approveTitle": "Approve leave",
       "approveMessage": "Approve the leave of {{name}} for {{period}}?",
-      "rejectTitle": "Reject leave"
+      "rejectTitle": "Reject leave",
+      "pending": "Pending",
+      "upcoming": "Upcoming leave",
+      "upcomingEmptyTitle": "No upcoming leave",
+      "upcomingEmpty": "No approved leave can be cancelled",
+      "cancelTitle": "Cancel leave",
+      "cancelMessage": "Cancel the approved leave of {{name}} for {{period}}? Annual leave days are given back.",
+      "keep": "Keep leave"
+    },
+    "balance": {
+      "title": "Annual leave {{year}}",
+      "left": "{{days}} days left",
+      "note": "{{entitled}} days per year · {{used}} approved · {{pending}} pending"
     }
   },
   "select": {

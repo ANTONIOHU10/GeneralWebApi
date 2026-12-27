@@ -26,6 +26,24 @@ public class MyLeaveDto
     /// </summary>
     public bool HasEmployee { get; set; }
     public List<LeaveRequestDto> Requests { get; set; } = [];
+
+    /// <summary>
+    /// Annual leave of this year and the next one
+    /// </summary>
+    public List<LeaveBalanceDto> Balances { get; set; } = [];
+}
+
+public class LeaveBalanceDto
+{
+    public int Year { get; set; }
+    public int EntitledDays { get; set; }
+    public int UsedDays { get; set; }
+    public int PendingDays { get; set; }
+
+    /// <summary>
+    /// What can still be requested: without the used and the pending days
+    /// </summary>
+    public int RemainingDays { get; set; }
 }
 
 public class CreateLeaveRequestDto

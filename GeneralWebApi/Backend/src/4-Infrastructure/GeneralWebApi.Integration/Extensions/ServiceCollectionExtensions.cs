@@ -180,6 +180,7 @@ public static class ServiceCollectionExtensions
 
         // Leave repositories
         services.AddScoped<ILeaveRequestRepository, LeaveRequestRepository>();
+        services.AddScoped<ILeaveBalanceRepository, LeaveBalanceRepository>();
 
         // Notification repositories
         services.AddScoped<INotificationRepository, NotificationRepository>();

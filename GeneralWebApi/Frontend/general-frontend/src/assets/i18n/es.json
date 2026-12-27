@@ -1673,7 +1673,8 @@
       "Pending": "Pendiente",
       "Approved": "Aprobada",
       "Rejected": "Rechazada",
-      "Withdrawn": "Retirada"
+      "Withdrawn": "Retirada",
+      "Cancelled": "Cancelada"
     },
     "columns": {
       "period": "Período",
@@ -1689,7 +1690,9 @@
       "summary": "Resumen",
       "endBeforeStart": "El último día es anterior al primero",
       "sameYear": "Crea una solicitud para cada año",
-      "noWorkingDay": "Este período no tiene días laborables"
+      "noWorkingDay": "Este período no tiene días laborables",
+      "daysLeft": "Vacaciones restantes",
+      "notEnoughDays": "{{days}} días solicitados, solo quedan {{left}}"
     },
     "approvals": {
       "title": "Aprobación de ausencias",
@@ -1697,7 +1700,19 @@
       "empty": "Ninguna solicitud de ausencia te espera",
       "approveTitle": "Aprobar ausencia",
       "approveMessage": "¿Aprobar la ausencia de {{name}} para {{period}}?",
-      "rejectTitle": "Rechazar ausencia"
+      "rejectTitle": "Rechazar ausencia",
+      "pending": "Pendientes",
+      "upcoming": "Próximas",
+      "upcomingEmptyTitle": "Sin ausencias próximas",
+      "upcomingEmpty": "Ninguna ausencia aprobada se puede cancelar",
+      "cancelTitle": "Cancelar ausencia",
+      "cancelMessage": "¿Cancelar la ausencia aprobada de {{name}} para {{period}}? Se devuelven los días de vacaciones.",
+      "keep": "Mantener ausencia"
+    },
+    "balance": {
+      "title": "Vacaciones {{year}}",
+      "left": "Quedan {{days}} días",
+      "note": "{{entitled}} días al año · {{used}} aprobados · {{pending}} pendientes"
     }
   },
   "select": {

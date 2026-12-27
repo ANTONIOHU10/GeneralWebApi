@@ -26,6 +26,7 @@ using Microsoft.Extensions.DependencyInjection;
 using GeneralWebApi.DTOs.Permissions;
 using GeneralWebApi.Application.Features.Permissions.Validators;
 using GeneralWebApi.Application.Services.Contracts.Approvals;
+using GeneralWebApi.Application.Configuration;
 
 namespace GeneralWebApi.Application.Extensions;
 
@@ -130,6 +131,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IValidator<AssignRoleToEmployeeDto>, AssignRoleToEmployeeDtoValidator>();
 
         // Leave
+        services.AddOptions<LeaveSettings>().BindConfiguration(LeaveSettings.SectionName);
         services.AddScoped<ILeaveService, LeaveService>();
 
         // Notifications

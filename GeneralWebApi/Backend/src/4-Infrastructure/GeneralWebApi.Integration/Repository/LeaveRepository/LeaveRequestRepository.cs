@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using GeneralWebApi.Domain.Entities.Leave;
 using GeneralWebApi.Integration.Context;
 using GeneralWebApi.Integration.Repository.Base;
@@ -30,12 +31,31 @@ public class LeaveRequestRepository : BaseRepository<LeaveRequest>, ILeaveReques
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<List<LeaveRequest>> GetPendingAsync(int? managerId, int? exceptEmployeeId, CancellationToken cancellationToken = default)
+    public Task<List<LeaveRequest>> GetPendingAsync(int? managerId, int? exceptEmployeeId, CancellationToken cancellationToken = default) =>
+        GetForManagerAsync(r => r.Status == LeaveStatuses.Pending, managerId, exceptEmployeeId, cancellationToken);
+
+    public Task<List<LeaveRequest>> GetUpcomingAsync(int? managerId, int? exceptEmployeeId, CancellationToken cancellationToken = default)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        return GetForManagerAsync(r => r.Status == LeaveStatuses.Approved && r.StartDate > today, managerId, exceptEmployeeId, cancellationToken);
+    }
+
+    public async Task<int> GetPendingAnnualDaysAsync(int employeeId, int year, CancellationToken cancellationToken = default)
+    {
+        return await GetActiveAndEnabledEntities()
+            .Where(r => r.EmployeeId == employeeId && r.Type == LeaveTypes.Annual &&
+                r.Status == LeaveStatuses.Pending && r.StartDate.Year == year)
+            .SumAsync(r => r.WorkingDays, cancellationToken);
+    }
+
+    private async Task<List<LeaveRequest>> GetForManagerAsync(
+        Expression<Func<LeaveRequest, bool>> filter, int? managerId, int? exceptEmployeeId, CancellationToken cancellationToken)
     {
         var query = GetActiveAndEnabledEntities()
             .AsNoTracking()
             .Include(r => r.Employee)
-            .Where(r => r.Status == LeaveStatuses.Pending && !r.Employee.IsDeleted);
+            .Where(filter)
+            .Where(r => !r.Employee.IsDeleted);
 
         if (managerId.HasValue)
             query = query.Where(r => r.Employee.ManagerId == managerId);

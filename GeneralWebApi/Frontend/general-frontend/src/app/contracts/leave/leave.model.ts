@@ -5,6 +5,7 @@ export const LEAVE_STATUSES = [
   'Approved',
   'Rejected',
   'Withdrawn',
+  'Cancelled',
 ] as const;
 
 export type LeaveType = (typeof LEAVE_TYPES)[number];
@@ -29,6 +30,17 @@ export interface MyLeave {
   /** False when the account is not linked to an employee */
   hasEmployee: boolean;
   requests: LeaveRequest[];
+  /** Annual leave of this year and the next one */
+  balances: LeaveBalance[];
+}
+
+export interface LeaveBalance {
+  year: number;
+  entitledDays: number;
+  usedDays: number;
+  pendingDays: number;
+  /** What can still be requested */
+  remainingDays: number;
 }
 
 export interface CreateLeaveRequest {

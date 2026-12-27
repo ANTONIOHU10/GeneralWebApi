@@ -43,6 +43,13 @@ public class LeaveRequestsController : ControllerBase
         return Ok(ApiResponse<List<LeaveRequestDto>>.SuccessResult(result, "Pending leave requests retrieved successfully"));
     }
 
+    [HttpGet("upcoming")]
+    public async Task<ActionResult<ApiResponse<List<LeaveRequestDto>>>> GetUpcoming()
+    {
+        var result = await _mediator.Send(new GetUpcomingLeaveQuery { UserId = UserId, IsAdmin = IsAdmin });
+        return Ok(ApiResponse<List<LeaveRequestDto>>.SuccessResult(result, "Upcoming leave retrieved successfully"));
+    }
+
     [HttpPost]
     public Task<ActionResult<ApiResponse<LeaveRequestDto>>> Create([FromBody] CreateLeaveRequestDto createDto) =>
         SendAsync(new CreateLeaveRequestCommand { UserId = UserId, CreateDto = createDto }, "Leave requested successfully");
@@ -58,6 +65,10 @@ public class LeaveRequestsController : ControllerBase
     [HttpPut("{id:int}/reject")]
     public Task<ActionResult<ApiResponse<LeaveRequestDto>>> Reject(int id, [FromBody] RejectLeaveRequestDto rejectDto) =>
         SendAsync(new RejectLeaveRequestCommand { Id = id, UserId = UserId, IsAdmin = IsAdmin, Reason = rejectDto.Reason }, "Leave request rejected successfully");
+
+    [HttpPut("{id:int}/cancel")]
+    public Task<ActionResult<ApiResponse<LeaveRequestDto>>> Cancel(int id) =>
+        SendAsync(new CancelLeaveRequestCommand { Id = id, UserId = UserId, IsAdmin = IsAdmin }, "Leave cancelled successfully");
 
     private async Task<ActionResult<ApiResponse<LeaveRequestDto>>> SendAsync(IRequest<LeaveRequestDto> command, string message)
     {

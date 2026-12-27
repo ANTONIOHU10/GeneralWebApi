@@ -38,6 +38,7 @@ import { LocaleService } from '@core/services/locale.service';
 import {
   LEAVE_STATUSES,
   LEAVE_TYPES,
+  LeaveBalance,
   LeaveRequest,
   LeaveStatus,
 } from 'app/contracts/leave/leave.model';
@@ -49,6 +50,7 @@ const STATUS_VARIANTS: Record<LeaveStatus, BadgeVariant> = {
   Approved: 'success',
   Rejected: 'danger',
   Withdrawn: 'secondary',
+  Cancelled: 'secondary',
 };
 
 /**
@@ -83,6 +85,7 @@ export class LeaveListComponent implements OnInit {
 
   view = signal<'list' | 'form'>('list');
   hasEmployee = signal(true);
+  balances = signal<LeaveBalance[]>([]);
   type = signal('');
   status = signal('');
 
@@ -217,8 +220,9 @@ export class LeaveListComponent implements OnInit {
       .getMine()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ hasEmployee, requests }) => {
+        next: ({ hasEmployee, requests, balances }) => {
           this.hasEmployee.set(hasEmployee);
+          this.balances.set(balances);
           this.list.all.set(requests);
           this.loading$.next(false);
         },
@@ -242,10 +246,10 @@ export class LeaveListComponent implements OnInit {
       })
       .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
       .subscribe(() =>
-        this.state.save(this.leaveService.withdraw(request.id), period, saved =>
-          this.list.all.update(requests =>
-            requests.map(other => (other.id === saved.id ? saved : other))
-          )
+        this.state.save(
+          this.leaveService.withdraw(request.id),
+          period,
+          () => this.load() // The days left change too
         )
       );
   }

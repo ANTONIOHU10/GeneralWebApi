@@ -18,6 +18,30 @@
   </div>
 
   <div *ngIf="view() === 'list'; else formView" class="list-view">
+    @if (balances().length) {
+      <div class="balances">
+        @for (balance of balances(); track balance.year) {
+          <div class="balance">
+            <span class="balance-label">{{
+              'leave.balance.title' | translate: { year: balance.year }
+            }}</span>
+            <span class="balance-value">{{
+              'leave.balance.left' | translate: { days: balance.remainingDays }
+            }}</span>
+            <span class="balance-note">{{
+              'leave.balance.note'
+                | translate
+                  : {
+                      entitled: balance.entitledDays,
+                      used: balance.usedDays,
+                      pending: balance.pendingDays,
+                    }
+            }}</span>
+          </div>
+        }
+      </div>
+    }
+
     <div class="filter-bar" *ngIf="list.all().length">
       <app-base-select
         class="filter-select"
@@ -107,6 +131,7 @@
 
   <ng-template #formView>
     <app-leave-form
+      [balances]="balances()"
       (requested)="onRequested()"
       (cancelled)="view.set('list')"
     ></app-leave-form>

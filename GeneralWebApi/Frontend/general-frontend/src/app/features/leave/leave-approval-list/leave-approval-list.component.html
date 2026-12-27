@@ -12,6 +12,13 @@
         inputId="leave-approval-search"
         class="filter-search"
       ></app-base-search>
+      <app-base-select
+        class="filter-select"
+        selectId="leave-approval-scope"
+        [options]="scopeOptions()"
+        [ngModel]="scope()"
+        (ngModelChange)="setScope($event)"
+      ></app-base-select>
     </div>
 
     <app-base-async-state
@@ -19,10 +26,19 @@
       [error$]="error$"
       [data$]="page$"
       [loadingMessage]="'leave.loading' | translate"
-      [emptyTitle]="'leave.approvals.emptyTitle' | translate"
+      [emptyTitle]="
+        (scope() === 'pending'
+          ? 'leave.approvals.emptyTitle'
+          : 'leave.approvals.upcomingEmptyTitle'
+        ) | translate
+      "
       [emptyDescription]="
-        (list.all().length ? 'leave.noMatch' : 'leave.approvals.empty')
-          | translate
+        (list.all().length
+          ? 'leave.noMatch'
+          : scope() === 'pending'
+            ? 'leave.approvals.empty'
+            : 'leave.approvals.upcomingEmpty'
+        ) | translate
       "
       [onRetry]="onRetryLoad"
     >
@@ -63,20 +79,30 @@
 
         <ng-template #actionsTemplate let-request="$implicit">
           <div class="row-actions">
-            <app-base-button
-              [text]="'approvals.actions.reject' | translate"
-              variant="outline"
-              size="small"
-              [disabled]="state.saving()"
-              (buttonClick)="rejected.set(request)"
-            ></app-base-button>
-            <app-base-button
-              [text]="'approvals.actions.approve' | translate"
-              variant="outline"
-              size="small"
-              [disabled]="state.saving()"
-              (buttonClick)="onApprove(request)"
-            ></app-base-button>
+            @if (scope() === 'pending') {
+              <app-base-button
+                [text]="'approvals.actions.reject' | translate"
+                variant="outline"
+                size="small"
+                [disabled]="state.saving()"
+                (buttonClick)="rejected.set(request)"
+              ></app-base-button>
+              <app-base-button
+                [text]="'approvals.actions.approve' | translate"
+                variant="outline"
+                size="small"
+                [disabled]="state.saving()"
+                (buttonClick)="onApprove(request)"
+              ></app-base-button>
+            } @else {
+              <app-base-button
+                [text]="'leave.approvals.cancelTitle' | translate"
+                variant="outline"
+                size="small"
+                [disabled]="state.saving()"
+                (buttonClick)="onCancel(request)"
+              ></app-base-button>
+            }
           </div>
         </ng-template>
       </app-base-table>

@@ -1,3 +1,4 @@
+using GeneralWebApi.Application.Configuration;
 using GeneralWebApi.Domain.Entities.Leave;
 using GeneralWebApi.Domain.Enums;
 using GeneralWebApi.DTOs.Leave;
@@ -6,6 +7,7 @@ using GeneralWebApi.Integration.Repository.BasesRepository;
 using GeneralWebApi.Integration.Repository.LeaveRepository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace GeneralWebApi.Application.Services;
 
@@ -14,19 +16,25 @@ public class LeaveService : ILeaveService
     private const int MaxReasonLength = 500;
 
     private readonly ILeaveRequestRepository _leaveRepository;
+    private readonly ILeaveBalanceRepository _balanceRepository;
     private readonly IUserRepository _userRepository;
     private readonly INotificationService _notificationService;
+    private readonly LeaveSettings _settings;
     private readonly ILogger<LeaveService> _logger;
 
     public LeaveService(
         ILeaveRequestRepository leaveRepository,
+        ILeaveBalanceRepository balanceRepository,
         IUserRepository userRepository,
         INotificationService notificationService,
+        IOptions<LeaveSettings> settings,
         ILogger<LeaveService> logger)
     {
         _leaveRepository = leaveRepository;
+        _balanceRepository = balanceRepository;
         _userRepository = userRepository;
         _notificationService = notificationService;
+        _settings = settings.Value;
         _logger = logger;
     }
 
@@ -37,7 +45,17 @@ public class LeaveService : ILeaveService
             return new MyLeaveDto();
 
         var requests = await _leaveRepository.GetByEmployeeIdAsync(employeeId.Value, cancellationToken);
-        return new MyLeaveDto { HasEmployee = true, Requests = requests.Select(MapToDto).ToList() };
+        var thisYear = DateTime.Today.Year;
+        return new MyLeaveDto
+        {
+            HasEmployee = true,
+            Requests = requests.Select(MapToDto).ToList(),
+            Balances =
+            [
+                await GetBalanceDtoAsync(employeeId.Value, thisYear, cancellationToken),
+                await GetBalanceDtoAsync(employeeId.Value, thisYear + 1, cancellationToken)
+            ]
+        };
     }
 
     public async Task<List<LeaveRequestDto>> GetPendingAsync(int userId, bool isAdmin, CancellationToken cancellationToken = default)
@@ -47,6 +65,16 @@ public class LeaveService : ILeaveService
             return [];
 
         var requests = await _leaveRepository.GetPendingAsync(isAdmin ? null : employeeId, employeeId, cancellationToken);
+        return requests.Select(MapToDto).ToList();
+    }
+
+    public async Task<List<LeaveRequestDto>> GetUpcomingAsync(int userId, bool isAdmin, CancellationToken cancellationToken = default)
+    {
+        var employeeId = await GetEmployeeIdAsync(userId, cancellationToken);
+        if (!isAdmin && employeeId == null)
+            return [];
+
+        var requests = await _leaveRepository.GetUpcomingAsync(isAdmin ? null : employeeId, employeeId, cancellationToken);
         return requests.Select(MapToDto).ToList();
     }
 
@@ -73,6 +101,8 @@ public class LeaveService : ILeaveService
             throw new ArgumentException("The period has no working day");
         if (await _leaveRepository.HasOverlapAsync(employeeId, start, end, cancellationToken))
             throw new InvalidOperationException("You already have leave requested in this period");
+        if (createDto.Type == LeaveTypes.Annual)
+            CheckDaysLeft((await GetBalanceDtoAsync(employeeId, start.Year, cancellationToken)).RemainingDays, workingDays, start.Year);
 
         var saved = await _leaveRepository.AddAsync(new LeaveRequest
         {
@@ -120,6 +150,17 @@ public class LeaveService : ILeaveService
         return MapToDto(request);
     }
 
+    public async Task<LeaveRequestDto> CancelAsync(int id, int userId, bool isAdmin, CancellationToken cancellationToken = default)
+    {
+        var request = await GetRequestToDecideAsync(id, userId, isAdmin, cancellationToken);
+        if (request.Status == LeaveStatuses.Approved && request.StartDate <= DateOnly.FromDateTime(DateTime.Today))
+            throw new InvalidOperationException("Leave that has started cannot be cancelled");
+
+        await CloseAsync(request, LeaveStatuses.Cancelled, cancellationToken);
+        await NotifyEmployeeAsync(request, cancellationToken);
+        return MapToDto(request);
+    }
+
     private async Task<int?> GetEmployeeIdAsync(int userId, CancellationToken cancellationToken) =>
         (await _userRepository.GetUserWithEmployeeAsync(userId, cancellationToken))?.EmployeeId;
 
@@ -146,25 +187,60 @@ public class LeaveService : ILeaveService
     }
 
     /// <summary>
-    /// Give a pending request its final status
+    /// Give a pending request its next status, or cancel an approved one, and update the annual leave with it
     /// </summary>
     private async Task CloseAsync(LeaveRequest request, string status, CancellationToken cancellationToken)
     {
-        const string alreadyClosed = "This request was already processed. Please refresh the page";
-        if (request.Status != LeaveStatuses.Pending)
-            throw new InvalidOperationException(alreadyClosed);
+        var expected = status == LeaveStatuses.Cancelled ? LeaveStatuses.Approved : LeaveStatuses.Pending;
+        if (request.Status != expected)
+            throw new InvalidOperationException("This request was already processed. Please refresh the page");
+
+        if (request.Type == LeaveTypes.Annual && status is LeaveStatuses.Approved or LeaveStatuses.Cancelled)
+            await ChangeBalanceAsync(request, status == LeaveStatuses.Approved ? request.WorkingDays : -request.WorkingDays, cancellationToken);
 
         request.Status = status;
         try
         {
             await _leaveRepository.UpdateAsync(request, cancellationToken);
         }
-        catch (DbUpdateConcurrencyException ex)
+        catch (DbUpdateException ex) when (ex is DbUpdateConcurrencyException || ex.Entries.Any(e => e.Entity is LeaveBalance))
         {
-            // Someone else saved it after it was read here
-            throw new InvalidOperationException(alreadyClosed, ex);
+            // Someone else saved the request or the balance after it was read here: nothing of this change is saved
+            throw new InvalidOperationException("This request was already processed or the leave balance changed. Please refresh the page", ex);
         }
         _logger.LogInformation("Leave request {LeaveRequestId} is now {Status}", request.Id, status);
+    }
+
+    /// <summary>
+    /// Saved together with the request
+    /// </summary>
+    private async Task ChangeBalanceAsync(LeaveRequest request, int days, CancellationToken cancellationToken)
+    {
+        var year = request.StartDate.Year;
+        var balance = await _balanceRepository.GetOrCreateAsync(request.EmployeeId, year, _settings.AnnualDays, cancellationToken);
+        if (days > 0)
+            CheckDaysLeft(balance.EntitledDays - balance.UsedDays, days, year);
+        _balanceRepository.ChangeUsedDays(balance, days);
+    }
+
+    private async Task<LeaveBalanceDto> GetBalanceDtoAsync(int employeeId, int year, CancellationToken cancellationToken)
+    {
+        var balance = await _balanceRepository.GetOrCreateAsync(employeeId, year, _settings.AnnualDays, cancellationToken);
+        var pending = await _leaveRepository.GetPendingAnnualDaysAsync(employeeId, year, cancellationToken);
+        return new LeaveBalanceDto
+        {
+            Year = year,
+            EntitledDays = balance.EntitledDays,
+            UsedDays = balance.UsedDays,
+            PendingDays = pending,
+            RemainingDays = Math.Max(0, balance.EntitledDays - balance.UsedDays - pending)
+        };
+    }
+
+    private static void CheckDaysLeft(int left, int days, int year)
+    {
+        if (days > left)
+            throw new InvalidOperationException($"Not enough annual leave in {year}: {days} days requested, {Math.Max(0, left)} left");
     }
 
     /// <summary>
@@ -187,12 +263,16 @@ public class LeaveService : ILeaveService
 
     private async Task NotifyEmployeeAsync(LeaveRequest request, CancellationToken cancellationToken)
     {
-        var approved = request.Status == LeaveStatuses.Approved;
+        var (title, icon) = request.Status switch
+        {
+            LeaveStatuses.Approved => ("Leave Approved", "check_circle"),
+            LeaveStatuses.Cancelled => ("Leave Cancelled", "cancel"),
+            _ => ("Leave Rejected", "cancel")
+        };
         foreach (var userId in await _userRepository.GetIdsByEmployeeAsync(request.EmployeeId, cancellationToken))
         {
-            await NotifyAsync(request, userId, approved ? "Leave Approved" : "Leave Rejected",
-                $"Your leave {GetPeriod(request)} was {(approved ? "approved" : "rejected")}.",
-                approved ? "check_circle" : "cancel", "/leave", cancellationToken);
+            await NotifyAsync(request, userId, title, $"Your leave {GetPeriod(request)} was {request.Status.ToLowerInvariant()}.",
+                icon, "/leave", cancellationToken);
         }
     }
 

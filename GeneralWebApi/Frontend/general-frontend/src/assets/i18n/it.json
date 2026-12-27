@@ -1619,7 +1619,8 @@
       "Pending": "In attesa",
       "Approved": "Approvata",
       "Rejected": "Rifiutata",
-      "Withdrawn": "Ritirata"
+      "Withdrawn": "Ritirata",
+      "Cancelled": "Annullata"
     },
     "columns": {
       "period": "Periodo",
@@ -1635,7 +1636,9 @@
       "summary": "Riepilogo",
       "endBeforeStart": "L'ultimo giorno è prima del primo",
       "sameYear": "Crea una richiesta per ogni anno",
-      "noWorkingDay": "Questo periodo non ha giorni lavorativi"
+      "noWorkingDay": "Questo periodo non ha giorni lavorativi",
+      "daysLeft": "Ferie rimaste",
+      "notEnoughDays": "{{days}} giorni richiesti, solo {{left}} rimasti"
     },
     "approvals": {
       "title": "Approvazione assenze",
@@ -1643,7 +1646,19 @@
       "empty": "Nessuna richiesta di assenza ti aspetta",
       "approveTitle": "Approva assenza",
       "approveMessage": "Approvare l'assenza di {{name}} per {{period}}?",
-      "rejectTitle": "Rifiuta assenza"
+      "rejectTitle": "Rifiuta assenza",
+      "pending": "In attesa",
+      "upcoming": "In programma",
+      "upcomingEmptyTitle": "Nessuna assenza in arrivo",
+      "upcomingEmpty": "Nessuna assenza approvata può essere annullata",
+      "cancelTitle": "Annulla assenza",
+      "cancelMessage": "Annullare l'assenza approvata di {{name}} per {{period}}? I giorni di ferie vengono restituiti.",
+      "keep": "Mantieni assenza"
+    },
+    "balance": {
+      "title": "Ferie {{year}}",
+      "left": "{{days}} giorni rimasti",
+      "note": "{{entitled}} giorni all'anno · {{used}} approvati · {{pending}} in attesa"
     }
   },
   "select": {

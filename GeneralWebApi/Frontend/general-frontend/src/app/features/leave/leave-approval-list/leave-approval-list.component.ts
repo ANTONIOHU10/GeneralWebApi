@@ -8,8 +8,9 @@ import {
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import {
   BaseAsyncStateComponent,
@@ -19,9 +20,11 @@ import {
   BasePrivatePageContainerComponent,
   BasePromptDialogComponent,
   BaseSearchComponent,
+  BaseSelectComponent,
   BaseTableComponent,
   PaginationConfig,
   SearchConfig,
+  SelectOption,
   TableColumn,
   TableConfig,
 } from '../../../Shared/components/base';
@@ -36,14 +39,17 @@ import { LocaleService } from '@core/services/locale.service';
 import { LeaveRequest } from 'app/contracts/leave/leave.model';
 import { formatPeriod } from '../leave-period';
 
+type LeaveScope = 'pending' | 'upcoming';
+
 /**
- * Leave requests that wait for a decision of the current user
+ * Leave requests that wait for a decision of the current user, and those already approved
  */
 @Component({
   selector: 'app-leave-approval-list',
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     BaseAsyncStateComponent,
     BaseAvatarComponent,
     BaseButtonComponent,
@@ -51,6 +57,7 @@ import { formatPeriod } from '../leave-period';
     BasePrivatePageContainerComponent,
     BasePromptDialogComponent,
     BaseSearchComponent,
+    BaseSelectComponent,
     BaseTableComponent,
     TranslatePipe,
   ],
@@ -63,8 +70,12 @@ export class LeaveApprovalListComponent implements OnInit {
   private dialogService = inject(DialogService);
   private destroyRef = inject(DestroyRef);
   private t = createTranslator();
+  private loading?: Subscription;
 
   readonly state = new SaveState();
+
+  /** Requests to decide on, or approved leave that can still be cancelled */
+  scope = signal<LeaveScope>('pending');
   readonly getInitials = getInitials;
 
   // Everything that waits for the user is loaded at once
@@ -75,6 +86,11 @@ export class LeaveApprovalListComponent implements OnInit {
 
   /** Request whose rejection is being explained in the dialog */
   rejected = signal<LeaveRequest | null>(null);
+
+  scopeOptions = computed<SelectOption[]>(() => [
+    { value: 'pending', label: this.t('leave.approvals.pending') },
+    { value: 'upcoming', label: this.t('leave.approvals.upcoming') },
+  ]);
 
   searchConfig = computed<SearchConfig>(() => ({
     placeholder: this.t('approvals.searchPlaceholder'),
@@ -162,6 +178,13 @@ export class LeaveApprovalListComponent implements OnInit {
     return formatPeriod(request, this.localeService);
   }
 
+  setScope(scope: LeaveScope): void {
+    this.scope.set(scope);
+    this.list.all.set([]);
+    this.list.goToPage(1);
+    this.load();
+  }
+
   onApprove(request: LeaveRequest): void {
     this.dialogService
       .confirm({
@@ -178,6 +201,25 @@ export class LeaveApprovalListComponent implements OnInit {
       .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
       .subscribe(() =>
         this.decide(this.leaveService.approve(request.id), request)
+      );
+  }
+
+  onCancel(request: LeaveRequest): void {
+    this.dialogService
+      .confirm({
+        title: this.t('leave.approvals.cancelTitle'),
+        message: this.t('leave.approvals.cancelMessage', {
+          name: request.employeeName,
+          period: this.formatPeriod(request),
+        }),
+        confirmText: this.t('leave.approvals.cancelTitle'),
+        cancelText: this.t('leave.approvals.keep'),
+        confirmVariant: 'danger',
+        icon: 'undo',
+      })
+      .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() =>
+        this.decide(this.leaveService.cancel(request.id), request)
       );
   }
 
@@ -205,8 +247,12 @@ export class LeaveApprovalListComponent implements OnInit {
   private load(): void {
     this.loading$.next(true);
     this.error$.next(null);
-    this.leaveService
-      .getPending()
+    this.loading?.unsubscribe(); // An answer for the other choice would be wrong
+    const requests$ =
+      this.scope() === 'pending'
+        ? this.leaveService.getPending()
+        : this.leaveService.getUpcoming();
+    this.loading = requests$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: requests => {

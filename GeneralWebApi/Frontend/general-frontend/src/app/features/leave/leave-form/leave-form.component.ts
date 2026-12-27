@@ -1,5 +1,5 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/features/leave/leave-form/leave-form.component.ts
-import { Component, computed, inject, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import {
   BaseFormComponent,
   FormConfig,
@@ -8,7 +8,7 @@ import {
 import { SaveState } from '../../../Shared/utils/save-state';
 import { createTranslator } from '../../../Shared/utils/translator';
 import { LeaveService } from '@core/services/leave.service';
-import { LEAVE_TYPES } from 'app/contracts/leave/leave.model';
+import { LEAVE_TYPES, LeaveBalance } from 'app/contracts/leave/leave.model';
 import { countWorkingDays } from '../leave-period';
 
 /**
@@ -32,6 +32,7 @@ export class LeaveFormComponent {
   private leaveService = inject(LeaveService);
   private t = createTranslator();
 
+  balances = input<LeaveBalance[]>([]);
   requested = output<void>();
   cancelled = output<void>();
 
@@ -106,6 +107,14 @@ export class LeaveFormComponent {
               : '';
           },
         },
+        {
+          key: 'type',
+          label: this.t('leave.form.daysLeft'),
+          format: (value, values) => {
+            const balance = this.getBalance(values);
+            return balance ? String(balance.remainingDays) : '';
+          },
+        },
       ],
     },
     submitButtonText: this.t('leave.request'),
@@ -133,9 +142,19 @@ export class LeaveFormComponent {
     if (end.slice(0, 4) !== start.slice(0, 4)) {
       return this.t('leave.form.sameYear');
     }
-    return countWorkingDays(start, end)
-      ? null
-      : this.t('leave.form.noWorkingDay');
+    const days = countWorkingDays(start, end);
+    if (!days) return this.t('leave.form.noWorkingDay');
+    const left = this.getBalance(values)?.remainingDays ?? days;
+    return days > left
+      ? this.t('leave.form.notEnoughDays', { days, left })
+      : null;
+  }
+
+  /** Annual leave of the requested year; other types have no limit */
+  private getBalance(values: FormValues): LeaveBalance | undefined {
+    if (values['type'] !== 'Annual') return undefined;
+    const year = getPeriod(values).start.slice(0, 4);
+    return this.balances().find(balance => String(balance.year) === year);
   }
 }
 
