@@ -220,7 +220,7 @@
     "employees": "员工",
     "departments": "部门",
     "positions": "职位",
-    "onboarding": "入职",
+    "onboarding": "入职与离职",
     "contractManagement": "合同管理",
     "contracts": "合同",
     "contractApprovals": "合同审批",
@@ -253,7 +253,7 @@
     "employeeList": "员工",
     "departments": "部门",
     "positions": "职位",
-    "onboarding": "入职",
+    "onboarding": "入职与离职",
     "contractManagement": "合同管理",
     "contracts": "合同",
     "contractApprovals": "合同审批",
@@ -311,6 +311,7 @@
     "viewContract": "查看合同",
     "viewApproval": "查看审批",
     "viewLeave": "查看请假",
+    "viewChecklist": "查看清单",
     "viewDetails": "查看详情",
     "readAt": "已读时间",
     "detail": {
@@ -679,7 +680,8 @@
       "numberHint": "留空则自动生成",
       "salaryCurrency": "货币",
       "isManager": "可以管理其他员工",
-      "hireInFuture": "请选择今天或更早的日期",
+      "dayInFuture": "请选择今天或更早的日期",
+      "hireTooFar": "请选择一年以内的日期",
       "endBeforeHire": "请选择入职日期之后的日期",
       "street": "街道",
       "city": "城市",
@@ -1320,6 +1322,67 @@
       "minSalary": "最低",
       "maxSalary": "最高",
       "maxSalaryTooLow": "必须高于最低薪资"
+    }
+  },
+  "onboarding": {
+    "title": "入职与离职",
+    "emptyTitle": "没有清单",
+    "empty": "新增员工或填写离职日期时，会自动生成清单。",
+    "emptyManager": "你的直属下属的清单会显示在这里。",
+    "loadFailed": "无法加载清单",
+    "onlyOne": "仅显示 {{name}}",
+    "showAll": "显示全部",
+    "progress": "已完成 {{done}}/{{total}}",
+    "progressLabel": "进度",
+    "done": "{{date}} 完成",
+    "doneBy": "{{date}} 由 {{name}} 完成",
+    "finished": "全部完成",
+    "addItem": "添加事项",
+    "removeItem": "删除 {{title}}",
+    "deleteItem": "删除事项“{{title}}”？",
+    "deleteList": "删除 {{name}} 的这份清单及其所有事项？",
+    "tabs": {
+      "open": "待办",
+      "completed": "已完成"
+    },
+    "start": {
+      "Onboarding": "新建入职清单",
+      "Offboarding": "新建离职清单"
+    },
+    "kinds": {
+      "Onboarding": "入职",
+      "Offboarding": "离职"
+    },
+    "days": {
+      "Onboarding": "入职日：{{date}}",
+      "Offboarding": "离职日：{{date}}"
+    },
+    "responsibles": {
+      "HR": "HR",
+      "Manager": "直属经理"
+    },
+    "form": {
+      "title": "要做的事",
+      "responsible": "负责人",
+      "dueDate": "截止日期"
+    },
+    "items": {
+      "contract": "签署劳动合同",
+      "hiringNotice": "提交入职强制申报（UNILAV）",
+      "equipment": "准备工位和设备",
+      "account": "创建账号和权限",
+      "documents": "收集身份证件、税号和银行信息",
+      "privacyNotice": "提供隐私告知（GDPR）",
+      "welcome": "介绍团队和工作内容",
+      "safetyTraining": "安排安全培训（D.Lgs. 81/2008）",
+      "firstReview": "入职 30 天面谈",
+      "handover": "交接工作和文件",
+      "remainingLeave": "核对剩余假期和 permessi",
+      "exitInterview": "进行离职面谈",
+      "equipmentReturn": "收回设备、钥匙和门禁卡",
+      "accessRemoval": "停用账号和权限",
+      "leavingNotice": "提交离职强制申报（UNILAV）",
+      "finalPay": "结算最后工资和离职金（TFR）"
     }
   },
   "dataRetention": {

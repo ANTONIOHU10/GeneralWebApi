@@ -29,7 +29,7 @@
       </div>
       @if (!state.editing()) {
         <div class="actions">
-          @if (canDelete) {
+          @if (canEdit && menuItems().length) {
             <app-base-dropdown
               [items]="menuItems()"
               [ariaLabel]="'common.moreActions' | translate"

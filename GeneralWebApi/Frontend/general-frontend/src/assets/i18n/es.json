@@ -220,7 +220,7 @@
     "employees": "Empleados",
     "departments": "Departamentos",
     "positions": "Posiciones",
-    "onboarding": "Incorporación",
+    "onboarding": "Incorporaciones y bajas",
     "contractManagement": "Gestión de contratos",
     "contracts": "Contratos",
     "contractApprovals": "Aprobaciones de contratos",
@@ -253,7 +253,7 @@
     "employeeList": "Empleados",
     "departments": "Departamentos",
     "positions": "Posiciones",
-    "onboarding": "Incorporación",
+    "onboarding": "Incorporaciones y bajas",
     "contractManagement": "Gestión de contratos",
     "contracts": "Contratos",
     "contractApprovals": "Aprobaciones de contratos",
@@ -311,6 +311,7 @@
     "viewContract": "Ver contrato",
     "viewApproval": "Ver aprobación",
     "viewLeave": "Ver ausencias",
+    "viewChecklist": "Ver lista",
     "viewDetails": "Ver detalles",
     "readAt": "Leída el",
     "detail": {
@@ -686,7 +687,8 @@
       "numberHint": "Se asigna automáticamente si está vacío",
       "salaryCurrency": "Moneda",
       "isManager": "Puede dirigir a otros empleados",
-      "hireInFuture": "Elige hoy o un día anterior",
+      "dayInFuture": "Elige hoy o un día anterior",
+      "hireTooFar": "Elige un día dentro de un año",
       "endBeforeHire": "Elige un día posterior a la fecha de contratación",
       "street": "Calle",
       "city": "Ciudad",
@@ -1370,6 +1372,67 @@
       "lastName": "Apellidos",
       "confirmPassword": "Repite la contraseña",
       "passwordsDiffer": "Las contraseñas no coinciden"
+    }
+  },
+  "onboarding": {
+    "title": "Incorporaciones y bajas",
+    "emptyTitle": "No hay listas",
+    "empty": "Se crea una lista al añadir un empleado o al indicar su fecha de baja.",
+    "emptyManager": "Aquí aparecen las listas de sus colaboradores directos.",
+    "loadFailed": "No se pudieron cargar las listas",
+    "onlyOne": "Solo {{name}}",
+    "showAll": "Mostrar todas",
+    "progress": "{{done}} de {{total}} completadas",
+    "progressLabel": "Progreso",
+    "done": "Completada el {{date}}",
+    "doneBy": "Completada el {{date}} por {{name}}",
+    "finished": "Todo completado",
+    "addItem": "Añadir tarea",
+    "removeItem": "Eliminar {{title}}",
+    "deleteItem": "¿Eliminar la tarea «{{title}}»?",
+    "deleteList": "¿Eliminar esta lista de {{name}} con todas sus tareas?",
+    "tabs": {
+      "open": "Pendientes",
+      "completed": "Completadas"
+    },
+    "start": {
+      "Onboarding": "Nueva incorporación",
+      "Offboarding": "Nueva baja"
+    },
+    "kinds": {
+      "Onboarding": "Incorporación",
+      "Offboarding": "Baja"
+    },
+    "days": {
+      "Onboarding": "Primer día: {{date}}",
+      "Offboarding": "Último día: {{date}}"
+    },
+    "responsibles": {
+      "HR": "RR. HH.",
+      "Manager": "Responsable directo"
+    },
+    "form": {
+      "title": "Qué hay que hacer",
+      "responsible": "Responsable",
+      "dueDate": "Fecha límite"
+    },
+    "items": {
+      "contract": "Hacer firmar el contrato de trabajo",
+      "hiringNotice": "Enviar la comunicación obligatoria de alta (UNILAV)",
+      "equipment": "Preparar el puesto y el equipo",
+      "account": "Crear la cuenta y los permisos",
+      "documents": "Recoger documento de identidad, código fiscal y datos bancarios",
+      "privacyNotice": "Entregar la información de privacidad (RGPD)",
+      "welcome": "Presentar al equipo y las tareas",
+      "safetyTraining": "Planificar la formación en seguridad (D.Lgs. 81/2008)",
+      "firstReview": "Primera revisión a los 30 días",
+      "handover": "Traspasar tareas y documentos",
+      "remainingLeave": "Comprobar vacaciones y permisos pendientes",
+      "exitInterview": "Entrevista de salida",
+      "equipmentReturn": "Recoger equipo, llaves y tarjeta",
+      "accessRemoval": "Desactivar la cuenta y los permisos",
+      "leavingNotice": "Enviar la comunicación obligatoria de baja (UNILAV)",
+      "finalPay": "Última nómina y finiquito (TFR)"
     }
   },
   "dataRetention": {

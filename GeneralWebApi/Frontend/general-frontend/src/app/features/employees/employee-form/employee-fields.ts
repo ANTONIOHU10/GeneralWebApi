@@ -8,7 +8,7 @@ import {
 import { FormOptionsService } from '../../../Shared/services';
 import { Translator } from '../../../Shared/utils/translator';
 import { Employee } from 'app/contracts/employees/employee.model';
-import { getToday } from '../../contracts/contract-dates';
+import { addMonths, getToday } from '../../contracts/contract-dates';
 import {
   EMPLOYMENT_STATUSES,
   EMPLOYMENT_TYPES,
@@ -108,8 +108,8 @@ export function getEmployeeForm(
         label: t('employees.detail.hireDate'),
         required: true,
         validator: value =>
-          !employee && value && String(value) > getToday()
-            ? text('hireInFuture')
+          !employee && value && String(value) > addMonths(getToday(), 12)
+            ? text('hireTooFar')
             : null,
         section: 'work',
       },
@@ -157,7 +157,7 @@ export function getEmployeeForm(
         hidden: !employee,
         validator: (value, { hireDate }) => {
           if (!value) return null;
-          if (String(value) > getToday()) return text('hireInFuture');
+          if (String(value) > getToday()) return text('dayInFuture');
           // Today is always possible, also before somebody starts
           return String(value) < String(hireDate) && value !== getToday()
             ? text('effectiveBeforeHire')

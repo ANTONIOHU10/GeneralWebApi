@@ -108,6 +108,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IDataRetentionService, DataRetentionService>();
         services.AddScoped<IContractReminderService, ContractReminderService>();
         services.AddHostedService<ContractReminderWorker>();
+        services.AddScoped<IChecklistService, ChecklistService>();
+        services.AddHostedService<ChecklistReminderWorker>();
 
         // Contract Approvals
         services.AddScoped<IContractApprovalService, ContractApprovalService>();

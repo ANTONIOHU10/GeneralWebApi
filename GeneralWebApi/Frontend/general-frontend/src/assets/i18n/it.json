@@ -220,7 +220,7 @@
     "employees": "Dipendenti",
     "departments": "Dipartimenti",
     "positions": "Posizioni",
-    "onboarding": "Onboarding",
+    "onboarding": "Ingressi e uscite",
     "contractManagement": "Gestione Contratti",
     "contracts": "Contratti",
     "contractApprovals": "Approvazioni Contratti",
@@ -253,7 +253,7 @@
     "employeeList": "Dipendenti",
     "departments": "Dipartimenti",
     "positions": "Posizioni",
-    "onboarding": "Onboarding",
+    "onboarding": "Ingressi e uscite",
     "contractManagement": "Gestione Contratti",
     "contracts": "Contratti",
     "contractApprovals": "Approvazioni Contratti",
@@ -311,6 +311,7 @@
     "viewContract": "Vedi contratto",
     "viewApproval": "Vedi approvazione",
     "viewLeave": "Vedi assenze",
+    "viewChecklist": "Vedi checklist",
     "viewDetails": "Vedi dettagli",
     "readAt": "Letta il",
     "detail": {
@@ -679,7 +680,8 @@
       "numberHint": "Assegnato automaticamente se vuoto",
       "salaryCurrency": "Valuta",
       "isManager": "Può gestire altri dipendenti",
-      "hireInFuture": "Scegli oggi o un giorno precedente",
+      "dayInFuture": "Scegli oggi o un giorno precedente",
+      "hireTooFar": "Scegli un giorno entro un anno",
       "endBeforeHire": "Scegli un giorno dopo la data di assunzione",
       "street": "Via",
       "city": "Città",
@@ -1316,6 +1318,67 @@
       "minSalary": "Minimo",
       "maxSalary": "Massimo",
       "maxSalaryTooLow": "Inserisci più del minimo"
+    }
+  },
+  "onboarding": {
+    "title": "Ingressi e uscite",
+    "emptyTitle": "Nessuna checklist",
+    "empty": "Una checklist viene creata quando si aggiunge un dipendente o si inserisce la data di cessazione.",
+    "emptyManager": "Qui compaiono le checklist dei tuoi collaboratori diretti.",
+    "loadFailed": "Impossibile caricare le checklist",
+    "onlyOne": "Solo {{name}}",
+    "showAll": "Mostra tutte",
+    "progress": "{{done}} di {{total}} completate",
+    "progressLabel": "Avanzamento",
+    "done": "Completata il {{date}}",
+    "doneBy": "Completata il {{date}} da {{name}}",
+    "finished": "Tutto completato",
+    "addItem": "Aggiungi attività",
+    "removeItem": "Elimina {{title}}",
+    "deleteItem": "Eliminare l’attività «{{title}}»?",
+    "deleteList": "Eliminare questa checklist di {{name}} con tutte le attività?",
+    "tabs": {
+      "open": "Da fare",
+      "completed": "Completate"
+    },
+    "start": {
+      "Onboarding": "Nuovo ingresso",
+      "Offboarding": "Nuova uscita"
+    },
+    "kinds": {
+      "Onboarding": "Ingresso",
+      "Offboarding": "Uscita"
+    },
+    "days": {
+      "Onboarding": "Primo giorno: {{date}}",
+      "Offboarding": "Ultimo giorno: {{date}}"
+    },
+    "responsibles": {
+      "HR": "HR",
+      "Manager": "Responsabile diretto"
+    },
+    "form": {
+      "title": "Attività da svolgere",
+      "responsible": "Responsabile",
+      "dueDate": "Scadenza"
+    },
+    "items": {
+      "contract": "Far firmare il contratto di lavoro",
+      "hiringNotice": "Inviare la comunicazione obbligatoria di assunzione (UNILAV)",
+      "equipment": "Preparare postazione e dotazioni",
+      "account": "Creare account e permessi",
+      "documents": "Raccogliere documento d’identità, codice fiscale e coordinate bancarie",
+      "privacyNotice": "Consegnare l’informativa privacy (GDPR)",
+      "welcome": "Presentare il team e le attività",
+      "safetyTraining": "Pianificare la formazione sulla sicurezza (D.Lgs. 81/2008)",
+      "firstReview": "Primo colloquio dopo 30 giorni",
+      "handover": "Passaggio di consegne e documenti",
+      "remainingLeave": "Verificare ferie e permessi residui",
+      "exitInterview": "Colloquio di uscita",
+      "equipmentReturn": "Ritirare dotazioni, chiavi e badge",
+      "accessRemoval": "Disattivare account e permessi",
+      "leavingNotice": "Inviare la comunicazione obbligatoria di cessazione (UNILAV)",
+      "finalPay": "Ultima busta paga e TFR"
     }
   },
   "dataRetention": {

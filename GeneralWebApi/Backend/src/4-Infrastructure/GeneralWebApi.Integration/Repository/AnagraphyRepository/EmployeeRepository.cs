@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using GeneralWebApi.DTOs.Employee;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Anagraphy;
+using GeneralWebApi.Domain.Entities.Onboarding;
 using GeneralWebApi.Integration.Context;
 using GeneralWebApi.Integration.Repository.Base;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +15,9 @@ public class EmployeeRepository : BaseRepository<Employee>, IEmployeeRepository
 {
     // Binary comparison: much cheaper than the default collation when a search has to scan the whole table
     private const string SearchCollation = "Latin1_General_100_BIN2";
+
+    // Entering somebody who started or left long ago needs no checklist
+    private const int ChecklistMaxAgeDays = 30;
 
     public EmployeeRepository(ApplicationDbContext context, ILogger<BaseRepository<Employee>> logger) : base(context, logger)
     {
@@ -55,6 +59,13 @@ public class EmployeeRepository : BaseRepository<Employee>, IEmployeeRepository
         return employee;
     }
 
+    public override Task<Employee> AddAsync(Employee entity, CancellationToken cancellationToken = default)
+    {
+        if (entity.EmploymentStatus != "Terminated")
+            AddChecklist(entity, ChecklistKinds.Onboarding, entity.HireDate);
+        return base.AddAsync(entity, cancellationToken);
+    }
+
     public override Task<Employee> UpdateAsync(Employee entity, CancellationToken cancellationToken = default) =>
         UpdateAsync(entity, null, cancellationToken);
 
@@ -73,7 +84,46 @@ public class EmployeeRepository : BaseRepository<Employee>, IEmployeeRepository
             _context.EmploymentChanges.Add(after);
         }
 
+        await UpdateChecklistAsync(employee, ChecklistKinds.Onboarding, (DateTime?)values.OriginalValues[nameof(Employee.HireDate)], employee.HireDate, cancellationToken);
+        await UpdateChecklistAsync(employee, ChecklistKinds.Offboarding, (DateTime?)values.OriginalValues[nameof(Employee.TerminationDate)], employee.TerminationDate, cancellationToken);
+
         return await base.UpdateAsync(employee, cancellationToken);
+    }
+
+    /// <summary>
+    /// The checklist follows the first or last day: it starts with a termination date, moves, or ends when somebody stays
+    /// </summary>
+    private async Task UpdateChecklistAsync(Employee employee, string kind, DateTime? before, DateTime? after, CancellationToken cancellationToken)
+    {
+        if (before?.Date == after?.Date)
+            return;
+
+        var open = await _context.Checklists
+            .Include(c => c.Items.Where(i => !i.IsDeleted))
+            .Where(c => c.EmployeeId == employee.Id && c.Kind == kind && !c.IsDeleted && c.Items.Any(i => !i.IsDeleted && i.CompletedAt == null))
+            .ToListAsync(cancellationToken);
+        foreach (var checklist in open)
+        {
+            if (after != null)
+                checklist.MoveTo(DateOnly.FromDateTime(after.Value));
+            else
+                (checklist.IsDeleted, checklist.DeletedAt) = (true, DateTime.UtcNow);
+        }
+
+        if (before == null && after != null && open.Count == 0)
+            AddChecklist(employee, kind, after.Value);
+    }
+
+    /// <summary>
+    /// Saved together with the employee
+    /// </summary>
+    private void AddChecklist(Employee employee, string kind, DateTime date)
+    {
+        if (date < DateTime.Today.AddDays(-ChecklistMaxAgeDays))
+            return;
+        var checklist = Checklist.Create(kind, DateOnly.FromDateTime(date));
+        checklist.Employee = employee;
+        _context.Checklists.Add(checklist);
     }
 
     public async Task<List<EmploymentChangeDto>> GetHistoryAsync(int employeeId, CancellationToken cancellationToken = default)

@@ -6,6 +6,7 @@ using GeneralWebApi.Domain.Entities.Audit;
 using GeneralWebApi.Domain.Entities.Documents;
 using GeneralWebApi.Domain.Entities.Documents.Approvals;
 using GeneralWebApi.Domain.Entities.Leave;
+using GeneralWebApi.Domain.Entities.Onboarding;
 using GeneralWebApi.DTOs.Employee;
 using GeneralWebApi.Integration.Context;
 using Microsoft.EntityFrameworkCore;
@@ -204,6 +205,11 @@ public partial class DataRetentionRepository : IDataRetentionRepository
         await _context.ContractApprovals.Where(a => a.Contract.EmployeeId == id).ExecuteDeleteAsync(cancellationToken);
         await _context.Contracts.Where(c => c.EmployeeId == id).ExecuteDeleteAsync(cancellationToken);
 
+        var checklistIds = await IdsAsync(_context.Checklists.Where(c => c.EmployeeId == id).Select(c => c.Id), cancellationToken);
+        await DeleteNotificationsAsync(nameof(Checklist), checklistIds, cancellationToken);
+        await _context.ChecklistItems.Where(i => i.Checklist.EmployeeId == id).ExecuteDeleteAsync(cancellationToken);
+        await _context.Checklists.Where(c => c.EmployeeId == id).ExecuteDeleteAsync(cancellationToken);
+
         await _context.EmploymentChanges.Where(c => c.EmployeeId == id).ExecuteDeleteAsync(cancellationToken);
         await _context.LeaveRequests.Where(l => l.EmployeeId == id).ExecuteDeleteAsync(cancellationToken);
         await _context.LeaveBalances.Where(b => b.EmployeeId == id).ExecuteDeleteAsync(cancellationToken);
@@ -305,6 +311,8 @@ public partial class DataRetentionRepository : IDataRetentionRepository
             ids.AddRange(await FindEntityAsync(logs, "Employees", [person.Id.ToString(CultureInfo.InvariantCulture)], cancellationToken));
             ids.AddRange(await FindEntityAsync(logs, "Users", userIds, cancellationToken));
             ids.AddRange(await FindEntityAsync(logs, "Contracts", contractIds, cancellationToken));
+            var checklistIds = await IdsAsync(_context.Checklists.Where(c => c.EmployeeId == person.Id).Select(c => c.Id), cancellationToken);
+            ids.AddRange(await FindEntityAsync(logs, "Checklists", checklistIds, cancellationToken));
 
             // A new employee has no ID in the address yet
             ids.AddRange(await FindJsonAsync(logs.Where(a => a.EntityType == "Employees" && a.EntityId == "N/A"),

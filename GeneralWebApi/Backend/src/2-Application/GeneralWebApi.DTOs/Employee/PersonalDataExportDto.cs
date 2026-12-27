@@ -20,6 +20,7 @@ public class PersonalDataExportDto
     public List<ExportedContract> Contracts { get; set; } = [];
     public List<ExportedLeaveRequest> LeaveRequests { get; set; } = [];
     public List<ExportedLeaveBalance> LeaveBalances { get; set; } = [];
+    public List<ExportedChecklist> Checklists { get; set; } = [];
     public List<ExportedEducation> Education { get; set; } = [];
     public List<ExportedCertification> Certifications { get; set; } = [];
     public List<ExportedIdentityDocument> IdentityDocuments { get; set; } = [];
@@ -72,6 +73,25 @@ public class ExportedEmployee
 
     [JsonIgnore]
     public string? PhotoStoragePath { get; set; }
+}
+
+/// <summary>
+/// Onboarding or offboarding
+/// </summary>
+public class ExportedChecklist
+{
+    public string Kind { get; set; } = string.Empty;
+    public DateOnly ReferenceDate { get; set; }
+    public DateTime? DeletedAt { get; set; }
+    public List<ExportedChecklistItem> Items { get; set; } = [];
+}
+
+public class ExportedChecklistItem
+{
+    public string Title { get; set; } = string.Empty;
+    public DateOnly DueDate { get; set; }
+    public DateTime? CompletedAt { get; set; }
+    public DateTime? DeletedAt { get; set; }
 }
 
 public class ExportedChange

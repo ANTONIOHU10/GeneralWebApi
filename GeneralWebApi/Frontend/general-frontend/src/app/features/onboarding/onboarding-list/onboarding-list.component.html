@@ -1,0 +1,202 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/onboarding/onboarding-list/onboarding-list.component.html -->
+<app-base-private-page-container
+  [title]="'onboarding.title' | translate"
+  [backLabel]="extended() ? ('onboarding.title' | translate) : ''"
+  (backClick)="extended.set(null)"
+>
+  <div
+    *ngIf="isHr && !extended() && employee() && !employee()?.anonymizedAt"
+    slot="actions"
+    class="page-actions"
+  >
+    <app-base-button
+      [text]="'onboarding.start.Onboarding' | translate"
+      variant="outline"
+      [disabled]="saving()"
+      (buttonClick)="onStart('Onboarding')"
+    ></app-base-button>
+    @if (employee()?.terminationDate) {
+      <app-base-button
+        [text]="'onboarding.start.Offboarding' | translate"
+        variant="outline"
+        [disabled]="saving()"
+        (buttonClick)="onStart('Offboarding')"
+      ></app-base-button>
+    }
+  </div>
+
+  @if (extended(); as checklist) {
+    <app-checklist-item-form
+      [employeeName]="checklist.employeeName"
+      [loading]="saving()"
+      (save)="onAddItem($event)"
+      (cancelled)="extended.set(null)"
+    ></app-checklist-item-form>
+  } @else {
+    <div class="list-view">
+      <app-base-tabs
+        variant="underline"
+        [tabs]="tabs()"
+        [activeTabId]="tab()"
+        (tabChange)="onTabChange($event)"
+      ></app-base-tabs>
+
+      @if (employeeId()) {
+        <p class="only-one">
+          @if (employee(); as person) {
+            {{
+              'onboarding.onlyOne'
+                | translate: { name: person.firstName + ' ' + person.lastName }
+            }}
+          }
+          <a routerLink="/private/onboarding">{{
+            'onboarding.showAll' | translate
+          }}</a>
+        </p>
+      } @else {
+        <div class="filter-bar">
+          <app-base-search
+            [config]="searchConfig()"
+            [value]="searchTerm()"
+            (searchChange)="onSearch($event)"
+            inputId="onboarding-search"
+            class="filter-search"
+          ></app-base-search>
+        </div>
+      }
+
+      <app-base-async-state
+        [loading$]="loading$"
+        [error$]="error$"
+        [data$]="checklists$"
+        [loadingMessage]="'common.loading' | translate"
+        [emptyTitle]="'onboarding.emptyTitle' | translate"
+        [emptyDescription]="
+          (isHr ? 'onboarding.empty' : 'onboarding.emptyManager') | translate
+        "
+        [onRetry]="onRetryLoad"
+      >
+        <div class="checklists">
+          @for (checklist of checklists$ | async; track checklist.id) {
+            <article class="checklist">
+              <header>
+                <div class="heading">
+                  <h2>
+                    <a
+                      [routerLink]="[
+                        '/private/employees',
+                        checklist.employeeId,
+                      ]"
+                      >{{ checklist.employeeName }}</a
+                    >
+                  </h2>
+                  <p class="facts">
+                    <app-base-badge
+                      [text]="'onboarding.kinds.' + checklist.kind | translate"
+                      [variant]="
+                        checklist.kind === 'Onboarding' ? 'success' : 'warning'
+                      "
+                      shape="status"
+                    ></app-base-badge>
+                    @if (checklist.departmentName) {
+                      <span>{{ checklist.departmentName }}</span>
+                    }
+                    <span>{{
+                      'onboarding.days.' + checklist.kind
+                        | translate
+                          : { date: formatDay(checklist.referenceDate) }
+                    }}</span>
+                  </p>
+                </div>
+                @if (isHr) {
+                  <div class="actions">
+                    <app-base-button
+                      [text]="'onboarding.addItem' | translate"
+                      variant="outline"
+                      size="small"
+                      [disabled]="saving()"
+                      (buttonClick)="extended.set(checklist)"
+                    ></app-base-button>
+                    <app-base-button
+                      [text]="'common.delete' | translate"
+                      variant="outline"
+                      size="small"
+                      [disabled]="saving()"
+                      (buttonClick)="onDelete(checklist)"
+                    ></app-base-button>
+                  </div>
+                }
+              </header>
+
+              <div class="progress">
+                <progress
+                  [value]="countDone(checklist)"
+                  [max]="checklist.items.length"
+                  [attr.aria-label]="'onboarding.progressLabel' | translate"
+                ></progress>
+                <span>{{
+                  'onboarding.progress'
+                    | translate
+                      : {
+                          done: countDone(checklist),
+                          total: checklist.items.length,
+                        }
+                }}</span>
+              </div>
+
+              <ul>
+                @for (item of checklist.items; track item.id) {
+                  <li [class.done]="item.completedAt">
+                    <label>
+                      <input
+                        type="checkbox"
+                        [checked]="!!item.completedAt"
+                        [disabled]="!item.canComplete || saving()"
+                        (change)="onToggle(checklist, item, $event)"
+                      />
+                      <span class="item-title">{{ getTitle(item) }}</span>
+                    </label>
+                    <span class="responsible">{{
+                      'onboarding.responsibles.' + item.responsible | translate
+                    }}</span>
+                    <span class="due" [class.late]="isLate(item)">{{
+                      getDueText(item)
+                    }}</span>
+                    @if (isHr) {
+                      <button
+                        type="button"
+                        class="remove"
+                        [disabled]="saving() || checklist.items.length === 1"
+                        [attr.aria-label]="
+                          'onboarding.removeItem'
+                            | translate: { title: getTitle(item) }
+                        "
+                        (click)="onDeleteItem(checklist, item)"
+                      >
+                        <span class="material-icons" aria-hidden="true"
+                          >close</span
+                        >
+                      </button>
+                    }
+                  </li>
+                }
+              </ul>
+            </article>
+          }
+        </div>
+      </app-base-async-state>
+
+      <app-base-pagination
+        *ngIf="totalItems() > 10"
+        [currentPage]="currentPage()"
+        [totalPages]="totalPages()"
+        [totalItems]="totalItems()"
+        [pageSize]="pageSize()"
+        [config]="paginationConfig"
+        [showQuickJump]="false"
+        (pageChange)="onPageChange($event)"
+        (pageSizeChange)="onPageSizeChange($event)"
+      ></app-base-pagination>
+    </div>
+  }
+</app-base-private-page-container>

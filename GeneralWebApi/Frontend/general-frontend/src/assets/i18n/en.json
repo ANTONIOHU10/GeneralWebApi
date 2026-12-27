@@ -220,7 +220,7 @@
     "employees": "Employees",
     "departments": "Departments",
     "positions": "Positions",
-    "onboarding": "Onboarding",
+    "onboarding": "Onboarding & offboarding",
     "contractManagement": "Contract Management",
     "contracts": "Contracts",
     "contractApprovals": "Contract Approvals",
@@ -253,7 +253,7 @@
     "employeeList": "Employees",
     "departments": "Departments",
     "positions": "Positions",
-    "onboarding": "Onboarding",
+    "onboarding": "Onboarding & offboarding",
     "contractManagement": "Contract Management",
     "contracts": "Contracts",
     "contractApprovals": "Contract Approvals",
@@ -311,6 +311,7 @@
     "viewContract": "View contract",
     "viewApproval": "Review approval",
     "viewLeave": "View leave",
+    "viewChecklist": "View checklist",
     "viewDetails": "View details",
     "readAt": "Read at",
     "detail": {
@@ -679,7 +680,8 @@
       "numberHint": "Set automatically if empty",
       "salaryCurrency": "Currency",
       "isManager": "Can manage other employees",
-      "hireInFuture": "Choose today or an earlier day",
+      "dayInFuture": "Choose today or an earlier day",
+      "hireTooFar": "Choose a day within one year",
       "endBeforeHire": "Choose a day after the hire date",
       "street": "Street",
       "city": "City",
@@ -1320,6 +1322,67 @@
       "minSalary": "Minimum",
       "maxSalary": "Maximum",
       "maxSalaryTooLow": "Enter more than the minimum"
+    }
+  },
+  "onboarding": {
+    "title": "Onboarding and offboarding",
+    "emptyTitle": "No checklists",
+    "empty": "A checklist is created when an employee is added or gets a termination date.",
+    "emptyManager": "The checklists of your direct reports appear here.",
+    "loadFailed": "The checklists could not be loaded",
+    "onlyOne": "Only {{name}}",
+    "showAll": "Show all",
+    "progress": "{{done}} of {{total}} done",
+    "progressLabel": "Progress",
+    "done": "Done on {{date}}",
+    "doneBy": "Done on {{date}} by {{name}}",
+    "finished": "Everything is done",
+    "addItem": "Add item",
+    "removeItem": "Delete {{title}}",
+    "deleteItem": "Delete the item “{{title}}”?",
+    "deleteList": "Delete this checklist of {{name}} with all its items?",
+    "tabs": {
+      "open": "To do",
+      "completed": "Completed"
+    },
+    "start": {
+      "Onboarding": "New onboarding",
+      "Offboarding": "New offboarding"
+    },
+    "kinds": {
+      "Onboarding": "Onboarding",
+      "Offboarding": "Offboarding"
+    },
+    "days": {
+      "Onboarding": "First day: {{date}}",
+      "Offboarding": "Last day: {{date}}"
+    },
+    "responsibles": {
+      "HR": "HR",
+      "Manager": "Direct manager"
+    },
+    "form": {
+      "title": "What has to be done",
+      "responsible": "Responsible",
+      "dueDate": "Due date"
+    },
+    "items": {
+      "contract": "Have the employment contract signed",
+      "hiringNotice": "Send the mandatory hiring notice (UNILAV)",
+      "equipment": "Prepare workplace and equipment",
+      "account": "Create the account and access rights",
+      "documents": "Collect identity document, tax code and bank details",
+      "privacyNotice": "Hand over the privacy notice (GDPR)",
+      "welcome": "Introduce the team and the tasks",
+      "safetyTraining": "Plan the safety training (D.Lgs. 81/2008)",
+      "firstReview": "First review after 30 days",
+      "handover": "Hand over tasks and documents",
+      "remainingLeave": "Check remaining leave and permits",
+      "exitInterview": "Hold the exit interview",
+      "equipmentReturn": "Collect equipment, keys and badge",
+      "accessRemoval": "Disable the account and access rights",
+      "leavingNotice": "Send the mandatory leaving notice (UNILAV)",
+      "finalPay": "Final pay and severance pay (TFR)"
     }
   },
   "dataRetention": {

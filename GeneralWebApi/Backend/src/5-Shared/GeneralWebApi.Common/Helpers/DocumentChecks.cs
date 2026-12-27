@@ -7,8 +7,8 @@ namespace GeneralWebApi.Common.Helpers;
 
 public class DocumentChecks : IDocumentChecks
 {
-    private static string[]? _permittedExtensions;
-    private static long _maxFileSize;
+    private readonly string[]? _permittedExtensions;
+    private readonly long _maxFileSize;
     private readonly ILogger _logger;
 
     // Every extension in DocumentCheck:PermittedExtensions needs an entry here, or its uploads are refused

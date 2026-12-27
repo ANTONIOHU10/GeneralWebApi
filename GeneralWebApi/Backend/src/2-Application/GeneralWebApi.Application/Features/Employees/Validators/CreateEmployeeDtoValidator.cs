@@ -33,7 +33,8 @@ public class CreateEmployeeDtoValidator : AbstractValidator<CreateEmployeeDto>
 
         RuleFor(x => x.HireDate)
             .NotEmpty().WithMessage("Hire date is required")
-            .LessThanOrEqualTo(DateTime.Today).WithMessage("Hire date cannot be in the future");
+            // Ahead of time on purpose: the onboarding starts before the first day
+            .Must(date => date <= DateTime.Today.AddYears(1)).WithMessage("Hire date cannot be more than one year ahead");
 
         RuleFor(x => x.CurrentSalary)
             .GreaterThanOrEqualTo(0).WithMessage("Salary cannot be negative")

@@ -137,19 +137,32 @@ export class EmployeeDetailComponent {
   });
 
   menuItems = computed<DropdownItem[]>(() => [
-    {
-      label: this.t('employees.personalData.export'),
-      icon: 'download',
-      disabled: this.personalData.exporting(),
-      onClick: () =>
-        this.personalData.start(this.state.item()!.id, this.fullName()),
-    },
-    {
-      label: this.t('common.delete'),
-      icon: 'delete',
-      danger: true,
-      onClick: () => this.delete(),
-    },
+    ...(this.state.item()?.anonymizedAt
+      ? []
+      : [
+          {
+            label: this.t('onboarding.title'),
+            icon: 'checklist',
+            onClick: () => this.openChecklists(),
+          },
+        ]),
+    ...(this.canDelete
+      ? [
+          {
+            label: this.t('employees.personalData.export'),
+            icon: 'download',
+            disabled: this.personalData.exporting(),
+            onClick: () =>
+              this.personalData.start(this.state.item()!.id, this.fullName()),
+          },
+          {
+            label: this.t('common.delete'),
+            icon: 'delete',
+            danger: true,
+            onClick: () => this.delete(),
+          },
+        ]
+      : []),
   ]);
 
   constructor() {
@@ -226,6 +239,12 @@ export class EmployeeDetailComponent {
       this.state.item()!.id,
       'hierarchy',
     ]);
+  }
+
+  private openChecklists(): void {
+    this.router.navigate(['/private/onboarding'], {
+      queryParams: { employeeId: this.state.item()!.id },
+    });
   }
 
   onSaved(): void {

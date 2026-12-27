@@ -15,6 +15,7 @@ using GeneralWebApi.Domain.Entities.Documents;
 using GeneralWebApi.Domain.Entities.Documents.Approvals;
 using GeneralWebApi.Domain.Entities.Leave;
 using GeneralWebApi.Domain.Entities.Notifications;
+using GeneralWebApi.Domain.Entities.Onboarding;
 using GeneralWebApi.DTOs.Employee;
 using GeneralWebApi.FileOperation.Services;
 using GeneralWebApi.Integration.Context;
@@ -235,7 +236,10 @@ public sealed class DataRetentionTestContainerTests : IDisposable
         var decided = new ContractApproval { Contract = otherContract, RequestedBy = "1", ApprovalSteps = [new() { StepOrder = 1, StepName = "HR", ApproverRole = "Manager", ApproverUserId = userId, ApproverUserName = user.Name }] };
         var leave = new LeaveRequest { Employee = person, Type = "Sick", Reason = $"surgery {_key}", StartDate = new(2015, 1, 5), EndDate = new(2015, 1, 5), WorkingDays = 1 };
         var otherLeave = new LeaveRequest { Employee = colleague, Reason = "trip", StartDate = new(2015, 1, 5), EndDate = new(2015, 1, 5), WorkingDays = 1 };
-        db.AddRange(approval, decided, leave, otherLeave);
+        var checklist = Checklist.Create(ChecklistKinds.Offboarding, DateOnly.FromDateTime(leftOn));
+        checklist.Employee = person;
+        checklist.Items.Add(new ChecklistItem { Title = $"Car of Rossi{_key}", DueDate = DateOnly.FromDateTime(leftOn) });
+        db.AddRange(approval, decided, leave, otherLeave, checklist);
         await db.SaveChangesAsync();
 
         var name = $"Anna Rossi{_key}";
@@ -244,7 +248,9 @@ public sealed class DataRetentionTestContainerTests : IDisposable
             new Notification { UserId = "1", Type = "contract", Title = "t", Message = name, SourceType = nameof(Contract), SourceId = contract.Id.ToString() },
             new Notification { UserId = "1", Type = "approval", Title = "t", Message = name, SourceType = nameof(ContractApproval), SourceId = approval.Id.ToString() },
             new Notification { UserId = "1", Type = "leave", Title = "t", Message = "colleague", SourceType = nameof(LeaveRequest), SourceId = otherLeave.Id.ToString() },
+            new Notification { UserId = "1", Type = "task", Title = name, Message = "m", SourceType = nameof(Checklist), SourceId = checklist.Id.ToString() },
             // What the audit middleware saves
+            NewLog("Checklists", checklist.Id.ToString(), null, $"{{\"title\":\"Car of Rossi{_key}\"}}"),
             NewLog("Employees", "N/A", null, $$"""{"data":{"id":{{person.Id}},"firstName":"Anna","lastName":"Rossi{{_key}}","address":"Via {{_key}}"},"success":true}"""),
             NewLog("Employees", person.Id.ToString(), JsonSerializer.Serialize(new { person.Id, person.LastName, person.TaxCode }), null),
             NewLog("Contracts", "N/A", null, $$"""{"data":{"id":{{contract.Id}},"employeeId":{{person.Id}},"employeeName":"{{name}}"} }"""),
