@@ -54,6 +54,21 @@ public class CreateEmployeeDtoValidator : AbstractValidator<CreateEmployeeDto>
 
         RuleFor(x => x.TaxCode)
             .NotEmpty().WithMessage("Tax code is required")
-            .MaximumLength(50).WithMessage("Tax code cannot exceed 50 characters");
+            .MaximumLength(16).WithMessage("Tax code cannot exceed 16 characters");
+
+        RuleFor(x => x.SalaryCurrency)
+            .MaximumLength(3).WithMessage("Use the three letters of the currency, for example EUR");
+
+        RuleFor(x => x.EmploymentType)
+            .MaximumLength(20).WithMessage("Employment type cannot exceed 20 characters");
+
+        RuleFor(x => x.EmergencyContactName)
+            .MaximumLength(100).WithMessage("Emergency contact name cannot exceed 100 characters");
+
+        RuleFor(x => x.EmergencyContactPhone)
+            .MaximumLength(20).WithMessage("Emergency contact phone cannot exceed 20 characters");
+
+        RuleFor(x => x.EmergencyContactRelation)
+            .MaximumLength(50).WithMessage("Emergency contact relation cannot exceed 50 characters");
     }
 }

@@ -62,7 +62,7 @@ export function getEmployeeForm(
       input('email', 'personal', 100, { required: true, inputType: 'email' }),
       input('phone', 'personal', 20, { inputType: 'tel' }),
       // The API only takes it for a new employee
-      input('taxCode', 'personal', 50, {
+      input('taxCode', 'personal', 16, {
         required: true,
         hidden: !!employee,
       }),
@@ -148,7 +148,7 @@ export function getEmployeeForm(
         min: 0,
         section: 'work',
       },
-      input('salaryCurrency', 'work', 10),
+      input('salaryCurrency', 'work', 3),
       {
         key: 'effectiveDate',
         type: 'datepicker',

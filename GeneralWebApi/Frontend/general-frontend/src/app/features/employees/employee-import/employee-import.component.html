@@ -1,0 +1,132 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/employees/employee-import/employee-import.component.html -->
+<div class="list-view">
+  <div class="intro">
+    <p>{{ 'employees.import.intro' | translate }}</p>
+    <ul>
+      <li>{{ 'employees.import.ruleColumns' | translate }}</li>
+      <li>{{ 'employees.import.ruleNames' | translate }}</li>
+      <li>{{ 'employees.import.ruleDates' | translate: limits }}</li>
+    </ul>
+  </div>
+
+  <div class="file-bar">
+    <input
+      #picker
+      type="file"
+      accept=".xlsx"
+      hidden
+      (change)="choose(picker)"
+    />
+    <app-base-button
+      [text]="'employees.import.template' | translate"
+      icon="download"
+      variant="outline"
+      (buttonClick)="downloadTemplate()"
+    ></app-base-button>
+    <app-base-button
+      [text]="
+        (file() ? 'employees.import.chooseOther' : 'employees.import.choose')
+          | translate
+      "
+      icon="upload_file"
+      [variant]="ready().length ? 'outline' : 'primary'"
+      [disabled]="busy()"
+      (buttonClick)="picker.click()"
+    ></app-base-button>
+    @if (busy()) {
+      <span class="note" role="status">{{
+        'employees.import.checking' | translate
+      }}</span>
+    } @else if (file()) {
+      <span class="note">{{ file()?.name }}</span>
+    }
+  </div>
+
+  @if (problemText()) {
+    <p class="problem" role="alert">{{ problemText() }}</p>
+  }
+
+  @if (list.all().length) {
+    <div class="summary">
+      <div>
+        <div class="counts" role="status">
+          <span>{{
+            'employees.import.ready' | translate: { count: ready().length }
+          }}</span>
+          @if (wrongCount()) {
+            <span class="wrong">{{
+              'employees.import.withProblems'
+                | translate: { count: wrongCount() }
+            }}</span>
+          }
+        </div>
+        @if (wrongCount()) {
+          <p class="note">{{ 'employees.import.skipped' | translate }}</p>
+        }
+      </div>
+      @if (ready().length) {
+        <app-base-button
+          [text]="importText()"
+          [disabled]="busy()"
+          (buttonClick)="import()"
+        ></app-base-button>
+      }
+    </div>
+
+    <app-base-table
+      [data]="list.page()"
+      [columns]="tableColumns()"
+      [config]="tableConfig"
+      class="list-table"
+    >
+      <ng-template #nameTemplate let-row="$implicit">
+        <div class="name-text">
+          <div class="name-main">{{ row.firstName }} {{ row.lastName }}</div>
+          <div class="name-sub">{{ row.email }}</div>
+        </div>
+      </ng-template>
+
+      <!-- Type Template: the job -->
+      <ng-template #typeTemplate let-row="$implicit">
+        <div class="name-text">
+          <div>{{ row.position || '—' }}</div>
+          <div class="name-sub">{{ row.department }}</div>
+        </div>
+      </ng-template>
+
+      <ng-template #dateTemplate let-row="$implicit">{{
+        formatDay(row.hireDate)
+      }}</ng-template>
+
+      <!-- Status Template: what has to be corrected -->
+      <ng-template #statusTemplate let-row="$implicit">
+        @if (row.issues.length) {
+          <ul class="issues">
+            @for (issue of row.issues; track issue.field) {
+              <li>{{ getIssue(issue) }}</li>
+            }
+          </ul>
+        } @else {
+          <app-base-badge
+            [text]="'employees.import.ok' | translate"
+            variant="success"
+            shape="status"
+          ></app-base-badge>
+        }
+      </ng-template>
+    </app-base-table>
+
+    @if (list.totalItems() > 10) {
+      <app-base-pagination
+        [currentPage]="list.currentPage()"
+        [totalPages]="list.totalPages()"
+        [totalItems]="list.totalItems()"
+        [pageSize]="list.pageSize()"
+        [config]="paginationConfig"
+        [showQuickJump]="false"
+        (pageChange)="list.goToPage($event)"
+        (pageSizeChange)="list.setPageSize($event)"
+      ></app-base-pagination>
+    }
+  }
+</div>

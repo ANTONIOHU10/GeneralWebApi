@@ -24,6 +24,7 @@ import {
 } from 'rxjs/operators';
 import { EmployeeFormComponent } from '../employee-form/employee-form.component';
 import { EmployeeCardComponent } from '../employee-card/employee-card.component';
+import { EmployeeImportComponent } from '../employee-import/employee-import.component';
 import { EmployeeReportsComponent } from '../employee-reports/employee-reports.component';
 import { SearchEmployeeComponent } from '../search-employee/search-employee.component';
 import {
@@ -48,6 +49,7 @@ import {
 } from '../../../Shared/components/base';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { TranslationService } from '@core/services/translation.service';
+import { AuthService } from '@core/services/auth.service';
 import { DepartmentService } from '@core/services/department.service';
 import { PositionService } from '@core/services/position.service';
 import { EmployeeFacade } from '@store/employee/employee.facade';
@@ -73,6 +75,8 @@ const SORT_FIELDS: Record<string, string> = {
   department: 'department',
 };
 
+type EmployeeTab = 'list' | 'add' | 'import' | 'reports' | 'byDepartment';
+
 @Component({
   selector: 'app-employee-list',
   standalone: true,
@@ -81,6 +85,7 @@ const SORT_FIELDS: Record<string, string> = {
     FormsModule,
     EmployeeFormComponent,
     EmployeeCardComponent,
+    EmployeeImportComponent,
     EmployeeReportsComponent,
     SearchEmployeeComponent,
     BasePrivatePageContainerComponent,
@@ -112,6 +117,10 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private destroy$ = new Subject<void>();
 
+  private readonly canManage = inject(AuthService)
+    .getRolesFromToken()
+    .some(role => role === 'Admin' || role === 'Manager');
+
   // Only known while the component is created
   private previousUrl = this.router
     .getCurrentNavigation()
@@ -126,7 +135,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   private filters = toSignal(this.filters$, { requireSync: true });
   operationInProgress$ = this.employeeFacade.operationInProgress$;
   // Local state
-  activeTab = signal<'list' | 'add' | 'reports' | 'byDepartment'>('list');
+  activeTab = signal<EmployeeTab>('list');
 
   totalItems$: Observable<number> = this.pagination$.pipe(
     map(pagination => pagination.totalItems)
@@ -285,6 +294,15 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         icon: 'manage_search',
         onClick: () => this.onTabChange('byDepartment'),
       },
+      ...(this.canManage
+        ? [
+            {
+              label: t('employees.import.title'),
+              icon: 'upload_file',
+              onClick: () => this.onTabChange('import'),
+            },
+          ]
+        : []),
     ];
 
     this.searchConfig = {
@@ -455,6 +473,8 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     switch (this.activeTab()) {
       case 'add':
         return 'employees.tabs.add';
+      case 'import':
+        return 'employees.import.title';
       case 'byDepartment':
         return 'employees.advancedSearch';
       case 'reports':
@@ -629,7 +649,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   /**
    * 设置活动标签页
    */
-  setActiveTab(tab: 'list' | 'add' | 'reports' | 'byDepartment'): void {
+  setActiveTab(tab: EmployeeTab): void {
     this.activeTab.set(tab);
   }
 
@@ -638,7 +658,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
    * Clear error state when switching to list tab (unless there's an active operation)
    */
   onTabChange(tabId: string): void {
-    const newTab = tabId as 'list' | 'add' | 'reports' | 'byDepartment';
+    const newTab = tabId as EmployeeTab;
     this.setActiveTab(newTab);
 
     // Clear error when switching to list tab

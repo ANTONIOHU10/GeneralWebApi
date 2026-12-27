@@ -155,6 +155,45 @@ public class EmployeesController : BaseController
     }
 
     /// <summary>
+    /// Download an empty Excel file to fill in for the import
+    /// </summary>
+    /// <param name="language">Language of the columns: en, it, es or zh</param>
+    [HttpGet("import/template")]
+    [Authorize(Policy = "ManagerOrAdmin")]
+    [Produces("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")]
+    public IActionResult GetImportTemplate([FromQuery] string? language = null) =>
+        File(EmployeeImportFile.CreateTemplate(language), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "employees.xlsx");
+
+    /// <summary>
+    /// Check an Excel file with new employees. Nothing is saved
+    /// </summary>
+    /// <returns>All rows, each with what must be corrected</returns>
+    [HttpPost("import/preview")]
+    [Authorize(Policy = "ManagerOrAdmin")] // Who can create employees
+    [RequestSizeLimit(EmployeeImportFile.MaxSize + 64 * 1024)] // The file and the rest of the form
+    public async Task<ActionResult<ApiResponse<EmployeeImportPreviewDto>>> PreviewImport(IFormFile file, CancellationToken cancellationToken)
+    {
+        await using var content = file.OpenReadStream();
+        var result = await _mediator.Send(new PreviewEmployeeImportQuery { Content = content }, cancellationToken);
+        return Ok(ApiResponse<EmployeeImportPreviewDto>.SuccessResult(result, "File checked successfully"));
+    }
+
+    /// <summary>
+    /// Add the employees of an Excel file, all of the given rows or none
+    /// </summary>
+    /// <param name="file">The file of the preview</param>
+    /// <param name="rows">The rows that had no problem in the preview</param>
+    [HttpPost("import")]
+    [Authorize(Policy = "ManagerOrAdmin")]
+    [RequestSizeLimit(EmployeeImportFile.MaxSize + 256 * 1024)]
+    public async Task<ActionResult<ApiResponse<EmployeeImportResultDto>>> Import(IFormFile file, [FromForm] int[] rows, CancellationToken cancellationToken)
+    {
+        await using var content = file.OpenReadStream();
+        var result = await _mediator.Send(new ImportEmployeesCommand { Content = content, Rows = rows }, cancellationToken);
+        return Ok(ApiResponse<EmployeeImportResultDto>.SuccessResult(result, "Employees imported successfully"));
+    }
+
+    /// <summary>
     /// Update employee information
     /// </summary>
     /// <param name="updateDto">Employee update data</param>

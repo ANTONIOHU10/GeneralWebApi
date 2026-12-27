@@ -157,6 +157,11 @@
     ></app-employee-form>
   </div>
 
+  <!-- Import View -->
+  @if (activeTab() === 'import') {
+    <app-employee-import (imported)="onEmployeeCreated()"></app-employee-import>
+  }
+
   <!-- Search Employee View -->
   <div *ngIf="activeTab() === 'byDepartment'">
     <app-search-employee></app-search-employee>

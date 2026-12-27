@@ -268,3 +268,34 @@ export interface SalaryStatistics {
     maximum: number;
   }[];
 }
+
+export interface EmployeeImportIssue {
+  /** Column of the file, named as the fields of the form */
+  field: string;
+  code: string;
+  value?: string | null;
+  limit?: number | null;
+}
+
+export interface EmployeeImportRow {
+  /** Number of the row in Excel */
+  row: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  department: string;
+  position: string;
+  manager: string;
+  hireDate?: string | null;
+  salary?: number | null;
+  salaryCurrency?: string | null;
+  /** Empty if the row can be imported */
+  issues: EmployeeImportIssue[];
+}
+
+export interface EmployeeImportPreview {
+  /** Why the file cannot be read */
+  problem?: 'unreadable' | 'empty' | 'tooManyRows' | 'missingColumns' | null;
+  missingColumns: string[];
+  rows: EmployeeImportRow[];
+}

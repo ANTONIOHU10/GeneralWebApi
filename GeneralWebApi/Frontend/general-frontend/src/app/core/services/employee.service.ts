@@ -10,6 +10,7 @@ import {
   CreateEmployeeRequest,
   UpdateEmployeeRequest,
   EmployeeHierarchy,
+  EmployeeImportPreview,
   EmployeeStatistics,
   EmploymentChange,
   ManagerLookup,
@@ -187,6 +188,35 @@ export class EmployeeService extends BaseHttpService {
   /** Jobs, salaries and statuses over time, oldest first */
   getEmploymentHistory(id: string): Observable<EmploymentChange[]> {
     return this.get<EmploymentChange[]>(`${this.endpoint}/${id}/history`);
+  }
+
+  /** Empty Excel file with the columns of the import */
+  getImportTemplate(language: string): Observable<Blob> {
+    return this.http.get(this.buildUrl(`${this.endpoint}/import/template`), {
+      params: { language },
+      responseType: 'blob',
+    });
+  }
+
+  /** Check a filled Excel file. Nothing is saved */
+  previewImport(file: File): Observable<EmployeeImportPreview> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.post<EmployeeImportPreview>(
+      `${this.endpoint}/import/preview`,
+      formData
+    );
+  }
+
+  /** @param rows those without problems in the preview */
+  importEmployees(
+    file: File,
+    rows: number[]
+  ): Observable<{ imported: number }> {
+    const formData = new FormData();
+    formData.append('file', file);
+    rows.forEach(row => formData.append('rows', String(row)));
+    return this.post<{ imported: number }>(`${this.endpoint}/import`, formData);
   }
 
   /** ZIP with everything stored about an employee */

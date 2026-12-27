@@ -66,6 +66,23 @@ public class EmployeeRepository : BaseRepository<Employee>, IEmployeeRepository
         return base.AddAsync(entity, cancellationToken);
     }
 
+    public override async Task<IEnumerable<Employee>> AddRangeAsync(IEnumerable<Employee> entities, CancellationToken cancellationToken = default)
+    {
+        var employees = entities.ToList();
+        foreach (var employee in employees.Where(e => e.EmploymentStatus != "Terminated"))
+            AddChecklist(employee, ChecklistKinds.Onboarding, employee.HireDate);
+
+        // Somebody with direct reports is always a manager
+        var managerIds = employees.Where(e => e.ManagerId != null).Select(e => e.ManagerId!.Value).Distinct().ToList();
+        foreach (var manager in await _dbSet.Where(e => managerIds.Contains(e.Id) && !e.IsManager).ToListAsync(cancellationToken))
+        {
+            manager.IsManager = true;
+            SetAuditFieldsForUpdate(manager);
+        }
+
+        return await base.AddRangeAsync(employees, cancellationToken);
+    }
+
     public override Task<Employee> UpdateAsync(Employee entity, CancellationToken cancellationToken = default) =>
         UpdateAsync(entity, null, cancellationToken);
 

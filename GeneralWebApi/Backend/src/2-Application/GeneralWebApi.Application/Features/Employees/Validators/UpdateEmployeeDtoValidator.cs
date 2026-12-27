@@ -38,6 +38,9 @@ public class UpdateEmployeeDtoValidator : AbstractValidator<UpdateEmployeeDto>
             .GreaterThanOrEqualTo(0).WithMessage("Salary cannot be negative")
             .When(x => x.CurrentSalary.HasValue);
 
+        RuleFor(x => x.SalaryCurrency)
+            .MaximumLength(3).WithMessage("Use the three letters of the currency, for example EUR");
+
         RuleFor(x => x.Address)
             .MaximumLength(200).WithMessage("Address cannot exceed 200 characters");
 

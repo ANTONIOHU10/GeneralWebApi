@@ -59,6 +59,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IValidator<EmployeeSearchDto>, EmployeeSearchDtoValidator>();
         services.AddScoped<IValidator<int>, EmployeeIdValidator>();
         services.AddScoped<IEmployeeService, EmployeeService>();
+        services.AddScoped<IEmployeeImportService, EmployeeImportService>();
 
         // Education
         services.AddAutoMapper(cfg => cfg.AddMaps(typeof(EducationMappingProfile).Assembly));

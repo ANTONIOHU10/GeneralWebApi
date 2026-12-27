@@ -133,6 +133,7 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [Theory]
     [InlineData("GET", "/api/v1/document/files", "User")]
     [InlineData("GET", "/api/v1/document/export/csv/users", "User")]
+    [InlineData("GET", "/api/v1/employees/import/template", "User")]
     [InlineData("GET", "/api/v1/contact-changes/pending", "User")]
     [InlineData("PUT", "/api/v1/contact-changes/1/approve", "User")]
     [InlineData("PUT", "/api/v1/contact-changes/1/reject", "User")]
@@ -182,6 +183,7 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("GET", "/api/v1/employees/statistics", "User")]
     [InlineData("GET", "/api/v1/employees/1/history", "Manager")]
     [InlineData("GET", "/api/v1/employees/1/personal-data", "Admin")]
+    [InlineData("GET", "/api/v1/employees/import/template", "Manager")]
     [InlineData("GET", "/api/v1/data-retention", "Admin")]
     [InlineData("GET", "/api/v1/contracts/1/files/1", "User")]
     [InlineData("DELETE", "/api/v1/contracts/1/files/1", "Admin")]
@@ -260,6 +262,32 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
 
         using var form = new MultipartFormDataContent { { new ByteArrayContent(new byte[size]), "file", "contract.pdf" } };
         (await client.PostAsync("/api/v1/contracts/1/files", form)).StatusCode.Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData(null, "/preview", HttpStatusCode.Unauthorized)]
+    [InlineData(null, "", HttpStatusCode.Unauthorized)]
+    [InlineData("User", "/preview", HttpStatusCode.Forbidden)]
+    [InlineData("User", "", HttpStatusCode.Forbidden)]
+    [InlineData("Manager", "/preview", HttpStatusCode.OK)] // Tells that it is no Excel file
+    [InlineData("Manager", "", HttpStatusCode.BadRequest)]
+    public async Task EmployeeImport_IsOnlyForHr(string? role, string action, HttpStatusCode expected)
+    {
+        using var client = _factory.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
+        if (role != null)
+        {
+            using var scope = _factory.Services.CreateScope();
+            var token = scope.ServiceProvider.GetRequiredService<IJwtService>().GenerateAccessToken(
+                [new Claim(ClaimTypes.NameIdentifier, "42"), new Claim(ClaimTypes.Role, role)]);
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        }
+
+        using var form = new MultipartFormDataContent
+        {
+            { new ByteArrayContent(new byte[100]), "file", "employees.xlsx" },
+            { new StringContent("2"), "rows" }
+        };
+        (await client.PostAsync($"/api/v1/employees/import{action}", form)).StatusCode.Should().Be(expected);
     }
 
     [Fact]
