@@ -104,7 +104,7 @@ this.themeService.setStyle('modern');
 ```
 
 - 切换时 `ThemeService` 给 `<html>` 加一帧 `theme-switching`，关闭所有 `transition`，让整个页面同时变色。
-- 刷新时由 `index.html` 里的脚本在首次绘制前恢复选择。它和 `ThemeService` 的规则（存储的键、默认值）要一起修改。
+- 刷新时由 `index.html` 里的脚本在首次绘制前恢复选择。它和 `ThemeService` 的规则（存储的键、默认值）要一起修改。`angular.json` 里的 `inlineCritical` 要保持 `false`：内联的首屏样式只有浅色变量，深色用户会先看到浅色。
 
 ---
 
