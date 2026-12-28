@@ -55,7 +55,7 @@ You need the .NET 9 SDK, Node.js 20 or later, and Docker. Run the commands from 
 
    ```bash
    dotnet dev-certs https --trust
-   dotnet run --project GeneralWebApi/Backend/src/1-Presentation/GeneralWebApi.WebApi/GeneralWebApi.csproj --launch-profile demo -- --Database:ConnectionString="Server=localhost,1433;Database=GeneralWebApiDemo;User Id=sa;Password=Accordo_2026;TrustServerCertificate=True"
+   dotnet run --project GeneralWebApi/Backend/src/1-Presentation/GeneralWebApi.WebApi/GeneralWebApi.csproj --launch-profile Accordo-Demo -- --Database:ConnectionString="Server=localhost,1433;Database=GeneralWebApiDemo;User Id=sa;Password=Accordo_2026;TrustServerCertificate=True"
    ```
 
 3. Start the frontend in a second terminal and open http://localhost:4200:

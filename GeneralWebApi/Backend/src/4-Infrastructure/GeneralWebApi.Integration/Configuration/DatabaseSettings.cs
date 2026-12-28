@@ -21,6 +21,9 @@ public class DatabaseSettings
     // Fills an empty database with an invented company, linked to the default users: for demonstrations
     public bool SeedDemoData { get; set; } = false;
 
+    // Fills an empty database with this many employees and the rest in proportion: to measure the speed
+    public int SeedPerformanceEmployees { get; set; }
+
     // When default users are not seeded, creates a single "admin" in an empty database
     public string? InitialAdminPassword { get; set; }
 }

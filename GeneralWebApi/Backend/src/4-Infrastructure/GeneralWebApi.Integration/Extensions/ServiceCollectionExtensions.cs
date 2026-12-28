@@ -119,6 +119,8 @@ public static class ServiceCollectionExtensions
             await UserSeeder.SeedAsync(context);
             if (settings.SeedDemoData)
                 await DemoDataSeeder.SeedAsync(context);
+            if (settings.SeedPerformanceEmployees > 0)
+                await PerformanceDataSeeder.SeedAsync(context, settings.SeedPerformanceEmployees);
         }
         else if (!string.IsNullOrWhiteSpace(settings.InitialAdminPassword))
         {

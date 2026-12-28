@@ -35,7 +35,7 @@ One .NET application. It serves the API under `/api/v1`, the Angular site from `
 |---|---|
 | `Database__InitialAdminPassword` | Password of the first `admin` user. Remove it after the first start |
 
-Keep `Database__SeedDefaultUsers` and `Database__SeedDemoData` unset: they create accounts with public passwords.
+Keep `Database__SeedDefaultUsers`, `Database__SeedDemoData` and `Database__SeedPerformanceEmployees` unset: they create accounts with public passwords.
 
 ### Depending on the environment
 

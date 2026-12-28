@@ -10,12 +10,13 @@ Backend (`GeneralWebApi/Backend`):
 ```bash
 dotnet build GeneralWebApi.sln
 dotnet test src/test/GeneralWebApi.UnitTests
-dotnet run --project src/1-Presentation/GeneralWebApi.WebApi/GeneralWebApi.csproj --launch-profile https
+dotnet run --project src/1-Presentation/GeneralWebApi.WebApi/GeneralWebApi.csproj --launch-profile Accordo-Test
 dotnet ef migrations add <Name> --project src/4-Infrastructure/GeneralWebApi.Integration --startup-project src/1-Presentation/GeneralWebApi.WebApi
 ```
 
-- Use the `https` profile (https://localhost:7297, Scalar UI at `/scalar/v1`). It is the only one that sets `JWT_SECRET`, and the frontend proxy targets it.
-- For demonstrations and screenshots use the `demo` profile: it fills a database of its own (`GeneralWebApiDemo`) with an invented company (`DemoDataSeeder`) and leaves the development database alone. It runs without RabbitMQ and emails. Delete that database to start again.
+- Use the `Accordo-Test` profile (development database, https://localhost:7297, Scalar UI at `/scalar/v1`). Unlike `http` it sets `JWT_SECRET`, and the frontend proxy targets it.
+- For demonstrations and screenshots use the `Accordo-Demo` profile: it fills a database of its own (`GeneralWebApiDemo`) with an invented company (`DemoDataSeeder`) and leaves the development database alone. It runs without RabbitMQ and emails. Delete that database to start again.
+- To measure the speed use the `Accordo-Perf` profile with `-c Release`, on port 5299: it fills `GeneralWebApiPerf` (`PerformanceDataSeeder`, about a minute at the first start) with 10,000 employees and the rest in proportion (`Database:SeedPerformanceEmployees`), always the same, and runs without Redis, so that the database is measured. Then `node perf/measure.mjs` in `Backend` shows median and P95 of the main requests; `--save before.json` and later `--compare before.json` show what a change did. A new list with many rows belongs in its `ENDPOINTS`. `npm run start:perf` shows the same data in the site, on port 4201.
 - Needs SQL Server on `localhost:1433`, which is NOT in `docker-compose.yml` (that only has Redis and RabbitMQ).
 - `appsettings.json` deliberately keeps the development credentials (local SQL Server, Mailtrap sandbox); do not remove them. Production values come from environment variables.
 - Startup applies EF migrations. If the Users table is empty it seeds `admin` / `manager` / `user` only when `Database:SeedDefaultUsers` is true (Development); elsewhere set `Database:InitialAdminPassword` to create the first admin.
