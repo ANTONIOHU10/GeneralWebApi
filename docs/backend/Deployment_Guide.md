@@ -24,7 +24,7 @@ One .NET application. It serves the API under `/api/v1`, the Angular site from `
 | Variable | Purpose |
 |---|---|
 | `Database__ConnectionString` | SQL Server connection string |
-| `JWT_SECRET` | Key that signs the logins, at least 32 random characters. Without it every request to the API fails. Never use the one in `launchSettings.json`: it is public |
+| `JWT_SECRET` | Key that signs the logins, at least 32 random characters. Without it every request to the API fails. Never use the one in `launchSettings.json`: it is public. `Authentication__Jwt__SecretKey` is read when this one is not set |
 | `TWO_FACTOR_SECRET` | Key that encrypts the data of two-factor authentication, at least 32 random characters. Without it `JWT_SECRET` is used. Never change the one in use: all users with two-factor authentication would be locked out until an admin resets them (for the only admin: delete the row in `UserTwoFactors`) |
 | `Email__FrontendBaseUrl` | Address of the site, for example `https://hr.example.com`. The links in the emails start with it; the default is `http://localhost:4200` |
 | `Email__SmtpHost`, `Email__SmtpPort`, `Email__SmtpUsername`, `Email__SmtpPassword`, `Email__FromEmail` | Mail server and sender. The default is a Mailtrap sandbox, which delivers nothing to real people. `Email__Enabled=false` turns emails off |
@@ -101,7 +101,7 @@ Store the secrets separately. A restored database is of no use for two-factor au
 
 The log goes only to the console: read it in the log stream of App Service, or turn on `stdoutLogEnabled` in `web.config` on IIS.
 
-`GET /api/v1/health` shows the state of the database, Redis and RabbitMQ. Redis is shown as unhealthy when it is not used, which is fine. The address needs a login, so an external monitor cannot call it without one; `GET /app-config` is public and shows only that the application answers.
+`GET /api/v1/health` shows the state of the database, Redis and RabbitMQ. Redis is shown as unhealthy when it is not used, which is fine. Only managers and admins can read it, so an external monitor cannot call it; `GET /app-config` is public and shows only that the application answers.
 
 ## Problems
 

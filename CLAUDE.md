@@ -28,9 +28,10 @@ npm start          # http://localhost:4200, proxies /api and /app-config to :729
 npm run build
 npm run lint
 npm run format
+npm run e2e        # end-to-end tests, needs Docker
 ```
 
-There are no frontend tests.
+The only frontend tests are end-to-end (`e2e/`, Playwright; first run `npx playwright install chromium`). They build the site and the API, start them on port 7399 with a temporary SQL Server and the demo company, and remove everything afterwards. After a build, `npx playwright test` is enough. The tests share that company, so each uses its own employee; sign in at most 10 times a minute.
 
 Git hooks (husky, enabled by `npm install` in this folder) run on every commit: ESLint and Prettier on the staged frontend files, commitlint on the message.
 
@@ -58,6 +59,7 @@ Things to know:
 - Limits of Italian law for fixed terms and probation are in `ContractTermRules`. Errors cannot be saved, warnings only inform because the collective agreement can say otherwise. Saved terms are checked again only when they change. A new issue code needs its text in `contracts.issues` of all four languages. `FixedTermReason` (own needs) has a legal deadline, `OwnReasonsUntil`, that is often moved.
 - Requests are limited for each user or address (`RateLimiterExtension`): `Default`, and `Login` for endpoints where a password or code can be guessed.
 - `GET /document/files/download/{id}` gives users only images (the photos of the others); other files are for managers and admins.
+- `/health` is for managers and admins (`cleanup` only for admins). Without a login it answers 401, which is enough for the frontend to see that the server is there.
 - Controllers require login by default (`MapControllers().RequireAuthorization()`); public endpoints need `[AllowAnonymous]`, test-only ones `[DevelopmentOnly]`.
 - Contract PDFs are `ContractFile` rows, read through `/contracts/{id}/files`. Never store them as `FileDocument`: every manager can download those. Their folder `Files/contracts` is not in git.
 - Export of personal data (`GET /employees/{id}/personal-data`, GDPR): a ZIP for admins and the employee, not for managers; each one is written to the audit log. A new table or column with data of a person must be added to `PersonalDataExportRepository`, without secrets and without data of others.

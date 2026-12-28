@@ -238,10 +238,8 @@ npm run lint:fix        # Fix ESLint issues
 npm run format          # Format code with Prettier
 npm run format:check    # Check code formatting
 
-# Testing (when implemented)
-npm test               # Run unit tests
-npm run test:watch     # Run tests in watch mode
-npm run e2e            # Run e2e tests
+# Testing
+npm run e2e            # End-to-end tests, needs Docker
 ```
 
 ---

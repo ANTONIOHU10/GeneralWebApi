@@ -21,7 +21,7 @@ namespace GeneralWebApi.WebApi.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/[controller]")]
-[Authorize] // Require authentication for health checks
+[Authorize(Policy = "ManagerOrAdmin")] // Every answer shows something about the server or the database
 public class HealthController : ControllerBase
 {
     private readonly IRedisCacheService _cacheService;
@@ -76,7 +76,6 @@ public class HealthController : ControllerBase
     /// </summary>
     /// <returns>System health status</returns>
     [HttpGet]
-    [Authorize(Policy = "AllRoles")] // All authenticated users can check system health
     public async Task<IActionResult> GetHealth()
     {
         var healthStatus = new
@@ -101,7 +100,6 @@ public class HealthController : ControllerBase
     /// </summary>
     /// <returns>Addresses, application and resources</returns>
     [HttpGet("details")]
-    [Authorize(Policy = "ManagerOrAdmin")] // Shows internal addresses
     public async Task<IActionResult> GetDetails()
     {
         using var process = Process.GetCurrentProcess();
@@ -142,7 +140,6 @@ public class HealthController : ControllerBase
     /// </summary>
     /// <returns>Cache health status</returns>
     [HttpGet("cache")]
-    [Authorize(Policy = "ManagerOrAdmin")] // Only managers and admins can check cache health
     public async Task<IActionResult> GetCacheHealth()
     {
         var cacheHealth = await CheckCacheHealthAsync();
@@ -154,7 +151,6 @@ public class HealthController : ControllerBase
     /// </summary>
     /// <returns>Messaging health status</returns>
     [HttpGet("messaging")]
-    [Authorize(Policy = "ManagerOrAdmin")]
     public async Task<IActionResult> GetMessagingHealth()
     {
         var messagingHealth = await _rabbitMqHealthService.CheckAsync();
@@ -215,6 +211,7 @@ public class HealthController : ControllerBase
     /// </summary>
     /// <returns>Cleanup results</returns>
     [HttpPost("cleanup")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> Cleanup()
     {
         var expiredRefreshTokens = await _refreshTokenRepository.DeleteExpiredTokensAsync();

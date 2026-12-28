@@ -78,7 +78,7 @@ These accounts are for local use only. The API reference is at https://localhost
 
 - **Backend:** ASP.NET Core, Entity Framework Core, MediatR, FluentValidation, MassTransit with RabbitMQ, Redis, Serilog
 - **Frontend:** Angular, NgRx, PrimeNG and Angular Material, with its own set of base components
-- **Tests:** unit tests, and integration tests on a real SQL Server started by Testcontainers. The frontend has no automated tests yet.
+- **Tests:** unit tests, integration tests on a real SQL Server started by Testcontainers, and end-to-end tests of the main workflows in a real browser with Playwright
 
 ```
 GeneralWebApi/
@@ -103,6 +103,10 @@ A few decisions worth a look:
 cd GeneralWebApi/Backend
 dotnet test src/test/GeneralWebApi.UnitTests
 dotnet test src/test/GeneralWebApi.IntegrationTests --filter "FullyQualifiedName~TestContainer"   # needs Docker
+
+cd ../Frontend/general-frontend
+npx playwright install chromium   # only the first time
+npm run e2e                       # needs Docker, removes everything it starts
 ```
 
 ## Documentation

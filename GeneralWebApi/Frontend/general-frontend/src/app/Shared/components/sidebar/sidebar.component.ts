@@ -152,6 +152,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
           label: 'sidebar.contractApprovals',
           icon: 'check_circle',
           route: '/private/contract-approvals',
+          roles: ['Admin', 'Manager'], // Same rule as the API
         },
         {
           label: 'sidebar.contractTemplates',
@@ -162,6 +163,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
           label: 'sidebar.contractReminders',
           icon: 'schedule',
           route: '/private/contract-reminders',
+          roles: ['Admin', 'Manager'], // Same rule as the API
         },
       ],
       expandable: true,
@@ -212,11 +214,13 @@ export class SidebarComponent implements OnInit, OnDestroy {
           label: 'sidebar.auditLogs',
           icon: 'history',
           route: '/private/audit-logs',
+          roles: ['Admin', 'Manager'], // Same rule as the API
         },
         {
           label: 'sidebar.systemMonitor',
           icon: 'monitor',
           route: '/private/system-monitor',
+          roles: ['Admin', 'Manager'], // Same rule as the API
         },
       ],
       expandable: true,
