@@ -28,7 +28,7 @@ All people and data in the screenshots are invented.
 - Optional two-factor authentication with recovery codes, limits on login attempts, and an audit log.
 - Three fixed roles: Admin, Manager and User. Employees see only their own salary and contracts, plus the contracts they approve.
 
-The interface is in English, Italian, Spanish and Chinese, with light and dark mode, and works on phones.
+The interface is in English, Italian, Spanish and Chinese, has two styles (Modern and Classic) with light and dark mode, and works on phones.
 
 ## Screenshots
 

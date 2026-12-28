@@ -5,7 +5,7 @@ import { Injectable, signal } from '@angular/core';
  * Available styles. Each one is defined in src/styles/themes/_<name>-style.scss
  * and supports both light and dark mode. The first one is the default.
  */
-export const THEME_STYLES = ['classic', 'modern'] as const;
+export const THEME_STYLES = ['modern', 'classic'] as const;
 export type ThemeStyle = (typeof THEME_STYLES)[number];
 
 /**

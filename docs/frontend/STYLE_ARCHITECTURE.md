@@ -39,8 +39,8 @@ src/
     │   ├── _mixin.scss          # 可复用混入
     │   └── _typography.scss     # 排版
     ├── themes/
-    │   ├── _classic-style.scss  # 默认风格：具体的颜色、字体、间距、尺寸、圆角、阴影
-    │   ├── _modern-style.scss   # 现代风格：扁平、紧凑，只写和 classic 不同的值
+    │   ├── _classic-style.scss  # 基础风格：具体的颜色、字体、间距、尺寸、圆角、阴影
+    │   ├── _modern-style.scss   # 默认的现代风格：扁平、紧凑，只写和 classic 不同的值
     │   ├── _light-theme.scss    # 浅色：把色板分配给背景、文字、边框
     │   └── _dark-theme.scss     # 深色：同上
     └── components/              # 布局样式
@@ -665,7 +665,7 @@ export class ExampleComponent {}
 
 1. 复制 `themes/_classic-style.scss`，把 `:root` 改成 `[data-style='<名称>']`，再修改值（没写的变量沿用 classic）
 2. 在 `main.scss` 中，放在 `dark-theme` 之后导入
-3. 在 `theme.service.ts` 的 `THEME_STYLES` 中加上名称
+3. 在 `theme.service.ts` 的 `THEME_STYLES` 中加上名称（第一项是默认风格）
 
 4. 在 `src/assets/i18n/*.json` 的 `settings.styles` 中加上显示名称，设置面板会自动列出
 
