@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\2-Application\GeneralWebApi.Application\GeneralWebApi.Application.csproj" />
+    <ProjectReference Include="..\..\4-Infrastructure\GeneralWebApi.Embeddings\GeneralWebApi.Embeddings.csproj" />
   </ItemGroup>
 
 </Project>

@@ -7,7 +7,7 @@ namespace GeneralWebApi.RagEvaluation;
 /// The simplest search that works, only to compare the others with: the passages
 /// ordered by how many different words they share with the question
 /// </summary>
-public class SharedWordsRetriever(IEnumerable<Policy> policies) : IRetriever
+public class SharedWordsRetriever(IEnumerable<Policy> policies, DateOnly today) : IRetriever
 {
     private readonly List<(Passage Passage, HashSet<string> Words)> _passages =
         policies.SelectMany(PolicyParser.Split).Select(p => (p, Words($"{p.Heading} {p.Text}"))).ToList();
@@ -18,7 +18,7 @@ public class SharedWordsRetriever(IEnumerable<Policy> policies) : IRetriever
     {
         var asked = Words(question);
         return _passages
-            .Where(p => p.Passage.Policy.Access == "all" || role == "manager")
+            .Where(p => p.Passage.Policy.CanBeFound(role, today))
             .Select(p => (p.Passage, Score: p.Words.Count(asked.Contains)))
             .Where(p => p.Score > 0)
             .OrderByDescending(p => p.Score) // Stable: with the same score the order of the documents

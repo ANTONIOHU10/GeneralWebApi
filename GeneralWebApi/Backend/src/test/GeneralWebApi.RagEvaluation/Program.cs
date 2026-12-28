@@ -1,31 +1,48 @@
 using GeneralWebApi.Application.Services.Assistant;
+using GeneralWebApi.Embeddings;
 using GeneralWebApi.RagEvaluation;
 
 // dotnet run --project src/test/GeneralWebApi.RagEvaluation [-- number of passages]
-var count = args.Length > 0 ? int.Parse(args[0]) : 3;
-var policies = EvaluationData.LoadPolicies();
-var questions = EvaluationData.LoadQuestions();
-IRetriever[] retrievers = [new SharedWordsRetriever(policies)];
-
+// dotnet run --project src/test/GeneralWebApi.RagEvaluation -- download
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
-Console.WriteLine($"{policies.Count} documents, {questions.Count} questions ({questions.Count(q => q.Tool != null)} for a tool, not measured), {count} passages");
-foreach (var retriever in retrievers)
+
+if (args is ["download"])
 {
-    var results = Evaluator.Run(retriever, questions, count, DateOnly.FromDateTime(DateTime.Today));
-    Console.WriteLine($"\n{retriever.Name}\n");
-    foreach (var kind in results.GroupBy(r => r.Question.Kind))
-        Console.WriteLine($"  {kind.Key,-12}{kind.Count(r => r.Correct)}/{kind.Count()}");
-    Console.WriteLine($"""
+    await ModelDownload.RunAsync();
+    return;
+}
 
-          correct     {results.Count(r => r.Correct)}/{results.Count}
-          recall@{count}    {results.Average(r => r.Recall):0.00}
-          MRR         {results.Average(r => r.ReciprocalRank):0.00}
-          leaked      {results.Count(r => r.Leaked)}
-          outdated    {results.Count(r => r.Outdated)}
+var count = args.Length > 0 ? int.Parse(args[0]) : 3;
+var today = DateOnly.FromDateTime(DateTime.Today);
+var policies = EvaluationData.LoadPolicies();
+var questions = EvaluationData.LoadQuestions();
+List<IRetriever> retrievers = [new SharedWordsRetriever(policies, today)];
 
-        Wrong:
-        """);
+using var model = ModelDownload.IsReady ? new E5EmbeddingModel(ModelDownload.Folder) : null;
+if (model != null) retrievers.Add(new VectorRetriever(model, policies, today));
+else Console.WriteLine("Without vectors: run this program once with -- download\n");
+
+Console.WriteLine($"{policies.Count} documents, {questions.Count} questions ({questions.Count(q => q.Tool != null)} for a tool, not measured), {count} passages\n");
+var runs = retrievers.Select(r => (r.Name, Results: Evaluator.Run(r, questions, count, today))).ToList();
+for (var i = 0; i < runs.Count; i++) Console.WriteLine($"  [{i + 1}] {runs[i].Name}");
+
+Row("", (i, _) => $"[{i + 1}]");
+foreach (var kind in questions.Where(q => q.Tool == null).GroupBy(q => q.Kind))
+    Row(kind.Key, (_, results) => $"{results.Count(r => r.Correct && r.Question.Kind == kind.Key)}/{kind.Count()}");
+Console.WriteLine();
+Row("correct", (_, results) => $"{results.Count(r => r.Correct)}/{results.Count}");
+Row($"recall@{count}", (_, results) => $"{results.Average(r => r.Recall):0.00}");
+Row("MRR", (_, results) => $"{results.Average(r => r.ReciprocalRank):0.00}");
+Row("leaked", (_, results) => $"{results.Count(r => r.Leaked)}");
+Row("outdated", (_, results) => $"{results.Count(r => r.Outdated)}");
+
+foreach (var (name, results) in runs)
+{
+    Console.WriteLine($"\nWrong with {name}:");
     foreach (var result in results.Where(r => !r.Correct))
         Console.WriteLine($"  {result.Question.Id,-18}{string.Join(", ", result.Found.Select(p => $"{p.Policy.Id}/{p.Heading}"))}");
 }
+
+void Row(string label, Func<int, List<QuestionResult>, string> value) =>
+    Console.WriteLine($"  {label,-14}{string.Concat(runs.Select((run, i) => $"{value(i, run.Results),-8}"))}");

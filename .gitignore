@@ -477,3 +477,6 @@ FodyWeavers.xsd
 
 # Uploaded contracts (personal data)
 **/Files/contracts/
+
+# Models that run on this computer, downloaded by the evaluation of the assistant
+/GeneralWebApi/Backend/models/

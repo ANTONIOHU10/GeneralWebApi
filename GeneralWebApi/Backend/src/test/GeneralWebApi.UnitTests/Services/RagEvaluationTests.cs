@@ -67,7 +67,7 @@ public class RagEvaluationTests
     [Fact]
     public void SharedWords_FindsThePassageAndHidesTheOnesForManagers()
     {
-        var retriever = new SharedWordsRetriever(Policies);
+        var retriever = new SharedWordsRetriever(Policies, Today);
 
         retriever.Search("What do I attach to HR-207?", "user", 3)[0].Heading.Should().Be("Form HR-207");
         retriever.Search("yearly pay review raises", "user", 100).Should().NotContain(p => p.Policy.Access == "manager");
