@@ -1262,16 +1262,7 @@
       "userManagement": "Gestione Utenti"
     },
     "type": {
-      "system": "Sistema",
-      "custom": "Personalizzato"
-    },
-    "add": {
-      "title": "Aggiungi Nuovo Permesso",
-      "subtitle": "Crea un nuovo permesso di sistema",
-      "sections": {
-        "permissionInfo": "Informazioni Permesso",
-        "permissionInfoDescription": "Inserisci informazioni di base del permesso"
-      }
+      "system": "Sistema"
     },
     "filters": {
       "allModules": "Tutti i moduli",
@@ -1300,10 +1291,6 @@
     },
     "delete": {
       "confirmMessage": "Sei sicuro di voler eliminare {{name}}? Questa azione non può essere annullata."
-    },
-    "search": {
-      "title": "Cerca Dipartimento",
-      "subtitle": "Cerca e filtra dipartimenti per vari criteri"
     },
     "add": {
       "sectionTitle": "Informazioni Dipartimento",
@@ -1381,10 +1368,6 @@
       "subtitle": "Cerca e filtra posizioni per vari criteri"
     },
     "add": {
-      "sections": {
-        "positionInfo": "Informazioni Posizione",
-        "positionInfoDescription": "Inserisci i dettagli della posizione"
-      },
       "fields": {
         "parentPosition": "Posizione Padre"
       }

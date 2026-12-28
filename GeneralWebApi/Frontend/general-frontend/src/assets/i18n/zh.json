@@ -1028,10 +1028,6 @@
     "actions": {
       "duplicate": "复制"
     },
-    "add": {
-      "title": "添加合同模板",
-      "subtitle": "创建新的合同模板"
-    },
     "delete": {
       "confirmTitle": "删除模板",
       "confirmMessage": "删除模板 \"{{name}}\" 吗？此操作无法撤销。",
@@ -1266,16 +1262,7 @@
       "userManagement": "用户管理"
     },
     "type": {
-      "system": "系统",
-      "custom": "自定义"
-    },
-    "add": {
-      "title": "添加新权限",
-      "subtitle": "创建新的系统权限",
-      "sections": {
-        "permissionInfo": "权限信息",
-        "permissionInfoDescription": "输入权限基本信息"
-      }
+      "system": "系统"
     },
     "filters": {
       "allModules": "全部模块",
@@ -1304,10 +1291,6 @@
     },
     "delete": {
       "confirmMessage": "您确定要删除 {{name}} 吗？此操作无法撤销。"
-    },
-    "search": {
-      "title": "搜索部门",
-      "subtitle": "按各种条件搜索和筛选部门"
     },
     "add": {
       "sectionTitle": "部门信息",
@@ -1385,10 +1368,6 @@
       "subtitle": "按各种条件搜索和筛选职位"
     },
     "add": {
-      "sections": {
-        "positionInfo": "职位信息",
-        "positionInfoDescription": "输入职位详情"
-      },
       "fields": {
         "parentPosition": "上级职位"
       }

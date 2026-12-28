@@ -518,7 +518,6 @@
         "contact": "Contacto"
       },
       "fields": {
-        "userRolePlaceholder": "Rol del usuario",
         "manager": "Gerente"
       },
       "options": {
@@ -547,12 +546,6 @@
         "invalidImageTypeMessage": "Por favor, selecciona un archivo de imagen válido (JPG, PNG, GIF, etc.)",
         "imageTooLarge": "Archivo de Imagen Demasiado Grande",
         "imageTooLargeMessage": "El tamaño del archivo de imagen no debe exceder 5MB"
-      },
-      "notifications": {
-        "updateSuccess": "Empleado Actualizado",
-        "updateSuccessMessage": "El empleado \"{{name}}\" ha sido actualizado exitosamente",
-        "updateFailed": "Actualización Fallida",
-        "updateFailedMessage": "Error al actualizar el empleado"
       },
       "number": "Empleado {{number}}",
       "hireDate": "Fecha de contratación",
@@ -772,19 +765,11 @@
   "departments": {
     "title": "Departamentos",
     "subtitle": "Gestionar estructura de departamentos",
-    "search": "Buscar departamentos",
     "searchPlaceholder": "Buscar por nombre o código",
-    "newDepartment": "Nuevo Departamento",
-    "editDepartment": "Editar Departamento",
-    "departmentDetails": "Detalles del Departamento",
-    "deleteDepartment": "Eliminar Departamento",
     "loading": "Cargando departamentos...",
     "emptyTitle": "No hay Departamentos",
     "emptyDescription": "No se encontraron departamentos. ¡Cree su primer departamento!",
     "emptyActionText": "Agregar Departamento",
-    "confirmDelete": "¿Está seguro de que desea eliminar \"{{name}}\"?",
-    "confirmUpdate": "¿Está seguro de que desea actualizar el departamento {{name}}?",
-    "confirmUpdateTitle": "Confirmar Actualización",
     "tabs": {
       "list": "Lista de Departamentos",
       "add": "Agregar departamento",
@@ -795,53 +780,11 @@
       "name": "Nombre",
       "description": "Descripción",
       "parentDepartment": "Departamento padre",
-      "level": "Nivel",
-      "path": "Ruta",
-      "createdAt": "Fecha de creación"
+      "level": "Nivel"
     },
     "add": {
       "sectionTitle": "Información del Departamento",
       "sectionDescription": "Ingrese los detalles del nuevo departamento"
-    },
-    "sections": {
-      "information": "Información del Departamento",
-      "informationDesc": "Detalles del departamento"
-    },
-    "buttons": {
-      "saveChanges": "Guardar Cambios",
-      "update": "Actualizar"
-    },
-    "fields": {
-      "level": "Nivel",
-      "name": "Nombre",
-      "code": "Código",
-      "description": "Descripción",
-      "manager": "Gerente",
-      "parentDepartment": "Departamento Padre",
-      "location": "Ubicación",
-      "budget": "Presupuesto",
-      "employeeCount": "Cantidad de Empleados"
-    },
-    "placeholders": {
-      "name": "Ingrese nombre del departamento",
-      "code": "Ingrese código del departamento",
-      "description": "Ingrese descripción",
-      "manager": "Seleccione gerente",
-      "parentDepartment": "Seleccione departamento padre (opcional)",
-      "location": "Ingrese ubicación",
-      "budget": "Ingrese presupuesto",
-      "level": "Ingrese nivel"
-    },
-    "errors": {
-      "loadFailed": "Error al cargar departamentos",
-      "createFailed": "Error al crear departamento",
-      "updateFailed": "Error al actualizar departamento",
-      "deleteFailed": "Error al eliminar departamento"
-    },
-    "success": {
-      "created": "Departamento creado exitosamente",
-      "updated": "Departamento actualizado exitosamente",
-      "deleted": "Departamento eliminado exitosamente"
     },
     "filters": {
       "allLevels": "Todos los niveles"
@@ -1266,10 +1209,6 @@
       "title": {
         "edit": "Editar rol"
       },
-      "viewFields": {
-        "name": "Nombre del Rol",
-        "description": "Descripción"
-      },
       "noPermissions": "Sin permisos"
     },
     "delete": {
@@ -1365,16 +1304,6 @@
     "detail": {
       "title": {
         "edit": "Editar Posición"
-      },
-      "confirm": {
-        "updateTitle": "Confirmar Actualización",
-        "updateMessage": "¿Está seguro de que desea actualizar la posición {{name}}?"
-      },
-      "notifications": {
-        "updateSuccess": "Posición Actualizada",
-        "updateSuccessMessage": "La posición \"{{name}}\" ha sido actualizada exitosamente",
-        "updateFailed": "Actualización Fallida",
-        "updateFailedMessage": "Error al actualizar la posición"
       }
     },
     "search": {

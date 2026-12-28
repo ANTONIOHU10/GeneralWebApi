@@ -29,10 +29,13 @@ npm start          # http://localhost:4200, proxies /api and /app-config to :729
 npm run build
 npm run lint
 npm run format
+npm test           # unit tests, a few seconds
 npm run e2e        # end-to-end tests, needs Docker
 ```
 
-The only frontend tests are end-to-end (`e2e/`, Playwright; first run `npx playwright install chromium`). They build the site and the API, start them on port 7399 with a temporary SQL Server and the demo company, and remove everything afterwards. After a build, `npx playwright test` is enough. The tests share that company, so each uses its own employee; sign in at most 10 times a minute.
+Unit tests (Vitest) are `*.spec.ts` beside the code, for logic that is easy to get wrong: days, sessions, forms, translations. They run in the time zone of Rome; `src/testing/translation.ts` shows keys instead of texts. All four languages must have the same keys, and every key in the code must exist.
+
+End-to-end tests are in `e2e/` (Playwright; first run `npx playwright install chromium`). They build the site and the API, start them on port 7399 with a temporary SQL Server and the demo company, and remove everything afterwards. After a build, `npx playwright test` is enough. The tests share that company, so each uses its own employee; sign in at most 10 times a minute.
 
 Git hooks (husky, enabled by `npm install` in this folder) run on every commit: ESLint and Prettier on the staged frontend files, commitlint on the message.
 

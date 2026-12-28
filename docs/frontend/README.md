@@ -239,6 +239,7 @@ npm run format          # Format code with Prettier
 npm run format:check    # Check code formatting
 
 # Testing
+npm test               # Unit tests
 npm run e2e            # End-to-end tests, needs Docker
 ```
 
@@ -474,35 +475,8 @@ For pages, use `app-base-private-page-container` for the layout and `BaseAsyncSt
 
 ## 🧪 Testing Strategy
 
-### Testing Framework (Planned)
-
-- **Jest** - Unit testing framework
-- **Angular Testing Library** - Component testing utilities
-- **Cypress** - End-to-end testing
-- **Storybook** - Component documentation and testing
-
-### Test Structure
-
-```typescript
-// Component Testing Example
-describe("EmployeeListComponent", () => {
-  let component: EmployeeListComponent;
-  let fixture: ComponentFixture<EmployeeListComponent>;
-
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      imports: [EmployeeListComponent],
-    });
-    fixture = TestBed.createComponent(EmployeeListComponent);
-    component = fixture.componentInstance;
-  });
-
-  it("should load employees on init", () => {
-    component.ngOnInit();
-    expect(component.employees$).toBeDefined();
-  });
-});
-```
+- **Unit tests** - Vitest, `npm test` (`npm run test:watch` while working). The `*.spec.ts` files are beside the code they test: working days and dates, renewal of the session, route guard, form rules, company settings, and whether all languages have the same texts.
+- **End-to-end tests** - Playwright, `npm run e2e`, in `e2e/`. They run the main workflows in a real browser with the real API.
 
 ---
 
@@ -633,7 +607,6 @@ For support and questions:
 
 ### Planned Features
 
-- [ ] **Unit Testing** - Comprehensive test coverage
 - [ ] **E2E Testing** - End-to-end test automation
 - [ ] **PWA Support** - Progressive Web App features
 - [ ] **Offline Support** - Offline functionality
