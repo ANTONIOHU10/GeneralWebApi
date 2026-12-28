@@ -4,6 +4,7 @@ using GeneralWebApi.Domain.Entities.Documents;
 using GeneralWebApi.Domain.Entities.Documents.Approvals;
 using GeneralWebApi.Domain.Entities.Leave;
 using GeneralWebApi.Domain.Entities.SelfService;
+using GeneralWebApi.Domain.Entities.Settings;
 using GeneralWebApi.Domain.Entities.Onboarding;
 using GeneralWebApi.Domain.Entities.Messaging;
 using GeneralWebApi.Domain.Entities.Notifications;
@@ -66,6 +67,11 @@ public class ApplicationDbContext : DbContext
     public DbSet<ChecklistItem> ChecklistItems { get; set; }
 
     public DbSet<ContactChangeRequest> ContactChangeRequests { get; set; }
+    #endregion
+
+    #region Settings entities
+    public DbSet<SystemSetting> SystemSettings { get; set; }
+    public DbSet<CompanyHoliday> CompanyHolidays { get; set; }
     #endregion
 
     #region Messaging entities

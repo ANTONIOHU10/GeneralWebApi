@@ -1,0 +1,145 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/company-settings/company-settings.component.html -->
+<app-base-private-page-container [title]="'companySettings.title' | translate">
+  @if (draft(); as draft) {
+    <form (ngSubmit)="submit()" novalidate>
+      <p>{{ 'companySettings.intro' | translate }}</p>
+
+      <section>
+        <h2>{{ 'companySettings.leave.title' | translate }}</h2>
+        <app-base-input
+          class="short"
+          type="number"
+          inputId="settings-annual-days"
+          name="annualLeaveDays"
+          [label]="'companySettings.leave.annualDays' | translate"
+          [hint]="'companySettings.leave.annualDaysHint' | translate"
+          [error]="errors()['annualLeaveDays'] || ''"
+          [ngModel]="draft.annualLeaveDays"
+          (ngModelChange)="setNumber('annualLeaveDays', $event)"
+        ></app-base-input>
+
+        <h3>{{ 'companySettings.leave.holidays' | translate }}</h3>
+        <p>{{ 'companySettings.leave.holidaysHint' | translate }}</p>
+        @for (row of draft.holidays; track row.id) {
+          <div class="holiday">
+            <app-base-input
+              class="holiday-name"
+              [inputId]="'holiday-name-' + row.id"
+              [name]="'holiday-name-' + row.id"
+              [label]="'companySettings.leave.name' | translate"
+              [placeholder]="
+                'companySettings.leave.namePlaceholder' | translate
+              "
+              [error]="errors()['name-' + row.id] || ''"
+              [ngModel]="row.name"
+              (ngModelChange)="
+                changeHoliday(row.id, { name: ($event || '').slice(0, 60) })
+              "
+            ></app-base-input>
+            <app-base-datepicker
+              class="holiday-date"
+              [datepickerId]="'holiday-date-' + row.id"
+              [name]="'holiday-date-' + row.id"
+              [label]="'companySettings.leave.day' | translate"
+              [error]="errors()['date-' + row.id] || ''"
+              [ngModel]="row.date"
+              (ngModelChange)="changeHoliday(row.id, { date: $event || '' })"
+            ></app-base-datepicker>
+            <app-base-checkbox
+              class="holiday-repeat"
+              [inputId]="'holiday-repeat-' + row.id"
+              [name]="'holiday-repeat-' + row.id"
+              [label]="'companySettings.leave.everyYear' | translate"
+              [ngModel]="row.everyYear"
+              (ngModelChange)="changeHoliday(row.id, { everyYear: $event })"
+            ></app-base-checkbox>
+            <app-base-button
+              class="holiday-remove"
+              variant="outline"
+              size="small"
+              [text]="'common.delete' | translate"
+              (buttonClick)="removeHoliday(row.id)"
+            ></app-base-button>
+          </div>
+        } @empty {
+          <p>{{ 'companySettings.leave.noHolidays' | translate }}</p>
+        }
+        <div class="actions">
+          <app-base-button
+            icon="add"
+            variant="outline"
+            [text]="'companySettings.leave.add' | translate"
+            [disabled]="draft.holidays.length >= maxHolidays"
+            (buttonClick)="addHoliday()"
+          ></app-base-button>
+        </div>
+      </section>
+
+      <section>
+        <h2>{{ 'companySettings.contracts.title' | translate }}</h2>
+        <app-base-datepicker
+          class="short"
+          datepickerId="settings-own-reasons"
+          name="ownReasonsUntil"
+          [label]="'companySettings.contracts.ownReasonsUntil' | translate"
+          [hint]="'companySettings.contracts.ownReasonsHint' | translate"
+          [error]="errors()['ownReasonsUntil'] || ''"
+          [ngModel]="draft.ownReasonsUntil"
+          (ngModelChange)="change({ ownReasonsUntil: $event || '' })"
+        ></app-base-datepicker>
+      </section>
+
+      <section>
+        <h2>{{ 'companySettings.retention.title' | translate }}</h2>
+        <p>{{ 'companySettings.retention.hint' | translate }}</p>
+        <app-base-input
+          class="short"
+          type="number"
+          inputId="settings-clean-up"
+          name="cleanUpAfterDays"
+          [label]="'companySettings.retention.cleanUp' | translate"
+          [hint]="'companySettings.retention.cleanUpHint' | translate"
+          [error]="errors()['cleanUpAfterDays'] || ''"
+          [ngModel]="draft.cleanUpAfterDays"
+          (ngModelChange)="setNumber('cleanUpAfterDays', $event)"
+        ></app-base-input>
+        <app-base-input
+          class="short"
+          type="number"
+          inputId="settings-anonymize"
+          name="anonymizeAfterYears"
+          [label]="'companySettings.retention.anonymize' | translate"
+          [hint]="'companySettings.retention.anonymizeHint' | translate"
+          [error]="errors()['anonymizeAfterYears'] || ''"
+          [ngModel]="draft.anonymizeAfterYears"
+          (ngModelChange)="setNumber('anonymizeAfterYears', $event)"
+        ></app-base-input>
+      </section>
+
+      <div class="actions">
+        <app-base-button
+          type="submit"
+          [text]="'common.save' | translate"
+          [loading]="state.saving()"
+          [disabled]="!changed() || !valid() || state.saving()"
+        ></app-base-button>
+        <app-base-button
+          variant="outline"
+          [text]="'companySettings.discard' | translate"
+          [disabled]="!changed() || state.saving()"
+          (buttonClick)="reset()"
+        ></app-base-button>
+      </div>
+    </form>
+  } @else if (loadError()) {
+    <app-base-error
+      [message]="loadError()!"
+      [retryButtonText]="'common.retry' | translate"
+      (retry)="load()"
+    ></app-base-error>
+  } @else {
+    <app-base-loading
+      [message]="'common.loading' | translate"
+    ></app-base-loading>
+  }
+</app-base-private-page-container>

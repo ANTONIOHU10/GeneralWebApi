@@ -203,6 +203,12 @@ export class SidebarComponent implements OnInit, OnDestroy {
           route: '/private/data-retention',
           roles: ['Admin'], // Same rule as the API
         },
+        {
+          label: 'sidebar.companySettings',
+          icon: 'tune',
+          route: '/private/settings',
+          roles: ['Admin'], // Same rule as the API
+        },
       ],
       expandable: true,
       expanded: true,

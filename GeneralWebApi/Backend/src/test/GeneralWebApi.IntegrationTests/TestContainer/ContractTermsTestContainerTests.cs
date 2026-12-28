@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
+using GeneralWebApi.Application.Configuration;
 using GeneralWebApi.Application.Mappings;
 using GeneralWebApi.Application.Services;
 using GeneralWebApi.Domain.Entities.Anagraphy;
@@ -12,9 +13,11 @@ using GeneralWebApi.Integration.Context;
 using GeneralWebApi.Integration.Repository.Base;
 using GeneralWebApi.Integration.Repository.DocumentsRepository;
 using GeneralWebApi.Integration.Repository.DocumentsRepository.Approvals;
+using GeneralWebApi.Integration.Repository.SettingsRepository;
 using GeneralWebApi.IntegrationTests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace GeneralWebApi.IntegrationTests;
@@ -129,6 +132,8 @@ public class ContractTermsTestContainerTests
     private static ContractService Service(ApplicationDbContext db) => new(
         Contracts(db),
         new ContractApprovalRepository(db, NullLogger<BaseRepository<ContractApproval>>.Instance),
+        new CompanySettingsService(new CompanySettingsRepository(db), Options.Create(new LeaveSettings()), Options.Create(new DataRetentionSettings()),
+            NullLogger<CompanySettingsService>.Instance),
         NullLogger<ContractService>.Instance,
         new MapperConfiguration(c => c.AddProfile<ContractMappingProfile>(), NullLoggerFactory.Instance).CreateMapper());
 }

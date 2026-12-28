@@ -206,6 +206,7 @@
     "switchToDarkMode": "Cambiar a modo oscuro"
   },
   "sidebar": {
+    "companySettings": "Configuración de la empresa",
     "dataRetention": "Datos de exempleados",
     "workspace": "Espacio de trabajo",
     "dashboard": "Panel de control",
@@ -241,6 +242,7 @@
     "systemMonitor": "Monitor del sistema"
   },
   "breadcrumb": {
+    "companySettings": "Configuración de la empresa",
     "dataRetention": "Datos de exempleados",
     "dashboard": "Panel de control",
     "tasks": "Tareas",
@@ -1558,6 +1560,47 @@
       "finalPay": "Última nómina y finiquito (TFR)"
     }
   },
+  "companySettings": {
+    "title": "Configuración de la empresa",
+    "intro": "Los cambios se aplican de inmediato y quedan en el registro de auditoría.",
+    "discard": "Descartar cambios",
+    "leave": {
+      "title": "Vacaciones y permisos",
+      "annualDays": "Vacaciones anuales (días al año)",
+      "annualDaysHint": "Solo para empleados y años que aún no tienen saldo. El saldo se crea con la primera aprobación.",
+      "holidays": "Festivos de la empresa",
+      "holidaysHint": "Días libres además de los festivos nacionales, como el patrón local o un cierre. No cuentan como vacaciones. Las solicitudes ya enviadas conservan sus días.",
+      "noHolidays": "No hay festivos de la empresa",
+      "name": "Nombre",
+      "namePlaceholder": "Por ejemplo: Sant'Ambrogio",
+      "day": "Día",
+      "everyYear": "Cada año",
+      "add": "Añadir festivo"
+    },
+    "contracts": {
+      "title": "Contratos temporales",
+      "ownReasonsUntil": "Causas acordadas por las partes admitidas hasta",
+      "ownReasonsHint": "La ley fija esta fecha y la ha prorrogado varias veces. Después, el formulario del contrato muestra un aviso. Cámbiala solo cuando cambie la ley."
+    },
+    "retention": {
+      "title": "Datos de antiguos empleados",
+      "hint": "Nada se elimina automáticamente: un administrador confirma cada persona.",
+      "cleanUp": "Los datos que ya no se necesitan se pueden eliminar después de (días)",
+      "cleanUpHint": "Documentos de identidad, foto, contacto de emergencia y cuenta. Al menos 30 días.",
+      "anonymize": "Todo lo demás se puede anonimizar después de (años)",
+      "anonymizeHint": "Contratos, historial salarial y vacaciones. Al menos 5 años."
+    },
+    "shorter": {
+      "title": "¿Conservar los datos menos tiempo?",
+      "message": "Se podrán eliminar los datos de más antiguos empleados. Lo eliminado no se puede recuperar. Comprueba con tu asesor que ya no se necesitan."
+    },
+    "errors": {
+      "range": "Introduce un número entero de {{min}} a {{max}}",
+      "day": "Elige un día",
+      "name": "Introduce un nombre",
+      "twice": "Este día ya está en la lista"
+    }
+  },
   "dataRetention": {
     "title": "Datos de exempleados",
     "intro": "Los empleados aparecen aquí un tiempo después de su baja, 30 días por defecto (estado inactivo o terminado, con fecha de baja) y se pueden anonimizar más tarde, después de 10 años por defecto. No se elimina nada sin su confirmación y nada se puede restaurar después.",
@@ -1645,6 +1688,7 @@
       "Critical": "Crítico"
     },
     "modules": {
+      "CompanySettings": "Configuración de la empresa",
       "Employees": "Empleados",
       "Contracts": "Contratos",
       "ContractTemplates": "Plantillas de contrato",

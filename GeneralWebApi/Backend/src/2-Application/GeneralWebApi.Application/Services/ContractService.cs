@@ -13,17 +13,20 @@ public class ContractService : IContractService
 {
     private readonly IContractRepository _contractRepository;
     private readonly IContractApprovalRepository _approvalRepository;
+    private readonly ICompanySettingsService _settingsService;
     private readonly IMapper _mapper;
     private readonly ILogger<ContractService> _logger;
 
     public ContractService(
         IContractRepository contractRepository,
         IContractApprovalRepository approvalRepository,
+        ICompanySettingsService settingsService,
         ILogger<ContractService> logger,
         IMapper mapper)
     {
         _contractRepository = contractRepository;
         _approvalRepository = approvalRepository;
+        _settingsService = settingsService;
         _logger = logger;
         _mapper = mapper;
     }
@@ -257,7 +260,8 @@ public class ContractService : IContractService
     }
 
     private async Task<List<ContractTermIssue>> CheckAsync(Contract contract, DateTime signedOn, CancellationToken cancellationToken) =>
-        ContractTermRules.Check(contract, await _contractRepository.GetForComparisonAsync(contract.EmployeeId, cancellationToken), signedOn);
+        ContractTermRules.Check(contract, await _contractRepository.GetForComparisonAsync(contract.EmployeeId, cancellationToken), signedOn,
+            (await _settingsService.GetAsync(cancellationToken)).OwnReasonsUntil);
 
     private async System.Threading.Tasks.Task RequireLegalTermsAsync(Contract contract, CancellationToken cancellationToken)
     {

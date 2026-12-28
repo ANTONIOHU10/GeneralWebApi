@@ -145,10 +145,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IValidator<AssignRoleToEmployeeDto>, AssignRoleToEmployeeDtoValidator>();
 
         // Leave
-        services.AddOptions<LeaveSettings>().BindConfiguration(LeaveSettings.SectionName)
-            .Validate(s => s.CompanyHolidays.All(h => h.IsValid), "Leave:CompanyHolidays needs a Name and a Day like 12-07 or 2027-12-24")
-            .ValidateOnStart();
+        services.AddOptions<LeaveSettings>().BindConfiguration(LeaveSettings.SectionName);
         services.AddScoped<ILeaveService, LeaveService>();
+        services.AddScoped<ICompanySettingsService, CompanySettingsService>();
         services.AddScoped<IPersonalDataService, PersonalDataService>();
 
         // Outbox: sends what other services saved with their changes

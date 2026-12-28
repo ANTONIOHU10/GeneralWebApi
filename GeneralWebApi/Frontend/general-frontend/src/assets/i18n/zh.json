@@ -206,6 +206,7 @@
     "switchToDarkMode": "切换到深色模式"
   },
   "sidebar": {
+    "companySettings": "公司设置",
     "dataRetention": "离职员工数据",
     "workspace": "工作区",
     "dashboard": "仪表板",
@@ -241,6 +242,7 @@
     "systemMonitor": "系统监控"
   },
   "breadcrumb": {
+    "companySettings": "公司设置",
     "dataRetention": "离职员工数据",
     "dashboard": "仪表板",
     "tasks": "任务",
@@ -1508,6 +1510,47 @@
       "finalPay": "结算最后工资和离职金（TFR）"
     }
   },
+  "companySettings": {
+    "title": "公司设置",
+    "intro": "修改后立即生效，并记录在审计日志中。",
+    "discard": "放弃修改",
+    "leave": {
+      "title": "休假",
+      "annualDays": "年假（每年天数）",
+      "annualDaysHint": "只影响还没有余额的员工和年份。第一次批准休假时会生成余额。",
+      "holidays": "公司假日",
+      "holidaysHint": "全国节假日以外的休息日，例如守护神节或公司停业。这些天不算休假。已提交的申请天数不变。",
+      "noHolidays": "没有公司假日",
+      "name": "名称",
+      "namePlaceholder": "例如：Sant'Ambrogio",
+      "day": "日期",
+      "everyYear": "每年",
+      "add": "添加假日"
+    },
+    "contracts": {
+      "title": "固定期限合同",
+      "ownReasonsUntil": "双方自行约定的理由可用到",
+      "ownReasonsHint": "这个日期由法律规定，曾多次延长。过期后，合同表单会显示提醒。只在法律变化时修改。"
+    },
+    "retention": {
+      "title": "离职员工数据",
+      "hint": "不会自动删除任何数据，每个人都要由管理员确认。",
+      "cleanUp": "不再需要的数据，多少天后可以删除",
+      "cleanUpHint": "身份证件、照片、紧急联系人和账号。至少 30 天。",
+      "anonymize": "其余数据，多少年后可以匿名化",
+      "anonymizeHint": "合同、薪资历史和休假记录。至少 5 年。"
+    },
+    "shorter": {
+      "title": "要缩短保留时间吗？",
+      "message": "之后可以删除更多离职员工的数据，删除后无法恢复。请先向顾问确认这些数据已不再需要。"
+    },
+    "errors": {
+      "range": "请输入 {{min}} 到 {{max}} 之间的整数",
+      "day": "请选择日期",
+      "name": "请输入名称",
+      "twice": "这一天已经在列表里"
+    }
+  },
   "dataRetention": {
     "title": "离职员工数据",
     "intro": "员工离职（状态为离职或终止，并填写了离职日期）一段时间后会出现在这里，默认 30 天；更久之后可以匿名化，默认 10 年。确认之前不会清除任何数据；确认之后无法恢复。",
@@ -1595,6 +1638,7 @@
       "Critical": "严重"
     },
     "modules": {
+      "CompanySettings": "公司设置",
       "Employees": "员工",
       "Contracts": "合同",
       "ContractTemplates": "合同模板",

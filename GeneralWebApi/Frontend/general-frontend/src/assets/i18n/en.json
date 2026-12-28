@@ -206,6 +206,7 @@
     "switchToDarkMode": "Switch to dark mode"
   },
   "sidebar": {
+    "companySettings": "Company settings",
     "dataRetention": "Former employee data",
     "workspace": "Workspace",
     "dashboard": "Dashboard",
@@ -241,6 +242,7 @@
     "systemMonitor": "System Monitor"
   },
   "breadcrumb": {
+    "companySettings": "Company settings",
     "dataRetention": "Former employee data",
     "dashboard": "Dashboard",
     "tasks": "Tasks",
@@ -1508,6 +1510,47 @@
       "finalPay": "Final pay and severance pay (TFR)"
     }
   },
+  "companySettings": {
+    "title": "Company settings",
+    "intro": "Changes apply at once and are written to the audit log.",
+    "discard": "Discard changes",
+    "leave": {
+      "title": "Leave",
+      "annualDays": "Annual leave (days per year)",
+      "annualDaysHint": "Only for employees and years without a balance yet. A balance is created when the first leave is approved.",
+      "holidays": "Company holidays",
+      "holidaysHint": "Days off besides the national holidays, such as the patron saint or a closure. They are not counted as leave. Requests already sent keep their days.",
+      "noHolidays": "No company holidays",
+      "name": "Name",
+      "namePlaceholder": "For example: Sant'Ambrogio",
+      "day": "Day",
+      "everyYear": "Every year",
+      "add": "Add holiday"
+    },
+    "contracts": {
+      "title": "Fixed-term contracts",
+      "ownReasonsUntil": "Reasons agreed by the two sides allowed until",
+      "ownReasonsHint": "The law sets this day and has moved it several times. After it, the contract form shows a warning. Change it only when the law changes."
+    },
+    "retention": {
+      "title": "Data of former employees",
+      "hint": "Nothing is deleted automatically: an admin confirms each person.",
+      "cleanUp": "Data no longer needed can be deleted after (days)",
+      "cleanUpHint": "Identity documents, photo, emergency contact and account. At least 30 days.",
+      "anonymize": "Everything else can be anonymized after (years)",
+      "anonymizeHint": "Contracts, salary history and leave. At least 5 years."
+    },
+    "shorter": {
+      "title": "Keep data for a shorter time?",
+      "message": "The data of more former employees can then be deleted. What is deleted cannot be restored. Check with your advisor that it is no longer needed."
+    },
+    "errors": {
+      "range": "Enter a whole number from {{min}} to {{max}}",
+      "day": "Choose a day",
+      "name": "Enter a name",
+      "twice": "This day is already in the list"
+    }
+  },
   "dataRetention": {
     "title": "Former employee data",
     "intro": "Employees appear here after a while (30 days by default) when they left (status inactive or terminated, with a termination date) and can be anonymized later (after 10 years by default). Nothing is deleted before you confirm it, and nothing can be restored afterwards.",
@@ -1595,6 +1638,7 @@
       "Critical": "Critical"
     },
     "modules": {
+      "CompanySettings": "Company settings",
       "Employees": "Employees",
       "Contracts": "Contracts",
       "ContractTemplates": "Contract templates",

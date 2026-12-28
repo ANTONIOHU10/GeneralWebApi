@@ -21,6 +21,7 @@ using GeneralWebApi.DTOs.Employee;
 using GeneralWebApi.FileOperation.Services;
 using GeneralWebApi.Integration.Context;
 using GeneralWebApi.Integration.Repository.AnagraphyRepository;
+using GeneralWebApi.Integration.Repository.SettingsRepository;
 using GeneralWebApi.IntegrationTests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -370,6 +371,7 @@ public sealed class DataRetentionTestContainerTests : IDisposable
             new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["FileStorage:BasePath"] = _folder }).Build(),
             NullLogger<LocalFileStorageService>.Instance),
         Mock.Of<IRedisCacheService>(),
-        Options.Create(new DataRetentionSettings()),
+        new CompanySettingsService(new CompanySettingsRepository(db), Options.Create(new LeaveSettings()), Options.Create(new DataRetentionSettings()),
+            NullLogger<CompanySettingsService>.Instance),
         NullLogger<DataRetentionService>.Instance);
 }

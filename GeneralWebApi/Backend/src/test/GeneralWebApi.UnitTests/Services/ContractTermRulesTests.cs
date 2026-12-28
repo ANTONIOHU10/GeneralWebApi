@@ -102,7 +102,7 @@ public sealed class ContractTermRulesTests
     private static string Codes(Contract contract, params Contract[] others) => Codes(contract, SignedOn, others);
 
     private static string Codes(Contract contract, DateTime signedOn, params Contract[] others) =>
-        string.Join(",", ContractTermRules.Check(contract, others.Append(contract), signedOn).Select(i => i.Code));
+        string.Join(",", ContractTermRules.Check(contract, others.Append(contract), signedOn, ContractTermRules.DefaultOwnReasonsUntil).Select(i => i.Code));
 
     private static int _id;
 

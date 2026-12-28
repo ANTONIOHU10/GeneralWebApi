@@ -1,6 +1,7 @@
 using System.Text.Json;
 using AutoMapper;
 using FluentAssertions;
+using GeneralWebApi.Application.Configuration;
 using GeneralWebApi.Application.Mappings;
 using GeneralWebApi.Application.Services;
 using GeneralWebApi.Domain.Entities;
@@ -97,7 +98,9 @@ public sealed class ContractReminderTests : IDisposable
         await AddAsync(Today, Today.AddDays(30));
         await _sut.SendDueAsync();
 
-        var service = new ContractService(_contracts, Mock.Of<IContractApprovalRepository>(), NullLogger<ContractService>.Instance,
+        var service = new ContractService(_contracts, Mock.Of<IContractApprovalRepository>(),
+            Mock.Of<ICompanySettingsService>(s => s.GetAsync(It.IsAny<CancellationToken>()) == System.Threading.Tasks.Task.FromResult(new CompanySettings())),
+            NullLogger<ContractService>.Instance,
             new MapperConfiguration(c => c.AddProfile<ContractMappingProfile>(), NullLoggerFactory.Instance).CreateMapper());
         if (change == "renew")
         {

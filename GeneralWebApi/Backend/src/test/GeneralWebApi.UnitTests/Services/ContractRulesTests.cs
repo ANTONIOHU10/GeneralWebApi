@@ -1,5 +1,6 @@
 using AutoMapper;
 using FluentAssertions;
+using GeneralWebApi.Application.Configuration;
 using GeneralWebApi.Application.Mappings;
 using GeneralWebApi.Application.Services;
 using GeneralWebApi.Domain.Entities.Documents;
@@ -27,7 +28,9 @@ public sealed class ContractRulesTests
             .ReturnsAsync((Contract c, CancellationToken _) => c);
         _contracts.Setup(r => r.GetForComparisonAsync(It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         var mapper = new MapperConfiguration(c => c.AddProfile<ContractMappingProfile>(), NullLoggerFactory.Instance).CreateMapper();
-        _sut = new ContractService(_contracts.Object, _approvals.Object, NullLogger<ContractService>.Instance, mapper);
+        _sut = new ContractService(_contracts.Object, _approvals.Object,
+            Mock.Of<ICompanySettingsService>(s => s.GetAsync(It.IsAny<CancellationToken>()) == System.Threading.Tasks.Task.FromResult(new CompanySettings())),
+            NullLogger<ContractService>.Instance, mapper);
     }
 
     [Theory]

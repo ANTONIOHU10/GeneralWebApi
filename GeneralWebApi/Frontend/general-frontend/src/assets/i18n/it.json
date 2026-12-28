@@ -206,6 +206,7 @@
     "switchToDarkMode": "Passa alla modalità scura"
   },
   "sidebar": {
+    "companySettings": "Impostazioni aziendali",
     "dataRetention": "Dati degli ex dipendenti",
     "workspace": "Area di Lavoro",
     "dashboard": "Dashboard",
@@ -241,6 +242,7 @@
     "systemMonitor": "Monitor Sistema"
   },
   "breadcrumb": {
+    "companySettings": "Impostazioni aziendali",
     "dataRetention": "Dati degli ex dipendenti",
     "dashboard": "Dashboard",
     "tasks": "Attività",
@@ -1504,6 +1506,47 @@
       "finalPay": "Ultima busta paga e TFR"
     }
   },
+  "companySettings": {
+    "title": "Impostazioni aziendali",
+    "intro": "Le modifiche valgono subito e vengono registrate nel registro attività.",
+    "discard": "Annulla modifiche",
+    "leave": {
+      "title": "Ferie e permessi",
+      "annualDays": "Ferie annuali (giorni all'anno)",
+      "annualDaysHint": "Solo per i dipendenti e gli anni che non hanno ancora un saldo. Il saldo nasce con la prima approvazione.",
+      "holidays": "Festività aziendali",
+      "holidaysHint": "Giorni liberi oltre alle festività nazionali, come il santo patrono o una chiusura. Non contano come ferie. Le richieste già inviate mantengono i loro giorni.",
+      "noHolidays": "Nessuna festività aziendale",
+      "name": "Nome",
+      "namePlaceholder": "Ad esempio: Sant'Ambrogio",
+      "day": "Giorno",
+      "everyYear": "Ogni anno",
+      "add": "Aggiungi festività"
+    },
+    "contracts": {
+      "title": "Contratti a termine",
+      "ownReasonsUntil": "Causali individuate dalle parti ammesse fino al",
+      "ownReasonsHint": "La data è fissata dalla legge ed è stata prorogata più volte. Dopo, il modulo del contratto mostra un avviso. Modificala solo quando cambia la legge."
+    },
+    "retention": {
+      "title": "Dati degli ex dipendenti",
+      "hint": "Nulla viene eliminato automaticamente: un amministratore conferma ogni persona.",
+      "cleanUp": "I dati non più necessari si possono eliminare dopo (giorni)",
+      "cleanUpHint": "Documenti d'identità, foto, contatto di emergenza e account. Almeno 30 giorni.",
+      "anonymize": "Tutto il resto si può anonimizzare dopo (anni)",
+      "anonymizeHint": "Contratti, storico retributivo e ferie. Almeno 5 anni."
+    },
+    "shorter": {
+      "title": "Conservare i dati per meno tempo?",
+      "message": "Si potranno eliminare i dati di più ex dipendenti. Ciò che viene eliminato non si può recuperare. Verifica con il tuo consulente che non servano più."
+    },
+    "errors": {
+      "range": "Inserisci un numero intero da {{min}} a {{max}}",
+      "day": "Scegli un giorno",
+      "name": "Inserisci un nome",
+      "twice": "Questo giorno è già nell'elenco"
+    }
+  },
   "dataRetention": {
     "title": "Dati degli ex dipendenti",
     "intro": "I dipendenti compaiono qui dopo un periodo dalla cessazione, 30 giorni se non configurato diversamente (stato inattivo o terminato, con data di cessazione) e possono essere anonimizzati in seguito, dopo 10 anni se non configurato diversamente. Nulla viene eliminato senza la tua conferma e nulla può essere ripristinato dopo.",
@@ -1591,6 +1634,7 @@
       "Critical": "Critico"
     },
     "modules": {
+      "CompanySettings": "Impostazioni aziendali",
       "Employees": "Dipendenti",
       "Contracts": "Contratti",
       "ContractTemplates": "Modelli di contratto",

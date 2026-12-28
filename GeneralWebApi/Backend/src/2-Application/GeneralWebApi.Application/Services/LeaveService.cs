@@ -12,7 +12,6 @@ using GeneralWebApi.Integration.Repository.OutboxRepository;
 using GeneralWebApi.Messaging.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 
 namespace GeneralWebApi.Application.Services;
 
@@ -27,8 +26,9 @@ public class LeaveService : ILeaveService
     private readonly IUserRepository _userRepository;
     private readonly IOutboxRepository _outboxRepository;
     private readonly INotificationService _notificationService;
-    private readonly LeaveSettings _settings;
+    private readonly ICompanySettingsService _settingsService;
     private readonly ILogger<LeaveService> _logger;
+    private CompanySettings? _settings;
 
     public LeaveService(
         ILeaveRequestRepository leaveRepository,
@@ -37,7 +37,7 @@ public class LeaveService : ILeaveService
         IUserRepository userRepository,
         IOutboxRepository outboxRepository,
         INotificationService notificationService,
-        IOptions<LeaveSettings> settings,
+        ICompanySettingsService settingsService,
         ILogger<LeaveService> logger)
     {
         _leaveRepository = leaveRepository;
@@ -46,7 +46,7 @@ public class LeaveService : ILeaveService
         _userRepository = userRepository;
         _outboxRepository = outboxRepository;
         _notificationService = notificationService;
-        _settings = settings.Value;
+        _settingsService = settingsService;
         _logger = logger;
     }
 
@@ -57,12 +57,13 @@ public class LeaveService : ILeaveService
             return new MyLeaveDto();
 
         var requests = await _leaveRepository.GetByEmployeeIdAsync(employeeId.Value, cancellationToken);
+        var settings = await GetSettingsAsync(cancellationToken);
         return new MyLeaveDto
         {
             HasEmployee = true,
             Requests = requests.Select(MapToDto).ToList(),
             Balances = await GetBalancesAsync(employeeId.Value, cancellationToken),
-            Holidays = Enumerable.Range(DateTime.Today.Year - 1, 3).SelectMany(GetHolidays).ToList()
+            Holidays = Enumerable.Range(DateTime.Today.Year - 1, 3).SelectMany(year => GetHolidays(year, settings)).ToList()
         };
     }
 
@@ -118,7 +119,8 @@ public class LeaveService : ILeaveService
             throw new ArgumentException("Half a day must start and end on the same day");
         CheckLength(reason);
 
-        decimal workingDays = LeaveRequest.CountWorkingDays(start, end, GetHolidays(start.Year).Select(h => h.Date).ToHashSet());
+        var settings = await GetSettingsAsync(cancellationToken);
+        decimal workingDays = LeaveRequest.CountWorkingDays(start, end, GetHolidays(start.Year, settings).Select(h => h.Date).ToHashSet());
         if (dayPart != null)
             workingDays /= 2;
         if (workingDays == 0)
@@ -258,18 +260,24 @@ public class LeaveService : ILeaveService
     private async Task ChangeBalanceAsync(LeaveRequest request, decimal days, CancellationToken cancellationToken)
     {
         var year = request.StartDate.Year;
-        var balance = await _balanceRepository.GetOrCreateAsync(request.EmployeeId, year, _settings.AnnualDays, cancellationToken);
+        var balance = await _balanceRepository.GetOrCreateAsync(request.EmployeeId, year, (await GetSettingsAsync(cancellationToken)).AnnualLeaveDays, cancellationToken);
         if (days > 0)
             CheckDaysLeft(balance.EntitledDays - balance.UsedDays, days, year);
         _balanceRepository.ChangeUsedDays(balance, days);
     }
 
     /// <summary>
+    /// Read once for each request to the API
+    /// </summary>
+    private async Task<CompanySettings> GetSettingsAsync(CancellationToken cancellationToken) =>
+        _settings ??= await _settingsService.GetAsync(cancellationToken);
+
+    /// <summary>
     /// The national holidays and those of the company
     /// </summary>
-    private IEnumerable<HolidayDto> GetHolidays(int year) =>
+    private static IEnumerable<HolidayDto> GetHolidays(int year, CompanySettings settings) =>
         ItalianHolidays.Get(year).Select(h => new HolidayDto { Date = h.Date, Key = h.Key })
-            .Concat(_settings.CompanyHolidays.Where(h => h.GetDate(year) != null)
+            .Concat(settings.CompanyHolidays.Where(h => h.GetDate(year) != null)
                 .Select(h => new HolidayDto { Date = h.GetDate(year)!.Value, Name = h.Name }))
             .DistinctBy(h => h.Date)
             .OrderBy(h => h.Date);
@@ -305,7 +313,7 @@ public class LeaveService : ILeaveService
             : await _balanceRepository.GetManyAsync(
                 annual.Select(r => r.EmployeeId).Distinct().ToList(),
                 annual.Select(r => r.StartDate.Year).Distinct().ToList(),
-                _settings.AnnualDays, cancellationToken);
+                (await GetSettingsAsync(cancellationToken)).AnnualLeaveDays, cancellationToken);
 
         return requests.Select(request =>
         {
@@ -332,7 +340,7 @@ public class LeaveService : ILeaveService
 
     private async Task<LeaveBalanceDto> GetBalanceDtoAsync(int employeeId, int year, CancellationToken cancellationToken)
     {
-        var balance = await _balanceRepository.GetOrCreateAsync(employeeId, year, _settings.AnnualDays, cancellationToken);
+        var balance = await _balanceRepository.GetOrCreateAsync(employeeId, year, (await GetSettingsAsync(cancellationToken)).AnnualLeaveDays, cancellationToken);
         var pending = await _leaveRepository.GetPendingAnnualDaysAsync(employeeId, year, cancellationToken);
         return new LeaveBalanceDto
         {

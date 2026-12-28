@@ -20,6 +20,7 @@ export const MODULES = [
   'Document',
   'Notifications',
   'Auth',
+  'CompanySettings',
 ];
 
 // Requests around the sign-in, told apart by the end of the path

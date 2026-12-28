@@ -51,7 +51,7 @@ public class DemoDataTestContainerTests
         foreach (var contract in contracts)
         {
             var others = contracts.Where(c => c.EmployeeId == contract.EmployeeId).ToList<Contract>();
-            Assert.DoesNotContain(ContractTermRules.Check(contract, others, DateTime.Today), i => i.IsError);
+            Assert.DoesNotContain(ContractTermRules.Check(contract, others, DateTime.Today, ContractTermRules.DefaultOwnReasonsUntil), i => i.IsError);
         }
     }
 }

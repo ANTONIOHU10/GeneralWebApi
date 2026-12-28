@@ -1,0 +1,66 @@
+/* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/company-settings/company-settings.component.scss */
+@use '../../../styles/core/variable' as *;
+
+form,
+section {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+}
+
+form {
+  max-width: 760px;
+  gap: $spacing-6;
+}
+
+section {
+  padding-top: $spacing-6;
+  border-top: 1px solid var(--border-secondary);
+}
+
+h2,
+h3 {
+  margin: 0;
+  font-size: $font-size-lg;
+}
+
+h3 {
+  font-size: $font-size-base;
+}
+
+p {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.short {
+  max-width: 420px;
+}
+
+.holiday {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: $spacing-3;
+}
+
+.holiday-name {
+  flex: 1 1 220px;
+}
+
+.holiday-date {
+  flex: 0 1 180px;
+}
+
+// Beside the field, not beside its label or its error
+.holiday-repeat,
+.holiday-remove {
+  margin-top: $spacing-8;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-3;
+}

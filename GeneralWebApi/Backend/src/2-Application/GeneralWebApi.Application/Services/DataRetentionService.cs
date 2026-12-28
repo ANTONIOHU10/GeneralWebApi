@@ -1,5 +1,4 @@
 using System.Globalization;
-using GeneralWebApi.Application.Configuration;
 using GeneralWebApi.Caching.Services;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Audit;
@@ -8,7 +7,6 @@ using GeneralWebApi.FileOperation.Services;
 using GeneralWebApi.Identity.Services;
 using GeneralWebApi.Integration.Repository.AnagraphyRepository;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 
 namespace GeneralWebApi.Application.Services;
 
@@ -17,34 +15,40 @@ public class DataRetentionService : IDataRetentionService
     private readonly IDataRetentionRepository _repository;
     private readonly LocalFileStorageService _storage;
     private readonly IRedisCacheService _cacheService;
-    private readonly DataRetentionSettings _settings;
+    private readonly ICompanySettingsService _settingsService;
     private readonly ILogger<DataRetentionService> _logger;
 
     public DataRetentionService(
         IDataRetentionRepository repository,
         LocalFileStorageService storage,
         IRedisCacheService cacheService,
-        IOptions<DataRetentionSettings> settings,
+        ICompanySettingsService settingsService,
         ILogger<DataRetentionService> logger)
     {
         _repository = repository;
         _storage = storage;
         _cacheService = cacheService;
-        _settings = settings.Value;
+        _settingsService = settingsService;
         _logger = logger;
     }
 
-    private DateTime CleanUpBefore => DateTime.Today.AddDays(-_settings.CleanUpAfterDays);
-
     // Also when someone sets fewer years than days, anonymizing is the later step
-    private DateTime AnonymizeBefore => DateTime.Today.AddYears(-_settings.AnonymizeAfterYears);
+    private async Task<(DateTime CleanUpBefore, DateTime AnonymizeBefore)> GetLimitsAsync(CancellationToken cancellationToken)
+    {
+        var settings = await _settingsService.GetAsync(cancellationToken);
+        return (DateTime.Today.AddDays(-settings.CleanUpAfterDays), DateTime.Today.AddYears(-settings.AnonymizeAfterYears));
+    }
 
-    public Task<PagedResult<DataRetentionRowDto>> GetDueAsync(DataRetentionSearchDto search, CancellationToken cancellationToken = default) =>
-        _repository.GetDueAsync(CleanUpBefore, AnonymizeBefore, search, cancellationToken);
+    public async Task<PagedResult<DataRetentionRowDto>> GetDueAsync(DataRetentionSearchDto search, CancellationToken cancellationToken = default)
+    {
+        var (cleanUpBefore, anonymizeBefore) = await GetLimitsAsync(cancellationToken);
+        return await _repository.GetDueAsync(cleanUpBefore, anonymizeBefore, search, cancellationToken);
+    }
 
     public async Task<CleanUpResultDto> CleanUpAsync(int employeeId, string step, AuditLog auditLog, CancellationToken cancellationToken = default)
     {
-        var due = await _repository.GetDueAsync(CleanUpBefore, AnonymizeBefore, employeeId, cancellationToken)
+        var (cleanUpBefore, anonymizeBefore) = await GetLimitsAsync(cancellationToken);
+        var due = await _repository.GetDueAsync(cleanUpBefore, anonymizeBefore, employeeId, cancellationToken)
             ?? throw new InvalidOperationException("There is no data of this employee to delete now");
         if (due.HoldReason != null)
             throw new InvalidOperationException("The data of this employee is on hold");
@@ -61,7 +65,7 @@ public class DataRetentionService : IDataRetentionService
         auditLog.Category = "System";
 
         // Not cancelled any more when the browser closes: the files must follow
-        var files = await _repository.CleanUpAsync(employeeId, step, CleanUpBefore, AnonymizeBefore, auditLog, CancellationToken.None)
+        var files = await _repository.CleanUpAsync(employeeId, step, cleanUpBefore, anonymizeBefore, auditLog, CancellationToken.None)
             ?? throw new InvalidOperationException("The data of this employee was changed by someone else. Refresh the page");
 
         // After the commit: a file cannot come back if the transaction fails

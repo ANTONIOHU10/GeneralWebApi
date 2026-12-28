@@ -20,9 +20,9 @@ public static class ContractTermRules
     private static readonly DateTime ReasonCountStart = new(2023, 5, 5);
 
     /// <summary>
-    /// Until this day the employer and the employee can agree on a reason of their own. The law has moved it several times.
+    /// The law as it was known when this was written. An admin can change it: <see cref="Configuration.CompanySettings.OwnReasonsUntil"/>
     /// </summary>
-    public static readonly DateTime OwnReasonsUntil = new(2026, 12, 31);
+    public static readonly DateOnly DefaultOwnReasonsUntil = new(2026, 12, 31);
 
     /// <summary>
     /// Every type with an end is a fixed term, except an internship, which is no employment,
@@ -33,7 +33,8 @@ public static class ContractTermRules
     /// <param name="contract">The contract as it is or would be saved</param>
     /// <param name="others">The other contracts of the employee</param>
     /// <param name="signedOn">When the terms were or would be agreed</param>
-    public static List<ContractTermIssue> Check(Contract contract, IEnumerable<Contract> others, DateTime signedOn)
+    /// <param name="ownReasonsUntil">Last day for a reason of their own</param>
+    public static List<ContractTermIssue> Check(Contract contract, IEnumerable<Contract> others, DateTime signedOn, DateOnly ownReasonsUntil)
     {
         var issues = new List<ContractTermIssue>();
         void Add(string code, bool isError, params (string Name, object Value)[] values) =>
@@ -69,8 +70,8 @@ public static class ContractTermRules
         if (contract.FixedTermReason == null
             && LastsLongerThan(MonthsWithoutReason, sameLevel.Where(c => c.StartDate >= ReasonCountStart && !c.IsSeasonal).Append(contract)))
             Add("reasonMissing", true, ("max", MonthsWithoutReason));
-        if (contract.FixedTermReason == FixedTermReasons.OwnNeeds && signedOn.Date > OwnReasonsUntil)
-            Add("ownNeedsExpired", false, ("date", OwnReasonsUntil.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
+        if (contract.FixedTermReason == FixedTermReasons.OwnNeeds && DateOnly.FromDateTime(signedOn) > ownReasonsUntil)
+            Add("ownNeedsExpired", false, ("date", ownReasonsUntil.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
 
         if (LastsLongerThan(MaxMonths, sameLevel.Where(c => !c.IsSeasonal).Append(contract)))
             Add("tooLong", false, ("max", MaxMonths));

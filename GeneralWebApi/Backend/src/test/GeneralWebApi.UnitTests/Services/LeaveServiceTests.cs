@@ -4,6 +4,7 @@ using GeneralWebApi.Application.Services;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Anagraphy;
 using GeneralWebApi.Domain.Entities.Leave;
+using GeneralWebApi.Domain.Entities.Settings;
 using GeneralWebApi.DTOs.Leave;
 using GeneralWebApi.DTOs.Notification;
 using GeneralWebApi.Integration.Context;
@@ -13,7 +14,6 @@ using GeneralWebApi.Integration.Repository.LeaveRepository;
 using GeneralWebApi.Integration.Repository.OutboxRepository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using Moq;
 using Task = System.Threading.Tasks.Task;
 
@@ -494,6 +494,12 @@ public sealed class LeaveServiceTests : IDisposable
 
     private Task<LeaveBalance> BalanceAsync() => _context.LeaveBalances.AsNoTracking().SingleAsync();
 
+    private static readonly CompanySettings Settings = new()
+    {
+        AnnualLeaveDays = 5,
+        CompanyHolidays = [new() { Day = "12-07", Name = "Sant'Ambrogio" }, new() { Day = "2027-12-24", Name = "Closed" }]
+    };
+
     private LeaveService CreateService(ApplicationDbContext context) => new(
         new LeaveRequestRepository(context, NullLogger<LeaveRequestRepository>.Instance),
         new LeaveBalanceRepository(context, NullLogger<LeaveBalanceRepository>.Instance),
@@ -501,11 +507,7 @@ public sealed class LeaveServiceTests : IDisposable
         new UserRepository(context, NullLogger<UserRepository>.Instance),
         new OutboxRepository(context, NullLogger<OutboxRepository>.Instance),
         _notifications.Object,
-        Options.Create(new LeaveSettings
-        {
-            AnnualDays = 5,
-            CompanyHolidays = [new() { Day = "12-07", Name = "Sant'Ambrogio" }, new() { Day = "2027-12-24", Name = "Closed" }]
-        }),
+        Mock.Of<ICompanySettingsService>(s => s.GetAsync(It.IsAny<CancellationToken>()) == Task.FromResult(Settings)),
         NullLogger<LeaveService>.Instance);
 
     private Task<LeaveRequestDto> RequestAsync(int userId, int from = 0, int to = 0, string type = "Annual") =>
