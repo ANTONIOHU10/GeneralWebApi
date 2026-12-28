@@ -18,7 +18,7 @@ public interface IContractService
     Task<List<ContractDto>> GetByEmployeeIdAsync(int employeeId, CancellationToken cancellationToken = default);
     Task<List<ContractDto>> GetExpiringContractsAsync(DateTime expiryDate, CancellationToken cancellationToken = default);
     Task<List<ContractDto>> GetExpiringContractsAsync(int daysFromNow, CancellationToken cancellationToken = default);
-    Task<List<ContractDto>> GetExpiredContractsAsync(CancellationToken cancellationToken = default);
+    Task<PagedResult<ContractDto>> GetExpiredContractsAsync(int pageNumber, int pageSize, string? sortBy = null, bool sortDescending = false, CancellationToken cancellationToken = default);
     Task<List<ContractDto>> GetContractsByStatusAsync(string status, CancellationToken cancellationToken = default);
     Task<ContractDto> RenewAsync(int id, CancellationToken cancellationToken = default);
 

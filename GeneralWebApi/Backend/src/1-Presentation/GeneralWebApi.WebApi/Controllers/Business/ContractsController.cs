@@ -164,18 +164,23 @@ public class ContractsController : BaseController
     }
 
     /// <summary>
-    /// Get expired contracts
+    /// Get expired contracts, by default first the ones that ended first
     /// </summary>
-    /// <returns>List of expired contracts</returns>
+    /// <param name="pageNumber">Page, from 1</param>
+    /// <param name="pageSize">Contracts per page, at most 100</param>
+    /// <param name="sortBy">EndDate (default), EmployeeName, ContractType, StartDate, Status, Salary or CreatedAt</param>
+    /// <param name="sortDescending">The other way round</param>
+    /// <returns>Page of expired contracts</returns>
     [HttpGet("expired")]
     [Authorize(Policy = "ManagerOrAdmin")] // Only managers and admins can view expired contracts
-    public async Task<ActionResult<ApiResponse<List<ContractDto>>>> GetExpiredContracts()
+    public async Task<ActionResult<ApiResponse<PagedResult<ContractDto>>>> GetExpiredContracts(
+        [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, [FromQuery] string? sortBy = null, [FromQuery] bool sortDescending = false)
     {
         return await ValidateAndExecuteAsync(new object(), async (_) =>
         {
-            var query = new GetExpiredContractsQuery();
+            var query = new GetExpiredContractsQuery { PageNumber = pageNumber, PageSize = pageSize, SortBy = sortBy, SortDescending = sortDescending };
             var result = await _mediator.Send(query);
-            return Ok(ApiResponse<List<ContractDto>>.SuccessResult(result, "Expired contracts retrieved successfully"));
+            return Ok(ApiResponse<PagedResult<ContractDto>>.SuccessResult(result, "Expired contracts retrieved successfully"));
         });
     }
 

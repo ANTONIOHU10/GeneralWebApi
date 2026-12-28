@@ -33,13 +33,13 @@ public class LeaveRequestRepository : BaseRepository<LeaveRequest>, ILeaveReques
             .ToListAsync(cancellationToken);
     }
 
-    public Task<List<LeaveRequest>> GetPendingAsync(int? managerId, int? exceptEmployeeId, CancellationToken cancellationToken = default) =>
-        GetForManagerAsync(r => r.Status == LeaveStatuses.Pending, managerId, exceptEmployeeId, cancellationToken);
+    public Task<PagedResult<LeaveRequest>> GetPendingAsync(LeaveListDto list, int? managerId, int? exceptEmployeeId, CancellationToken cancellationToken = default) =>
+        GetForManagerAsync(r => r.Status == LeaveStatuses.Pending, list, managerId, exceptEmployeeId, cancellationToken);
 
-    public Task<List<LeaveRequest>> GetUpcomingAsync(int? managerId, int? exceptEmployeeId, CancellationToken cancellationToken = default)
+    public Task<PagedResult<LeaveRequest>> GetUpcomingAsync(LeaveListDto list, int? managerId, int? exceptEmployeeId, CancellationToken cancellationToken = default)
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
-        return GetForManagerAsync(r => r.Status == LeaveStatuses.Approved && r.StartDate > today, managerId, exceptEmployeeId, cancellationToken);
+        return GetForManagerAsync(r => r.Status == LeaveStatuses.Approved && r.StartDate > today, list, managerId, exceptEmployeeId, cancellationToken);
     }
 
     public async Task<PagedResult<LeaveSearchRowDto>> SearchAsync(LeaveSearchDto search, int? managerId, CancellationToken cancellationToken = default)
@@ -47,11 +47,7 @@ public class LeaveRequestRepository : BaseRepository<LeaveRequest>, ILeaveReques
         var query = GetActiveAndEnabledEntities();
         if (managerId.HasValue)
             query = query.Where(r => r.Employee.ManagerId == managerId);
-        if (!string.IsNullOrWhiteSpace(search.SearchTerm))
-        {
-            var name = search.SearchTerm.Trim();
-            query = query.Where(r => (r.Employee.FirstName + " " + r.Employee.LastName).Contains(name));
-        }
+        query = FilterByName(query, search.SearchTerm);
         if (!string.IsNullOrEmpty(search.Type))
             query = query.Where(r => r.Type == search.Type);
         if (!string.IsNullOrEmpty(search.Status))
@@ -83,6 +79,14 @@ public class LeaveRequestRepository : BaseRepository<LeaveRequest>, ILeaveReques
         return new PagedResult<LeaveSearchRowDto>(rows, totalCount, search.PageNumber, search.PageSize);
     }
 
+    private static IQueryable<LeaveRequest> FilterByName(IQueryable<LeaveRequest> query, string? searchTerm)
+    {
+        if (string.IsNullOrWhiteSpace(searchTerm))
+            return query;
+        var name = searchTerm.Trim();
+        return query.Where(r => (r.Employee.FirstName + " " + r.Employee.LastName).Contains(name));
+    }
+
     /// <summary>
     /// The latest leave first by default. The ID makes the order of equal rows stable between pages.
     /// </summary>
@@ -110,12 +114,10 @@ public class LeaveRequestRepository : BaseRepository<LeaveRequest>, ILeaveReques
             .SumAsync(r => r.WorkingDays, cancellationToken);
     }
 
-    private async Task<List<LeaveRequest>> GetForManagerAsync(
-        Expression<Func<LeaveRequest, bool>> filter, int? managerId, int? exceptEmployeeId, CancellationToken cancellationToken)
+    private async Task<PagedResult<LeaveRequest>> GetForManagerAsync(
+        Expression<Func<LeaveRequest, bool>> filter, LeaveListDto list, int? managerId, int? exceptEmployeeId, CancellationToken cancellationToken)
     {
         var query = GetActiveAndEnabledEntities()
-            .AsNoTracking()
-            .Include(r => r.Employee)
             .Where(filter)
             .Where(r => !r.Employee.IsDeleted);
 
@@ -124,10 +126,19 @@ public class LeaveRequestRepository : BaseRepository<LeaveRequest>, ILeaveReques
         if (exceptEmployeeId.HasValue)
             query = query.Where(r => r.EmployeeId != exceptEmployeeId);
 
-        return await query
-            .OrderBy(r => r.StartDate)
-            .ThenBy(r => r.Id)
+        query = FilterByName(query, list.SearchTerm);
+
+        var totalCount = await query.CountAsync(cancellationToken);
+        var sorted = string.IsNullOrEmpty(list.SortBy)
+            ? query.OrderBy(r => r.StartDate).ThenBy(r => r.Id) // What starts first is the most urgent
+            : ApplySorting(query, list.SortBy, list.SortDescending);
+        var requests = await sorted
+            .Skip((list.PageNumber - 1) * list.PageSize)
+            .Take(list.PageSize)
+            .Include(r => r.Employee)
+            .AsNoTracking()
             .ToListAsync(cancellationToken);
+        return new PagedResult<LeaveRequest>(requests, totalCount, list.PageNumber, list.PageSize);
     }
 
     public async Task<bool> HasOverlapAsync(int employeeId, DateOnly start, DateOnly end, string? dayPart = null, CancellationToken cancellationToken = default)

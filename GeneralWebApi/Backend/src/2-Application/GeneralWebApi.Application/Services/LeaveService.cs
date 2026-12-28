@@ -66,25 +66,11 @@ public class LeaveService : ILeaveService
         };
     }
 
-    public async Task<List<LeaveRequestDto>> GetPendingAsync(int userId, bool isAdmin, CancellationToken cancellationToken = default)
-    {
-        var employeeId = await GetEmployeeIdAsync(userId, cancellationToken);
-        if (!isAdmin && employeeId == null)
-            return [];
+    public Task<PagedResult<LeaveRequestDto>> GetPendingAsync(int userId, bool isAdmin, LeaveListDto listDto, CancellationToken cancellationToken = default) =>
+        GetToDecideAsync(_leaveRepository.GetPendingAsync, userId, isAdmin, listDto, cancellationToken);
 
-        var requests = await _leaveRepository.GetPendingAsync(isAdmin ? null : employeeId, employeeId, cancellationToken);
-        return await MapWithDaysLeftAsync(requests, cancellationToken);
-    }
-
-    public async Task<List<LeaveRequestDto>> GetUpcomingAsync(int userId, bool isAdmin, CancellationToken cancellationToken = default)
-    {
-        var employeeId = await GetEmployeeIdAsync(userId, cancellationToken);
-        if (!isAdmin && employeeId == null)
-            return [];
-
-        var requests = await _leaveRepository.GetUpcomingAsync(isAdmin ? null : employeeId, employeeId, cancellationToken);
-        return await MapWithDaysLeftAsync(requests, cancellationToken);
-    }
+    public Task<PagedResult<LeaveRequestDto>> GetUpcomingAsync(int userId, bool isAdmin, LeaveListDto listDto, CancellationToken cancellationToken = default) =>
+        GetToDecideAsync(_leaveRepository.GetUpcomingAsync, userId, isAdmin, listDto, cancellationToken);
 
     public async Task<List<LeaveBalanceDto>> GetBalancesAsync(int employeeId, int userId, bool isAdmin, CancellationToken cancellationToken = default)
     {
@@ -99,8 +85,7 @@ public class LeaveService : ILeaveService
 
     public async Task<PagedResult<LeaveSearchRowDto>> SearchAsync(int userId, bool isAdmin, LeaveSearchDto searchDto, CancellationToken cancellationToken = default)
     {
-        searchDto.PageNumber = Math.Max(1, searchDto.PageNumber);
-        searchDto.PageSize = Math.Clamp(searchDto.PageSize, 1, MaxPageSize);
+        CheckPage(searchDto);
         if (isAdmin)
             return await _leaveRepository.SearchAsync(searchDto, null, cancellationToken);
 
@@ -288,6 +273,26 @@ public class LeaveService : ILeaveService
                 .Select(h => new HolidayDto { Date = h.GetDate(year)!.Value, Name = h.Name }))
             .DistinctBy(h => h.Date)
             .OrderBy(h => h.Date);
+
+    private async Task<PagedResult<LeaveRequestDto>> GetToDecideAsync(
+        Func<LeaveListDto, int?, int?, CancellationToken, Task<PagedResult<LeaveRequest>>> getPage,
+        int userId, bool isAdmin, LeaveListDto listDto, CancellationToken cancellationToken)
+    {
+        CheckPage(listDto);
+        var employeeId = await GetEmployeeIdAsync(userId, cancellationToken);
+        if (!isAdmin && employeeId == null)
+            return new PagedResult<LeaveRequestDto>([], 0, listDto.PageNumber, listDto.PageSize);
+
+        var page = await getPage(listDto, isAdmin ? null : employeeId, employeeId, cancellationToken);
+        return new PagedResult<LeaveRequestDto>(
+            await MapWithDaysLeftAsync(page.Items, cancellationToken), page.TotalCount, page.PageNumber, page.PageSize);
+    }
+
+    private static void CheckPage(LeaveListDto listDto)
+    {
+        listDto.PageNumber = Math.Max(1, listDto.PageNumber);
+        listDto.PageSize = Math.Clamp(listDto.PageSize, 1, MaxPageSize);
+    }
 
     /// <summary>
     /// The balances are read together, not once for each request

@@ -15,16 +15,16 @@ public interface ILeaveRequestRepository : IBaseRepository<LeaveRequest>
     Task<List<LeaveRequest>> GetByEmployeeIdAsync(int employeeId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Pending requests, oldest leave first
+    /// One page of the pending requests, by default oldest leave first
     /// </summary>
     /// <param name="managerId">Only those of the direct reports of this employee; null for all</param>
     /// <param name="exceptEmployeeId">Whose own requests are left out</param>
-    Task<List<LeaveRequest>> GetPendingAsync(int? managerId, int? exceptEmployeeId, CancellationToken cancellationToken = default);
+    Task<PagedResult<LeaveRequest>> GetPendingAsync(LeaveListDto list, int? managerId, int? exceptEmployeeId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Approved requests that have not started, with the same parameters
     /// </summary>
-    Task<List<LeaveRequest>> GetUpcomingAsync(int? managerId, int? exceptEmployeeId, CancellationToken cancellationToken = default);
+    Task<PagedResult<LeaveRequest>> GetUpcomingAsync(LeaveListDto list, int? managerId, int? exceptEmployeeId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// One page of the requests that match, read without loading entities

@@ -33,9 +33,14 @@ export class ContractNotificationProvider implements NotificationProvider {
         this.contractService.getExpiringContracts(30)
       );
 
-      // Get expired contracts
-      const expiredResponse = await firstValueFrom(
-        this.contractService.getExpiredContracts()
+      // Get the contracts that expired last
+      const { items: expiredResponse } = await firstValueFrom(
+        this.contractService.getExpiredContracts({
+          pageNumber: 1,
+          pageSize: 100,
+          sortBy: 'endDate',
+          sortDescending: true,
+        })
       );
 
       const notifications: Notification[] = [];
@@ -169,8 +174,8 @@ export class ContractNotificationProvider implements NotificationProvider {
       const expiringResponse = await firstValueFrom(
         this.contractService.getExpiringContracts(30)
       );
-      const expiredResponse = await firstValueFrom(
-        this.contractService.getExpiredContracts()
+      const { totalCount: expiredCount } = await firstValueFrom(
+        this.contractService.getExpiredContracts({ pageNumber: 1, pageSize: 1 })
       );
 
       const now = new Date();
@@ -191,12 +196,7 @@ export class ContractNotificationProvider implements NotificationProvider {
         });
       }
 
-      // Count expired contracts
-      if (expiredResponse) {
-        count += expiredResponse.length;
-      }
-
-      return count;
+      return count + expiredCount;
     } catch {
       return 0;
     }

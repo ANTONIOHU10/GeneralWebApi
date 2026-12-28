@@ -282,11 +282,11 @@ public sealed class LeaveServiceTests : IDisposable
         await SeedAsync(3);
         await SeedAsync(3, "Approved", 1, 1);
 
-        (await _sut.GetPendingAsync(Manager, false)).Select(r => r.EmployeeId).Should().Equal(3, 2);
-        (await _sut.GetPendingAsync(Admin, true)).Select(r => r.EmployeeId).Should().Equal(1, 3, 2);
-        (await _sut.GetPendingAsync(Manager, true)).Select(r => r.EmployeeId).Should().Equal(3, 2);
-        (await _sut.GetPendingAsync(Worker, false)).Should().BeEmpty();
-        (await _sut.GetPendingAsync(Unlinked, false)).Should().BeEmpty();
+        (await PendingAsync(Manager, false)).Select(r => r.EmployeeId).Should().Equal(3, 2);
+        (await PendingAsync(Admin, true)).Select(r => r.EmployeeId).Should().Equal(1, 3, 2);
+        (await PendingAsync(Manager, true)).Select(r => r.EmployeeId).Should().Equal(3, 2);
+        (await PendingAsync(Worker, false)).Should().BeEmpty();
+        (await PendingAsync(Unlinked, false)).Should().BeEmpty();
         (await _sut.GetMineAsync(Colleague)).Requests.Should().HaveCount(2).And.OnlyContain(r => r.EmployeeId == 3);
     }
 
@@ -355,8 +355,8 @@ public sealed class LeaveServiceTests : IDisposable
         async Task CheckAsync()
         {
             _context.ChangeTracker.Clear();
-            (await _sut.GetPendingAsync(Manager, false)).Select(r => r.DaysLeft).Should().Equal(2, 1, null, 4, 4);
-            (await _sut.GetUpcomingAsync(Manager, false)).Select(r => r.DaysLeft).Should().Equal(4);
+            (await PendingAsync(Manager, false)).Select(r => r.DaysLeft).Should().Equal(2, 1, null, 4, 4);
+            (await UpcomingAsync(Manager, false)).Select(r => r.DaysLeft).Should().Equal(4);
         }
         await CheckAsync(); // without a stored balance
         _context.Add(new LeaveBalance { EmployeeId = 2, Year = year, EntitledDays = 5, UsedDays = 1 });
@@ -405,10 +405,10 @@ public sealed class LeaveServiceTests : IDisposable
 
         await FluentActions.Awaiting(() => _sut.CancelAsync(today, Manager, false)).Should().ThrowAsync<InvalidOperationException>().WithMessage("*has started*");
         await FluentActions.Awaiting(() => _sut.CancelAsync(tomorrow, Worker, true)).Should().ThrowAsync<UnauthorizedAccessException>();
-        (await _sut.GetUpcomingAsync(Manager, false)).Select(r => r.Id).Should().Equal(tomorrow);
-        (await _sut.GetUpcomingAsync(Admin, true)).Should().ContainSingle();
-        (await _sut.GetUpcomingAsync(Worker, false)).Should().BeEmpty();
-        (await _sut.GetUpcomingAsync(Unlinked, false)).Should().BeEmpty();
+        (await UpcomingAsync(Manager, false)).Select(r => r.Id).Should().Equal(tomorrow);
+        (await UpcomingAsync(Admin, true)).Should().ContainSingle();
+        (await UpcomingAsync(Worker, false)).Should().BeEmpty();
+        (await UpcomingAsync(Unlinked, false)).Should().BeEmpty();
         (await _sut.CancelAsync(tomorrow, Manager, false)).Status.Should().Be("Cancelled");
     }
 
@@ -459,6 +459,32 @@ public sealed class LeaveServiceTests : IDisposable
         await _sut.WithdrawAsync(await SeedAsync(2, from: 7), Worker); // no email about the own action
         (await _context.OutboxMessages.CountAsync()).Should().Be(2);
     }
+
+    [Fact]
+    public async Task ListsToDecideOn_ArePagedSearchedAndSorted()
+    {
+        await SeedAsync(2, from: 14, days: 1);
+        await SeedAsync(3, from: 7, days: 3);
+        await SeedAsync(2, days: 2);
+
+        (await DaysAsync(new() { PageSize = 2 })).Should().Equal(2, 3); // What starts first
+        (await DaysAsync(new() { PageNumber = 2, PageSize = 2 })).Should().Equal(1);
+        (await DaysAsync(new() { SortBy = "workingDays", SortDescending = true })).Should().Equal(3, 2, 1);
+        var worker = (await PendingAsync(Admin, true)).First(r => r.EmployeeId == 2).EmployeeName;
+        (await DaysAsync(new() { SearchTerm = worker })).Should().Equal(2, 1);
+
+        var page = await _sut.GetPendingAsync(Manager, false, new() { PageNumber = 0, PageSize = 1000 });
+        page.Should().BeEquivalentTo(new { TotalCount = 3, PageNumber = 1, PageSize = 100 });
+
+        async Task<List<decimal>> DaysAsync(LeaveListDto list) =>
+            (await _sut.GetPendingAsync(Admin, true, list)).Items.Select(r => r.WorkingDays).ToList();
+    }
+
+    private async Task<List<LeaveRequestDto>> PendingAsync(int userId, bool isAdmin) =>
+        (await _sut.GetPendingAsync(userId, isAdmin, new LeaveListDto())).Items;
+
+    private async Task<List<LeaveRequestDto>> UpcomingAsync(int userId, bool isAdmin) =>
+        (await _sut.GetUpcomingAsync(userId, isAdmin, new LeaveListDto())).Items;
 
     private async Task<List<string>> NamesAsync(int userId, bool isAdmin) =>
         (await _sut.SearchAsync(userId, isAdmin, new LeaveSearchDto())).Items.Select(r => r.EmployeeName).ToList();

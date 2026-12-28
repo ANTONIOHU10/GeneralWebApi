@@ -38,17 +38,17 @@ public class LeaveRequestsController : ControllerBase
     }
 
     [HttpGet("pending")]
-    public async Task<ActionResult<ApiResponse<List<LeaveRequestDto>>>> GetPending()
+    public async Task<ActionResult<ApiResponse<PagedResult<LeaveRequestDto>>>> GetPending([FromQuery] LeaveListDto listDto)
     {
-        var result = await _mediator.Send(new GetPendingLeaveQuery { UserId = UserId, IsAdmin = IsAdmin });
-        return Ok(ApiResponse<List<LeaveRequestDto>>.SuccessResult(result, "Pending leave requests retrieved successfully"));
+        var result = await _mediator.Send(new GetPendingLeaveQuery { UserId = UserId, IsAdmin = IsAdmin, ListDto = listDto });
+        return Ok(ApiResponse<PagedResult<LeaveRequestDto>>.SuccessResult(result, "Pending leave requests retrieved successfully"));
     }
 
     [HttpGet("upcoming")]
-    public async Task<ActionResult<ApiResponse<List<LeaveRequestDto>>>> GetUpcoming()
+    public async Task<ActionResult<ApiResponse<PagedResult<LeaveRequestDto>>>> GetUpcoming([FromQuery] LeaveListDto listDto)
     {
-        var result = await _mediator.Send(new GetUpcomingLeaveQuery { UserId = UserId, IsAdmin = IsAdmin });
-        return Ok(ApiResponse<List<LeaveRequestDto>>.SuccessResult(result, "Upcoming leave retrieved successfully"));
+        var result = await _mediator.Send(new GetUpcomingLeaveQuery { UserId = UserId, IsAdmin = IsAdmin, ListDto = listDto });
+        return Ok(ApiResponse<PagedResult<LeaveRequestDto>>.SuccessResult(result, "Upcoming leave retrieved successfully"));
     }
 
     [HttpGet("search")]

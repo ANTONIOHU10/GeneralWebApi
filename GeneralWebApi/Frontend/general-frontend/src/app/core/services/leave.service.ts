@@ -6,6 +6,7 @@ import { PagedResult } from './audit-log.service';
 import {
   CreateLeaveRequest,
   LeaveBalance,
+  LeaveListQuery,
   LeaveRequest,
   LeaveSearch,
   LeaveSearchRow,
@@ -23,13 +24,19 @@ export class LeaveService extends BaseHttpService {
   }
 
   /** Requests that wait for a decision of the current user */
-  getPending(): Observable<LeaveRequest[]> {
-    return this.get<LeaveRequest[]>(`${this.endpoint}/pending`);
+  getPending(query: LeaveListQuery): Observable<PagedResult<LeaveRequest>> {
+    return this.get<PagedResult<LeaveRequest>>(
+      `${this.endpoint}/pending`,
+      query as unknown as Record<string, unknown>
+    );
   }
 
   /** Approved leave that has not started: the same people can cancel it */
-  getUpcoming(): Observable<LeaveRequest[]> {
-    return this.get<LeaveRequest[]>(`${this.endpoint}/upcoming`);
+  getUpcoming(query: LeaveListQuery): Observable<PagedResult<LeaveRequest>> {
+    return this.get<PagedResult<LeaveRequest>>(
+      `${this.endpoint}/upcoming`,
+      query as unknown as Record<string, unknown>
+    );
   }
 
   /** Leave of the direct reports, or of everybody for an admin */

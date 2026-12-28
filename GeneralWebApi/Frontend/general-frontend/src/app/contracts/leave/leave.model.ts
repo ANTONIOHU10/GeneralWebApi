@@ -68,17 +68,22 @@ export interface CreateLeaveRequest {
   reason?: string;
 }
 
-export interface LeaveSearch {
+/** One page of a list of leave */
+export interface LeaveListQuery {
+  /** Part of the name of the employee */
   searchTerm?: string;
+  sortBy?: string;
+  sortDescending?: boolean;
+  pageNumber: number;
+  pageSize: number;
+}
+
+export interface LeaveSearch extends LeaveListQuery {
   type?: string;
   status?: string;
   /** Leave with at least one day in the period */
   from?: string;
   to?: string;
-  sortBy?: string;
-  sortDescending?: boolean;
-  pageNumber: number;
-  pageSize: number;
 }
 
 export interface LeaveSearchRow {

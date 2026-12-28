@@ -3,8 +3,8 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { BehaviorSubject, forkJoin } from 'rxjs';
-import { filter, finalize, first, switchMap, tap } from 'rxjs/operators';
+import { BehaviorSubject, Subscription, forkJoin, of } from 'rxjs';
+import { filter, finalize, first, map, switchMap, tap } from 'rxjs/operators';
 import {
   BaseAsyncStateComponent,
   BaseAvatarComponent,
@@ -68,19 +68,35 @@ export class ContractReminderListComponent {
   private destroyRef = inject(DestroyRef);
   private t = createTranslator();
   private getIssueText = createIssueText();
+  private loadRequest?: Subscription;
 
   readonly getInitials = (name?: string | null) => getInitials(name ?? '');
   readonly getTypeLabelKey = getContractTypeLabelKey;
 
-  // All contracts of the longest period are loaded at once, so the tabs only
-  // choose what is shown
+  // All contracts of the longest period are loaded at once, so their tabs only
+  // choose what is shown. The expired ones become more every year: the API
+  // sorts and pages them.
   contracts = signal<EndingContract[] | null>(null);
+  expired = signal<EndingContract[]>([]);
+  expiredTotal = signal(0);
+  expiredPage = signal(1);
   period = signal('30');
   list = new LocalList<EndingContract>(
     contract => contract.employeeName ?? '',
     contract => this.isInPeriod(contract, this.period())
   );
-  page$ = toObservable(this.list.page);
+  isExpired = computed(() => this.period() === EXPIRED);
+  rows = computed(() => (this.isExpired() ? this.expired() : this.list.page()));
+  rows$ = toObservable(this.rows);
+  totalItems = computed(() =>
+    this.isExpired() ? this.expiredTotal() : this.list.totalItems()
+  );
+  currentPage = computed(() =>
+    this.isExpired() ? this.expiredPage() : this.list.currentPage()
+  );
+  totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.totalItems() / this.list.pageSize()))
+  );
   loading$ = new BehaviorSubject<boolean>(false);
   error$ = new BehaviorSubject<string | null>(null);
   renewing = signal(false);
@@ -92,8 +108,11 @@ export class ContractReminderListComponent {
         id === EXPIRED
           ? this.t('contractReminders.expiredTab')
           : this.t('contractReminders.days', { count: id }),
-      badge: this.contracts()?.filter(contract => this.isInPeriod(contract, id))
-        .length,
+      badge:
+        this.contracts() && id === EXPIRED
+          ? this.expiredTotal()
+          : this.contracts()?.filter(contract => this.isInPeriod(contract, id))
+              .length,
     }))
   );
 
@@ -159,30 +178,47 @@ export class ContractReminderListComponent {
   }
 
   loadContracts(): void {
+    this.load(true);
+  }
+
+  /**
+   * A page of the expired contracts, and those that end soon if they are not
+   * there or have changed
+   */
+  private load(refresh = false): void {
     this.loading$.next(true);
     this.error$.next(null);
-    forkJoin([
-      this.contractService.getExpiringContracts(Math.max(...PERIODS)),
-      this.contractService.getExpiredContracts(),
+    this.loadRequest?.unsubscribe(); // Only the latest page counts
+    const loaded = refresh ? null : this.contracts();
+    this.loadRequest = forkJoin([
+      loaded
+        ? of(loaded)
+        : this.contractService
+            .getExpiringContracts(Math.max(...PERIODS))
+            .pipe(map(withDaysLeft)),
+      this.contractService.getExpiredContracts({
+        pageNumber: this.expiredPage(),
+        pageSize: this.list.pageSize(),
+        sortBy: this.getExpiredSortKey(),
+        sortDescending: this.list.sortDirection() === 'desc',
+      }),
     ])
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ([expiring, expired]) => {
-          const today = getToday();
-          // A contract that ended today can be in both lists
-          const unique = new Map(
-            [...expiring, ...expired]
-              .filter(contract => contract.endDate)
-              .map(contract => [
-                contract.id,
-                {
-                  ...contract,
-                  daysLeft: getDaysBetween(today, contract.endDate!),
-                },
-              ])
+          this.contracts.set(expiring);
+          this.list.all.set(expiring);
+          this.expiredTotal.set(expired.totalCount);
+          const lastPage = Math.max(
+            1,
+            Math.ceil(expired.totalCount / this.list.pageSize())
           );
-          this.contracts.set([...unique.values()]);
-          this.list.all.set([...unique.values()]);
+          if (this.expiredPage() > lastPage) {
+            this.expiredPage.set(lastPage); // The last page is empty now
+            this.load();
+            return;
+          }
+          this.expired.set(withDaysLeft(expired.items));
           this.loading$.next(false);
         },
         error: error => {
@@ -196,7 +232,38 @@ export class ContractReminderListComponent {
 
   onPeriodChange(period: string): void {
     this.period.set(period);
+    this.showFirstPage();
+  }
+
+  onSort(event: { column: string; direction: 'asc' | 'desc' }): void {
+    this.list.sort(event);
+    this.showFirstPage();
+  }
+
+  onPageSizeChange(pageSize: number): void {
+    this.list.setPageSize(pageSize);
+    this.showFirstPage();
+  }
+
+  onPageChange(page: number): void {
+    if (this.isExpired()) {
+      this.expiredPage.set(page);
+      this.load();
+    } else {
+      this.list.goToPage(page);
+    }
+  }
+
+  private showFirstPage(): void {
     this.list.goToPage(1);
+    this.expiredPage.set(1);
+    if (this.isExpired()) this.load();
+  }
+
+  /** The days left follow the end date */
+  private getExpiredSortKey(): string {
+    const column = this.list.sortColumn();
+    return column === 'daysLeft' ? 'endDate' : column;
   }
 
   getRemaining(days: number): string {
@@ -298,8 +365,16 @@ export class ContractReminderListComponent {
   onRetryLoad = () => this.loadContracts();
 
   private isInPeriod({ daysLeft }: EndingContract, period: string): boolean {
-    return period === EXPIRED
-      ? daysLeft < 0
-      : daysLeft >= 0 && daysLeft <= Number(period);
+    return daysLeft >= 0 && daysLeft <= Number(period);
   }
+}
+
+function withDaysLeft(contracts: Contract[]): EndingContract[] {
+  const today = getToday();
+  return contracts
+    .filter(contract => contract.endDate)
+    .map(contract => ({
+      ...contract,
+      daysLeft: getDaysBetween(today, contract.endDate!),
+    }));
 }

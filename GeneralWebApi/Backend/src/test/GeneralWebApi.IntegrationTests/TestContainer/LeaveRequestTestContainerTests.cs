@@ -71,7 +71,7 @@ public class LeaveRequestTestContainerTests
         // the last day is taken, the next one is free
         Assert.True(await repository.HasOverlapAsync(approved.EmployeeId, saved.EndDate, saved.EndDate.AddDays(3)));
         Assert.False(await repository.HasOverlapAsync(approved.EmployeeId, saved.EndDate.AddDays(1), saved.EndDate.AddDays(3)));
-        Assert.DoesNotContain(await repository.GetPendingAsync(null, null), r => r.Id == id);
+        Assert.DoesNotContain((await repository.GetPendingAsync(new() { SearchTerm = "Leave Test" }, null, null)).Items, r => r.Id == id);
 
         // half a day is stored as such and leaves the other half free
         var day = new DateOnly(2027, 3, 10);

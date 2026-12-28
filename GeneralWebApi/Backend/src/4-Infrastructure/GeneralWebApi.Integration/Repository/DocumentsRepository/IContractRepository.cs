@@ -16,7 +16,11 @@ public interface IContractRepository : IBaseRepository<Contract>
     Task<List<Contract>> GetForComparisonAsync(int employeeId, CancellationToken cancellationToken = default);
     Task<List<Contract>> GetExpiringContractsAsync(DateTime expiryDate, CancellationToken cancellationToken = default);
     Task<List<Contract>> GetExpiringContractsAsync(int daysFromNow, CancellationToken cancellationToken = default);
-    Task<List<Contract>> GetExpiredContractsAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// One page of the contracts whose last day is over, by default first the ones that ended first
+    /// </summary>
+    Task<PagedResult<Contract>> GetExpiredContractsAsync(int pageNumber, int pageSize, string? sortBy = null, bool sortDescending = false, CancellationToken cancellationToken = default);
     Task<List<Contract>> GetContractsByStatusAsync(string status, CancellationToken cancellationToken = default);
 
     /// <summary>

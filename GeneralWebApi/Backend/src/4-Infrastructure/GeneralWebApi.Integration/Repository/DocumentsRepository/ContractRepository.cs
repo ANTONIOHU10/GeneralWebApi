@@ -69,19 +69,7 @@ public class ContractRepository : BaseRepository<Contract>, IContractRepository
             .Include(c => c.Employee)
             .AsQueryable();
         dataQuery = ApplyPagedFilters(dataQuery, searchTerm, employeeId, contractType, status);
-        var sortedQuery = sortBy?.ToLower() switch
-        {
-            "contracttype" => sortDescending ? dataQuery.OrderByDescending(c => c.ContractType) : dataQuery.OrderBy(c => c.ContractType),
-            "startdate" => sortDescending ? dataQuery.OrderByDescending(c => c.StartDate) : dataQuery.OrderBy(c => c.StartDate),
-            "enddate" => sortDescending ? dataQuery.OrderByDescending(c => c.EndDate) : dataQuery.OrderBy(c => c.EndDate),
-            "employeename" => sortDescending
-                ? dataQuery.OrderByDescending(c => c.Employee.FirstName).ThenByDescending(c => c.Employee.LastName)
-                : dataQuery.OrderBy(c => c.Employee.FirstName).ThenBy(c => c.Employee.LastName),
-            "salary" => sortDescending ? dataQuery.OrderByDescending(c => c.Salary) : dataQuery.OrderBy(c => c.Salary),
-            "status" => sortDescending ? dataQuery.OrderByDescending(c => c.Status) : dataQuery.OrderBy(c => c.Status),
-            "createdat" => sortDescending ? dataQuery.OrderByDescending(c => c.CreatedAt) : dataQuery.OrderBy(c => c.CreatedAt),
-            _ => dataQuery.OrderByDescending(c => c.CreatedAt)
-        };
+        var sortedQuery = ApplySorting(dataQuery, sortBy, sortDescending);
 
         // Id keeps the order stable, otherwise rows with equal values can repeat or go missing between pages
         var items = await sortedQuery
@@ -91,6 +79,23 @@ public class ContractRepository : BaseRepository<Contract>, IContractRepository
             .ToListAsync(cancellationToken);
 
         return new PagedResult<Contract>(items, totalCount, pageNumber, pageSize);
+    }
+
+    private static IOrderedQueryable<Contract> ApplySorting(IQueryable<Contract> query, string? sortBy, bool sortDescending)
+    {
+        return sortBy?.ToLower() switch
+        {
+            "contracttype" => sortDescending ? query.OrderByDescending(c => c.ContractType) : query.OrderBy(c => c.ContractType),
+            "startdate" => sortDescending ? query.OrderByDescending(c => c.StartDate) : query.OrderBy(c => c.StartDate),
+            "enddate" => sortDescending ? query.OrderByDescending(c => c.EndDate) : query.OrderBy(c => c.EndDate),
+            "employeename" => sortDescending
+                ? query.OrderByDescending(c => c.Employee.FirstName).ThenByDescending(c => c.Employee.LastName)
+                : query.OrderBy(c => c.Employee.FirstName).ThenBy(c => c.Employee.LastName),
+            "salary" => sortDescending ? query.OrderByDescending(c => c.Salary) : query.OrderBy(c => c.Salary),
+            "status" => sortDescending ? query.OrderByDescending(c => c.Status) : query.OrderBy(c => c.Status),
+            "createdat" => sortDescending ? query.OrderByDescending(c => c.CreatedAt) : query.OrderBy(c => c.CreatedAt),
+            _ => query.OrderByDescending(c => c.CreatedAt)
+        };
     }
 
     private static IQueryable<Contract> ApplyPagedFilters(IQueryable<Contract> query, string? searchTerm, int? employeeId, string? contractType, string? status)
@@ -147,14 +152,21 @@ public class ContractRepository : BaseRepository<Contract>, IContractRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<List<Contract>> GetExpiredContractsAsync(CancellationToken cancellationToken = default)
+    public async Task<PagedResult<Contract>> GetExpiredContractsAsync(int pageNumber, int pageSize, string? sortBy = null, bool sortDescending = false, CancellationToken cancellationToken = default)
     {
-        return await GetActiveAndEnabledEntities()
+        var query = GetActiveAndEnabledEntities()
+            .Where(c => c.EndDate.HasValue && c.EndDate < DateTime.Today);
+
+        var totalCount = await query.CountAsync(cancellationToken);
+        var items = await ApplySorting(query, string.IsNullOrEmpty(sortBy) ? "enddate" : sortBy, sortDescending)
+            .ThenBy(c => c.Id)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
             .Include(c => c.Employee)
                 .ThenInclude(e => e.Department)
-            .Where(c => c.EndDate.HasValue && c.EndDate < DateTime.Today)
-            .OrderBy(c => c.EndDate)
+            .AsNoTracking()
             .ToListAsync(cancellationToken);
+        return new PagedResult<Contract>(items, totalCount, pageNumber, pageSize);
     }
 
     public async Task<List<Contract>> GetReminderDueAsync(DateTime today, CancellationToken cancellationToken = default)

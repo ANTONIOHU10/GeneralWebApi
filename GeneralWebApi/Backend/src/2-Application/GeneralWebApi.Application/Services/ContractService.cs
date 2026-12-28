@@ -176,12 +176,13 @@ public class ContractService : IContractService
         return _mapper.Map<List<ContractDto>>(contracts);
     }
 
-    public async Task<List<ContractDto>> GetExpiredContractsAsync(CancellationToken cancellationToken = default)
+    public async Task<PagedResult<ContractDto>> GetExpiredContractsAsync(int pageNumber, int pageSize, string? sortBy = null, bool sortDescending = false, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Getting expired contracts");
 
-        var contracts = await _contractRepository.GetExpiredContractsAsync(cancellationToken);
-        return _mapper.Map<List<ContractDto>>(contracts);
+        var page = await _contractRepository.GetExpiredContractsAsync(
+            Math.Max(1, pageNumber), Math.Clamp(pageSize, 1, 100), sortBy, sortDescending, cancellationToken);
+        return new PagedResult<ContractDto>(_mapper.Map<List<ContractDto>>(page.Items), page.TotalCount, page.PageNumber, page.PageSize);
     }
 
     public async Task<List<ContractDto>> GetContractsByStatusAsync(string status, CancellationToken cancellationToken = default)

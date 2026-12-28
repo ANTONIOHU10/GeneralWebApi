@@ -10,12 +10,12 @@ public interface ILeaveService
     /// <summary>
     /// Requests that the user can approve or reject: those of the direct reports, all of them for an admin
     /// </summary>
-    Task<List<LeaveRequestDto>> GetPendingAsync(int userId, bool isAdmin, CancellationToken cancellationToken = default);
+    Task<PagedResult<LeaveRequestDto>> GetPendingAsync(int userId, bool isAdmin, LeaveListDto listDto, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Approved requests that the same people can still cancel, because the leave has not started
     /// </summary>
-    Task<List<LeaveRequestDto>> GetUpcomingAsync(int userId, bool isAdmin, CancellationToken cancellationToken = default);
+    Task<PagedResult<LeaveRequestDto>> GetUpcomingAsync(int userId, bool isAdmin, LeaveListDto listDto, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Leave of the direct reports with any status; of everybody for an admin

@@ -1,14 +1,14 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/leave/leave-approval-list/leave-approval-list.component.html -->
 <app-base-private-page-container
   [title]="'leave.approvals.title' | translate"
-  [count]="list.totalItems()"
+  [count]="totalItems()"
 >
   <div class="list-view">
     <div class="filter-bar">
       <app-base-search
         [config]="searchConfig()"
-        [value]="list.searchTerm()"
-        (searchChange)="list.search($event)"
+        [value]="searchTerm()"
+        (searchChange)="onSearch($event)"
         inputId="leave-approval-search"
         class="filter-search"
       ></app-base-search>
@@ -24,7 +24,7 @@
     <app-base-async-state
       [loading$]="loading$"
       [error$]="error$"
-      [data$]="page$"
+      [data$]="requests$"
       [loadingMessage]="'leave.loading' | translate"
       [emptyTitle]="
         (scope() === 'pending'
@@ -33,7 +33,7 @@
         ) | translate
       "
       [emptyDescription]="
-        (list.all().length
+        (searchTerm()
           ? 'leave.noMatch'
           : scope() === 'pending'
             ? 'leave.approvals.empty'
@@ -43,12 +43,12 @@
       [onRetry]="onRetryLoad"
     >
       <app-base-table
-        [data]="list.page()"
+        [data]="(requests$ | async) || []"
         [columns]="tableColumns()"
         [config]="tableConfig"
-        [sortColumn]="list.sortColumn()"
-        [sortDirection]="list.sortDirection()"
-        (sortChange)="list.sort($event)"
+        [sortColumn]="sortColumn()"
+        [sortDirection]="sortDirection()"
+        (sortChange)="onSort($event)"
         class="list-table"
       >
         <!-- Name Template: avatar, employee and reason -->
@@ -119,15 +119,15 @@
     </app-base-async-state>
 
     <app-base-pagination
-      *ngIf="list.totalItems() > 10"
-      [currentPage]="list.currentPage()"
-      [totalPages]="list.totalPages()"
-      [totalItems]="list.totalItems()"
-      [pageSize]="list.pageSize()"
+      *ngIf="totalItems() > 10"
+      [currentPage]="currentPage()"
+      [totalPages]="totalPages()"
+      [totalItems]="totalItems()"
+      [pageSize]="pageSize()"
       [config]="paginationConfig"
       [showQuickJump]="false"
-      (pageChange)="list.goToPage($event)"
-      (pageSizeChange)="list.setPageSize($event)"
+      (pageChange)="onPageChange($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
     ></app-base-pagination>
   </div>
 </app-base-private-page-container>

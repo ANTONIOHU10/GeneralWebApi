@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import {
@@ -30,13 +30,12 @@ import {
 } from '../../../Shared/components/base';
 import { DialogService } from '../../../Shared/services';
 import { getInitials } from '../../../Shared/utils/initials';
-import { LocalList } from '../../../Shared/utils/local-list';
 import { SaveState } from '../../../Shared/utils/save-state';
 import { createTranslator } from '../../../Shared/utils/translator';
 import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { LeaveService } from '@core/services/leave.service';
 import { LocaleService } from '@core/services/locale.service';
-import { LeaveRequest } from 'app/contracts/leave/leave.model';
+import { LeaveListQuery, LeaveRequest } from 'app/contracts/leave/leave.model';
 import { formatPeriod } from '../leave-period';
 
 type LeaveScope = 'pending' | 'upcoming';
@@ -78,11 +77,21 @@ export class LeaveApprovalListComponent implements OnInit {
   scope = signal<LeaveScope>('pending');
   readonly getInitials = getInitials;
 
-  // Everything that waits for the user is loaded at once
-  list = new LocalList<LeaveRequest>(request => request.employeeName);
-  page$ = toObservable(this.list.page);
+  requests$ = new BehaviorSubject<LeaveRequest[]>([]);
   loading$ = new BehaviorSubject<boolean>(false);
   error$ = new BehaviorSubject<string | null>(null);
+
+  // Search, sorting and pagination, done by the API. Without a column, the
+  // leave that starts first comes first
+  searchTerm = signal('');
+  sortColumn = signal('');
+  sortDirection = signal<'asc' | 'desc'>('asc');
+  totalItems = signal(0);
+  currentPage = signal(1);
+  pageSize = signal(10);
+  totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.totalItems() / this.pageSize()))
+  );
 
   /** Request whose rejection is being explained in the dialog */
   rejected = signal<LeaveRequest | null>(null);
@@ -184,9 +193,35 @@ export class LeaveApprovalListComponent implements OnInit {
 
   setScope(scope: LeaveScope): void {
     this.scope.set(scope);
-    this.list.all.set([]);
-    this.list.goToPage(1);
+    this.requests$.next([]); // Their buttons would be those of the other choice
+    this.loadFirstPage();
+  }
+
+  onSearch(term: string): void {
+    this.searchTerm.set(term ?? '');
+    this.loadFirstPage();
+  }
+
+  onSort({
+    column,
+    direction,
+  }: {
+    column: string;
+    direction: 'asc' | 'desc';
+  }): void {
+    this.sortColumn.set(column);
+    this.sortDirection.set(direction);
+    this.loadFirstPage();
+  }
+
+  onPageChange(page: number): void {
+    this.currentPage.set(page);
     this.load();
+  }
+
+  onPageSizeChange(pageSize: number): void {
+    this.pageSize.set(pageSize);
+    this.loadFirstPage();
   }
 
   onApprove(request: LeaveRequest): void {
@@ -242,26 +277,44 @@ export class LeaveApprovalListComponent implements OnInit {
     request: LeaveRequest
   ): void {
     this.state.save(action, request.employeeName, ({ id }) => {
-      this.list.all.update(requests =>
-        requests.filter(other => other.id !== id)
-      );
-      this.load(false); // Other requests of the employee have fewer or more days left
+      const others = this.requests$.value.filter(other => other.id !== id);
+      this.requests$.next(others);
+      // Other requests of the employee have fewer or more days left, and the
+      // first one of the next page moves up
+      this.load(!others.length);
     });
+  }
+
+  private loadFirstPage(): void {
+    this.currentPage.set(1);
+    this.load();
   }
 
   private load(showLoading = true): void {
     this.loading$.next(showLoading);
     this.error$.next(null);
     this.loading?.unsubscribe(); // An answer for the other choice would be wrong
+    const query: LeaveListQuery = {
+      searchTerm: this.searchTerm().trim() || undefined,
+      sortBy: this.sortColumn() || undefined,
+      sortDescending: this.sortDirection() === 'desc',
+      pageNumber: this.currentPage(),
+      pageSize: this.pageSize(),
+    };
     const requests$ =
       this.scope() === 'pending'
-        ? this.leaveService.getPending()
-        : this.leaveService.getUpcoming();
+        ? this.leaveService.getPending(query)
+        : this.leaveService.getUpcoming(query);
     this.loading = requests$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: requests => {
-          this.list.all.set(requests);
+        next: ({ items, totalCount }) => {
+          this.totalItems.set(totalCount);
+          if (!items.length && this.currentPage() > this.totalPages()) {
+            this.onPageChange(this.totalPages()); // The last page is empty now
+            return;
+          }
+          this.requests$.next(items);
           this.loading$.next(false);
         },
         error: error => {

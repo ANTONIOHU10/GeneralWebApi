@@ -1,10 +1,12 @@
+using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.DTOs.Leave;
 using MediatR;
 
 namespace GeneralWebApi.Application.Features.Leave.Queries;
 
-public class GetPendingLeaveQuery : IRequest<List<LeaveRequestDto>>
+public class GetPendingLeaveQuery : IRequest<PagedResult<LeaveRequestDto>>
 {
     public int UserId { get; set; }
     public bool IsAdmin { get; set; }
+    public LeaveListDto ListDto { get; set; } = null!;
 }

@@ -1,19 +1,14 @@
 namespace GeneralWebApi.DTOs.Leave;
 
-public class LeaveSearchDto
+/// <summary>
+/// One page of a list of leave
+/// </summary>
+public class LeaveListDto
 {
     /// <summary>
     /// Part of the name of the employee
     /// </summary>
     public string? SearchTerm { get; set; }
-    public string? Type { get; set; }
-    public string? Status { get; set; }
-
-    /// <summary>
-    /// Leave with at least one day in the period; each end can be left open
-    /// </summary>
-    public DateOnly? From { get; set; }
-    public DateOnly? To { get; set; }
 
     /// <summary>
     /// employeeName, type, startDate (default), workingDays or status
@@ -23,6 +18,18 @@ public class LeaveSearchDto
 
     public int PageNumber { get; set; } = 1;
     public int PageSize { get; set; } = 10;
+}
+
+public class LeaveSearchDto : LeaveListDto
+{
+    public string? Type { get; set; }
+    public string? Status { get; set; }
+
+    /// <summary>
+    /// Leave with at least one day in the period; each end can be left open
+    /// </summary>
+    public DateOnly? From { get; set; }
+    public DateOnly? To { get; set; }
 }
 
 /// <summary>

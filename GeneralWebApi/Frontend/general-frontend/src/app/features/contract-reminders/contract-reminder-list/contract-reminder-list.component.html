@@ -1,7 +1,7 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/contract-reminders/contract-reminder-list/contract-reminder-list.component.html -->
 <app-base-private-page-container
   [title]="'contractReminders.title' | translate"
-  [count]="contracts() ? list.totalItems() : null"
+  [count]="contracts() ? totalItems() : null"
 >
   <div class="list-view">
     <app-base-tabs
@@ -14,20 +14,20 @@
     <app-base-async-state
       [loading$]="loading$"
       [error$]="error$"
-      [data$]="page$"
+      [data$]="rows$"
       [loadingMessage]="'contractReminders.loading' | translate"
       [emptyTitle]="'contractReminders.emptyTitle' | translate"
       [emptyDescription]="'contractReminders.emptyDescription' | translate"
       [onRetry]="onRetryLoad"
     >
       <app-base-table
-        [data]="list.page()"
+        [data]="rows()"
         [columns]="tableColumns()"
         [config]="tableConfig"
         [sortColumn]="list.sortColumn()"
         [sortDirection]="list.sortDirection()"
         (rowClick)="onRowClick($event)"
-        (sortChange)="list.sort($event)"
+        (sortChange)="onSort($event)"
         class="list-table"
       >
         <!-- Name Template: avatar, employee and department -->
@@ -76,15 +76,15 @@
     </app-base-async-state>
 
     <app-base-pagination
-      *ngIf="list.totalItems() > 10"
-      [currentPage]="list.currentPage()"
-      [totalPages]="list.totalPages()"
-      [totalItems]="list.totalItems()"
+      *ngIf="totalItems() > 10"
+      [currentPage]="currentPage()"
+      [totalPages]="totalPages()"
+      [totalItems]="totalItems()"
       [pageSize]="list.pageSize()"
       [config]="paginationConfig"
       [showQuickJump]="false"
-      (pageChange)="list.goToPage($event)"
-      (pageSizeChange)="list.setPageSize($event)"
+      (pageChange)="onPageChange($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
     ></app-base-pagination>
   </div>
 </app-base-private-page-container>

@@ -140,14 +140,21 @@ export class ContractService extends BaseHttpService {
     );
   }
 
-  // Get expired contracts
-  getExpiredContracts(): Observable<Contract[]> {
-    return this.get<BackendContract[]>(`${this.endpoint}/expired`).pipe(
-      map(backendContracts =>
-        backendContracts.map(contract =>
-          this.transformBackendContract(contract)
-        )
-      )
+  // Get one page of the expired contracts, by default first the ones that ended first
+  getExpiredContracts(params: {
+    pageNumber: number;
+    pageSize: number;
+    sortBy?: string;
+    sortDescending?: boolean;
+  }): Observable<{ items: Contract[]; totalCount: number }> {
+    return this.get<PagedResult<BackendContract>>(
+      `${this.endpoint}/expired`,
+      params
+    ).pipe(
+      map(({ items, totalCount }) => ({
+        items: items.map(contract => this.transformBackendContract(contract)),
+        totalCount,
+      }))
     );
   }
 
