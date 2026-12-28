@@ -23,6 +23,11 @@ All people and data in the screenshots are invented.
 - Requests, approval by the direct manager and yearly balances.
 - Italian public holidays, company holidays and half days are counted.
 
+**Pay and planning**
+- Benefits besides the salary, one by one or for a whole department, with an estimate of the monthly meal vouchers.
+- Yearly budgets of the departments and budgets of projects, compared with what the employees really cost.
+- Statistics with a choice of metrics, charts and filters.
+
 **Privacy and security**
 - Export of a person's data as a ZIP, and removal of former employees' data in two confirmed steps.
 - Optional two-factor authentication with recovery codes, limits on login attempts, and an audit log.
@@ -77,7 +82,7 @@ These accounts are for local use only. The API reference is at https://localhost
 ## How it is built
 
 - **Backend:** ASP.NET Core, Entity Framework Core, MediatR, FluentValidation, MassTransit with RabbitMQ, Redis, Serilog
-- **Frontend:** Angular, NgRx, PrimeNG and Angular Material, with its own set of base components
+- **Frontend:** Angular with its own set of base components, NgRx; every page is downloaded only when needed
 - **Tests:** unit tests of both parts (xUnit and Vitest), integration tests on a real SQL Server started by Testcontainers, and end-to-end tests of the main workflows in a real browser with Playwright
 
 ```

@@ -44,7 +44,7 @@ Git hooks (husky, enabled by `npm install` in this folder) run on every commit: 
 - `1-Presentation`: `GeneralWebApi.WebApi` (controllers, middleware, `Program.cs`), `GeneralWebApi.Contracts` (auth requests/responses, validators, `ApiResponse<T>`)
 - `2-Application`: `Features/<Entity>` (MediatR commands, queries, handlers), `Services`, DTOs, AutoMapper mappings
 - `3-Domain`: entities, enums, constants
-- `4-Infrastructure`: `Integration` (EF Core DbContext, configurations, repositories, migrations, seeds), `Identity` (JWT, API key), `Caching` (Redis), `Email`, `GeneralWebApiMessaging` (MassTransit), `Scheduler`, `FileOperation`, `HttpClient`, `Logging` (Serilog)
+- `4-Infrastructure`: `Integration` (EF Core DbContext, configurations, repositories, migrations, seeds), `Identity` (JWT, API key), `Caching` (Redis), `Email`, `GeneralWebApiMessaging` (MassTransit), `FileOperation`, `HttpClient`, `Logging` (Serilog)
 - `5-Shared`: common helpers
 
 Typical request flow: controller -> MediatR handler -> application service -> repository -> `ApplicationDbContext`.
@@ -90,7 +90,8 @@ Things to know:
 ## Frontend layout (`GeneralWebApi/Frontend/general-frontend/src/app`)
 
 - `core` (HTTP services, interceptors, guards, runtime config), `Shared/components/base` (in-house `app-base-*` UI kit), `features/<entity>`, `layout`, `contracts` (API models)
-- NgRx (`store/`) covers only employee, department and position, through facades. Other features call services directly.
+- Every page is a file of its own: a new route in `private.routes.ts` needs `loadComponent`, never `component`. After a new version is published, an open old page cannot find its files: `handlePageLoadError` then loads the address again.
+- NgRx (`store/`) covers only employee, department and position, through facades; its state is registered in `private.routes.ts`. Other features call services directly.
 - Education, certifications and identity documents share one page (`features/employee-documents`). What differs is in `document-kinds.ts`: a field added there appears in the form and in the details.
 - Services extend `BaseHttpService`, which unwraps `ApiResponse<T>` to `T`.
 - The API base URL and the application name are loaded at startup from `/app-config`, falling back to `environments/*`.
