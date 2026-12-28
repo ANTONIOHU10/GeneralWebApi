@@ -1,0 +1,141 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/statistics/statistics-chart/statistics-chart.component.html -->
+@switch (chart().type) {
+  @case ('rank') {
+    <dl
+      class="ranking"
+      [class.small]="small()"
+      [attr.aria-label]="chart().label"
+    >
+      @for (row of ranking(); track row.name) {
+        <div>
+          <dt>{{ row.name }}</dt>
+          <dd>
+            <span class="track">
+              <span
+                class="bar"
+                [class.others]="row.isOthers"
+                [style.width.%]="row.width"
+              ></span>
+            </span>
+            <span class="value">{{ row.value }}</span>
+          </dd>
+        </div>
+      }
+    </dl>
+  }
+  @case ('heat') {
+    <div class="heat-scroll">
+      <div
+        class="heat"
+        [class.small]="small()"
+        role="group"
+        [attr.aria-label]="chart().label"
+        [style.--columns]="chart().buckets.length"
+        [style.--cell]="heat().cell"
+      >
+        @for (row of heat().rows; track row.name) {
+          <span class="row-name">{{ row.name }}</span>
+          @for (cell of row.cells; track $index) {
+            <span
+              class="cell"
+              role="img"
+              [class.strong]="cell.isStrong"
+              [style.--share]="cell.share + '%'"
+              [title]="cell.title"
+              [attr.aria-label]="cell.title"
+              >{{ cell.text }}</span
+            >
+          }
+        }
+        <span></span>
+        @for (label of heat().labels; track $index) {
+          <span class="column-name">{{ label }}</span>
+        }
+      </div>
+    </div>
+    <div class="heat-legend">
+      <span>{{ heat().low }}</span>
+      <span class="gradient"></span>
+      <span>{{ heat().high }}</span>
+    </div>
+  }
+  @default {
+    <div
+      class="plot"
+      [class.small]="small()"
+      role="group"
+      tabindex="0"
+      [attr.aria-label]="chart().label"
+      (pointermove)="onMove($event)"
+      (pointerdown)="onMove($event)"
+      (pointerleave)="active.set(null)"
+      (blur)="active.set(null)"
+      (keydown)="onKey($event)"
+    >
+      @for (tick of plot().ticks; track tick.y) {
+        <span class="grid-line" [style.bottom.%]="tick.y"></span>
+        <span class="tick" [style.bottom.%]="tick.y">{{ tick.label }}</span>
+      }
+      @if (tip(); as tip) {
+        <span class="crosshair" [style.left.%]="tip.x"></span>
+      }
+      @for (column of plot().columns; track column.key) {
+        <span
+          class="column"
+          [class.top]="column.isTop"
+          [style.left.%]="column.x"
+          [style.width]="'min(24px, ' + plot().width + '%)'"
+          [style.bottom.%]="column.bottom"
+          [style.height.%]="column.height"
+          [style.background]="column.color"
+        ></span>
+      }
+      <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+        @for (line of plot().lines; track line.name) {
+          @if (line.area) {
+            <path class="area" [attr.d]="line.area" [style.fill]="line.color" />
+          }
+          <path
+            class="line"
+            [class.dashed]="line.dashed"
+            [attr.d]="line.line"
+            [style.stroke]="line.color"
+          />
+        }
+      </svg>
+      @for (line of plot().lines; track line.name) {
+        @if (line.end; as end) {
+          <span
+            class="dot"
+            [style.left.%]="end.x"
+            [style.bottom.%]="end.y"
+            [style.background]="line.color"
+          ></span>
+        }
+      }
+      @for (label of plot().labels; track label.x; let odd = $odd) {
+        <span class="x-label" [class.odd]="odd" [style.left.%]="label.x">{{
+          label.label
+        }}</span>
+      }
+      <div class="tip-area" aria-live="polite">
+        @if (tip(); as tip) {
+          <div
+            class="tip"
+            [style.left]="tip.isLeft ? 'auto' : tip.x + '%'"
+            [style.right]="tip.isLeft ? 100 - tip.x + '%' : 'auto'"
+          >
+            <span class="tip-title">{{ tip.title }}</span>
+            @for (row of tip.rows; track row.name) {
+              <span class="tip-row">
+                <span class="key" [style.background]="row.color"></span>
+                <strong>{{ row.value }}</strong>
+                {{ row.name }}
+              </span>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+}

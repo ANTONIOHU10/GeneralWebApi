@@ -117,6 +117,19 @@
   --input-border: var(--border-primary);
   --input-focus: var(--border-focus);
 
+  // Charts. The order keeps neighbors apart also for the color-blind: check it again before changing a color.
+  // "strong" is the highest value of a heat map, "on-strong" the text on it
+  --chart-1: #1769d1;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
+  --chart-6: #008a17;
+  --chart-7: #6a4ce2;
+  --chart-others: #9aa1af;
+  --chart-strong: #124f9e;
+  --chart-on-strong: #ffffff;
+
   --bg-overlay: rgba(0, 0, 0, 0.5);
 
   // Text Colors

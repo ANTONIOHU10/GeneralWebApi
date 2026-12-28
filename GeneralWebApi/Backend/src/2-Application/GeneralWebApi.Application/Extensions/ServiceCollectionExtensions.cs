@@ -107,6 +107,7 @@ public static class ServiceCollectionExtensions
             .Validate(s => s.CleanUpAfterDays >= 0 && s.AnonymizeAfterYears >= 1, "DataRetention needs CleanUpAfterDays from 0 and AnonymizeAfterYears from 1")
             .ValidateOnStart();
         services.AddScoped<IDataRetentionService, DataRetentionService>();
+        services.AddScoped<IWorkforceTrendService, WorkforceTrendService>();
         services.AddScoped<IContractReminderService, ContractReminderService>();
         services.AddHostedService<ContractReminderWorker>();
         services.AddScoped<IChecklistService, ChecklistService>();

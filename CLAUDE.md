@@ -35,7 +35,7 @@ npm run e2e        # end-to-end tests, needs Docker
 
 Unit tests (Vitest) are `*.spec.ts` beside the code, for logic that is easy to get wrong: days, sessions, forms, translations. They run in the time zone of Rome; `src/testing/translation.ts` shows keys instead of texts. All four languages must have the same keys, and every key in the code must exist.
 
-End-to-end tests are in `e2e/` (Playwright; first run `npx playwright install chromium`). They build the site and the API, start them on port 7399 with a temporary SQL Server and the demo company, and remove everything afterwards. After a build, `npx playwright test` is enough. The tests share that company, so each uses its own employee; sign in at most 10 times a minute.
+End-to-end tests are in `e2e/` (Playwright; first run `npx playwright install chromium`). They build the site and the API, start them on port 7399 with a temporary SQL Server and the demo company, and remove everything afterwards. After a build, `npx playwright test` is enough. The tests share that company, so each uses its own employee; more than 10 logins a minute make them wait for the next one.
 
 Git hooks (husky, enabled by `npm install` in this folder) run on every commit: ESLint and Prettier on the staged frontend files, commitlint on the message.
 
@@ -82,6 +82,7 @@ Things to know:
 - Cached in Redis: the first page of the department and position selects and the unfiltered employee count (`CacheKeys`). Code that writes these tables must remove the key.
 - Rules that a company changes itself (`/company-settings`, admins only): read them through `ICompanySettingsService`, never from `IOptions`. `SystemSettings` has only the values that differ from the default (`Leave` and `DataRetention` in `appsettings.json`, `ContractTermRules`), company holidays have their own table. Every setting is registered in `CompanySettingsService.Settings` with its limits, which the settings page repeats. Not cached, so that a change applies at once; the service writes the audit log with the old values. Secrets, connections and technical parameters stay in the configuration.
 - Employee reports (`GET /employees/statistics`): grouped in SQL by `EmployeeRepository.GetStatisticsAsync`, kept in Redis for 10 minutes and not removed by changes. Never add up salaries of different currencies.
+- Statistics page (`GET /employees/statistics/trend`, `features/statistics`): the API sends sums for each of 36 months and group (`WorkforceTrendRepository`), so periods, quarters, ratios and the year before are calculated in `workforce-metrics.ts` without new requests. Department, type and salary of the past come from `EmploymentChange`; city, leave and contracts use the present group. Who left without a termination date or a known day is not counted. Leave, salaries, contracts and cities are only for managers and admins. A new metric needs its sums there, an entry in `METRICS` and its texts; ratios and averages must not be stacked. The chart colors are in the light and dark theme.
 
 ## Frontend layout (`GeneralWebApi/Frontend/general-frontend/src/app`)
 

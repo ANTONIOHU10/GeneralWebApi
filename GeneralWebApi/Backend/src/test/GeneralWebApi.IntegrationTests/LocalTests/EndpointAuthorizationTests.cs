@@ -114,6 +114,7 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("GET", "/api/v1/leave-requests/search")]
     [InlineData("GET", "/api/v1/leave-requests/balances/1")]
     [InlineData("GET", "/api/v1/employees/statistics")]
+    [InlineData("GET", "/api/v1/employees/statistics/trend")]
     [InlineData("GET", "/api/v1/employees/1/history")]
     [InlineData("GET", "/api/v1/employees/1/personal-data")]
     [InlineData("GET", "/api/v1/data-retention")]
@@ -205,6 +206,7 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("GET", "/api/v1/positions/1", "User")]
     [InlineData("GET", "/api/v1/leave-requests/mine", "User")]
     [InlineData("GET", "/api/v1/employees/statistics", "User")]
+    [InlineData("GET", "/api/v1/employees/statistics/trend", "User")]
     [InlineData("GET", "/api/v1/employees/1/history", "Manager")]
     [InlineData("GET", "/api/v1/employees/1/personal-data", "Admin")]
     [InlineData("GET", "/api/v1/employees/import/template", "Manager")]
@@ -221,6 +223,15 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     {
         (await SendAsync(method, path, role)).Should()
             .NotBe(HttpStatusCode.Unauthorized).And.NotBe(HttpStatusCode.Forbidden);
+    }
+
+    [Theory]
+    [InlineData("?split=City")]
+    [InlineData("?city=Rome")]
+    public async Task WorkforceTrend_ByCity_IsRefusedForUsers(string query)
+    {
+        (await SendAsync("GET", "/api/v1/employees/statistics/trend" + query, "User")).Should().Be(HttpStatusCode.Forbidden);
+        (await SendAsync("GET", "/api/v1/employees/statistics/trend" + query, "Manager")).Should().NotBe(HttpStatusCode.Forbidden);
     }
 
     [Fact]

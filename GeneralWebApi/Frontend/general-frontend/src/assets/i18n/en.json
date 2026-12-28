@@ -239,7 +239,8 @@
     "permissions": "Permissions",
     "monitoringAudit": "Monitoring & Audit",
     "auditLogs": "Audit Logs",
-    "systemMonitor": "System Monitor"
+    "systemMonitor": "System Monitor",
+    "statistics": "Statistics"
   },
   "breadcrumb": {
     "companySettings": "Company settings",
@@ -276,7 +277,8 @@
     "settings": "Settings",
     "monitoringAudit": "Monitoring & Audit",
     "auditLogs": "Audit Logs",
-    "systemMonitor": "System Monitor"
+    "systemMonitor": "System Monitor",
+    "statistics": "Statistics"
   },
   "notifications": {
     "title": "Notifications",
@@ -2104,6 +2106,71 @@
       "title": "Reset two-factor authentication",
       "message": "{{name}} will be signed out and can then sign in with the password alone. Do this only if you are sure that this person is asking for it.",
       "button": "Reset"
+    }
+  },
+  "statistics": {
+    "title": "Statistics",
+    "updated": "Calculated on {{time}}. The current month counts until today",
+    "loading": "Calculating the statistics...",
+    "loadFailed": "The statistics could not be loaded",
+    "lastMonths": "Last {{count}} months",
+    "byMonth": "By month",
+    "byQuarter": "By quarter",
+    "quarter": "Q{{quarter}} {{year}}",
+    "allCities": "All cities",
+    "metric": "Metric",
+    "type": "Chart type",
+    "change": "From the year before",
+    "points": "{{value}} pp",
+    "compare": "Compare with the year before",
+    "yearBefore": "Year before",
+    "total": "Total",
+    "wholePeriod": "Whole period",
+    "others": "Others",
+    "notAdditive": "Rates and averages cannot be added up, so they cannot be stacked",
+    "toggleSeries": "Show or hide",
+    "pin": "Add to board",
+    "pinned": "On the board",
+    "board": "My board",
+    "boardNote": "These charts follow the filters above. The choice is kept in this browser",
+    "boardEmpty": "No charts yet. Choose a chart above and add it to the board",
+    "open": "Open",
+    "openChart": "Open {{name}}",
+    "remove": "Remove",
+    "removeChart": "Remove {{name}}",
+    "metrics": {
+      "headcount": "Headcount",
+      "hires": "Hires",
+      "leavers": "Leavers",
+      "turnover": "Turnover rate",
+      "leaveDays": "Leave",
+      "leavePerPerson": "Leave per person",
+      "salary": "Average yearly salary",
+      "endingContracts": "Ending contracts"
+    },
+    "notes": {
+      "headcount": "Employees at the end of each period. Those who left on an unknown date are not counted",
+      "hires": "Employees whose hire date is in the period",
+      "leavers": "Employees whose termination date is in the period",
+      "turnover": "Leavers divided by the average headcount",
+      "leaveDays": "Working days of approved leave, in the month in which it starts",
+      "leavePerPerson": "Days of leave divided by the average headcount",
+      "salary": "At the end of each period, only in the most frequent currency",
+      "endingContracts": "Active and expired contracts whose end date is in the period"
+    },
+    "types": {
+      "line": "Lines",
+      "area": "Areas",
+      "column": "Columns",
+      "rank": "Ranking",
+      "heat": "Heat map",
+      "table": "Table"
+    },
+    "splits": {
+      "None": "All together",
+      "Department": "By department",
+      "EmploymentType": "By employment type",
+      "City": "By city"
     }
   }
 }

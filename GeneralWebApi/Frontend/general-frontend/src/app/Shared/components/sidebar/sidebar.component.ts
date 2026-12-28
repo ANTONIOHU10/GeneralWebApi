@@ -126,6 +126,11 @@ export class SidebarComponent implements OnInit, OnDestroy {
           route: '/private/positions',
         },
         {
+          label: 'sidebar.statistics',
+          icon: 'insights',
+          route: '/private/statistics',
+        },
+        {
           label: 'sidebar.onboarding',
           icon: 'checklist',
           route: '/private/onboarding',

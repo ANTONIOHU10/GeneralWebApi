@@ -102,6 +102,13 @@ export const routes: Routes = [
       },
       { path: 'departments', component: DepartmentListComponent },
       { path: 'positions', component: PositionListComponent },
+      {
+        path: 'statistics',
+        loadComponent: () =>
+          import('./features/statistics/statistics.component').then(
+            m => m.StatisticsComponent
+          ),
+      },
       { path: 'onboarding', component: OnboardingListComponent },
       { path: 'contact-changes', component: ContactChangeListComponent },
 

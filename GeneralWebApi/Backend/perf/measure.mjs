@@ -41,6 +41,9 @@ const ENDPOINTS = {
   'Employees: details': i => `employees/${100 + i * 37}`,
   'Employees: hierarchy': i => `employees/${100 + i * 37}/hierarchy`,
   'Employees: reports': () => 'employees/statistics',
+  'Statistics: all': () => 'employees/statistics/trend',
+  'Statistics: by department': () =>
+    'employees/statistics/trend?split=Department',
   'Contracts: first pages': i => `contracts?pageNumber=${i + 1}&pageSize=10`,
   'Contracts: search by name': i => `contracts?searchTerm=${name(i)}&pageSize=10`,
   'Contracts: ending in 30 days': () => 'contracts/expiring?daysFromNow=30',

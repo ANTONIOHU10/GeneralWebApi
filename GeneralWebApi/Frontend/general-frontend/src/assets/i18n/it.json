@@ -239,7 +239,8 @@
     "permissions": "Permessi",
     "monitoringAudit": "Monitoraggio e Audit",
     "auditLogs": "Log di Audit",
-    "systemMonitor": "Monitor Sistema"
+    "systemMonitor": "Monitor Sistema",
+    "statistics": "Statistiche"
   },
   "breadcrumb": {
     "companySettings": "Impostazioni aziendali",
@@ -276,7 +277,8 @@
     "settings": "Impostazioni",
     "monitoringAudit": "Monitoraggio e Audit",
     "auditLogs": "Log di Audit",
-    "systemMonitor": "Monitor Sistema"
+    "systemMonitor": "Monitor Sistema",
+    "statistics": "Statistiche"
   },
   "notifications": {
     "title": "Notifiche",
@@ -2104,6 +2106,71 @@
       "title": "Reimposta l'autenticazione a due fattori",
       "message": "{{name}} verrà disconnesso e potrà poi accedere con la sola password. Procedi solo se hai la certezza che la richiesta venga da questa persona.",
       "button": "Reimposta"
+    }
+  },
+  "statistics": {
+    "title": "Statistiche",
+    "updated": "Calcolate il {{time}}. Il mese in corso arriva fino a oggi",
+    "loading": "Calcolo delle statistiche...",
+    "loadFailed": "Impossibile caricare le statistiche",
+    "lastMonths": "Ultimi {{count}} mesi",
+    "byMonth": "Per mese",
+    "byQuarter": "Per trimestre",
+    "quarter": "T{{quarter}} {{year}}",
+    "allCities": "Tutte le città",
+    "metric": "Indicatore",
+    "type": "Tipo di grafico",
+    "change": "Rispetto all'anno prima",
+    "points": "{{value}} p.p.",
+    "compare": "Confronta con l'anno prima",
+    "yearBefore": "Anno prima",
+    "total": "Totale",
+    "wholePeriod": "Intero periodo",
+    "others": "Altri",
+    "notAdditive": "Tassi e medie non si possono sommare, quindi nemmeno impilare",
+    "toggleSeries": "Mostra o nascondi",
+    "pin": "Aggiungi alla bacheca",
+    "pinned": "Nella bacheca",
+    "board": "La mia bacheca",
+    "boardNote": "Questi grafici seguono i filtri in alto. La scelta resta in questo browser",
+    "boardEmpty": "Ancora nessun grafico. Scegline uno in alto e aggiungilo alla bacheca",
+    "open": "Apri",
+    "openChart": "Apri {{name}}",
+    "remove": "Rimuovi",
+    "removeChart": "Rimuovi {{name}}",
+    "metrics": {
+      "headcount": "Dipendenti in forza",
+      "hires": "Assunzioni",
+      "leavers": "Uscite",
+      "turnover": "Tasso di uscita",
+      "leaveDays": "Assenze",
+      "leavePerPerson": "Assenze a persona",
+      "salary": "Retribuzione annua media",
+      "endingContracts": "Contratti in scadenza"
+    },
+    "notes": {
+      "headcount": "Dipendenti alla fine di ogni periodo, senza chi è uscito in una data sconosciuta",
+      "hires": "Dipendenti con data di assunzione nel periodo",
+      "leavers": "Dipendenti con data di cessazione nel periodo",
+      "turnover": "Uscite divise per il numero medio di dipendenti",
+      "leaveDays": "Giorni lavorativi di assenza approvati, nel mese in cui iniziano",
+      "leavePerPerson": "Giorni di assenza divisi per il numero medio di dipendenti",
+      "salary": "Alla fine di ogni periodo, solo nella valuta più frequente",
+      "endingContracts": "Contratti attivi e scaduti con data di fine nel periodo"
+    },
+    "types": {
+      "line": "Linee",
+      "area": "Aree",
+      "column": "Colonne",
+      "rank": "Classifica",
+      "heat": "Mappa di calore",
+      "table": "Tabella"
+    },
+    "splits": {
+      "None": "Tutti insieme",
+      "Department": "Per reparto",
+      "EmploymentType": "Per tipo di impiego",
+      "City": "Per città"
     }
   }
 }

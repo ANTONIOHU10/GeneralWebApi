@@ -16,4 +16,8 @@ public static class CacheKeys
 
     /// <summary>Figures of the employee reports; not removed by changes, they expire after some minutes</summary>
     public const string EmployeeStatistics = "employees:statistics";
+
+    /// <summary>Figures of the statistics page for one choice of filters; like the reports, not removed by changes</summary>
+    public static string WorkforceTrend(int split, int? departmentId, string? city) =>
+        $"employees:trend:{split}:{departmentId}:{city?.ToLowerInvariant()}";
 }

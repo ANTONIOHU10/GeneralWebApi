@@ -239,7 +239,8 @@
     "permissions": "权限",
     "monitoringAudit": "监控与审计",
     "auditLogs": "审计日志",
-    "systemMonitor": "系统监控"
+    "systemMonitor": "系统监控",
+    "statistics": "统计分析"
   },
   "breadcrumb": {
     "companySettings": "公司设置",
@@ -276,7 +277,8 @@
     "settings": "设置",
     "monitoringAudit": "监控与审计",
     "auditLogs": "审计日志",
-    "systemMonitor": "系统监控"
+    "systemMonitor": "系统监控",
+    "statistics": "统计分析"
   },
   "notifications": {
     "title": "通知",
@@ -2104,6 +2106,71 @@
       "title": "重置双重验证",
       "message": "{{name}} 将被退出登录，之后只需密码即可登录。请先确认确实是本人提出的请求。",
       "button": "重置"
+    }
+  },
+  "statistics": {
+    "title": "统计分析",
+    "updated": "统计时间：{{time}}。当月数据截至今天",
+    "loading": "正在统计...",
+    "loadFailed": "统计数据加载失败",
+    "lastMonths": "近 {{count}} 个月",
+    "byMonth": "按月",
+    "byQuarter": "按季度",
+    "quarter": "{{year}}年Q{{quarter}}",
+    "allCities": "全部城市",
+    "metric": "指标",
+    "type": "图表类型",
+    "change": "同比",
+    "points": "{{value}} 个百分点",
+    "compare": "对比去年同期",
+    "yearBefore": "去年同期",
+    "total": "合计",
+    "wholePeriod": "整个时段",
+    "others": "其他",
+    "notAdditive": "比率和平均值不能相加，所以不能堆叠",
+    "toggleSeries": "显示或隐藏",
+    "pin": "固定到看板",
+    "pinned": "已在看板中",
+    "board": "我的看板",
+    "boardNote": "这些图表跟随上面的筛选条件，选择保存在当前浏览器中",
+    "boardEmpty": "还没有图表。在上面选好图表后，点“固定到看板”",
+    "open": "打开",
+    "openChart": "打开 {{name}}",
+    "remove": "移除",
+    "removeChart": "移除 {{name}}",
+    "metrics": {
+      "headcount": "在职人数",
+      "hires": "入职人数",
+      "leavers": "离职人数",
+      "turnover": "离职率",
+      "leaveDays": "休假天数",
+      "leavePerPerson": "人均休假",
+      "salary": "平均年薪",
+      "endingContracts": "到期合同"
+    },
+    "notes": {
+      "headcount": "每个时段结束时的在职员工，不含离职日期未知的人",
+      "hires": "入职日期在该时段内的员工",
+      "leavers": "离职日期在该时段内的员工",
+      "turnover": "离职人数 ÷ 平均在职人数",
+      "leaveDays": "已批准请假的工作日，计入开始的那个月",
+      "leavePerPerson": "休假天数 ÷ 平均在职人数",
+      "salary": "每个时段结束时的平均值，只统计最常用的币种",
+      "endingContracts": "结束日期在该时段内的有效和已过期合同"
+    },
+    "types": {
+      "line": "折线",
+      "area": "堆叠面积",
+      "column": "柱状",
+      "rank": "排名",
+      "heat": "热力图",
+      "table": "表格"
+    },
+    "splits": {
+      "None": "不拆分",
+      "Department": "按部门",
+      "EmploymentType": "按雇佣类型",
+      "City": "按城市"
     }
   }
 }

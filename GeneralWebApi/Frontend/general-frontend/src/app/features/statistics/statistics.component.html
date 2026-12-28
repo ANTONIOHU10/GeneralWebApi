@@ -1,0 +1,265 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/statistics/statistics.component.html -->
+<app-base-private-page-container
+  [title]="t('statistics.title')"
+  [subtitle]="updatedText()"
+>
+  <div class="page" [attr.aria-busy]="loading()">
+    <div class="filter-bar">
+      <app-base-select
+        class="filter-select"
+        selectId="statistics-months"
+        [options]="monthOptions()"
+        [ngModel]="months()"
+        (ngModelChange)="months.set($event)"
+      ></app-base-select>
+      <app-base-select
+        class="filter-select"
+        selectId="statistics-grain"
+        [options]="grainOptions()"
+        [ngModel]="byQuarter()"
+        (ngModelChange)="byQuarter.set($event)"
+      ></app-base-select>
+      <app-base-select
+        class="filter-select"
+        selectId="statistics-department"
+        [searchable]="true"
+        [remoteSearch]="true"
+        [options]="departmentOptions()"
+        [placeholder]="t('employees.filters.allDepartments')"
+        [ngModel]="departmentId()"
+        (ngModelChange)="departmentId.set($event)"
+        (dropdownOpen)="departmentSearch$.next('')"
+        (searchChange)="departmentSearch$.next($event)"
+      ></app-base-select>
+      @if (canSeePersonal) {
+        <app-base-select
+          class="filter-select"
+          selectId="statistics-city"
+          [options]="cityOptions()"
+          [ngModel]="city()"
+          (ngModelChange)="city.set($event)"
+        ></app-base-select>
+      }
+    </div>
+
+    @if (error()) {
+      <app-base-error [message]="error()!" (retry)="retry()"></app-base-error>
+    } @else if (!tiles().length) {
+      <app-base-loading
+        [config]="{ centered: true, message: t('statistics.loading') }"
+      ></app-base-loading>
+    } @else {
+      <div class="content" [class.reloading]="loading()">
+        <div
+          class="tiles"
+          role="group"
+          [attr.aria-label]="t('statistics.metric')"
+        >
+          @for (tile of tiles(); track tile.id) {
+            <button
+              type="button"
+              class="tile"
+              [attr.aria-pressed]="spec().metric === tile.id"
+              (click)="setMetric(tile.id)"
+            >
+              <span class="tile-name">{{ tile.name }}</span>
+              <span class="tile-main">
+                <span class="tile-value">{{ tile.value }}</span>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 72 26"
+                  preserveAspectRatio="none"
+                >
+                  <path [attr.d]="tile.spark" />
+                </svg>
+              </span>
+              <span class="tile-note">
+                {{ t('statistics.change') }}
+                <span [class]="tile.tone">{{ tile.change }}</span>
+              </span>
+            </button>
+          }
+        </div>
+
+        <section class="panel" id="statistics-chart">
+          <div class="panel-heading">
+            <div>
+              <h3>{{ title() }}</h3>
+              <p>{{ note() }}</p>
+            </div>
+            @if (spec().type !== 'table') {
+              <app-base-button
+                variant="outline"
+                [text]="t(isPinned() ? 'statistics.pinned' : 'statistics.pin')"
+                [disabled]="isPinned()"
+                (buttonClick)="pin()"
+              ></app-base-button>
+            }
+          </div>
+
+          <div class="toolbar">
+            <div
+              class="types"
+              role="group"
+              [attr.aria-label]="t('statistics.type')"
+            >
+              @for (item of types(); track item.type) {
+                <button
+                  type="button"
+                  [attr.aria-pressed]="spec().type === item.type"
+                  [disabled]="!item.allowed"
+                  [title]="item.title"
+                  (click)="setType(item.type)"
+                >
+                  <span class="material-icons" aria-hidden="true">{{
+                    item.icon
+                  }}</span>
+                  {{ item.name }}
+                </button>
+              }
+            </div>
+            <app-base-select
+              class="filter-select"
+              selectId="statistics-split"
+              [options]="splitOptions()"
+              [ngModel]="spec().split"
+              (ngModelChange)="setSplit($event)"
+            ></app-base-select>
+            @if (canCompare()) {
+              <label class="compare">
+                <input
+                  type="checkbox"
+                  [ngModel]="compare()"
+                  (ngModelChange)="compare.set($event)"
+                />
+                {{ t('statistics.compare') }}
+              </label>
+            }
+          </div>
+
+          @if (chart(); as chart) {
+            <app-statistics-chart [chart]="chart"></app-statistics-chart>
+            @if (legend().length) {
+              <div class="legend">
+                @for (item of legend(); track item.key) {
+                  <button
+                    type="button"
+                    [attr.aria-pressed]="!item.isHidden"
+                    [title]="t('statistics.toggleSeries')"
+                    (click)="toggleSeries(item.key)"
+                  >
+                    <span class="key" [style.background]="item.color"></span>
+                    {{ item.name }}
+                  </button>
+                }
+              </div>
+            } @else if (canCompare() && compare()) {
+              <div class="legend">
+                @for (series of chart.series; track series.name) {
+                  <span>
+                    <span
+                      class="key line"
+                      [class.dashed]="series.dashed"
+                      [style.color]="series.color"
+                    ></span>
+                    {{ series.name }}
+                  </span>
+                }
+              </div>
+            }
+          } @else if (table()) {
+            <div class="table-scroll" tabindex="0">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">{{ table()!.firstColumn }}</th>
+                    @for (column of table()!.columns; track $index) {
+                      <th scope="col">{{ column }}</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of table()!.rows; track row.name) {
+                    <tr>
+                      <th scope="row">{{ row.name }}</th>
+                      @for (cell of row.cells; track $index) {
+                        <td>{{ cell }}</td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row">{{ t('statistics.total') }}</th>
+                    @for (cell of table()!.total; track $index) {
+                      <td>{{ cell }}</td>
+                    }
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          } @else {
+            <app-base-loading [config]="{ centered: true }"></app-base-loading>
+          }
+        </section>
+
+        <section class="board">
+          <div>
+            <h3>{{ t('statistics.board') }}</h3>
+            <p>{{ t('statistics.boardNote') }}</p>
+          </div>
+          <div class="cards">
+            @for (card of board(); track card.spec) {
+              <article class="panel">
+                <div class="panel-heading">
+                  <h4>{{ card.title }}</h4>
+                  <div class="card-actions">
+                    <button
+                      type="button"
+                      [attr.aria-label]="
+                        t('statistics.openChart', { name: card.title })
+                      "
+                      (click)="open(card.spec)"
+                    >
+                      {{ t('statistics.open') }}
+                    </button>
+                    <button
+                      type="button"
+                      [attr.aria-label]="
+                        t('statistics.removeChart', { name: card.title })
+                      "
+                      (click)="unpin(card.spec)"
+                    >
+                      {{ t('statistics.remove') }}
+                    </button>
+                  </div>
+                </div>
+                @if (card.chart; as chart) {
+                  <app-statistics-chart
+                    [chart]="chart"
+                    [small]="true"
+                  ></app-statistics-chart>
+                }
+                @if (card.legend.length) {
+                  <div class="legend">
+                    @for (item of card.legend; track item.name) {
+                      <span>
+                        <span
+                          class="key"
+                          [style.background]="item.color"
+                        ></span>
+                        {{ item.name }}
+                      </span>
+                    }
+                  </div>
+                }
+              </article>
+            } @empty {
+              <p class="empty">{{ t('statistics.boardEmpty') }}</p>
+            }
+          </div>
+        </section>
+      </div>
+    }
+  </div>
+</app-base-private-page-container>

@@ -15,6 +15,10 @@ import {
   EmploymentChange,
   ManagerLookup,
 } from 'app/contracts/employees/employee.model';
+import {
+  WorkforceTrend,
+  WorkforceTrendFilter,
+} from 'app/contracts/employees/workforce-trend.model';
 import { ApiResponse } from 'app/contracts/common/api-response';
 
 /**
@@ -232,6 +236,13 @@ export class EmployeeService extends BaseHttpService {
   // Figures about all employees, calculated by the database
   getStatistics(): Observable<EmployeeStatistics> {
     return this.get<EmployeeStatistics>(`${this.endpoint}/statistics`);
+  }
+
+  // Figures of the last 36 months, by month
+  getWorkforceTrend(filter: WorkforceTrendFilter): Observable<WorkforceTrend> {
+    return this.get<WorkforceTrend>(`${this.endpoint}/statistics/trend`, {
+      ...filter,
+    });
   }
 
   // 根据部门ID获取员工列表 (deprecated - use searchEmployees instead)

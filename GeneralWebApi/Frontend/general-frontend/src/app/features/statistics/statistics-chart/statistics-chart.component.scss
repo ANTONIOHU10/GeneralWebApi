@@ -1,0 +1,302 @@
+/* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/statistics/statistics-chart/statistics-chart.component.scss */
+@use '../../../../styles/core/variable' as *;
+
+:host {
+  display: block;
+  container-type: inline-size;
+  min-width: 0;
+  font-size: $font-size-sm;
+}
+
+// Lines, areas and columns: everything is placed in percent of the plot
+.plot {
+  position: relative;
+  height: 320px;
+  // Room for the numbers on the left and the months below
+  margin: $spacing-2 $spacing-3 $spacing-8 $spacing-16;
+  touch-action: pan-y;
+
+  &.small {
+    height: 190px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: $spacing-1;
+  }
+
+  > span,
+  svg {
+    position: absolute;
+  }
+}
+
+.grid-line {
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--border-primary);
+
+  // The first one is the axis
+  &:first-child {
+    background: var(--text-disabled);
+  }
+}
+
+.tick,
+.x-label,
+.column-name {
+  font-size: $font-size-xs;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.tick {
+  right: 100%;
+  margin-right: $spacing-2;
+  transform: translateY(50%);
+  font-variant-numeric: tabular-nums;
+}
+
+.x-label {
+  top: 100%;
+  margin-top: $spacing-2;
+  transform: translateX(-50%);
+}
+
+// No room for twelve months on a phone
+@container (max-width: 560px) {
+  .plot:not(.small) .x-label.odd {
+    display: none;
+  }
+}
+
+.crosshair {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--text-disabled);
+}
+
+.column {
+  transform: translateX(-50%);
+
+  // The gap to the one above, in the color of the page
+  &:not(.top) {
+    border-top: 2px solid var(--page-bg);
+  }
+
+  &.top {
+    border-radius: $border-radius-sm $border-radius-sm 0 0;
+  }
+}
+
+svg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.area {
+  fill-opacity: 0.18;
+}
+
+.line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+
+  &.dashed {
+    stroke-dasharray: 5 4;
+  }
+}
+
+.dot {
+  box-sizing: content-box;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--page-bg);
+  border-radius: $border-radius-full;
+  transform: translate(-50%, 50%);
+}
+
+.tip {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-1;
+  margin: 0 $spacing-4;
+  padding: $spacing-3;
+  border: 1px solid var(--border-secondary);
+  border-radius: $border-radius-lg;
+  background: var(--bg-surface);
+  box-shadow: $shadow-lg;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tip-title {
+  font-size: $font-size-xs;
+  color: var(--text-tertiary);
+}
+
+.tip-row {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+
+  strong {
+    font-weight: $font-weight-bold;
+    color: var(--text-primary);
+  }
+}
+
+.key {
+  width: 14px;
+  height: 3px;
+  border-radius: $border-radius-sm;
+}
+
+// Ranking
+.ranking {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: $spacing-2;
+  min-height: 320px;
+  margin: 0;
+
+  &.small {
+    min-height: 190px;
+
+    .bar {
+      height: 16px;
+    }
+  }
+
+  > div {
+    display: grid;
+    grid-template-columns: minmax(80px, 28%) minmax(0, 1fr);
+    align-items: center;
+    gap: $spacing-3;
+  }
+
+  dt {
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  dd {
+    display: flex;
+    align-items: center;
+    gap: $spacing-2;
+    margin: 0;
+  }
+
+  // Takes what the numbers leave, so that all bars have the same scale
+  .track {
+    flex: 1;
+  }
+
+  .bar {
+    display: block;
+    min-width: 2px;
+    height: 22px;
+    border-radius: 0 $border-radius-sm $border-radius-sm 0;
+    background: var(--chart-1);
+
+    &.others {
+      background: var(--chart-others);
+    }
+  }
+
+  .value {
+    flex: none;
+    min-width: 6em;
+    font-weight: $font-weight-medium;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+}
+
+// Heat map: one color, stronger with the value
+.heat-scroll {
+  overflow-x: auto;
+}
+
+.heat {
+  display: grid;
+  grid-template-columns:
+    minmax(80px, max-content)
+    repeat(var(--columns), minmax(var(--cell), 1fr));
+  gap: 2px;
+
+  &.small .cell {
+    min-height: 24px;
+  }
+}
+
+.row-name {
+  align-self: center;
+  max-width: 180px;
+  padding-right: $spacing-2;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  border-radius: $border-radius-sm;
+  background: color-mix(
+    in srgb,
+    var(--chart-strong) var(--share),
+    var(--page-bg)
+  );
+  font-size: $font-size-xs;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+
+  &.strong {
+    color: var(--chart-on-strong);
+  }
+}
+
+.column-name {
+  padding-top: $spacing-1;
+  text-align: center;
+}
+
+// Labels of a small map are wider than its cells
+.small .column-name {
+  width: 0;
+  overflow: visible;
+}
+
+.heat-legend {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  margin-top: $spacing-3;
+  font-size: $font-size-xs;
+  color: var(--text-tertiary);
+}
+
+.gradient {
+  width: 140px;
+  height: 8px;
+  border-radius: $border-radius-sm;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--chart-strong) 12%, var(--page-bg)),
+    var(--chart-strong)
+  );
+}

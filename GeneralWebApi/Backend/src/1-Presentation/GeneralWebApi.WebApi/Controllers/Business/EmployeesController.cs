@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using GeneralWebApi.Application.Features.Employees.Commands;
 using GeneralWebApi.Application.Features.Employees.Queries;
@@ -75,6 +76,27 @@ public class EmployeesController : BaseController
         var query = new GetEmployeeStatisticsQuery { IncludePersonal = _personalData.CanSeeEverybody(User) };
         var result = await _mediator.Send(query, cancellationToken);
         return Ok(ApiResponse<EmployeeStatisticsDto>.SuccessResult(result, "Employee statistics retrieved successfully"));
+    }
+
+    /// <summary>
+    /// Get the figures of the last 36 months
+    /// </summary>
+    /// <param name="split">One group for every department, employment type or city</param>
+    /// <param name="departmentId">Only this department</param>
+    /// <param name="city">Only this city, for managers and admins</param>
+    /// <returns>Values by month, with leave, salaries and contracts only for managers and admins</returns>
+    [HttpGet("statistics/trend")]
+    [Authorize(Policy = "AllRoles")]
+    public async Task<ActionResult<ApiResponse<WorkforceTrendDto>>> GetWorkforceTrend(
+        [FromQuery] WorkforceSplit split, [FromQuery] int? departmentId, [FromQuery, StringLength(100)] string? city, CancellationToken cancellationToken)
+    {
+        // Where the others live is private, also in small groups
+        var canSeeEverybody = _personalData.CanSeeEverybody(User);
+        if (!canSeeEverybody && (split == WorkforceSplit.City || !string.IsNullOrWhiteSpace(city)))
+            return Forbid();
+
+        var result = await _mediator.Send(new GetWorkforceTrendQuery(new(split, departmentId, city), canSeeEverybody), cancellationToken);
+        return Ok(ApiResponse<WorkforceTrendDto>.SuccessResult(result, "Workforce trend retrieved successfully"));
     }
 
     /// <summary>
