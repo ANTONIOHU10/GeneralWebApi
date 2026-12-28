@@ -7,6 +7,8 @@
 
 // Light Theme Variables
 :root {
+  color-scheme: light; // Scrollbars, date pickers and other controls of the browser
+
   // Primary Colors
   --color-primary-50: #{$primary-50};
   --color-primary-100: #{$primary-100};

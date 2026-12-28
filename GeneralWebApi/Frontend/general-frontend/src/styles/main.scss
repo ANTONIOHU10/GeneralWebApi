@@ -66,6 +66,14 @@ body {
     color $duration-300 $ease-in-out;
 }
 
+// Set by ThemeService for one frame, so that the whole page changes color at once
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+
 button,
 input,
 select,

@@ -7,6 +7,8 @@
 
 // Dark Theme Variables
 [data-theme='dark'] {
+  color-scheme: dark;
+
   // Primary Colors (adjusted for dark mode)
   --color-primary-50: #{$primary-900};
   --color-primary-100: #{$primary-800};
@@ -320,14 +322,6 @@
   .border-error {
     border-color: var(--border-error);
   }
-}
-
-// Dark Theme Toggle Animation
-.theme-transition {
-  transition:
-    background-color $duration-300 $ease-in-out,
-    color $duration-300 $ease-in-out,
-    border-color $duration-300 $ease-in-out;
 }
 
 // Dark Theme Scrollbar Styling

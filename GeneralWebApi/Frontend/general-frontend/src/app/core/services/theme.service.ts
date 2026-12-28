@@ -3,7 +3,7 @@ import { Injectable, signal } from '@angular/core';
 
 /**
  * Available styles. Each one is defined in src/styles/themes/_<name>-style.scss
- * and supports both light and dark mode. The first one is the default.
+ * and supports both light and dark mode. The first one is the default, also in index.html.
  */
 export const THEME_STYLES = ['modern', 'classic'] as const;
 export type ThemeStyle = (typeof THEME_STYLES)[number];
@@ -14,6 +14,8 @@ export type ThemeStyle = (typeof THEME_STYLES)[number];
  * Two independent choices, stored in the browser:
  * - style: palette, fonts, spacing, sizes, radii and shadows (data-style on <html>)
  * - light or dark mode (data-theme on <html>)
+ *
+ * A script in index.html sets both before the first paint, by the same rules: change them together.
  */
 @Injectable({
   providedIn: 'root',
@@ -73,12 +75,21 @@ export class ThemeService {
   }
 
   /**
-   * Apply the current style and mode to the document
+   * Apply the current style and mode to the document. Without transitions: each element
+   * has its own duration, so the page would change in pieces
    */
   private apply(): void {
+    const root = document.documentElement;
     const mode = this._isDarkMode() ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-style', this._style());
-    document.documentElement.setAttribute('data-theme', mode);
+    root.classList.add('theme-switching');
+    root.setAttribute('data-style', this._style());
+    root.setAttribute('data-theme', mode);
     document.body.className = `${mode}-theme`;
+
+    requestAnimationFrame(() => {
+      // Reading a size applies the new colors now, while the transitions are still off
+      void root.offsetHeight;
+      root.classList.remove('theme-switching');
+    });
   }
 }

@@ -103,6 +103,9 @@ this.themeService.toggleDarkMode();
 this.themeService.setStyle('modern');
 ```
 
+- 切换时 `ThemeService` 给 `<html>` 加一帧 `theme-switching`，关闭所有 `transition`，让整个页面同时变色。
+- 刷新时由 `index.html` 里的脚本在首次绘制前恢复选择。它和 `ThemeService` 的规则（存储的键、默认值）要一起修改。
+
 ---
 
 ## 🧩 组件样式

@@ -3,6 +3,24 @@
   <head>
     <meta charset="utf-8" />
     <title>Accordo</title>
+    <script>
+      // The saved look before the first paint, by the same rules as ThemeService
+      (function () {
+        var mode, style;
+        try {
+          mode = localStorage.getItem('theme');
+          style = localStorage.getItem('theme_style');
+        } catch (e) {
+          // No access to the storage: use the defaults
+        }
+        if (!mode && matchMedia('(prefers-color-scheme: dark)').matches) {
+          mode = 'dark';
+        }
+        var root = document.documentElement;
+        root.setAttribute('data-theme', mode === 'dark' ? 'dark' : 'light');
+        root.setAttribute('data-style', style || 'modern');
+      })();
+    </script>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
