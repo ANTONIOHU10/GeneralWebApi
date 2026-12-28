@@ -18,6 +18,7 @@ public class PersonalDataExportDto
     public ExportedEmployee Employee { get; set; } = null!;
     public List<ExportedChange> EmploymentHistory { get; set; } = [];
     public List<ExportedBenefit> Benefits { get; set; } = [];
+    public List<ExportedProject> Projects { get; set; } = [];
     public List<ExportedContract> Contracts { get; set; } = [];
     public List<ExportedLeaveRequest> LeaveRequests { get; set; } = [];
     public List<ExportedLeaveBalance> LeaveBalances { get; set; } = [];
@@ -121,6 +122,19 @@ public class ExportedChange
     public decimal? Salary { get; set; }
     public string? SalaryCurrency { get; set; }
     public DateTime RecordedAt { get; set; }
+}
+
+/// <summary>
+/// The part of the working time that the person gives to a project
+/// </summary>
+public class ExportedProject
+{
+    public string Name { get; set; } = string.Empty;
+    public int Percent { get; set; }
+    public DateOnly StartDate { get; set; }
+    public DateOnly EndDate { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime? DeletedAt { get; set; }
 }
 
 /// <summary>

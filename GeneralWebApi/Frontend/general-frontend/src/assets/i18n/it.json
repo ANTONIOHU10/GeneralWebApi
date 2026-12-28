@@ -241,7 +241,8 @@
     "auditLogs": "Log di Audit",
     "systemMonitor": "Monitor Sistema",
     "statistics": "Statistiche",
-    "budgets": "Budget"
+    "budgets": "Budget",
+    "projects": "Progetti"
   },
   "breadcrumb": {
     "companySettings": "Impostazioni aziendali",
@@ -280,7 +281,8 @@
     "auditLogs": "Log di Audit",
     "systemMonitor": "Monitor Sistema",
     "statistics": "Statistiche",
-    "budgets": "Budget"
+    "budgets": "Budget",
+    "projects": "Progetti"
   },
   "notifications": {
     "title": "Notifiche",
@@ -2292,6 +2294,51 @@
       "soFar": "Costo finora",
       "expected": "Previsto per l'anno",
       "left": "Residuo"
+    }
+  },
+  "projects": {
+    "title": "Progetti",
+    "subtitle": "Budget, dipendenti e costi di ogni progetto",
+    "search": "Cerca progetti",
+    "add": "Nuovo progetto",
+    "edit": "Modifica progetto",
+    "empty": "Non ci sono ancora progetti",
+    "project": "Progetto",
+    "employees": "Dipendenti",
+    "employee": "Dipendente",
+    "budget": "Budget",
+    "budgetLabel": "Budget per tutto il progetto",
+    "expected": "Totale previsto",
+    "start": "Inizio",
+    "end": "Fine",
+    "period": "Periodo",
+    "notBegun": "Il progetto non è iniziato",
+    "assign": "Assegna un dipendente",
+    "teamNote": "La percentuale è la parte dell'orario di lavoro. Per tutti i progetti di un dipendente non può mai superare il 100% in un giorno.",
+    "percent": "Tempo",
+    "percentLabel": "Percentuale dell'orario di lavoro",
+    "remove": "Rimuovi",
+    "noEmployees": "Nessun dipendente è ancora assegnato",
+    "byMonth": "Costo per mese",
+    "totalCost": "Costo totale",
+    "costNote": "Il costo di ogni dipendente è diviso per giorni e percentuale: stipendio lordo, più contributi e benefit. I mesi previsti usano gli stipendi di oggi, con le uscite e i benefit già inseriti. I costi in altre valute non sono inclusi.",
+    "removeMessage": "Rimuovere {{name}} da questo progetto? Il costo non sarà più contato.",
+    "deleteMessage": "Eliminare il progetto {{name}}?",
+    "status": {
+      "planned": "Pianificato",
+      "running": "In corso",
+      "finished": "Concluso"
+    },
+    "errors": {
+      "name": "Inserisci un nome di massimo 100 caratteri",
+      "budget": "Inserisci un importo maggiore di 0",
+      "day": "Inserisci un giorno",
+      "end": "La fine non può essere prima dell'inizio",
+      "tooLong": "Un progetto può durare al massimo 10 anni",
+      "assigned": "Ci sono dipendenti assegnati fuori da questi giorni",
+      "employee": "Scegli un dipendente",
+      "percent": "Inserisci un numero intero da 1 a 100",
+      "outside": "Il giorno deve essere compreso nel progetto"
     }
   }
 }

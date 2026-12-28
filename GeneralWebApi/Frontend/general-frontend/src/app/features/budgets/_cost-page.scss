@@ -1,0 +1,189 @@
+/* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/budgets/_cost-page.scss */
+// Tiles, tables and charts of the pages that compare a budget with the costs
+@use '../../../styles/core/variable' as *;
+@use '../../../styles/core/mixin' as *;
+
+@include list-page;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-5;
+}
+
+.edit {
+  margin-left: auto;
+}
+
+h3,
+p {
+  margin: 0;
+}
+
+h3 {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: var(--text-primary);
+}
+
+p {
+  font-size: $font-size-sm;
+  color: var(--text-tertiary);
+}
+
+.bad {
+  color: $error-600;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  padding: 1px;
+  border: 1px solid var(--border-secondary);
+  border-radius: $border-radius-xl;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-1;
+  padding: $spacing-3 $spacing-4;
+  box-shadow: 0 0 0 1px var(--border-secondary);
+  color: var(--text-secondary);
+}
+
+.tile-value {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+  line-height: 1.3;
+  white-space: nowrap;
+
+  &:not(.bad) {
+    color: var(--text-primary);
+  }
+}
+
+.tile-note {
+  font-size: $font-size-xs;
+  color: var(--text-tertiary);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+  min-width: 0;
+  padding: $spacing-5;
+  border: 1px solid var(--border-secondary);
+  border-radius: $border-radius-xl;
+}
+
+.panel-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $spacing-3;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-size-sm;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+th,
+td {
+  padding: $spacing-3 $spacing-2;
+  border-bottom: 1px solid var(--border-secondary);
+  font-weight: $font-weight-normal;
+  text-align: right;
+  white-space: nowrap;
+
+  &:first-child {
+    text-align: left;
+  }
+}
+
+thead th {
+  font-weight: $font-weight-medium;
+  color: var(--text-tertiary);
+}
+
+tfoot > tr > * {
+  border-bottom: none;
+  font-weight: $font-weight-bold;
+}
+
+// In tables of numbers
+.text {
+  text-align: left;
+}
+
+.selected {
+  background: with-alpha($primary-500, 0.1);
+}
+
+.expected {
+  margin-left: $spacing-2;
+  font-size: $font-size-xs;
+  color: var(--text-tertiary);
+}
+
+.link {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: $primary-500;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.link:focus-visible,
+.table-scroll:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-1 $spacing-4;
+  font-size: $font-size-sm;
+  color: var(--text-secondary);
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: $spacing-2;
+  }
+}
+
+.key {
+  width: 18px;
+  border-top: 2px solid currentcolor;
+
+  &.dashed {
+    border-top-style: dashed;
+  }
+}
+
+@media (max-width: $breakpoint-sm) {
+  .panel {
+    padding: $spacing-4;
+  }
+}

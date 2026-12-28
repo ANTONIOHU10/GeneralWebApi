@@ -137,6 +137,12 @@ export class SidebarComponent implements OnInit, OnDestroy {
           roles: ['Admin', 'Manager'], // Same rule as the API
         },
         {
+          label: 'sidebar.projects',
+          icon: 'folder_open',
+          route: '/private/projects',
+          roles: ['Admin', 'Manager'], // Same rule as the API
+        },
+        {
           label: 'sidebar.onboarding',
           icon: 'checklist',
           route: '/private/onboarding',

@@ -1,0 +1,103 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/projects/project-list/project-list.component.html -->
+<app-base-private-page-container
+  [title]="t('projects.title')"
+  [subtitle]="t('projects.subtitle')"
+  [count]="result()?.totalCount ?? null"
+>
+  <div class="page">
+    <div class="filter-bar">
+      <app-base-search
+        class="filter-search"
+        inputId="project-search"
+        [config]="searchConfig()"
+        [value]="searchTerm()"
+        (searchChange)="changeSearch($event)"
+      ></app-base-search>
+      @if (canEdit && !adding()) {
+        <app-base-button
+          class="edit"
+          icon="add"
+          [text]="t('projects.add')"
+          (buttonClick)="adding.set(true)"
+        ></app-base-button>
+      }
+    </div>
+
+    @if (adding()) {
+      <app-project-form
+        (saved)="open($event)"
+        (closed)="adding.set(false)"
+      ></app-project-form>
+    }
+
+    @if (error()) {
+      <app-base-error [message]="error()!" (retry)="load()"></app-base-error>
+    } @else if (!result()) {
+      <app-base-loading [config]="{ centered: true }"></app-base-loading>
+    } @else {
+      <section class="panel">
+        <div class="table-scroll" tabindex="0">
+          <table id="projects">
+            <thead>
+              <tr>
+                <th scope="col">{{ t('projects.project') }}</th>
+                <th class="text" scope="col">{{ t('common.status') }}</th>
+                <th scope="col">{{ t('projects.employees') }}</th>
+                <th scope="col">{{ t('projects.budget') }}</th>
+                <th scope="col">{{ t('budgets.tiles.soFar') }}</th>
+                <th scope="col">{{ t('projects.expected') }}</th>
+                <th scope="col">{{ t('budgets.tiles.left') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows(); track row.id) {
+                <tr>
+                  <th scope="row">
+                    <a
+                      class="link"
+                      [routerLink]="['/private/projects', row.id]"
+                    >
+                      {{ row.name }}
+                    </a>
+                    <div class="tile-note">{{ row.period }}</div>
+                  </th>
+                  <td class="text">
+                    <app-base-badge
+                      [text]="row.status"
+                      [variant]="row.variant"
+                      shape="status"
+                    ></app-base-badge>
+                  </td>
+                  <td>{{ row.employees }}</td>
+                  @for (amount of row.amounts; track $index) {
+                    <td [class.bad]="$last && row.isOver">{{ amount }}</td>
+                  }
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7">
+                    {{
+                      t(searchTerm() ? 'common.noResults' : 'projects.empty')
+                    }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+      @if (result()!.totalCount > 10) {
+        <app-base-pagination
+          [currentPage]="page()"
+          [totalPages]="result()!.totalPages"
+          [totalItems]="result()!.totalCount"
+          [pageSize]="pageSize()"
+          [config]="paginationConfig"
+          [showQuickJump]="false"
+          (pageChange)="changePage($event)"
+          (pageSizeChange)="changePageSize($event)"
+        ></app-base-pagination>
+      }
+    }
+  </div>
+</app-base-private-page-container>

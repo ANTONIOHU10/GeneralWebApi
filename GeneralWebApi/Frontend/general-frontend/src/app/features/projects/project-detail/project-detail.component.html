@@ -1,0 +1,270 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/projects/project-detail/project-detail.component.html -->
+<app-base-private-page-container
+  [title]="project()?.name ?? ''"
+  [backLabel]="t('projects.title')"
+  (backClick)="back()"
+>
+  <div class="page">
+    @if (state.error()) {
+      <app-base-error
+        [message]="state.error()!"
+        (retry)="state.load()"
+      ></app-base-error>
+    } @else if (!project()) {
+      <app-base-loading [config]="{ centered: true }"></app-base-loading>
+    } @else {
+      @let project = this.project()!;
+      <div class="facts">
+        <app-base-badge
+          [text]="status().text"
+          [variant]="status().variant"
+          shape="status"
+        ></app-base-badge>
+        <span>{{ getPeriod(project) }}</span>
+        @if (canEdit && !state.editing()) {
+          <div class="edit buttons">
+            <app-base-button
+              icon="edit"
+              [text]="t('projects.edit')"
+              (buttonClick)="state.editing.set(true)"
+            ></app-base-button>
+            @if (!project.assignments.length) {
+              <app-base-button
+                variant="outline"
+                [text]="t('common.delete')"
+                (buttonClick)="removeProject(project)"
+              ></app-base-button>
+            }
+          </div>
+        }
+      </div>
+
+      @if (state.editing()) {
+        <app-project-form
+          [project]="project"
+          (saved)="saved()"
+          (closed)="state.editing.set(false)"
+        ></app-project-form>
+      }
+
+      <div class="tiles">
+        @for (tile of tiles(); track $index) {
+          <div class="tile">
+            <span>{{ tile.name }}</span>
+            <span class="tile-value" [class.bad]="tile.bad">{{
+              tile.value
+            }}</span>
+            <span class="tile-note">{{ tile.note }}</span>
+          </div>
+        }
+      </div>
+
+      <section class="panel" id="project-team">
+        <div class="panel-heading">
+          <h3>{{ t('projects.employees') }}</h3>
+          @if (!draft()) {
+            <button class="link" type="button" (click)="open()">
+              {{ t('projects.assign') }}
+            </button>
+          }
+        </div>
+        <p>{{ t('projects.teamNote') }}</p>
+
+        @if (draft()) {
+          @let draft = this.draft()!;
+          <form id="assignment-form" (ngSubmit)="submit()" novalidate>
+            <div class="fields">
+              @if (editing(); as assignment) {
+                <strong class="wide">{{ assignment.employeeName }}</strong>
+              } @else {
+                <app-base-select
+                  class="wide"
+                  selectId="assignment-employee"
+                  name="employeeId"
+                  [label]="t('projects.employee')"
+                  [required]="true"
+                  [searchable]="true"
+                  [remoteSearch]="true"
+                  [loading]="searching()"
+                  [options]="personOptions()"
+                  [error]="errors()['employeeId'] || ''"
+                  [ngModel]="draft.employeeId"
+                  (ngModelChange)="change({ employeeId: $event })"
+                  (dropdownOpen)="personSearch$.next('')"
+                  (searchChange)="personSearch$.next($event)"
+                ></app-base-select>
+              }
+              <app-base-input
+                type="number"
+                inputId="assignment-percent"
+                name="percent"
+                [label]="t('projects.percentLabel')"
+                [required]="true"
+                [error]="errors()['percent'] || ''"
+                [ngModel]="draft.percent"
+                (ngModelChange)="change({ percent: '' + ($event ?? '') })"
+              ></app-base-input>
+              <app-base-datepicker
+                datepickerId="assignment-start"
+                name="startDate"
+                [label]="t('projects.start')"
+                [required]="true"
+                [minDate]="project.startDate"
+                [maxDate]="project.endDate"
+                [error]="errors()['startDate'] || ''"
+                [ngModel]="draft.startDate"
+                (ngModelChange)="change({ startDate: $event || '' })"
+              ></app-base-datepicker>
+              <app-base-datepicker
+                datepickerId="assignment-end"
+                name="endDate"
+                [label]="t('projects.end')"
+                [required]="true"
+                [minDate]="project.startDate"
+                [maxDate]="project.endDate"
+                [error]="errors()['endDate'] || ''"
+                [ngModel]="draft.endDate"
+                (ngModelChange)="change({ endDate: $event || '' })"
+              ></app-base-datepicker>
+            </div>
+            <div class="buttons">
+              <app-base-button
+                type="submit"
+                [text]="t('common.save')"
+                [loading]="saveState.saving()"
+                [disabled]="saveState.saving()"
+              ></app-base-button>
+              <app-base-button
+                variant="outline"
+                [text]="t('common.cancel')"
+                [disabled]="saveState.saving()"
+                (buttonClick)="close()"
+              ></app-base-button>
+            </div>
+          </form>
+        }
+
+        <div class="table-scroll" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{{ t('projects.employee') }}</th>
+                <th scope="col">{{ t('projects.percent') }}</th>
+                <th class="text" scope="col">{{ t('projects.period') }}</th>
+                <th scope="col">{{ t('projects.expected') }}</th>
+                <th scope="col">
+                  <span class="visually-hidden">{{ t('common.actions') }}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of team(); track row.assignment.id) {
+                @let name = row.assignment.employeeName;
+                <tr>
+                  <th scope="row">
+                    <a
+                      class="link"
+                      [routerLink]="[
+                        '/private/employees',
+                        row.assignment.employeeId,
+                      ]"
+                      >{{ name }}</a
+                    >
+                    <div class="tile-note">
+                      {{ row.assignment.departmentName }}
+                    </div>
+                  </th>
+                  <td>{{ row.assignment.percent }}%</td>
+                  <td class="text">{{ row.period }}</td>
+                  <td>{{ row.cost }}</td>
+                  <td class="row-actions">
+                    <button
+                      class="link"
+                      type="button"
+                      [attr.aria-label]="t('common.edit') + ': ' + name"
+                      (click)="open(row.assignment)"
+                    >
+                      {{ t('common.edit') }}
+                    </button>
+                    <button
+                      class="link"
+                      type="button"
+                      [attr.aria-label]="t('projects.remove') + ': ' + name"
+                      (click)="removeAssignment(row.assignment)"
+                    >
+                      {{ t('projects.remove') }}
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5">{{ t('projects.noEmployees') }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="project-months">
+        <h3>{{ t('projects.byMonth') }}</h3>
+        <app-statistics-chart [chart]="chart()"></app-statistics-chart>
+        <div class="legend">
+          @for (series of chart().series; track series.name) {
+            <span>
+              <span
+                class="key"
+                [class.dashed]="series.dashed"
+                [style.color]="series.color"
+              ></span>
+              {{ series.name }}
+            </span>
+          }
+        </div>
+        <div class="table-scroll" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{{ t('budgets.month') }}</th>
+                <th scope="col">{{ t('budgets.salaries') }}</th>
+                <th scope="col">
+                  {{
+                    t('budgets.contributions', {
+                      percent: project.contributionPercent,
+                    })
+                  }}
+                </th>
+                <th scope="col">{{ t('budgets.benefits') }}</th>
+                <th scope="col">{{ t('budgets.cost') }}</th>
+                <th scope="col">{{ t('projects.totalCost') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of months(); track $index) {
+                <tr>
+                  <th scope="row">
+                    {{ row.name }}
+                    @if (row.isExpected) {
+                      <span class="expected">{{
+                        t('budgets.isExpected')
+                      }}</span>
+                    }
+                  </th>
+                  @for (cell of row.cells; track $index) {
+                    <td [class.bad]="$last && row.isOver">{{ cell }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p>
+          {{ t('projects.costNote') }}
+          @if (!project.contributionPercent) {
+            {{ t('budgets.noContributions') }}
+          }
+        </p>
+      </section>
+    }
+  </div>
+</app-base-private-page-container>

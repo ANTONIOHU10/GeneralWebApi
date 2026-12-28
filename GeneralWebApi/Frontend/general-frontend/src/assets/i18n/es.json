@@ -241,7 +241,8 @@
     "auditLogs": "Registros de auditoría",
     "systemMonitor": "Monitor del sistema",
     "statistics": "Estadísticas",
-    "budgets": "Presupuesto"
+    "budgets": "Presupuesto",
+    "projects": "Proyectos"
   },
   "breadcrumb": {
     "companySettings": "Configuración de la empresa",
@@ -280,7 +281,8 @@
     "auditLogs": "Registros de auditoría",
     "systemMonitor": "Monitor del sistema",
     "statistics": "Estadísticas",
-    "budgets": "Presupuesto"
+    "budgets": "Presupuesto",
+    "projects": "Proyectos"
   },
   "notifications": {
     "title": "Notificaciones",
@@ -2292,6 +2294,51 @@
       "soFar": "Coste hasta ahora",
       "expected": "Previsto para el año",
       "left": "Restante"
+    }
+  },
+  "projects": {
+    "title": "Proyectos",
+    "subtitle": "Presupuesto, empleados y costes de cada proyecto",
+    "search": "Buscar proyectos",
+    "add": "Nuevo proyecto",
+    "edit": "Editar proyecto",
+    "empty": "Aún no hay proyectos",
+    "project": "Proyecto",
+    "employees": "Empleados",
+    "employee": "Empleado",
+    "budget": "Presupuesto",
+    "budgetLabel": "Presupuesto de todo el proyecto",
+    "expected": "Total previsto",
+    "start": "Inicio",
+    "end": "Fin",
+    "period": "Período",
+    "notBegun": "El proyecto no ha empezado",
+    "assign": "Asignar un empleado",
+    "teamNote": "El porcentaje es la parte del tiempo de trabajo. Para todos los proyectos de un empleado nunca puede superar el 100 % en un día.",
+    "percent": "Tiempo",
+    "percentLabel": "Porcentaje del tiempo de trabajo",
+    "remove": "Quitar",
+    "noEmployees": "Aún no hay empleados asignados",
+    "byMonth": "Coste por mes",
+    "totalCost": "Coste total",
+    "costNote": "El coste de cada empleado se divide por días y porcentaje: salario bruto, más cotizaciones y beneficios. Los meses previstos usan los salarios de hoy, con las bajas y beneficios ya introducidos. No se incluyen los costes en otras monedas.",
+    "removeMessage": "¿Quitar a {{name}} de este proyecto? Su coste dejará de contarse.",
+    "deleteMessage": "¿Eliminar el proyecto {{name}}?",
+    "status": {
+      "planned": "Planificado",
+      "running": "En curso",
+      "finished": "Terminado"
+    },
+    "errors": {
+      "name": "Introduce un nombre de hasta 100 caracteres",
+      "budget": "Introduce un importe mayor que 0",
+      "day": "Introduce un día",
+      "end": "El fin no puede ser anterior al inicio",
+      "tooLong": "Un proyecto puede durar 10 años como máximo",
+      "assigned": "Hay empleados asignados fuera de estos días",
+      "employee": "Elige un empleado",
+      "percent": "Introduce un número entero de 1 a 100",
+      "outside": "El día debe estar dentro del proyecto"
     }
   }
 }

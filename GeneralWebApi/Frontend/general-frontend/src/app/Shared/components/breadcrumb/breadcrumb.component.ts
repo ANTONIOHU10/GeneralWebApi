@@ -89,6 +89,10 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
         { labelKey: 'breadcrumb.hrManagement', icon: 'people' },
         { labelKey: 'breadcrumb.budgets', icon: 'account_balance_wallet' },
       ],
+      '/private/projects': [
+        { labelKey: 'breadcrumb.hrManagement', icon: 'people' },
+        { labelKey: 'breadcrumb.projects', icon: 'folder_open' },
+      ],
       '/private/onboarding': [
         { labelKey: 'breadcrumb.hrManagement', icon: 'people' },
         { labelKey: 'breadcrumb.onboarding', icon: 'person_add' },
@@ -194,7 +198,7 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
     // Detail pages show their list and the number of the item
     const [, listUrl, id, hierarchy] =
       url.match(
-        /^(\/private\/(?:employees|contracts|approvals|contract-approvals|notifications))\/(\d+)(\/hierarchy)?$/
+        /^(\/private\/(?:employees|projects|contracts|approvals|contract-approvals|notifications))\/(\d+)(\/hierarchy)?$/
       ) ?? [];
 
     const routeConfig = routeMap[listUrl ?? url] || [
@@ -250,6 +254,7 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
       'breadcrumb.positions': '/private/positions',
       'breadcrumb.statistics': '/private/statistics',
       'breadcrumb.budgets': '/private/budgets',
+      'breadcrumb.projects': '/private/projects',
       'breadcrumb.onboarding': '/private/onboarding',
       'breadcrumb.contractManagement': '/private/contracts',
       'breadcrumb.contracts': '/private/contracts',

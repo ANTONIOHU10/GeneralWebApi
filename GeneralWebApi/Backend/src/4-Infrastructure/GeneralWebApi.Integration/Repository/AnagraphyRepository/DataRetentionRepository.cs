@@ -219,6 +219,7 @@ public partial class DataRetentionRepository : IDataRetentionRepository
 
         await _context.EmploymentChanges.Where(c => c.EmployeeId == id).ExecuteDeleteAsync(cancellationToken);
         await _context.EmployeeBenefits.Where(b => b.EmployeeId == id).ExecuteDeleteAsync(cancellationToken);
+        await _context.ProjectAssignments.Where(a => a.EmployeeId == id).ExecuteDeleteAsync(cancellationToken);
         await _context.LeaveRequests.Where(l => l.EmployeeId == id).ExecuteDeleteAsync(cancellationToken);
         await _context.LeaveBalances.Where(b => b.EmployeeId == id).ExecuteDeleteAsync(cancellationToken);
         await _context.EmployeeRoles.Where(r => r.EmployeeId == id).ExecuteDeleteAsync(cancellationToken);
@@ -329,6 +330,9 @@ public partial class DataRetentionRepository : IDataRetentionRepository
 
             var benefitIds = await IdsAsync(_context.EmployeeBenefits.Where(b => b.EmployeeId == person.Id).Select(b => b.Id), cancellationToken);
             ids.AddRange(await FindEntityAsync(logs, "Benefits", benefitIds, cancellationToken));
+
+            var assignmentIds = await IdsAsync(_context.ProjectAssignments.Where(a => a.EmployeeId == person.Id).Select(a => a.Id), cancellationToken);
+            ids.AddRange(await FindEntityAsync(logs, "ProjectAssignments", assignmentIds, cancellationToken));
 
             // A new employee has no ID in the address yet
             ids.AddRange(await FindJsonAsync(logs.Where(a => a.EntityType == "Employees" && a.EntityId == "N/A"),

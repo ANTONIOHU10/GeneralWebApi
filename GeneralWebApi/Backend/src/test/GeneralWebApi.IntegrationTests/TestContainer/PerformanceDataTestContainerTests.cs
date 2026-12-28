@@ -55,6 +55,7 @@ public class PerformanceDataTestContainerTests
         Assert.True(await again.LeaveRequests.AnyAsync(r => r.Status == "Pending" && r.StartDate > DateOnly.FromDateTime(DateTime.Today)));
         Assert.False(await again.LeaveBalances.AnyAsync(b => b.UsedDays > b.EntitledDays));
         Assert.True(await again.EmployeeBenefits.CountAsync() > count * 5);
+        Assert.Equal(count, await again.ProjectAssignments.CountAsync());
 
         await Check_Pages_Should_Hold_Every_Row_OnceAsync(again);
 

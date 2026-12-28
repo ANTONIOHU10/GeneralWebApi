@@ -1,0 +1,27 @@
+/* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/projects/_project-fields.scss */
+// The forms of a project and of its employees
+@use '../../../styles/core/variable' as *;
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+  padding: $spacing-5;
+  border: 1px solid var(--border-secondary);
+  border-radius: $border-radius-xl;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: $spacing-4;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.buttons {
+  display: flex;
+  gap: $spacing-2;
+}

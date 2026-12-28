@@ -5,6 +5,7 @@ using GeneralWebApi.Domain.Entities.Benefits;
 using GeneralWebApi.Domain.Entities.Documents;
 using GeneralWebApi.Domain.Entities.Documents.Approvals;
 using GeneralWebApi.Domain.Entities.Leave;
+using GeneralWebApi.Domain.Entities.Projects;
 using GeneralWebApi.Integration.Context;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -94,6 +95,9 @@ public class PerformanceDataSeeder
             await seeder.InsertAsync(balances);
             var types = await db.BenefitTypes.Where(t => t.Key != null).ToDictionaryAsync(t => t.Key!, t => t.Id);
             await seeder.InsertAsync(seeder.CreateBenefits(people, types));
+            var projects = seeder.CreateProjects(people.Count);
+            await seeder.InsertAsync(projects);
+            await seeder.InsertAsync(CreateAssignments(people, projects));
             await seeder.AddAuditLogsAsync(employees * AuditLogsPerEmployee, admin.Id, manager.Id, user.Id);
 
             if (transaction != null)
@@ -402,6 +406,33 @@ public class PerformanceDataSeeder
             };
         }
     }
+
+    /// <summary>
+    /// One for every 50 employees, each two years long
+    /// </summary>
+    private List<Project> CreateProjects(int people)
+    {
+        var month = DateOnly.FromDateTime(_today).AddDays(1 - _today.Day);
+        return Enumerable.Range(1, Math.Max(people / 50, 1)).Select(number =>
+        {
+            var start = month.AddMonths(-(number % 18));
+            return new Project
+            {
+                Name = $"Project {number:000}", StartDate = start, EndDate = start.AddYears(2).AddDays(-1), Budget = 1_000_000 + number % 10 * 100_000,
+                Currency = "EUR", CreatedAt = DateTime.UtcNow
+            };
+        }).ToList();
+    }
+
+    /// <summary>
+    /// Half of the time of everybody
+    /// </summary>
+    private static IEnumerable<ProjectAssignment> CreateAssignments(List<Employee> people, List<Project> projects) =>
+        people.Select((person, i) => (Person: person, Project: projects[i % projects.Count])).Select(x => new ProjectAssignment
+        {
+            EmployeeId = x.Person.Id, ProjectId = x.Project.Id, Percent = 50, StartDate = x.Project.StartDate, EndDate = x.Project.EndDate,
+            CreatedAt = DateTime.UtcNow
+        });
 
     /// <summary>
     /// Two years of changes, the latest last. In SQL, because they are too many to send them one by one

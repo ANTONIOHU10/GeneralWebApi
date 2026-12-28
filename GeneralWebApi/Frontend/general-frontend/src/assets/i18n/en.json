@@ -241,7 +241,8 @@
     "auditLogs": "Audit Logs",
     "systemMonitor": "System Monitor",
     "statistics": "Statistics",
-    "budgets": "Budget"
+    "budgets": "Budget",
+    "projects": "Projects"
   },
   "breadcrumb": {
     "companySettings": "Company settings",
@@ -280,7 +281,8 @@
     "auditLogs": "Audit Logs",
     "systemMonitor": "System Monitor",
     "statistics": "Statistics",
-    "budgets": "Budget"
+    "budgets": "Budget",
+    "projects": "Projects"
   },
   "notifications": {
     "title": "Notifications",
@@ -2292,6 +2294,51 @@
       "soFar": "Cost so far",
       "expected": "Expected for the year",
       "left": "Left"
+    }
+  },
+  "projects": {
+    "title": "Projects",
+    "subtitle": "Budget, employees and costs of each project",
+    "search": "Search projects",
+    "add": "New project",
+    "edit": "Edit project",
+    "empty": "There are no projects yet",
+    "project": "Project",
+    "employees": "Employees",
+    "employee": "Employee",
+    "budget": "Budget",
+    "budgetLabel": "Budget for the whole project",
+    "expected": "Expected in total",
+    "start": "Start",
+    "end": "End",
+    "period": "Period",
+    "notBegun": "The project has not begun",
+    "assign": "Assign an employee",
+    "teamNote": "The percentage is the part of the working time. For all projects of an employee it can never be more than 100% on a day.",
+    "percent": "Time",
+    "percentLabel": "Percentage of the working time",
+    "remove": "Remove",
+    "noEmployees": "No employees are assigned yet",
+    "byMonth": "Cost by month",
+    "totalCost": "Total cost",
+    "costNote": "The cost of each employee is divided by days and percentage: gross salary, plus contributions and benefits. The expected months use today's salaries, with the departures and benefits already entered. Costs in other currencies are not included.",
+    "removeMessage": "Remove {{name}} from this project? The cost is then no longer counted.",
+    "deleteMessage": "Delete the project {{name}}?",
+    "status": {
+      "planned": "Planned",
+      "running": "Running",
+      "finished": "Finished"
+    },
+    "errors": {
+      "name": "Enter a name of up to 100 characters",
+      "budget": "Enter an amount greater than 0",
+      "day": "Enter a day",
+      "end": "The end cannot be before the start",
+      "tooLong": "A project can last 10 years at most",
+      "assigned": "Employees are assigned outside of these days",
+      "employee": "Choose an employee",
+      "percent": "Enter a whole number from 1 to 100",
+      "outside": "The day must be within the project"
     }
   }
 }

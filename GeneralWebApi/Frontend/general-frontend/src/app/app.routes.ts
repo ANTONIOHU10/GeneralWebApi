@@ -116,6 +116,20 @@ export const routes: Routes = [
             m => m.BudgetsComponent
           ),
       },
+      {
+        path: 'projects',
+        loadComponent: () =>
+          import(
+            './features/projects/project-list/project-list.component'
+          ).then(m => m.ProjectListComponent),
+      },
+      {
+        path: 'projects/:id',
+        loadComponent: () =>
+          import(
+            './features/projects/project-detail/project-detail.component'
+          ).then(m => m.ProjectDetailComponent),
+      },
       { path: 'onboarding', component: OnboardingListComponent },
       { path: 'contact-changes', component: ContactChangeListComponent },
 

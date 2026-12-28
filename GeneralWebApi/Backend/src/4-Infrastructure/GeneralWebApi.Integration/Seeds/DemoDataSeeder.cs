@@ -6,6 +6,7 @@ using GeneralWebApi.Domain.Entities.Audit;
 using GeneralWebApi.Domain.Entities.Documents;
 using GeneralWebApi.Domain.Entities.Documents.Approvals;
 using GeneralWebApi.Domain.Entities.Leave;
+using GeneralWebApi.Domain.Entities.Projects;
 using GeneralWebApi.Domain.Entities.Settings;
 using GeneralWebApi.Domain.Entities.Notifications;
 using GeneralWebApi.Domain.Entities.Onboarding;
@@ -51,6 +52,7 @@ public class DemoDataSeeder
         seeder.AddHistory();
         await seeder.AddBenefitsAsync();
         seeder.AddBudgets(admin.Id.ToString());
+        seeder.AddProjects();
         seeder.AddLeave(manager.Id.ToString());
         seeder.AddChecklists(admin.Id, manager.Id);
         seeder.AddContactChanges(admin.Id);
@@ -434,6 +436,32 @@ public class DemoDataSeeder
             }
             budget.Total = Math.Ceiling(budget.Departments.Sum(d => d.Amount) / 50_000) * 50_000;
             _db.Add(budget);
+        }
+    }
+
+    /// <summary>
+    /// One that is over, two that go on, one of them too expensive, and one that has not begun
+    /// </summary>
+    private void AddProjects()
+    {
+        Add("Customer portal", -8, 10, 260_000, ["PRD", "ENG"], 60);
+        Add("Move to the cloud", -5, 6, 45_000, ["PLT"], 50);
+        Add("New website", -16, 6, 50_000, ["MKT"], 40);
+        Add("Mobile app", 2, 9, 180_000, ["PRD"], 35);
+
+        void Add(string name, int startsIn, int months, decimal budget, string[] departments, int percent)
+        {
+            var start = DateOnly.FromDateTime(_today).AddDays(1 - _today.Day).AddMonths(startsIn);
+            var project = new Project
+            {
+                Name = name, StartDate = start, EndDate = start.AddMonths(months).AddDays(-1), Budget = budget, Currency = "EUR", CreatedAt = DateTime.UtcNow
+            };
+            foreach (var person in _people.Values.Where(p => p.TerminationDate == null && departments.Any(d => p.Department == _departments[d])))
+                project.Assignments.Add(new ProjectAssignment
+                {
+                    Employee = person, Percent = percent, StartDate = project.StartDate, EndDate = project.EndDate, CreatedAt = DateTime.UtcNow
+                });
+            _db.Add(project);
         }
     }
 

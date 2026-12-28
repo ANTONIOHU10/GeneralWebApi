@@ -1,0 +1,25 @@
+/* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/projects/project-detail/project-detail.component.scss */
+@use '../../../../styles/core/variable' as *;
+@use '../../../../styles/core/mixin' as *;
+@use '../../budgets/cost-page';
+@use '../project-fields';
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-3;
+  color: var(--text-secondary);
+}
+
+a.link {
+  text-decoration: none;
+}
+
+.row-actions .link + .link {
+  margin-left: $spacing-3;
+}
+
+.visually-hidden {
+  @include visually-hidden;
+}

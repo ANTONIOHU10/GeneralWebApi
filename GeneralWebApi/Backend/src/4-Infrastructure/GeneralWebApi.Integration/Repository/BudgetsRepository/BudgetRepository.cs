@@ -13,9 +13,6 @@ public class BudgetRepository : IBudgetRepository
     private const int DuplicateKey = 2601;
     private const int DuplicatePrimaryKey = 2627;
 
-    // Who has one of these and no termination date left on a day nobody knows, and cannot be counted
-    private static readonly string[] LeftStatuses = ["Terminated", "Inactive", "Retired"];
-
     private readonly ApplicationDbContext _context;
 
     public BudgetRepository(ApplicationDbContext context)
@@ -71,7 +68,7 @@ public class BudgetRepository : IBudgetRepository
             // Without a history the salary never changed, so the database adds up those with the same days
             var unchanged = await inYear
                 .Where(e => e.SalaryCurrency == currency && e.CurrentSalary > 0
-                    && !(e.TerminationDate == null && LeftStatuses.Contains(e.EmploymentStatus))
+                    && !(e.TerminationDate == null && EmploymentCosts.LeftStatuses.Contains(e.EmploymentStatus))
                     && !_context.EmploymentChanges.Any(c => c.EmployeeId == e.Id && !c.IsDeleted))
                 .Select(e => new
                 {
@@ -85,7 +82,7 @@ public class BudgetRepository : IBudgetRepository
             foreach (var row in unchanged)
             {
                 for (var month = 1; month <= 12; month++)
-                    Of(row.DepartmentId).Salaries[month - 1] += GetPay(row.Salary, month, row.From, row.Until);
+                    Of(row.DepartmentId).Salaries[month - 1] += EmploymentCosts.GetPay(row.Salary, year, month, row.From, row.Until);
             }
 
             var history = await (
@@ -93,43 +90,24 @@ public class BudgetRepository : IBudgetRepository
                 join employee in inYear on change.EmployeeId equals employee.Id
                 where !change.IsDeleted
                 orderby change.EmployeeId, change.EffectiveDate, change.Id // Null, the first row, comes before every day
-                select new
+                select new EmploymentState
                 {
-                    change.EmployeeId, change.EffectiveDate, change.DepartmentId, change.EmploymentStatus, change.Salary, change.SalaryCurrency,
-                    employee.HireDate, employee.TerminationDate
+                    EmployeeId = change.EmployeeId, EffectiveDate = change.EffectiveDate, DepartmentId = change.DepartmentId,
+                    EmploymentStatus = change.EmploymentStatus, Salary = change.Salary, SalaryCurrency = change.SalaryCurrency,
+                    HireDate = employee.HireDate, TerminationDate = employee.TerminationDate
                 }).ToListAsync(cancellationToken);
             foreach (var changes in history.GroupBy(c => c.EmployeeId).Select(g => g.ToList()))
             {
-                var latest = changes[^1];
-                var until = latest.TerminationDate ?? last;
-                if (latest.TerminationDate == null && LeftStatuses.Contains(latest.EmploymentStatus))
-                {
-                    // The day on which the status changed, if it is known
-                    var stayed = changes.FindLastIndex(c => !LeftStatuses.Contains(c.EmploymentStatus));
-                    if (changes[stayed + 1].EffectiveDate is not DateOnly left)
-                        continue;
-                    until = left.ToDateTime(TimeOnly.MinValue);
-                }
+                if (!EmploymentCosts.TryGetLastDay(changes, out var until))
+                    continue;
                 for (var month = 1; month <= 12; month++)
                 {
-                    // The salary and the department at the end of the month, or on the last day of work
-                    var end = new DateTime(year, month, DateTime.DaysInMonth(year, month));
-                    var day = DateOnly.FromDateTime(until < end ? until : end);
-                    var state = changes.FindLast(c => c.EffectiveDate == null || c.EffectiveDate <= day) ?? changes[0];
-                    if (state.SalaryCurrency == currency && state.Salary > 0 && GetPay(state.Salary.Value, month, latest.HireDate, until) is > 0 and var pay)
+                    var state = EmploymentCosts.GetState(changes, year, month, until);
+                    if (state.SalaryCurrency == currency && state.Salary > 0
+                        && EmploymentCosts.GetPay(state.Salary.Value, year, month, state.HireDate, until) is > 0 and var pay)
                         Of(state.DepartmentId).Salaries[month - 1] += pay;
                 }
             }
-        }
-
-        // A twelfth of the yearly salary, for the days of work in the month. The first and the last day count
-        decimal GetPay(decimal salary, int month, DateTime from, DateTime until)
-        {
-            var days = DateTime.DaysInMonth(year, month);
-            var start = new DateTime(year, month, 1);
-            var end = start.AddDays(days - 1);
-            var worked = ((until < end ? until.Date : end) - (from > start ? from.Date : start)).Days + 1;
-            return worked <= 0 ? 0 : salary / 12 * worked / days;
         }
 
         // In the present department, because they have no history. Those of days to come are planned costs
@@ -183,7 +161,7 @@ public class BudgetRepository : IBudgetRepository
         _context.Departments.Where(d => !d.IsDeleted).Select(d => d.Id).ToListAsync(cancellationToken);
 
     public Task<string?> GetCurrencyAsync(CancellationToken cancellationToken = default) =>
-        Employees.Where(e => e.CurrentSalary > 0 && e.SalaryCurrency != null && !LeftStatuses.Contains(e.EmploymentStatus))
+        Employees.Where(e => e.CurrentSalary > 0 && e.SalaryCurrency != null && !EmploymentCosts.LeftStatuses.Contains(e.EmploymentStatus))
             .GroupBy(e => e.SalaryCurrency)
             .OrderByDescending(g => g.Count()).ThenBy(g => g.Key)
             .Select(g => g.Key)

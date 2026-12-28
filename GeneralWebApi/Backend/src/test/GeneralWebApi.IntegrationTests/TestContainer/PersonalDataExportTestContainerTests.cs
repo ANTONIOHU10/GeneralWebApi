@@ -5,6 +5,7 @@ using FluentAssertions;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Anagraphy;
 using GeneralWebApi.Domain.Entities.Benefits;
+using GeneralWebApi.Domain.Entities.Projects;
 using GeneralWebApi.Domain.Entities.Documents;
 using GeneralWebApi.Domain.Entities.Documents.Approvals;
 using GeneralWebApi.DTOs.Employee;
@@ -41,6 +42,11 @@ public class PersonalDataExportTestContainerTests
             contract,
             new ContractApproval { Contract = contract, RequestedBy = "1", ApprovalSteps = [new() { StepOrder = 1, StepName = "HR", ApproverRole = "Admin" }] },
             new EmployeeBenefit { Employee = employee, BenefitTypeId = 4, Amount = 8, Quantity = 20, Currency = "EUR", StartDate = new DateOnly(2026, 1, 1) },
+            new ProjectAssignment
+            {
+                Employee = employee, Percent = 40, StartDate = new(2026, 1, 1), EndDate = new(2026, 2, 1),
+                Project = new Project { Name = "Export test", StartDate = new(2026, 1, 1), EndDate = new(2026, 2, 1), Budget = 1, Currency = "EUR" }
+            },
             new ContractFile { Contract = contract, FileName = "a.pdf", FilePath = "x", Size = 1 },
             new User { Name = "export-test", Email = "export@test.local", PasswordHash = "x", Role = "User", Employee = employee });
         await db.SaveChangesAsync();
@@ -52,6 +58,7 @@ public class PersonalDataExportTestContainerTests
         result!.Contracts.Should().ContainSingle();
         result.Contracts[0].Files.Should().ContainSingle();
         result.Contracts[0].Approvals.Should().ContainSingle().Which.Steps.Should().ContainSingle();
+        result.Projects.Should().ContainSingle().Which.Name.Should().Be("Export test");
         result.Benefits.Should().ContainSingle().Which.Name.Should().Be("Meal vouchers");
         result.Accounts.Should().ContainSingle().Which.Should().Match<ExportedAccount>(a =>
             a.Username == "export-test" && a.TwoFactorEnabledAt == new DateTime(2026, 1, 2));

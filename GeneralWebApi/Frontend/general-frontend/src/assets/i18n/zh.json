@@ -241,7 +241,8 @@
     "auditLogs": "审计日志",
     "systemMonitor": "系统监控",
     "statistics": "统计分析",
-    "budgets": "预算"
+    "budgets": "预算",
+    "projects": "项目"
   },
   "breadcrumb": {
     "companySettings": "公司设置",
@@ -280,7 +281,8 @@
     "auditLogs": "审计日志",
     "systemMonitor": "系统监控",
     "statistics": "统计分析",
-    "budgets": "预算"
+    "budgets": "预算",
+    "projects": "项目"
   },
   "notifications": {
     "title": "通知",
@@ -2292,6 +2294,51 @@
       "soFar": "目前成本",
       "expected": "全年预计",
       "left": "剩余"
+    }
+  },
+  "projects": {
+    "title": "项目",
+    "subtitle": "每个项目的预算、员工和成本",
+    "search": "搜索项目",
+    "add": "新建项目",
+    "edit": "编辑项目",
+    "empty": "还没有项目",
+    "project": "项目",
+    "employees": "员工",
+    "employee": "员工",
+    "budget": "预算",
+    "budgetLabel": "整个项目的预算",
+    "expected": "预计总成本",
+    "start": "开始日期",
+    "end": "结束日期",
+    "period": "时间段",
+    "notBegun": "项目还没有开始",
+    "assign": "分配员工",
+    "teamNote": "百分比是占工作时间的比例。同一名员工在任何一天，所有项目合计不能超过 100%。",
+    "percent": "占比",
+    "percentLabel": "占工作时间的百分比",
+    "remove": "移除",
+    "noEmployees": "还没有分配员工",
+    "byMonth": "各月成本",
+    "totalCost": "累计成本",
+    "costNote": "每名员工的成本按天数和百分比计算：税前工资，加上社保等和福利。预计的月份按目前的工资计算，并包括已录入的离职和福利。不包括其他币种的成本。",
+    "removeMessage": "将 {{name}} 移出这个项目？其成本将不再计入。",
+    "deleteMessage": "删除项目 {{name}}？",
+    "status": {
+      "planned": "未开始",
+      "running": "进行中",
+      "finished": "已结束"
+    },
+    "errors": {
+      "name": "请输入名称，最多 100 个字符",
+      "budget": "请输入大于 0 的金额",
+      "day": "请输入日期",
+      "end": "结束日期不能早于开始日期",
+      "tooLong": "项目最长 10 年",
+      "assigned": "有员工的分配时间不在这个范围内",
+      "employee": "请选择员工",
+      "percent": "请输入 1 到 100 的整数",
+      "outside": "日期必须在项目时间之内"
     }
   }
 }

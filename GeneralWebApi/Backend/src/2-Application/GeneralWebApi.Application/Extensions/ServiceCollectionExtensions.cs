@@ -110,6 +110,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IWorkforceTrendService, WorkforceTrendService>();
         services.AddScoped<IBenefitService, BenefitService>();
         services.AddScoped<IBudgetService, BudgetService>();
+        services.AddScoped<IProjectService, ProjectService>();
         services.AddScoped<IContractReminderService, ContractReminderService>();
         services.AddHostedService<ContractReminderWorker>();
         services.AddScoped<IChecklistService, ChecklistService>();

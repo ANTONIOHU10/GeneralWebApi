@@ -1,0 +1,59 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/projects/project-form/project-form.component.html -->
+<form (ngSubmit)="submit()" novalidate>
+  <div class="fields">
+    <app-base-input
+      class="wide"
+      inputId="project-name"
+      name="name"
+      [label]="t('common.name')"
+      [required]="true"
+      [error]="errors()['name'] || ''"
+      [ngModel]="draft().name"
+      (ngModelChange)="change({ name: $event || '' })"
+    ></app-base-input>
+    <app-base-datepicker
+      datepickerId="project-start"
+      name="startDate"
+      [label]="t('projects.start')"
+      [required]="true"
+      [error]="errors()['startDate'] || ''"
+      [ngModel]="draft().startDate"
+      (ngModelChange)="change({ startDate: $event || '' })"
+    ></app-base-datepicker>
+    <app-base-datepicker
+      datepickerId="project-end"
+      name="endDate"
+      [label]="t('projects.end')"
+      [required]="true"
+      [error]="errors()['endDate'] || ''"
+      [ngModel]="draft().endDate"
+      (ngModelChange)="change({ endDate: $event || '' })"
+    ></app-base-datepicker>
+    <app-base-input
+      type="number"
+      step="0.01"
+      inputId="project-budget"
+      name="budget"
+      [label]="t('projects.budgetLabel')"
+      [prefixText]="project()?.currency || ''"
+      [required]="true"
+      [error]="errors()['budget'] || ''"
+      [ngModel]="draft().budget"
+      (ngModelChange)="change({ budget: '' + ($event ?? '') })"
+    ></app-base-input>
+  </div>
+  <div class="buttons">
+    <app-base-button
+      type="submit"
+      [text]="t('common.save')"
+      [loading]="state.saving()"
+      [disabled]="state.saving()"
+    ></app-base-button>
+    <app-base-button
+      variant="outline"
+      [text]="t('common.cancel')"
+      [disabled]="state.saving()"
+      (buttonClick)="closed.emit()"
+    ></app-base-button>
+  </div>
+</form>
