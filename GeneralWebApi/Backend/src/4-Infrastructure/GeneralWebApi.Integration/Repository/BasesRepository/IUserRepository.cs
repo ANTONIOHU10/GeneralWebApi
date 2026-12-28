@@ -17,6 +17,11 @@ public interface IUserRepository : IBaseRepository<User>
     // New methods for User-Employee relationship
     Task<UserWithEmployeeDto?> GetUserWithEmployeeAsync(int userId, CancellationToken cancellationToken = default);
     Task<List<UserWithEmployeeDto>> GetUsersWithEmployeeAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The last day of work of the employee is over. False for an account without employee
+    /// </summary>
+    Task<bool> HasLeftAsync(int userId, CancellationToken cancellationToken = default);
     Task<List<int>> GetIdsByEmployeeAsync(int employeeId, CancellationToken cancellationToken = default);
     Task<List<int>> GetIdsByRoleAsync(string role, CancellationToken cancellationToken = default);
     Task<List<User>> GetByRolesAsync(string[] roles, CancellationToken cancellationToken = default);

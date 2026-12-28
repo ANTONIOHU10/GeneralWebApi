@@ -688,6 +688,7 @@
       "dayInFuture": "Choose today or an earlier day",
       "hireTooFar": "Choose a day within one year",
       "endBeforeHire": "Choose a day after the hire date",
+      "terminationDateHint": "From the next day the employee can no longer sign in. Clear it if they come back.",
       "street": "Street",
       "city": "City",
       "zipCode": "Postal code",

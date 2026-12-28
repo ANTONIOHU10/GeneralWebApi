@@ -688,6 +688,7 @@
       "dayInFuture": "Scegli oggi o un giorno precedente",
       "hireTooFar": "Scegli un giorno entro un anno",
       "endBeforeHire": "Scegli un giorno dopo la data di assunzione",
+      "terminationDateHint": "Dal giorno dopo il dipendente non può più accedere. Svuota il campo se torna a lavorare.",
       "street": "Via",
       "city": "Città",
       "zipCode": "CAP",

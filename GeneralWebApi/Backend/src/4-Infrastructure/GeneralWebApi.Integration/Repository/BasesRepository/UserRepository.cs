@@ -210,6 +210,9 @@ public class UserRepository : BaseRepository<User>, IUserRepository
         }
     }
 
+    public Task<bool> HasLeftAsync(int userId, CancellationToken cancellationToken = default) =>
+        _dbSet.AnyAsync(u => u.Id == userId && u.Employee!.TerminationDate < DateTime.Today, cancellationToken);
+
     public async Task<List<int>> GetIdsByEmployeeAsync(int employeeId, CancellationToken cancellationToken = default)
     {
         return await GetActiveEntities().Where(u => u.EmployeeId == employeeId).Select(u => u.Id).ToListAsync(cancellationToken);

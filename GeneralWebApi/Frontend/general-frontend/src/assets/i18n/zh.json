@@ -688,6 +688,7 @@
       "dayInFuture": "请选择今天或更早的日期",
       "hireTooFar": "请选择一年以内的日期",
       "endBeforeHire": "请选择入职日期之后的日期",
+      "terminationDateHint": "从次日起，该员工无法再登录。如果重新入职，请清空此日期。",
       "street": "街道",
       "city": "城市",
       "zipCode": "邮政编码",

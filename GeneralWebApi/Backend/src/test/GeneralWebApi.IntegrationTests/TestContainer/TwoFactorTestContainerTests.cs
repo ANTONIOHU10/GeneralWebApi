@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using GeneralWebApi.Caching.Services;
 using GeneralWebApi.Domain.Entities;
+using GeneralWebApi.Domain.Entities.Anagraphy;
 using GeneralWebApi.Identity.Helpers;
 using GeneralWebApi.Identity.Services;
 using GeneralWebApi.Integration.Context;
@@ -155,6 +156,51 @@ public sealed class TwoFactorTestContainerTests
         (await IsActiveAsync(session)).Should().BeFalse();
         (await EnterAsync(first, "000000")).Status.Should().Be(LoginStatus.Failed);
         (await LoginAsync(Password)).Status.Should().Be(LoginStatus.Success);
+    }
+
+    [Fact]
+    public async Task WhoHasLeft_CannotSignInOrRenewTheSession()
+    {
+        var user = await AddUserAsync();
+        await SetLastDayAsync(user, null);
+        var session = (await LoginAsync(Password)).RefreshToken!;
+
+        await SetLastDayAsync(user, DateTime.Today);
+        (await LoginAsync(Password)).Status.Should().Be(LoginStatus.Success, "the last day is a day of work");
+        session = (await RefreshAsync(session)).RefreshToken!;
+
+        await SetLastDayAsync(user, DateTime.Today.AddDays(-1));
+        (await LoginAsync(Password)).Status.Should().Be(LoginStatus.Failed);
+        (await RefreshAsync(session)).Success.Should().BeFalse();
+
+        await SetLastDayAsync(user, null);
+        (await RefreshAsync(session)).Success.Should().BeTrue("the date was a mistake");
+        var (secret, _) = await EnableAsync(user);
+        var first = await LoginAsync(Password);
+        first.Status.Should().Be(LoginStatus.TwoFactorRequired);
+
+        await SetLastDayAsync(user, DateTime.Today.AddDays(-1));
+        (await EnterAsync(first, Code(secret))).Status.Should().Be(LoginStatus.Failed);
+        (await LoginAsync(Password)).Status.Should().Be(LoginStatus.Failed, "no code is asked for");
+    }
+
+    private async Task SetLastDayAsync(int userId, DateTime? lastDay)
+    {
+        await using var db = new ApplicationDbContext(_options);
+        var user = await db.Users.Include(u => u.Employee).SingleAsync(u => u.Id == userId);
+        user.Employee ??= new Employee
+        {
+            FirstName = "Anna", LastName = "Leaver", EmployeeNumber = _name[..20], TaxCode = _name[..16],
+            Email = $"{_name}@example.com", HireDate = DateTime.Today.AddYears(-1), EmploymentStatus = "Active"
+        };
+        user.Employee.TerminationDate = lastDay;
+        await db.SaveChangesAsync();
+    }
+
+    private async Task<(bool Success, string? AccessToken, string? RefreshToken)> RefreshAsync(string refreshToken)
+    {
+        await using var db = new ApplicationDbContext(_options);
+        return await Users(db).RefreshTokenAsync(refreshToken);
     }
 
     private string Code(byte[] secret) => Totp.CodeAt(secret, Totp.StepAt(_clock.Now));

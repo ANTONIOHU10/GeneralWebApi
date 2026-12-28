@@ -695,6 +695,7 @@
       "dayInFuture": "Elige hoy o un día anterior",
       "hireTooFar": "Elige un día dentro de un año",
       "endBeforeHire": "Elige un día posterior a la fecha de contratación",
+      "terminationDateHint": "Desde el día siguiente el empleado ya no puede iniciar sesión. Borra la fecha si vuelve a trabajar.",
       "street": "Calle",
       "city": "Ciudad",
       "zipCode": "Código postal",

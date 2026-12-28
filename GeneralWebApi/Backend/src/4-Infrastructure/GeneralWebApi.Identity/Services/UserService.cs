@@ -69,6 +69,12 @@ public class UserService : IUserService
             }
 
             var user = await _userRepository.GetByNameAsync(username);
+            if (await _userRepository.HasLeftAsync(user.Id))
+            {
+                _logger.LogWarning(LogTemplates.Identity.UserLoginFailed, username, "The employee has left");
+                return new LoginResult(LoginStatus.Failed);
+            }
+
             if (await _twoFactorService.IsEnabledAsync(user.Id))
             {
                 return new LoginResult(LoginStatus.TwoFactorRequired)
@@ -90,9 +96,9 @@ public class UserService : IUserService
     public async Task<LoginResult> CompleteTwoFactorLoginAsync(string twoFactorToken, string code)
     {
         var login = _twoFactorService.ReadLoginToken(twoFactorToken);
-        // The account can have been deleted since the first step
+        // The account can have been deleted, or the employee can have left, since the first step
         var user = login == null ? null : await _userRepository.GetByIdAsync(login.UserId);
-        if (login == null || user == null || user.IsDeleted)
+        if (login == null || user == null || user.IsDeleted || await _userRepository.HasLeftAsync(user.Id))
         {
             return new LoginResult(LoginStatus.Failed);
         }
@@ -141,6 +147,13 @@ public class UserService : IUserService
             if (tokenInfo == null)
             {
                 _logger.LogWarning(LogTemplates.Identity.InvalidRefreshToken);
+                return (false, null, null);
+            }
+
+            // Not part of the claims, which are cached
+            if (await _userRepository.HasLeftAsync(int.Parse(tokenInfo.Value.UserId)))
+            {
+                _logger.LogWarning(LogTemplates.Identity.TokenRefreshFailed, "The employee has left");
                 return (false, null, null);
             }
 

@@ -117,6 +117,7 @@ export function getEmployeeForm(
         key: 'terminationDate',
         type: 'datepicker',
         label: t('employees.detail.terminationDate'),
+        hint: text('terminationDateHint'),
         hidden: !employee,
         validator: (value, { hireDate }) =>
           value && hireDate && String(value) <= String(hireDate)
