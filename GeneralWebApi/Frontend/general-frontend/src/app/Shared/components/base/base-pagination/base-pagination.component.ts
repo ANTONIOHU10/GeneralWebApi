@@ -83,10 +83,6 @@ export class BasePaginationComponent implements OnChanges {
       changes['pageSize']
     ) {
       this.updateVisiblePages();
-      console.log('currentPage', this.currentPage);
-      console.log('totalPages', this.totalPages);
-      console.log('config', this.config);
-      console.log('pageSize', this.pageSize);
     }
   }
 
@@ -101,7 +97,6 @@ export class BasePaginationComponent implements OnChanges {
   onPageSizeChange(event: Event): void {
     const target = event.target as HTMLSelectElement;
     const newPageSize = parseInt(target.value, 10);
-    console.log('onPageSizeChange', this.currentPage, this.pageSize);
     this.pageSize = newPageSize;
     //this.currentPage = 1;
     this.pageSizeChange.emit(newPageSize);

@@ -18,6 +18,9 @@ public class DatabaseSettings
     // Seeds the admin/manager/user accounts with well-known passwords: development only
     public bool SeedDefaultUsers { get; set; } = false;
 
+    // Fills an empty database with an invented company, linked to the default users: for demonstrations
+    public bool SeedDemoData { get; set; } = false;
+
     // When default users are not seeded, creates a single "admin" in an empty database
     public string? InitialAdminPassword { get; set; }
 }

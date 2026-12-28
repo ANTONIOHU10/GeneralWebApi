@@ -1,207 +1,114 @@
 # Accordo
 
-A modern enterprise management system built with .NET 9 and Angular, featuring employee management, organizational structure, contract management, and role-based access control.
+An HR and contract management system for Italian companies: employees, contracts with approvals, leave, onboarding and personal data under the GDPR. Built with .NET 9, Angular 19 and SQL Server.
 
-##  Technology Stack
-
-### Backend
-- **.NET 9.0** - Latest .NET framework
-- **ASP.NET Core Web API** - RESTful API framework
-- **Entity Framework Core 9.0.7** - ORM for database operations
-- **SQL Server** - Primary database
-- **Redis** - Distributed caching
-- **JWT Authentication** - Secure token-based authentication, with optional two-factor authentication
-
-### Frontend
-- **Angular 19** - Modern web framework
-- **NgRx** - State management
-- **PrimeNG** - UI component library
-- **Angular Material** - Material Design components
-- **SCSS** - Styling with theme support
-
-##  Key Features
-
--  **Employee Management** - Comprehensive employee data management
--  **Department & Position Management** - Organizational structure management
--  **Contract Management** - Contract lifecycle and approval workflows
--  **Role-Based Access Control** - Fixed roles (Admin, Manager, User) checked by every endpoint
--  **Theme Support** - Light and dark mode
--  **Responsive Design** - Mobile-friendly interface
--  **Multi-language Support** - Internationalization ready
--  **Dashboard & Analytics** - System monitoring and insights
-
-## Project Preview
-
-### Dashboard
 ![Dashboard](./GeneralWebApi/Preview/dashboard.png)
 
-### Employee Management
+All people and data in the screenshots are invented.
 
-#### Employee List View
-![Employee List View](./GeneralWebApi/Preview/Employeement_management.png)
+## What it does
 
-#### Employee Card View
-![Employee Card View](./GeneralWebApi/Preview/Employees_list_cardView.png)
+**Contracts**
+- Approval in several steps. The contract and its approval are saved together, and two people who decide at the same time cannot overwrite each other.
+- Italian terms (CCNL, level, probation, reason of a fixed term) with checks of the legal limits. What the law forbids cannot be saved; what a collective agreement may allow is only a warning.
+- PDF files, and reminders before a contract ends.
 
-#### Employee Detail
-![Employee Detail](./GeneralWebApi/Preview/Employee_detail.png)
+**Employees**
+- History of job, salary and status with effective dates: what did this person earn in March?
+- Checklists for people who start or leave, with items for HR and for the direct manager.
+- Import from Excel with a check of every row and a preview before anything is saved.
+- Employees ask for a new phone or address, HR approves.
 
-#### Adding Employee
-![Adding Employee](./GeneralWebApi/Preview/adding_employee.png)
+**Leave**
+- Requests, approval by the direct manager and yearly balances.
+- Italian public holidays, company holidays and half days are counted.
 
-### Department Management
+**Privacy and security**
+- Export of a person's data as a ZIP, and removal of former employees' data in two confirmed steps.
+- Optional two-factor authentication with recovery codes, limits on login attempts, and an audit log.
+- Three fixed roles: Admin, Manager and User. Employees see only their own salary and contracts, plus the contracts they approve.
 
-#### Department Management
-![Department Management](./GeneralWebApi/Preview/department_management.png)
+The interface is in English, Italian, Spanish and Chinese, with light and dark mode, and works on phones.
 
-#### Department Search
-![Department Search](./GeneralWebApi/Preview/department_search.png)
+## Screenshots
 
-### Contract Management
+| | |
+|---|---|
+| **Contract with a legal warning**<br>![Contract](./GeneralWebApi/Preview/contract_detail.png) | **Contract approvals**<br>![Approvals](./GeneralWebApi/Preview/contract_approvals.png) |
+| **Employee with job and salary history**<br>![Employee](./GeneralWebApi/Preview/Employee_detail.png) | **Employees**<br>![Employees](./GeneralWebApi/Preview/employees.png) |
+| **Onboarding checklist**<br>![Onboarding](./GeneralWebApi/Preview/onboarding.png) | **Team leave**<br>![Team leave](./GeneralWebApi/Preview/team_leave.png) |
+| **Employee reports**<br>![Reports](./GeneralWebApi/Preview/employee_reports.png) | **Data of former employees**<br>![Former employees](./GeneralWebApi/Preview/former_employees.png) |
+| **Dark mode**<br>![Dark mode](./GeneralWebApi/Preview/dark_mode.png) | **On a phone**<br><img src="./GeneralWebApi/Preview/mobile_leave.png" alt="My leave on a phone" width="240"> |
 
-#### Contract Templates
-![Contract Templates](./GeneralWebApi/Preview/contract_templates.png)
+## Try the demo
 
-#### Contract Approval Detail
-![Contract Approval Detail](./GeneralWebApi/Preview/contract_approval_detail.png)
+You need the .NET 9 SDK, Node.js 20 or later, and Docker. Run the commands from the root of the repository.
 
-#### Approval Steps
-![Approval Steps](./GeneralWebApi/Preview/Approval_steps.png)
+1. Start SQL Server and Redis:
 
-### Approval Management
-![Approval Management](./GeneralWebApi/Preview/approval_management.png)
+   ```bash
+   docker run -d --name accordo-sql -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD=Accordo_2026 -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+   docker compose up -d redis
+   ```
 
-### Mobile Views
+2. Start the backend. The first start creates the database and fills it with an invented company of 39 people:
 
-#### Mobile Example
-![Mobile Example](./GeneralWebApi/Preview/Mobile_example.png)
+   ```bash
+   dotnet dev-certs https --trust
+   dotnet run --project GeneralWebApi/Backend/src/1-Presentation/GeneralWebApi.WebApi/GeneralWebApi.csproj --launch-profile demo -- --Database:ConnectionString="Server=localhost,1433;Database=GeneralWebApiDemo;User Id=sa;Password=Accordo_2026;TrustServerCertificate=True"
+   ```
 
-#### Mobile Sidebar
-![Mobile Sidebar](./GeneralWebApi/Preview/Mobile_sideBar.png)
+3. Start the frontend in a second terminal and open http://localhost:4200:
 
-### System Features
+   ```bash
+   cd GeneralWebApi/Frontend/general-frontend
+   npm install
+   npm start
+   ```
 
-#### Settings
-![Settings](./GeneralWebApi/Preview/Setting.png)
+| Username | Password | Sees |
+|---|---|---|
+| `admin` | `Admin@123456` | everything |
+| `manager` | `Manager@123456` | employees, contracts and the leave of the team |
+| `user` | `User@123456` | own leave, details and contracts |
 
-#### System Security
-![System Security](./GeneralWebApi/Preview/System_security.png)
+These accounts are for local use only. The API reference is at https://localhost:7297/scalar/v1. The demo runs without RabbitMQ and sends no emails.
 
-#### Audit Logs
-![Audit Logs](./GeneralWebApi/Preview/Audit.png)
+## How it is built
 
-#### Authentication
-![Authentication](./GeneralWebApi/Preview/Authentication.png)
+- **Backend:** ASP.NET Core, Entity Framework Core, MediatR, FluentValidation, MassTransit with RabbitMQ, Redis, Serilog
+- **Frontend:** Angular, NgRx, PrimeNG and Angular Material, with its own set of base components
+- **Tests:** unit tests, and integration tests on a real SQL Server started by Testcontainers. The frontend has no automated tests yet.
 
-#### Notifications
-![Notifications](./GeneralWebApi/Preview/Notification.png)
-
-### User Features
-
-#### User Modal
-![User Modal](./GeneralWebApi/Preview/User_modal.png)
-
-#### Reset Password
-![Reset Password](./GeneralWebApi/Preview/Reset_password.png)
-
-### UI Components
-
-#### Loading Spinner
-![Loading Spinner](./GeneralWebApi/Preview/loading_spinner.png)
-
-#### Todo List
-![Todo List](./GeneralWebApi/Preview/Todo.png)
-
-### Backend API Examples
-![Backend API Examples](./GeneralWebApi/Preview/Backend%20API%20exmaples.png)
-
-## Quick Start
-
-### Prerequisites
-- .NET 9.0 SDK
-- Node.js 18+ and npm
-- SQL Server
-- Redis (optional, for caching)
-
-### Using Docker Compose
-
-```bash
-# Start all services
-docker-compose up
-
-# Run in background
-docker-compose up -d
+```
+GeneralWebApi/
+├── Backend/src/
+│   ├── 1-Presentation/     Controllers and middleware
+│   ├── 2-Application/      Commands, queries and business rules
+│   ├── 3-Domain/           Entities
+│   ├── 4-Infrastructure/   Database, login, cache, email, messaging, files
+│   ├── 5-Shared/           Common helpers
+│   └── test/
+└── Frontend/general-frontend/
+docs/                       Documentation
 ```
 
-### Manual Setup
+A few decisions worth a look:
 
-#### Backend
+- **Concurrency:** version columns on contracts, approvals and leave requests turn a silent overwrite into a clear message.
+- **Emails after the save:** emails about business changes are written to an outbox in the same save as the change, so none is lost or sent for a change that failed.
+- **No automatic deletion:** personal data is removed only when an admin confirms it for each person.
+
 ```bash
 cd GeneralWebApi/Backend
-dotnet restore
-dotnet run
+dotnet test src/test/GeneralWebApi.UnitTests
+dotnet test src/test/GeneralWebApi.IntegrationTests --filter "FullyQualifiedName~TestContainer"   # needs Docker
 ```
 
-#### Frontend
-```bash
-cd GeneralWebApi/Frontend/general-frontend
-npm install
-ng serve
-```
+## Documentation
 
-## Project Structure
+Partly in Chinese: [index](./docs/README.md), [API](./docs/backend/API_Documentation.md), [deployment](./docs/backend/Deployment_Guide.md), [roadmap](./docs/ROADMAP.md).
 
-```
-.
-├── GeneralWebApi/
-│   ├── Backend/                   # .NET Web API
-│   │   └── src/
-│   │       ├── 1-Presentation/    # API controllers
-│   │       ├── 2-Application/     # Business logic
-│   │       ├── 3-Domain/          # Domain models
-│   │       ├── 4-Infrastructure/  # Data access & services
-│   │       └── 5-Shared/          # Shared utilities
-│   ├── Frontend/                  # Angular application
-│   │   └── general-frontend/
-│   │       └── src/
-│   │           ├── app/           # Application code
-│   │           ├── assets/        # Static assets
-│   │           └── styles/        # Global styles
-│   └── Preview/                   # Project screenshots
-├── docs/                          # All documentation (backend/, frontend/)
-└── docker-compose.yml             # Docker configuration
-```
+## License
 
-##  Documentation
-
-- [Documentation Index](./docs/README.md)
-- [Backend Documentation](./docs/backend/README.md)
-- [Frontend Documentation](./docs/frontend/README.md)
-- [API Documentation](./docs/backend/API_Documentation.md)
-- [Deployment Guide](./docs/backend/Deployment_Guide.md)
-
-## Development
-
-### Backend Development
-- Clean Architecture pattern
-- Domain-Driven Design (DDD)
-- CQRS implementation
-- Repository pattern
-
-### Frontend Development
-- Component-based architecture
-- NgRx state management
-- SCSS with design tokens
-- Theme system with CSS variables
-
-##  License
-
-This project is proprietary software.
-
-##  Contributing
-
-This is an internal personal project.
-
----
-
-**Built with  using .NET 9 and Angular 19**
+Proprietary software. This is a personal project.

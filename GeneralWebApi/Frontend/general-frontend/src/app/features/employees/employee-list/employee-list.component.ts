@@ -371,7 +371,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       {
         key: 'fullName',
         label: this.translationService.translate('employees.columns.name'),
-        width: '34%',
+        width: '31%',
         type: 'custom',
         templateKey: 'name', // Matches ContentChild reference name
         sortable: true, // Will be mapped to 'firstname' in onTableSortChange
@@ -403,7 +403,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       {
         key: 'phone',
         label: this.translationService.translate('employees.columns.phone'),
-        width: '14%',
+        width: '17%',
         type: 'text',
         sortable: false,
       },

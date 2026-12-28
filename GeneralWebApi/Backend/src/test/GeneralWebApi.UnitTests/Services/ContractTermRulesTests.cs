@@ -51,6 +51,9 @@ public sealed class ContractTermRulesTests
         Codes(New("2026-01-01", "2028-12-31", c => c.IsSeasonal = true), New("2025-01-01", "2025-12-31")).Should().BeEmpty();
         Codes(New("2026-01-01", "2028-12-31", c => c.ContractType = "Internship")).Should().BeEmpty();
         Codes(New("2026-01-01", null), New("2025-01-01", "2025-12-31")).Should().BeEmpty();
+        // Dismissed or resigned
+        Codes(contract, New("2024-01-01", "2025-06-30", c => c.ContractType = "Indefinite")).Should().BeEmpty();
+        Codes(New("2024-01-01", "2026-06-30", c => c.ContractType = "Indefinite")).Should().BeEmpty();
     }
 
     [Theory]

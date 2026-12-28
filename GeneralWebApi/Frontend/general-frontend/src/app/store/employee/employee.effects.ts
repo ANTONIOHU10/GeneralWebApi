@@ -139,16 +139,10 @@ export class EmployeeEffects {
 
         return this.employeeService.createEmployee(createRequest).pipe(
           map(employee => {
-            console.log('✅ Effect: Employee created successfully');
             return EmployeeActions.createEmployeeSuccess({ employee });
           }),
           catchError(error => {
-            console.log('❌ Effect: Employee creation failed:', error);
             const errorMessage = error.message || 'Failed to create employee';
-            console.log(
-              '📤 Effect: Dispatching failure with message:',
-              errorMessage
-            );
             return of(
               EmployeeActions.createEmployeeFailure({
                 error: errorMessage,

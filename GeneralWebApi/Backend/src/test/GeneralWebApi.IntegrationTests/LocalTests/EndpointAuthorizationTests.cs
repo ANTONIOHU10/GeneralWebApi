@@ -301,6 +301,44 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
         (await client.PostAsync($"/api/v1/employees/import{action}", form)).StatusCode.Should().Be(expected);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ApiKey_WorksOnlyWhenItIsTurnedOn(bool enabled)
+    {
+        using var factory = _factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("Authentication:EnableApiKey", enabled.ToString());
+            builder.UseSetting("Authentication:ApiKey:ValidApiKeys:Test", "test-key");
+        });
+        using var client = factory.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
+        client.DefaultRequestHeaders.Add("X-API-Key", "test-key");
+
+        ((await client.GetAsync("/api/v1/positions")).StatusCode == HttpStatusCode.Unauthorized).Should().Be(!enabled);
+    }
+
+    [Fact]
+    public async Task Login_IsLimitedForEachAddress()
+    {
+        using var factory = _factory.WithWebHostBuilder(_ => { }); // Its own counters
+        async Task<HttpStatusCode> LoginAsync(string address)
+        {
+            var context = await factory.Server.SendAsync(c =>
+            {
+                c.Connection.RemoteIpAddress = IPAddress.Parse(address);
+                (c.Request.Scheme, c.Request.Host) = ("https", new("localhost"));
+                (c.Request.Method, c.Request.Path, c.Request.ContentType) = ("POST", "/api/v1/auth/login/two-factor", "application/json");
+                c.Request.Body = new MemoryStream("{}"u8.ToArray()); // Refused before the database is asked
+            });
+            return (HttpStatusCode)context.Response.StatusCode;
+        }
+
+        for (var i = 0; i < 10; i++)
+            (await LoginAsync("192.0.2.1")).Should().Be(HttpStatusCode.Unauthorized);
+        (await LoginAsync("192.0.2.1")).Should().Be(HttpStatusCode.TooManyRequests);
+        (await LoginAsync("192.0.2.2")).Should().Be(HttpStatusCode.Unauthorized);
+    }
+
     [Fact]
     public async Task AppName_IsUsedByTheFrontendAndTheEmails()
     {

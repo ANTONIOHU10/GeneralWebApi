@@ -37,13 +37,6 @@ export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
         );
       }
 
-      console.log('🔴 HTTP Interceptor caught error:', {
-        status: error.status,
-        statusText: error.statusText,
-        errorBody: error.error,
-        url: error.url,
-      });
-
       let message = 'Request error';
 
       // Extract error message from various formats
@@ -63,13 +56,8 @@ export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
             error.error.error.trim()
           ) {
             message = error.error.error.trim();
-            console.log('✅ Message is default, using error field:', message);
           } else {
             message = messageValue;
-            console.log(
-              '✅ Extracted from error.error.message (priority - detailed):',
-              message
-            );
           }
         }
         // Priority 2: Check for ASP.NET Core validation errors
@@ -81,25 +69,18 @@ export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
             })
             .join('; ');
           message = validationErrors;
-          console.log('✅ Extracted validation errors:', message);
         }
         // Priority 3: Check for ApiResponse error format (short title/type)
         // Use error field as fallback if message is not available
         else if (error.error.error && error.error.error.trim()) {
           message = error.error.error.trim();
-          console.log(
-            '✅ Extracted from error.error.error (fallback - title):',
-            message
-          );
         }
         // Fallback to statusText
         else if (error.statusText) {
           message = error.statusText;
-          console.log('✅ Using statusText:', message);
         }
       }
 
-      console.log('📤 HTTP Interceptor throwing error with message:', message);
       return throwError(() => new ApiError(message, error.status));
     })
   );

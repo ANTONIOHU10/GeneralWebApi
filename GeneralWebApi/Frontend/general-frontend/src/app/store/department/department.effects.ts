@@ -106,11 +106,9 @@ export class DepartmentEffects {
 
         return this.departmentService.createDepartment(createRequest).pipe(
           map(department => {
-            console.log('✅ Effect: Department created successfully');
             return DepartmentActions.createDepartmentSuccess({ department });
           }),
           catchError(error => {
-            console.log('❌ Effect: Department creation failed:', error);
             const errorMessage = error.message || 'Failed to create department';
             return of(
               DepartmentActions.createDepartmentFailure({

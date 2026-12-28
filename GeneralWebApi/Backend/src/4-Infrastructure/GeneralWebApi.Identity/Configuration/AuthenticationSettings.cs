@@ -3,7 +3,7 @@ namespace GeneralWebApi.Identity.Configuration;
 public class AuthenticationSettings
 {
     public bool EnableJwt { get; set; } = true;
-    public bool EnableApiKey { get; set; } = true;
+    public bool EnableApiKey { get; set; } = false;
     public bool EnableOAuth { get; set; } = false;
 
     // default authentication scheme， scheme = the protocol used to authenticate the request

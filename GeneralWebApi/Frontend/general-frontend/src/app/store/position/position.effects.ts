@@ -107,11 +107,9 @@ export class PositionEffects {
 
         return this.positionService.createPosition(createRequest).pipe(
           map(position => {
-            console.log('✅ Effect: Position created successfully');
             return PositionActions.createPositionSuccess({ position });
           }),
           catchError(error => {
-            console.log('❌ Effect: Position creation failed:', error);
             const errorMessage = error.message || 'Failed to create position';
             return of(
               PositionActions.createPositionFailure({

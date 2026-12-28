@@ -91,12 +91,6 @@ public static class ServiceCollectionExtensions
             });
         }
 
-        // API Key authentication (handled by the middleware)
-        if (authSettings.EnableApiKey)
-        {
-            // API Key is handled by the middleware, no need to configure here
-        }
-
         // Role based authorization 
         services.AddAuthorization(options =>
         {
@@ -118,7 +112,10 @@ public static class ServiceCollectionExtensions
     public static IApplicationBuilder UseCustomAuthentication(this IApplicationBuilder app)
     {
         //custom middleware for api key authentication
-        app.UseMiddleware<ApiKeyMiddleware>();
+        if (app.ApplicationServices.GetRequiredService<IOptions<AuthenticationSettings>>().Value.EnableApiKey)
+        {
+            app.UseMiddleware<ApiKeyMiddleware>();
+        }
 
         // native middleware for authentication and authorization
         app.UseAuthentication();

@@ -25,9 +25,10 @@ public static class ContractTermRules
     public static readonly DateTime OwnReasonsUntil = new(2026, 12, 31);
 
     /// <summary>
-    /// Every type with an end is a fixed term, except an internship, which is no employment
+    /// Every type with an end is a fixed term, except an internship, which is no employment,
+    /// and an indefinite contract that was ended
     /// </summary>
-    public static bool IsFixedTerm(Contract contract) => contract.EndDate != null && contract.ContractType != "Internship";
+    public static bool IsFixedTerm(Contract contract) => contract.EndDate != null && contract.ContractType is not ("Internship" or "Indefinite");
 
     /// <param name="contract">The contract as it is or would be saved</param>
     /// <param name="others">The other contracts of the employee</param>

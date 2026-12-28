@@ -15,6 +15,7 @@ dotnet ef migrations add <Name> --project src/4-Infrastructure/GeneralWebApi.Int
 ```
 
 - Use the `https` profile (https://localhost:7297, Scalar UI at `/scalar/v1`). It is the only one that sets `JWT_SECRET`, and the frontend proxy targets it.
+- For demonstrations and screenshots use the `demo` profile: it fills a database of its own (`GeneralWebApiDemo`) with an invented company (`DemoDataSeeder`) and leaves the development database alone. It runs without RabbitMQ and emails. Delete that database to start again.
 - Needs SQL Server on `localhost:1433`, which is NOT in `docker-compose.yml` (that only has Redis and RabbitMQ).
 - `appsettings.json` deliberately keeps the development credentials (local SQL Server, Mailtrap sandbox); do not remove them. Production values come from environment variables.
 - Startup applies EF migrations. If the Users table is empty it seeds `admin` / `manager` / `user` only when `Database:SeedDefaultUsers` is true (Development); elsewhere set `Database:InitialAdminPassword` to create the first admin.
@@ -55,8 +56,10 @@ Things to know:
 - Salaries, addresses, contracts and their approvals: Admin and Manager see all, others only their own (and contracts they approve), through `IPersonalDataService`. A new endpoint that returns them must use it.
 - A contract becomes `Active` only through its approval or an admin. A manager who changes the terms of an active one sets it back to `Pending` (`ContractService.UpdateAsync`). `Contract.Version` and `ContractApproval.Version` are concurrency tokens: save an approval only through `SaveWithContractAsync`, in one `SaveChangesAsync` with its contract, and create notifications after it.
 - Limits of Italian law for fixed terms and probation are in `ContractTermRules`. Errors cannot be saved, warnings only inform because the collective agreement can say otherwise. Saved terms are checked again only when they change. A new issue code needs its text in `contracts.issues` of all four languages. `FixedTermReason` (own needs) has a legal deadline, `OwnReasonsUntil`, that is often moved.
+- Requests are limited for each user or address (`RateLimiterExtension`): `Default`, and `Login` for endpoints where a password or code can be guessed.
+- `GET /document/files/download/{id}` gives users only images (the photos of the others); other files are for managers and admins.
 - Controllers require login by default (`MapControllers().RequireAuthorization()`); public endpoints need `[AllowAnonymous]`, test-only ones `[DevelopmentOnly]`.
-- Contract PDFs are `ContractFile` rows, read through `/contracts/{id}/files`. Never store them as `FileDocument`: every user can download those. Their folder `Files/contracts` is not in git.
+- Contract PDFs are `ContractFile` rows, read through `/contracts/{id}/files`. Never store them as `FileDocument`: every manager can download those. Their folder `Files/contracts` is not in git.
 - Export of personal data (`GET /employees/{id}/personal-data`, GDPR): a ZIP for admins and the employee, not for managers; each one is written to the audit log. A new table or column with data of a person must be added to `PersonalDataExportRepository`, without secrets and without data of others.
 - Data of former employees (`/data-retention`, admins only): deleted for good in two steps, `CleanUp` and `Anonymize`, after the periods in `DataRetention`. Only an admin who confirms starts them, never a job, and `Employee.DataHoldReason` stops them. A new table or column with data of a person, also a copy in a log or a notification, must be added to `DataRetentionRepository`; it uses `ExecuteUpdate`/`ExecuteDelete` on purpose, so that the history and the audit log get no new copies.
 - `ContractReminderWorker` looks every hour for active contracts whose `RenewalReminderDate` has come and tells admins and managers once (`RenewalReminderSentAt`). Code that changes the end or reminder day must set it back to null.

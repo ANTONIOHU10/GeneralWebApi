@@ -187,12 +187,12 @@ BEGIN
     PRINT 'Current: ' + CAST(@CurrentCount AS VARCHAR) + ' records';
     PRINT 'To Generate: ' + CAST(@ToGenerate AS VARCHAR) + ' records';
     PRINT 'Batch Size: ' + CAST(@BatchSize AS VARCHAR);
-    PRINT 'Start Time: ' + CONVERT(VARCHAR(23), @StartTime, 121);
+    PRINT 'Start Time: ' + CONVERT(NVARCHAR(23), @StartTime, 121);
     PRINT '========================================';
     PRINT '';
     
     -- Get all valid departments and positions
-    DECLARE @Departments TABLE (Id INT, Code VARCHAR(20));
+    DECLARE @Departments TABLE (Id INT, Code NVARCHAR(20));
     DECLARE @Positions TABLE (Id INT, DepartmentId INT, MinSalary DECIMAL(18,2), MaxSalary DECIMAL(18,2));
     
     INSERT INTO @Departments 
@@ -241,57 +241,57 @@ BEGIN
     FROM Employees;
     
     -- Use timestamp suffix for uniqueness
-    DECLARE @TimestampSuffix VARCHAR(6) = RIGHT(REPLACE(REPLACE(REPLACE(CONVERT(VARCHAR(23), GETUTCDATE(), 121), '-', ''), ':', ''), ' ', ''), 6);
+    DECLARE @TimestampSuffix NVARCHAR(6) = RIGHT(REPLACE(REPLACE(REPLACE(CONVERT(NVARCHAR(23), GETUTCDATE(), 121), '-', ''), ':', ''), ' ', ''), 6);
     
     -- Name data
-    DECLARE @FirstNames TABLE (Name VARCHAR(50));
-    DECLARE @LastNames TABLE (Name VARCHAR(50));
+    DECLARE @FirstNames TABLE (Name NVARCHAR(50));
+    DECLARE @LastNames TABLE (Name NVARCHAR(50));
     
     INSERT INTO @FirstNames VALUES
-        ('伟'), ('芳'), ('娜'), ('秀英'), ('敏'), ('静'), ('丽'), ('强'), ('磊'), ('军'),
-        ('洋'), ('勇'), ('艳'), ('杰'), ('娟'), ('涛'), ('明'), ('超'), ('秀兰'), ('霞'),
-        ('平'), ('刚'), ('桂英'), ('建华'), ('文'), ('华'), ('建国'), ('建军'), ('红'), ('梅'),
+        (N'伟'), (N'芳'), (N'娜'), (N'秀英'), (N'敏'), (N'静'), (N'丽'), (N'强'), (N'磊'), (N'军'),
+        (N'洋'), (N'勇'), (N'艳'), (N'杰'), (N'娟'), (N'涛'), (N'明'), (N'超'), (N'秀兰'), (N'霞'),
+        (N'平'), (N'刚'), (N'桂英'), (N'建华'), (N'文'), (N'华'), (N'建国'), (N'建军'), (N'红'), (N'梅'),
         ('James'), ('Mary'), ('John'), ('Patricia'), ('Robert'), ('Jennifer'), ('Michael'), ('Linda'),
         ('William'), ('Elizabeth'), ('David'), ('Barbara'), ('Richard'), ('Susan'), ('Joseph'), ('Jessica'),
         ('Thomas'), ('Sarah'), ('Charles'), ('Karen'), ('Christopher'), ('Nancy'), ('Daniel'), ('Lisa'),
         ('Matthew'), ('Betty'), ('Anthony'), ('Helen'), ('Mark'), ('Sandra'), ('Donald'), ('Donna');
     
     INSERT INTO @LastNames VALUES
-        ('王'), ('李'), ('张'), ('刘'), ('陈'), ('杨'), ('赵'), ('黄'), ('周'), ('吴'),
-        ('徐'), ('孙'), ('胡'), ('朱'), ('高'), ('林'), ('何'), ('郭'), ('马'), ('罗'),
-        ('梁'), ('宋'), ('郑'), ('谢'), ('韩'), ('唐'), ('冯'), ('于'), ('董'), ('萧'),
+        (N'王'), (N'李'), (N'张'), (N'刘'), (N'陈'), (N'杨'), (N'赵'), (N'黄'), (N'周'), (N'吴'),
+        (N'徐'), (N'孙'), (N'胡'), (N'朱'), (N'高'), (N'林'), (N'何'), (N'郭'), (N'马'), (N'罗'),
+        (N'梁'), (N'宋'), (N'郑'), (N'谢'), (N'韩'), (N'唐'), (N'冯'), (N'于'), (N'董'), (N'萧'),
         ('Smith'), ('Johnson'), ('Williams'), ('Brown'), ('Jones'), ('Garcia'), ('Miller'), ('Davis'),
         ('Rodriguez'), ('Martinez'), ('Hernandez'), ('Lopez'), ('Wilson'), ('Anderson'), ('Thomas'), ('Taylor');
     
-    DECLARE @Cities TABLE (City VARCHAR(50), Country VARCHAR(50), PostalCode VARCHAR(20));
+    DECLARE @Cities TABLE (City NVARCHAR(50), Country NVARCHAR(50), PostalCode NVARCHAR(20));
     INSERT INTO @Cities VALUES
-        ('北京', 'China', '100000'), ('上海', 'China', '200000'), ('广州', 'China', '510000'), ('深圳', 'China', '518000'),
-        ('杭州', 'China', '310000'), ('成都', 'China', '610000'), ('武汉', 'China', '430000'), ('西安', 'China', '710000'),
+        (N'北京', 'China', '100000'), (N'上海', 'China', '200000'), (N'广州', 'China', '510000'), (N'深圳', 'China', '518000'),
+        (N'杭州', 'China', '310000'), (N'成都', 'China', '610000'), (N'武汉', 'China', '430000'), (N'西安', 'China', '710000'),
         ('New York', 'USA', '10001'), ('Los Angeles', 'USA', '90001'), ('Chicago', 'USA', '60601'), ('Houston', 'USA', '77001'),
         ('London', 'UK', 'SW1A 1AA'), ('Paris', 'France', '75001'), ('Berlin', 'Germany', '10115'), ('Tokyo', 'Japan', '100-0001');
     
-    DECLARE @EmploymentStatuses TABLE (Status VARCHAR(20));
+    DECLARE @EmploymentStatuses TABLE (Status NVARCHAR(20));
     INSERT INTO @EmploymentStatuses VALUES 
         ('Active'), ('Active'), ('Active'), ('Active'), ('Active'), ('Active'), ('Active'), ('Active'),
         ('Inactive'), ('Terminated'), ('OnLeave');
     
-    DECLARE @EmploymentTypes TABLE (Type VARCHAR(20));
+    DECLARE @EmploymentTypes TABLE (Type NVARCHAR(20));
     INSERT INTO @EmploymentTypes VALUES 
         ('FullTime'), ('FullTime'), ('FullTime'),
         ('PartTime'), ('Contract'), ('Intern');
     
-    DECLARE @Currencies TABLE (Currency VARCHAR(10));
+    DECLARE @Currencies TABLE (Currency NVARCHAR(10));
     INSERT INTO @Currencies VALUES ('CNY'), ('CNY'), ('USD'), ('EUR'), ('GBP');
     
-    DECLARE @Relations TABLE (Relation VARCHAR(20));
+    DECLARE @Relations TABLE (Relation NVARCHAR(20));
     INSERT INTO @Relations VALUES ('Spouse'), ('Parent'), ('Sibling'), ('Friend'), ('Other');
     
-    DECLARE @UserNames TABLE (UserName VARCHAR(100));
+    DECLARE @UserNames TABLE (UserName NVARCHAR(100));
     INSERT INTO @UserNames VALUES
         ('DataSeeder'), ('SystemAdmin'), ('HRManager'), ('ITAdmin'), ('FinanceManager'),
         ('SalesManager'), ('OperationsManager'), ('QualityManager'), ('SupportManager'), ('AdminUser');
     
-    DECLARE @RemarksTemplates TABLE (Remark VARCHAR(500));
+    DECLARE @RemarksTemplates TABLE (Remark NVARCHAR(500));
     INSERT INTO @RemarksTemplates VALUES
         ('Employee with excellent performance record'),
         ('Key contributor to team success'),
@@ -314,44 +314,44 @@ BEGIN
             DELETE FROM @BatchManagers;
             
             DECLARE @BatchData TABLE (
-                FirstName VARCHAR(50),
-                LastName VARCHAR(50),
-                EmployeeNumber VARCHAR(20),
-                Email VARCHAR(255),
-                PhoneNumber VARCHAR(50),
+                FirstName NVARCHAR(50),
+                LastName NVARCHAR(50),
+                EmployeeNumber NVARCHAR(20),
+                Email NVARCHAR(255),
+                PhoneNumber NVARCHAR(50),
                 DepartmentId INT,
                 PositionId INT,
                 ManagerId INT,
                 HireDate DATETIME2,
                 TerminationDate DATETIME2,
-                Address VARCHAR(200),
-                City VARCHAR(50),
-                PostalCode VARCHAR(20),
-                Country VARCHAR(50),
-                EmergencyContactName VARCHAR(100),
-                EmergencyContactPhone VARCHAR(50),
-                EmergencyContactRelation VARCHAR(20),
-                TaxCode VARCHAR(16),
+                Address NVARCHAR(200),
+                City NVARCHAR(50),
+                PostalCode NVARCHAR(20),
+                Country NVARCHAR(50),
+                EmergencyContactName NVARCHAR(100),
+                EmergencyContactPhone NVARCHAR(50),
+                EmergencyContactRelation NVARCHAR(20),
+                TaxCode NVARCHAR(16),
                 CurrentSalary DECIMAL(18,2),
-                SalaryCurrency VARCHAR(10),
+                SalaryCurrency NVARCHAR(10),
                 LastSalaryIncreaseDate DATETIME2,
                 NextSalaryIncreaseDate DATETIME2,
-                EmploymentStatus VARCHAR(20),
-                EmploymentType VARCHAR(20),
+                EmploymentStatus NVARCHAR(20),
+                EmploymentType NVARCHAR(20),
                 WorkingHoursPerWeek INT,
                 IsManager BIT,
-                Avatar VARCHAR(500),
+                Avatar NVARCHAR(500),
                 CreatedAt DATETIME2,
-                CreatedBy VARCHAR(100),
+                CreatedBy NVARCHAR(100),
                 UpdatedAt DATETIME2,
-                UpdatedBy VARCHAR(100),
+                UpdatedBy NVARCHAR(100),
                 IsActive BIT,
                 IsDeleted BIT,
                 DeletedAt DATETIME2,
-                DeletedBy VARCHAR(100),
+                DeletedBy NVARCHAR(100),
                 Version INT,
                 SortOrder INT,
-                Remarks VARCHAR(MAX)
+                Remarks NVARCHAR(MAX)
             );
             
             DECLARE @j INT = 0;
@@ -361,17 +361,17 @@ BEGIN
                 SET @j = @j + 1;
                 
                 -- Generate name
-                DECLARE @FirstName VARCHAR(50);
-                DECLARE @LastName VARCHAR(50);
+                DECLARE @FirstName NVARCHAR(50);
+                DECLARE @LastName NVARCHAR(50);
                 SELECT TOP 1 @FirstName = Name FROM @FirstNames ORDER BY NEWID();
                 SELECT TOP 1 @LastName = Name FROM @LastNames ORDER BY NEWID();
                 
                 -- Generate unique employee number
                 DECLARE @EmpNum INT = @MaxEmpNum + @i;
-                DECLARE @EmpNumStr VARCHAR(20) = 'EMP' + RIGHT('000000' + CAST(@EmpNum AS VARCHAR), 6) + @TimestampSuffix;
+                DECLARE @EmpNumStr NVARCHAR(20) = 'EMP' + RIGHT('000000' + CAST(@EmpNum AS VARCHAR), 6) + @TimestampSuffix;
                 
                 -- Generate unique email
-                DECLARE @Email VARCHAR(255) = LOWER(REPLACE(@FirstName, ' ', '')) + '.' + 
+                DECLARE @Email NVARCHAR(255) = LOWER(REPLACE(@FirstName, ' ', '')) + '.' + 
                     LOWER(REPLACE(@LastName, ' ', '')) + CAST(@EmpNum AS VARCHAR) + '@test.com';
                 
                 -- Random select department and position
@@ -404,9 +404,9 @@ BEGIN
                 END
                 
                 -- Select city
-                DECLARE @City VARCHAR(50);
-                DECLARE @Country VARCHAR(50);
-                DECLARE @PostalCode VARCHAR(20);
+                DECLARE @City NVARCHAR(50);
+                DECLARE @Country NVARCHAR(50);
+                DECLARE @PostalCode NVARCHAR(20);
                 SELECT TOP 1 @City = City, @Country = Country, @PostalCode = PostalCode 
                 FROM @Cities ORDER BY NEWID();
                 
@@ -428,12 +428,12 @@ BEGIN
                     SET @Salary = 30000 + (ABS(CHECKSUM(NEWID())) % 120000);
                 END
                 
-                DECLARE @Currency VARCHAR(10);
+                DECLARE @Currency NVARCHAR(10);
                 SELECT TOP 1 @Currency = Currency FROM @Currencies ORDER BY NEWID();
                 
                 -- Employment status and type
-                DECLARE @EmpStatus VARCHAR(20);
-                DECLARE @EmpType VARCHAR(20);
+                DECLARE @EmpStatus NVARCHAR(20);
+                DECLARE @EmpType NVARCHAR(20);
                 SELECT TOP 1 @EmpStatus = Status FROM @EmploymentStatuses ORDER BY NEWID();
                 SELECT TOP 1 @EmpType = Type FROM @EmploymentTypes ORDER BY NEWID();
                 
@@ -470,13 +470,13 @@ BEGIN
                 END
                 
                 -- Emergency contact
-                DECLARE @EmergencyName VARCHAR(100);
-                DECLARE @EmergencyRelation VARCHAR(20);
+                DECLARE @EmergencyName NVARCHAR(100);
+                DECLARE @EmergencyRelation NVARCHAR(20);
                 SELECT TOP 1 @EmergencyName = Name FROM @LastNames ORDER BY NEWID();
                 SELECT TOP 1 @EmergencyRelation = Relation FROM @Relations ORDER BY NEWID();
                 
                 -- Tax code: Use EmployeeNumber to ensure uniqueness (TaxCode has unique index)
-                DECLARE @TaxCode VARCHAR(16) = 'TAX' + RIGHT('000000' + CAST(@EmpNum AS VARCHAR), 6) + @TimestampSuffix;
+                DECLARE @TaxCode NVARCHAR(16) = 'TAX' + RIGHT('000000' + CAST(@EmpNum AS VARCHAR), 6) + @TimestampSuffix;
                 
                 -- Ensure TaxCode doesn't exceed max length (16)
                 IF LEN(@TaxCode) > 16
@@ -486,14 +486,14 @@ BEGIN
                 
                 -- Audit fields
                 DECLARE @CreatedAt DATETIME2 = GETUTCDATE();
-                DECLARE @CreatedBy VARCHAR(100);
+                DECLARE @CreatedBy NVARCHAR(100);
                 DECLARE @UpdatedAt DATETIME2 = NULL;
-                DECLARE @UpdatedBy VARCHAR(100) = NULL;
+                DECLARE @UpdatedBy NVARCHAR(100) = NULL;
                 DECLARE @IsActive BIT = 1;
                 DECLARE @IsDeleted BIT = 0;
                 DECLARE @DeletedAt DATETIME2 = NULL;
-                DECLARE @DeletedBy VARCHAR(100) = NULL;
-                DECLARE @Remarks VARCHAR(MAX) = NULL;
+                DECLARE @DeletedBy NVARCHAR(100) = NULL;
+                DECLARE @Remarks NVARCHAR(MAX) = NULL;
                 
                 -- Random creator
                 SELECT TOP 1 @CreatedBy = UserName 
@@ -685,8 +685,8 @@ BEGIN
     PRINT '[SUCCESS] Employees generation completed!';
     PRINT '========================================';
     PRINT 'Performance Statistics:';
-    PRINT '  Start Time: ' + CONVERT(VARCHAR(23), @StartTime, 121);
-    PRINT '  End Time: ' + CONVERT(VARCHAR(23), @EndTime, 121);
+    PRINT '  Start Time: ' + CONVERT(NVARCHAR(23), @StartTime, 121);
+    PRINT '  End Time: ' + CONVERT(NVARCHAR(23), @EndTime, 121);
     PRINT '  Total Duration: ' + CAST(CAST(@TotalElapsedSeconds / 60 AS DECIMAL(10,2)) AS VARCHAR) + ' minutes';
     PRINT '  Records Generated: ' + CAST(@i AS VARCHAR);
     PRINT '  Average Speed: ' + CAST(CAST(@TotalRecordsPerSecond AS INT) AS VARCHAR) + ' records/second';

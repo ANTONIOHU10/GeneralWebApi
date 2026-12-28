@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 using GeneralWebApi.Contracts.Common;
 using Microsoft.AspNetCore.RateLimiting;
@@ -28,10 +29,10 @@ public static class RateLimiterExtension
                 await context.HttpContext.Response.WriteAsJsonAsync(response);
             };
 
-            // add a new policy: Default
+            // Counted for each user, or each address before the login: nobody uses up the requests of the others
             options.AddPolicy("Default", context =>
             {
-                return RateLimitPartition.GetTokenBucketLimiter("Default", _ =>
+                return RateLimitPartition.GetTokenBucketLimiter(GetClient(context), _ =>
                 new TokenBucketRateLimiterOptions
                 {
                     // token bucket limiter
@@ -46,9 +47,17 @@ public static class RateLimiterExtension
 
             });
 
-
+            // Fewer, because each request can be a guess of a password
+            options.AddPolicy("Login", context => RateLimitPartition.GetFixedWindowLimiter(GetAddress(context), _ =>
+                new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
         });
 
         return services;
     }
+
+    private static string GetClient(HttpContext context) =>
+        context.User.FindFirstValue(ClaimTypes.NameIdentifier) is { } userId ? $"user:{userId}" : GetAddress(context);
+
+    // Behind a proxy this needs ASPNETCORE_FORWARDEDHEADERS_ENABLED, see the deployment guide
+    private static string GetAddress(HttpContext context) => $"address:{context.Connection.RemoteIpAddress}";
 }

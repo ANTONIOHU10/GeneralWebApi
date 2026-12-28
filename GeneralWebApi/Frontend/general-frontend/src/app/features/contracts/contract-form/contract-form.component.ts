@@ -56,9 +56,10 @@ import {
   getContractTypeLabelKey,
 } from '../contract-status';
 
-// Same rule as the API: an internship is no employment
+// Same rule as the API: an internship is no employment, and an indefinite
+// contract can have been ended
 const isFixedTerm = ({ contractType, endDate }: FormValues) =>
-  !!endDate && contractType !== 'Internship';
+  !!endDate && !['Internship', 'Indefinite'].includes(String(contractType));
 
 const TYPES_WITH_END = ['Fixed', 'Temporary', 'Internship'];
 const REMINDER_DAYS = [30, 60, 90];

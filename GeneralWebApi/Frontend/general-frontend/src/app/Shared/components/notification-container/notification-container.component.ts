@@ -41,10 +41,6 @@ export class NotificationContainerComponent implements OnInit, OnDestroy {
     // as the BaseNotificationComponent already handles the action execution
   }
 
-  onNotificationClick(notification: NotificationData): void {
-    console.log('Notification clicked:', notification);
-  }
-
   trackByNotificationId(index: number, notification: NotificationData): string {
     return notification.id;
   }

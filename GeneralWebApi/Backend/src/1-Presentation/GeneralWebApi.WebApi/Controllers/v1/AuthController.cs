@@ -19,7 +19,7 @@ public class AuthController(IUserService userService) : BaseController
     private readonly IUserService _userService = userService;
 
     [HttpPost("login")]
-    [EnableRateLimiting("Default")]
+    [EnableRateLimiting("Login")]
     [AllowAnonymous]
     public async Task<ActionResult> Login([FromBody] LoginRequest request)
     {
@@ -41,7 +41,7 @@ public class AuthController(IUserService userService) : BaseController
     /// Second step of a login with two-factor authentication. 401 means that the first step has expired.
     /// </summary>
     [HttpPost("login/two-factor")]
-    [EnableRateLimiting("Default")]
+    [EnableRateLimiting("Login")]
     [AllowAnonymous]
     public async Task<ActionResult> LoginWithCode([FromBody] TwoFactorLoginRequest request)
     {
@@ -267,7 +267,7 @@ public class AuthController(IUserService userService) : BaseController
     }
 
     [HttpPost("reset-password")]
-    [EnableRateLimiting("Default")]
+    [EnableRateLimiting("Login")]
     [AllowAnonymous]
     public async Task<ActionResult> ResetPassword([FromBody] ResetPasswordRequest request)
     {

@@ -159,9 +159,10 @@ dotnet run --project src/1-Presentation/GeneralWebApi.WebApi --launch-profile "I
 | `Email__SmtpUsername`, `Email__SmtpPassword` | SMTP credentials |
 | `AppName` | Optional: name shown in the pages and the emails (default `Accordo`) |
 | `Database__InitialAdminPassword` | Only for an empty database: password of the first `admin` user. Remove it after the first start |
-| `Authentication__ApiKey__ValidApiKeys__<Client>` | Optional API keys |
+| `Authentication__EnableApiKey`, `Authentication__ApiKey__ValidApiKeys__<Client>` | Optional: `true`, and a long random key for each client. A key counts as a login without a role |
+| `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `true` behind a proxy (also Azure App Service on Linux). Otherwise all users share the address of the proxy, and with it the limit of 10 logins a minute |
 
-Keep `Database__SeedDefaultUsers` unset: it creates accounts with public passwords.
+Keep `Database__SeedDefaultUsers` unset: it creates accounts with public passwords. Never use the `JWT_SECRET` of `launchSettings.json`: it is public.
 
 ### 1. Server Preparation
 

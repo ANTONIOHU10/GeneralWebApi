@@ -72,12 +72,8 @@ export class AppComponent implements OnInit {
 
     // If we have a refresh token but no valid access token, try to refresh
     if (refreshToken && (!accessToken || this.tokenService.isExpired())) {
-      console.log(
-        '🔄 AppComponent: Attempting auto-login with refresh token...'
-      );
       try {
         await firstValueFrom(this.authService.refreshToken({ refreshToken }));
-        console.log('✅ AppComponent: Auto-login successful');
       } catch (error) {
         console.error('❌ AppComponent: Auto-login failed', error);
         // Without a connection the session may still be valid, so keep it
@@ -102,7 +98,6 @@ export class AppComponent implements OnInit {
     if (refreshToken) {
       try {
         await firstValueFrom(this.authService.refreshToken({ refreshToken }));
-        console.log('✅ AppComponent: Token refreshed successfully');
       } catch (error) {
         console.error('❌ AppComponent: Token refresh failed', error);
         if (error instanceof ConnectionError) {

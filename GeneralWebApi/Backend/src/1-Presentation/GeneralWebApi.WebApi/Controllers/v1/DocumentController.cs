@@ -140,6 +140,12 @@ public class DocumentController : BaseController
 
         var fileDocument = await _fileCommonService.GetFileByIdAsync(id, cancellationToken);
 
+        // Everybody sees the photos of the others, but only managers and admins their other files
+        if (!fileDocument.FileContentType.StartsWith("image/") && !User.IsInRole("Admin") && !User.IsInRole("Manager"))
+        {
+            return Forbid();
+        }
+
         // Check if file exists in local storage
         if (!await _fileCommonService.FileExistsAsync(id, cancellationToken))
         {
