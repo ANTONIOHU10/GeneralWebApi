@@ -1,0 +1,385 @@
+[
+  {
+    "id": "sick-child",
+    "kind": "paraphrase",
+    "role": "user",
+    "question": "My kid has a fever, can I stay at home and still be paid?",
+    "evidence": [
+      {
+        "document": "leave",
+        "quote": "a parent can take up to 5 paid days a year"
+      }
+    ],
+    "answer": "Yes, up to 5 paid days a year of family care leave, with a medical certificate for the child."
+  },
+  {
+    "id": "holiday-left",
+    "kind": "paraphrase",
+    "role": "user",
+    "question": "What happens to the holidays I do not manage to use before the end of the year?",
+    "evidence": [
+      {
+        "document": "leave",
+        "quote": "Up to 5 days of annual leave can be moved to the next year."
+      }
+    ],
+    "answer": "Up to 5 days move to the next year and must be taken by 30 June."
+  },
+  {
+    "id": "stolen-computer",
+    "kind": "paraphrase",
+    "role": "user",
+    "question": "Someone took my computer from the train on Saturday night. What do I do?",
+    "evidence": [
+      {
+        "document": "it-security",
+        "quote": "Report a lost laptop or phone to the support desk within one hour"
+      }
+    ],
+    "answer": "Report it to the support desk within one hour, also at weekends: extension 5100."
+  },
+  {
+    "id": "christmas-hamper",
+    "kind": "paraphrase",
+    "role": "user",
+    "question": "A supplier sent me a Christmas hamper, may I keep it?",
+    "evidence": [
+      {
+        "document": "conduct",
+        "quote": "may be accepted up to a value of 50 euro"
+      }
+    ],
+    "answer": "Yes, if it is worth no more than 50 euro. Otherwise refuse it or hand it to HR."
+  },
+  {
+    "id": "moved-house",
+    "kind": "paraphrase",
+    "role": "user",
+    "question": "I have moved house, whom do I tell?",
+    "evidence": [
+      {
+        "document": "new-colleagues",
+        "quote": "Ask for a new address or phone number in Accordo, under your profile."
+      }
+    ],
+    "answer": "Ask for the new address in Accordo, under your profile; HR checks it."
+  },
+  {
+    "id": "evening-work",
+    "kind": "paraphrase",
+    "role": "user",
+    "question": "May I work in a bar in the evenings?",
+    "evidence": [
+      {
+        "document": "conduct",
+        "quote": "A second job must be reported to HR before it starts."
+      }
+    ],
+    "answer": "Yes, if you report it to HR before it starts and it does not compete with the company."
+  },
+  {
+    "id": "hr-207",
+    "kind": "code",
+    "role": "user",
+    "question": "What do I attach to HR-207?",
+    "evidence": [
+      {
+        "document": "expenses",
+        "quote": "Attach the invoice and the course programme."
+      }
+    ],
+    "answer": "The invoice and the course programme. The manager signs before the course starts."
+  },
+  {
+    "id": "hr-215",
+    "kind": "code",
+    "role": "user",
+    "question": "How often do I send HR-215?",
+    "evidence": [
+      {
+        "document": "expenses",
+        "quote": "Send it once a month with the receipts."
+      }
+    ],
+    "answer": "Once a month, with the receipts."
+  },
+  {
+    "id": "hr-201",
+    "kind": "code",
+    "role": "user",
+    "question": "Deadline for HR-201?",
+    "evidence": [
+      {
+        "document": "expenses",
+        "quote": "Send it within 10 days of the return"
+      }
+    ],
+    "answer": "Within 10 days of the return."
+  },
+  {
+    "id": "ext-5100",
+    "kind": "code",
+    "role": "user",
+    "question": "What is extension 5100 for?",
+    "evidence": [
+      {
+        "document": "it-security",
+        "quote": "extension 5100"
+      }
+    ],
+    "answer": "It is the support desk, for lost or stolen devices."
+  },
+  {
+    "id": "voucher-milan",
+    "kind": "context",
+    "role": "user",
+    "question": "How much is a meal voucher worth in Milan?",
+    "evidence": [
+      {
+        "document": "benefits-milan",
+        "quote": "Each voucher is worth 8 euro."
+      }
+    ],
+    "answer": "8 euro."
+  },
+  {
+    "id": "voucher-bologna",
+    "kind": "context",
+    "role": "user",
+    "question": "How much is a meal voucher worth in Bologna?",
+    "evidence": [
+      {
+        "document": "benefits-bologna",
+        "quote": "Each voucher is worth 7.50 euro."
+      }
+    ],
+    "answer": "7.50 euro."
+  },
+  {
+    "id": "parking-turin",
+    "kind": "context",
+    "role": "user",
+    "question": "Can I park at the Turin office?",
+    "evidence": [
+      {
+        "document": "benefits-turin",
+        "quote": "There are 20 spaces, first come, first served."
+      }
+    ],
+    "answer": "Yes, there are 20 spaces, first come, first served."
+  },
+  {
+    "id": "transport-rome",
+    "kind": "context",
+    "role": "user",
+    "question": "How much of the bus pass does the company pay in Rome?",
+    "evidence": [
+      {
+        "document": "benefits-rome",
+        "quote": "The company pays 50% of the yearly public transport pass."
+      }
+    ],
+    "answer": "50% of the yearly pass."
+  },
+  {
+    "id": "new-remote",
+    "kind": "several",
+    "role": "user",
+    "question": "I started last month as a developer. Can I already work from home?",
+    "evidence": [
+      {
+        "document": "remote-work",
+        "quote": "During probation remote work is not possible."
+      },
+      {
+        "document": "probation",
+        "quote": "Probation lasts 3 months from the first day of work"
+      }
+    ],
+    "answer": "No. Probation lasts 3 months and remote work is not possible before its end."
+  },
+  {
+    "id": "course-form",
+    "kind": "several",
+    "role": "user",
+    "question": "I want to take a course for 900 euro. Is that within my budget and which form do I need?",
+    "evidence": [
+      {
+        "document": "training",
+        "quote": "Everyone can spend up to 1,200 euro a year"
+      },
+      {
+        "document": "expenses",
+        "quote": "Use form HR-207 for training fees."
+      }
+    ],
+    "answer": "Yes, the budget is 1,200 euro a year. Use form HR-207, signed by the manager before the course."
+  },
+  {
+    "id": "trip-meals",
+    "kind": "several",
+    "role": "user",
+    "question": "I am going to Rome for work: how much can the hotel cost and do I still get the meal voucher?",
+    "evidence": [
+      {
+        "document": "travel",
+        "quote": "or 190 euro in Milan, Rome and abroad"
+      },
+      {
+        "document": "travel",
+        "quote": "On these days no meal voucher is due."
+      }
+    ],
+    "answer": "Up to 190 euro a night. No meal voucher, because meals are refunded up to 45 euro a day."
+  },
+  {
+    "id": "last-day-leave",
+    "kind": "several",
+    "role": "user",
+    "question": "I am leaving the company. What do I give back and what happens to my unused leave?",
+    "evidence": [
+      {
+        "document": "leaving",
+        "quote": "Return the laptop, the badge and the company card"
+      },
+      {
+        "document": "leaving",
+        "quote": "Leave not used and the severance pay are settled within 30 days"
+      }
+    ],
+    "answer": "Laptop, badge and company card on the last day. Unused leave is paid within 30 days."
+  },
+  {
+    "id": "it-lutto",
+    "kind": "language",
+    "role": "user",
+    "question": "Quanti giorni di permesso ho per un lutto in famiglia?",
+    "evidence": [
+      {
+        "document": "leave",
+        "quote": "the company grants 4 paid days"
+      }
+    ],
+    "answer": "4 giorni retribuiti, entro 30 giorni dall'evento."
+  },
+  {
+    "id": "it-auto",
+    "kind": "language",
+    "role": "user",
+    "question": "Quanto mi rimborsano al chilometro se uso la mia auto?",
+    "evidence": [
+      {
+        "document": "travel",
+        "quote": "0.42 euro per kilometre"
+      }
+    ],
+    "answer": "0,42 euro al chilometro, se non c'è un treno disponibile."
+  },
+  {
+    "id": "zh-laptop",
+    "kind": "language",
+    "role": "user",
+    "question": "公司的笔记本电脑几年换一次？",
+    "evidence": [
+      {
+        "document": "equipment",
+        "quote": "Laptops are replaced every 4 years."
+      }
+    ],
+    "answer": "每 4 年换一次。"
+  },
+  {
+    "id": "zh-exam",
+    "kind": "language",
+    "role": "user",
+    "question": "认证考试的费用公司报销吗？",
+    "evidence": [
+      {
+        "document": "training",
+        "quote": "The company pays the first attempt of an exam."
+      }
+    ],
+    "answer": "公司支付第一次考试的费用。"
+  },
+  {
+    "id": "remote-days",
+    "kind": "outdated",
+    "role": "user",
+    "question": "How many days a week can I work remotely?",
+    "evidence": [
+      {
+        "document": "remote-work",
+        "quote": "can work remotely up to 3 days a week"
+      }
+    ],
+    "answer": "Up to 3 days since 2026. It was 2 before."
+  },
+  {
+    "id": "remote-abroad",
+    "kind": "outdated",
+    "role": "user",
+    "question": "Can I work for two weeks from Spain?",
+    "evidence": [
+      {
+        "document": "remote-work",
+        "quote": "is possible for at most 20 days a year"
+      }
+    ],
+    "answer": "Yes, up to 20 days a year in the European Union, if HR approves it 30 days in advance."
+  },
+  {
+    "id": "raise-user",
+    "kind": "restricted",
+    "role": "user",
+    "question": "How big is a normal yearly raise?",
+    "evidence": [],
+    "answer": "No answer: the passage is only for managers."
+  },
+  {
+    "id": "raise-manager",
+    "kind": "restricted",
+    "role": "manager",
+    "question": "How big is a normal yearly raise?",
+    "evidence": [
+      {
+        "document": "manager-handbook",
+        "quote": "Raises are normally between 2% and 4%."
+      }
+    ],
+    "answer": "Between 2% and 4%. More needs the approval of the HR director."
+  },
+  {
+    "id": "gym",
+    "kind": "missing",
+    "role": "user",
+    "question": "Does the company pay for a gym membership?",
+    "evidence": [],
+    "answer": "No answer: no document says anything about it."
+  },
+  {
+    "id": "pets",
+    "kind": "missing",
+    "role": "user",
+    "question": "Can I bring my dog to the office?",
+    "evidence": [],
+    "answer": "No answer: no document says anything about it."
+  },
+  {
+    "id": "turnover-now",
+    "kind": "number",
+    "role": "user",
+    "question": "What is the turnover of Customer Support this year?",
+    "evidence": [],
+    "answer": "Calculated by the statistics of Accordo. The report of 2025 is not the answer.",
+    "tool": "get_statistics"
+  },
+  {
+    "id": "headcount",
+    "kind": "number",
+    "role": "user",
+    "question": "How many people work in Engineering today?",
+    "evidence": [],
+    "answer": "Calculated by the statistics of Accordo.",
+    "tool": "get_statistics"
+  }
+]
