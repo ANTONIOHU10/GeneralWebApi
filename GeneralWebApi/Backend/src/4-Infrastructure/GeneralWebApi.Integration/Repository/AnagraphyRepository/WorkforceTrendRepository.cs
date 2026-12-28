@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Linq.Expressions;
 using GeneralWebApi.Domain.Entities.Anagraphy;
+using GeneralWebApi.Domain.Entities.Benefits;
 using GeneralWebApi.Domain.Entities.Leave;
 using GeneralWebApi.DTOs.Employee;
 using GeneralWebApi.Integration.Context;
@@ -49,6 +50,12 @@ public class WorkforceTrendRepository : IWorkforceTrendRepository
         var filtered = filter.City == null ? employees : employees.Where(e => e.City == filter.City);
         var inDepartment = filter.DepartmentId == null ? filtered : filtered.Where(e => e.DepartmentId == filter.DepartmentId);
         var groups = new Dictionary<string, Figures>(StringComparer.OrdinalIgnoreCase);
+
+        if (filter.Split == WorkforceSplit.BenefitType)
+        {
+            await AddBenefitsAsync();
+            return await CreateResultAsync();
+        }
 
         // 1. Employees without a history
         var unchanged = Select(inDepartment.Where(e => e.HireDate <= today
@@ -150,7 +157,7 @@ public class WorkforceTrendRepository : IWorkforceTrendRepository
             }
         }
 
-        // 3. Leave and contracts, in the present group of the employee
+        // 3. Leave, contracts and benefits, in the present group of the employee
         var people = Select(inDepartment, filter.Split);
         var (firstDay, lastDay) = (DateOnly.FromDateTime(start), DateOnly.FromDateTime(today));
         var leave = await (
@@ -173,7 +180,10 @@ public class WorkforceTrendRepository : IWorkforceTrendRepository
         foreach (var row in contracts)
             Group(row.Key).EndingContracts[row.Month] += row.Count;
 
-        return new WorkforceTrendDto
+        await AddBenefitsAsync();
+        return await CreateResultAsync();
+
+        async Task<WorkforceTrendDto> CreateResultAsync() => new()
         {
             GeneratedAt = now,
             FirstYear = start.Year,
@@ -181,6 +191,48 @@ public class WorkforceTrendRepository : IWorkforceTrendRepository
             SalaryCurrency = currency,
             Groups = await NameGroupsAsync(groups, employed, filter, cancellationToken)
         };
+
+        async Task AddBenefitsAsync()
+        {
+            var until = DateOnly.FromDateTime(today);
+            var benefits =
+                from benefit in _context.EmployeeBenefits
+                join person in Select(inDepartment, filter.Split) on benefit.EmployeeId equals person.Id
+                where !benefit.IsDeleted && benefit.Currency == currency && benefit.StartDate <= until
+                select new
+                {
+                    Key = filter.Split == WorkforceSplit.BenefitType ? benefit.BenefitTypeId.ToString() : person.Key,
+                    benefit.BenefitType.Kind, benefit.Amount, benefit.Quantity, benefit.EndDate, person.TerminationDate,
+                    Month = benefit.StartDate.Year * 12 + benefit.StartDate.Month - first
+                };
+
+            var paid = await benefits
+                .Where(b => b.Kind != BenefitKinds.Monthly && b.Month >= 0)
+                .GroupBy(b => new { b.Key, b.Month })
+                .Select(g => new { g.Key.Key, g.Key.Month, Amount = g.Sum(b => b.Amount * (b.Quantity ?? 1)) })
+                .ToListAsync(cancellationToken);
+            foreach (var row in paid)
+                Group(row.Key).Benefits[row.Month] += row.Amount;
+
+            // The first and the last month count as whole ones, and nobody gets it after leaving
+            var monthly = await benefits
+                .Where(b => b.Kind == BenefitKinds.Monthly)
+                .GroupBy(b => new
+                {
+                    b.Key,
+                    b.Month,
+                    End = b.EndDate == null ? (int?)null : b.EndDate.Value.Year * 12 + b.EndDate.Value.Month - first,
+                    Left = b.TerminationDate == null ? (int?)null : b.TerminationDate.Value.Year * 12 + b.TerminationDate.Value.Month - first
+                })
+                .Select(g => new { g.Key.Key, g.Key.Month, g.Key.End, g.Key.Left, Amount = g.Sum(b => b.Amount) })
+                .ToListAsync(cancellationToken);
+            foreach (var row in monthly)
+            {
+                var last = Math.Min(MonthCount - 1, Math.Min(row.End ?? MonthCount, row.Left ?? MonthCount));
+                for (var month = Math.Max(row.Month, 0); month <= last; month++)
+                    Group(row.Key).Benefits[month] += row.Amount;
+            }
+        }
 
         int MonthOf(DateTime date) => date.Year * 12 + date.Month - first;
 
@@ -199,6 +251,13 @@ public class WorkforceTrendRepository : IWorkforceTrendRepository
     {
         if (filter.Split == WorkforceSplit.None)
             return [groups.GetValueOrDefault(string.Empty, new Figures()).ToDto(string.Empty, 0)];
+        if (filter.Split == WorkforceSplit.BenefitType)
+        {
+            // In the order of the list, which no filter changes
+            var types = await _context.BenefitTypes.OrderBy(t => t.SortOrder).ThenBy(t => t.Id)
+                .Select(t => new { t.Id, Name = t.Key ?? t.Name }).ToListAsync(cancellationToken);
+            return CreateGroups(groups, types.Take(LargestCount).Select(t => (t.Id.ToString(CultureInfo.InvariantCulture), t.Name)));
+        }
         if (filter.Split == WorkforceSplit.Department && filter.DepartmentId != null)
             employed = employed.Where(e => e.DepartmentId == filter.DepartmentId);
 
@@ -218,12 +277,19 @@ public class WorkforceTrendRepository : IWorkforceTrendRepository
                 .ToDictionaryAsync(d => d.Id.ToString(CultureInfo.InvariantCulture), d => d.Name, cancellationToken);
         }
 
+        return CreateGroups(groups, largest.Select(k => k?.Trim() ?? string.Empty).Select(key => (key, names.GetValueOrDefault(key, key))));
+    }
+
+    /// <summary>
+    /// The named groups that have figures, and all others together
+    /// </summary>
+    private static List<WorkforceTrendGroupDto> CreateGroups(Dictionary<string, Figures> groups, IEnumerable<(string Key, string Name)> largest)
+    {
         var result = new List<WorkforceTrendGroupDto>();
-        for (var rank = 0; rank < largest.Count; rank++)
+        foreach (var (rank, (key, name)) in largest.Index())
         {
-            var key = largest[rank]?.Trim() ?? string.Empty;
             if (groups.Remove(key, out var figures))
-                result.Add(figures.ToDto(names.GetValueOrDefault(key, key), rank));
+                result.Add(figures.ToDto(name, rank));
         }
         if (groups.Count > 0)
         {
@@ -280,6 +346,7 @@ public class WorkforceTrendRepository : IWorkforceTrendRepository
         public int[] Leavers { get; } = new int[MonthCount];
         public decimal[] LeaveDays { get; } = new decimal[MonthCount];
         public int[] EndingContracts { get; } = new int[MonthCount];
+        public decimal[] Benefits { get; } = new decimal[MonthCount];
 
         /// <summary>
         /// Add employees, or take them away, from one month until before another
@@ -304,6 +371,7 @@ public class WorkforceTrendRepository : IWorkforceTrendRepository
                 Leavers[i] += other.Leavers[i];
                 LeaveDays[i] += other.LeaveDays[i];
                 EndingContracts[i] += other.EndingContracts[i];
+                Benefits[i] += other.Benefits[i];
             }
         }
 
@@ -317,7 +385,8 @@ public class WorkforceTrendRepository : IWorkforceTrendRepository
             LeaveDays = LeaveDays,
             SalarySum = _salary[1..],
             SalaryCount = _paid[1..],
-            EndingContracts = EndingContracts
+            EndingContracts = EndingContracts,
+            Benefits = Benefits
         };
     }
 }

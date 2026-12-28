@@ -1,11 +1,13 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using GeneralWebApi.Application.Features.Benefits.Queries;
 using GeneralWebApi.Application.Features.Employees.Commands;
 using GeneralWebApi.Application.Features.Employees.Queries;
 using GeneralWebApi.Application.Services;
 using GeneralWebApi.Contracts.Common;
 using GeneralWebApi.Controllers.Base;
 using GeneralWebApi.Domain.Entities;
+using GeneralWebApi.DTOs.Benefits;
 using GeneralWebApi.DTOs.Employee;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -81,7 +83,7 @@ public class EmployeesController : BaseController
     /// <summary>
     /// Get the figures of the last 36 months
     /// </summary>
-    /// <param name="split">One group for every department, employment type or city</param>
+    /// <param name="split">One group for every department, employment type, city or type of benefit</param>
     /// <param name="departmentId">Only this department</param>
     /// <param name="city">Only this city, for managers and admins</param>
     /// <returns>Values by month, with leave, salaries and contracts only for managers and admins</returns>
@@ -90,9 +92,9 @@ public class EmployeesController : BaseController
     public async Task<ActionResult<ApiResponse<WorkforceTrendDto>>> GetWorkforceTrend(
         [FromQuery] WorkforceSplit split, [FromQuery] int? departmentId, [FromQuery, StringLength(100)] string? city, CancellationToken cancellationToken)
     {
-        // Where the others live is private, also in small groups
+        // Where the others live and what they get is private, also in small groups
         var canSeeEverybody = _personalData.CanSeeEverybody(User);
-        if (!canSeeEverybody && (split == WorkforceSplit.City || !string.IsNullOrWhiteSpace(city)))
+        if (!canSeeEverybody && (split is WorkforceSplit.City or WorkforceSplit.BenefitType || !string.IsNullOrWhiteSpace(city)))
             return Forbid();
 
         var result = await _mediator.Send(new GetWorkforceTrendQuery(new(split, departmentId, city), canSeeEverybody), cancellationToken);
@@ -131,6 +133,22 @@ public class EmployeesController : BaseController
 
         var result = await _mediator.Send(new GetEmploymentHistoryQuery { EmployeeId = id }, cancellationToken);
         return Ok(ApiResponse<List<EmploymentChangeDto>>.SuccessResult(result, "Employment history retrieved successfully"));
+    }
+
+    /// <summary>
+    /// Get what an employee gets besides the salary
+    /// </summary>
+    /// <param name="id">Employee ID</param>
+    /// <returns>Bonuses, allowances and other benefits, latest first</returns>
+    [HttpGet("{id:int}/benefits")]
+    [Authorize(Policy = "AllRoles")] // Users only see their own
+    public async Task<ActionResult<ApiResponse<List<EmployeeBenefitDto>>>> GetBenefits(int id, CancellationToken cancellationToken)
+    {
+        if (!_personalData.CanSeeEverybody(User) && await _personalData.GetOwnEmployeeIdAsync(User, cancellationToken) != id)
+            return StatusCode(403, ApiResponse<List<EmployeeBenefitDto>>.Forbidden("You can only view your own benefits"));
+
+        var result = await _mediator.Send(new GetEmployeeBenefitsQuery(id), cancellationToken);
+        return Ok(ApiResponse<List<EmployeeBenefitDto>>.SuccessResult(result, "Benefits retrieved successfully"));
     }
 
     /// <summary>

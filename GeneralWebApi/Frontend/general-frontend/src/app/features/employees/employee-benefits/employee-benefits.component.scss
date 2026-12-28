@@ -1,0 +1,120 @@
+/* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/employees/employee-benefits/employee-benefits.component.scss */
+@use '../../../../styles/core/variable' as *;
+@use '../../../../styles/core/mixin' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+}
+
+.title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $spacing-4;
+}
+
+h3 {
+  margin: 0;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: var(--text-primary);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: $font-weight-medium;
+  color: $primary-600;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+  padding: $spacing-4;
+  border: 1px solid var(--border-secondary);
+  border-radius: $border-radius-lg;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: $spacing-4;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.buttons {
+  display: flex;
+  gap: $spacing-2;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: $spacing-3 $spacing-4 $spacing-3 0;
+  border-bottom: 1px solid var(--border-secondary);
+  text-align: left;
+  color: var(--text-primary);
+}
+
+th {
+  font-weight: $font-weight-medium;
+  color: var(--text-tertiary);
+}
+
+.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.row-actions {
+  padding-right: 0;
+  text-align: right;
+  white-space: nowrap;
+
+  .link + .link {
+    margin-left: $spacing-3;
+  }
+}
+
+.more {
+  align-self: flex-start;
+}
+
+.note {
+  margin: 0;
+  font-size: $font-size-sm;
+  color: var(--text-tertiary);
+}
+
+.muted {
+  margin: 0;
+  padding: $spacing-3 0;
+  border-top: 1px solid var(--border-secondary);
+  color: var(--text-tertiary);
+}
+
+.visually-hidden {
+  @include visually-hidden;
+}

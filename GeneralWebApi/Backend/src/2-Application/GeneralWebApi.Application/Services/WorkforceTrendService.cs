@@ -37,6 +37,7 @@ public class WorkforceTrendService : IWorkforceTrendService
                 group.SalarySum = null;
                 group.SalaryCount = null;
                 group.EndingContracts = null;
+                group.Benefits = null;
             }
         }
         return trend;

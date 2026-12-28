@@ -1,5 +1,6 @@
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Anagraphy;
+using GeneralWebApi.Domain.Entities.Benefits;
 using GeneralWebApi.Domain.Entities.Audit;
 using GeneralWebApi.Domain.Entities.Documents;
 using GeneralWebApi.Domain.Entities.Documents.Approvals;
@@ -46,6 +47,7 @@ public class DemoDataSeeder
         (admin.Employee, manager.Employee, user.Employee) = (seeder._people["Ferrari"], seeder._people["Conti"], seeder._people["Moretti"]);
         seeder.AddContracts(admin.Id.ToString(), manager.Id.ToString());
         seeder.AddHistory();
+        await seeder.AddBenefitsAsync();
         seeder.AddLeave(manager.Id.ToString());
         seeder.AddChecklists(admin.Id, manager.Id);
         seeder.AddContactChanges(admin.Id);
@@ -363,6 +365,50 @@ public class DemoDataSeeder
             });
         }
         employee.LastSalaryIncreaseDate = _today.AddDays(-changes[^1].DaysAgo!.Value);
+    }
+
+    /// <summary>
+    /// Meal vouchers for all, an allowance and a bonus for some
+    /// </summary>
+    private async Task AddBenefitsAsync()
+    {
+        var types = await _db.BenefitTypes.Where(t => t.Key != null).ToDictionaryAsync(t => t.Key!);
+        var phone = new BenefitType { Name = "Company phone", Kind = BenefitKinds.Monthly, SortOrder = 5, CreatedAt = DateTime.UtcNow };
+        var month = DateOnly.FromDateTime(_today).AddDays(1 - _today.Day);
+
+        foreach (var (person, index) in _people.Values.Select((p, i) => (p, i)))
+        {
+            var hired = DateOnly.FromDateTime(person.HireDate);
+            var left = person.TerminationDate == null ? DateOnly.MaxValue : DateOnly.FromDateTime(person.TerminationDate.Value);
+            for (var ago = 0; ago < 24; ago++)
+            {
+                var day = month.AddMonths(-ago);
+                if (day >= hired && day <= left)
+                    Add(person, types["MealVouchers"], day, 8, quantity: day.Month == 8 ? 10 : 17 + (index + day.Month) % 4);
+            }
+
+            if (index % 3 == 0)
+                Add(person, types["Allowance"], Later(hired, month.AddMonths(-18 + index % 12)), 60 + index % 4 * 20, note: "Public transport");
+            if (index < 7)
+                Add(person, phone, Later(hired, month.AddMonths(-30)), 25);
+            for (var year = _today.Year - 2; year < _today.Year; year++)
+            {
+                var paid = new DateOnly(year, 12, 15);
+                if (hired < paid.AddMonths(-6) && paid <= left)
+                    Add(person, types["Bonus"], paid, Math.Round(person.CurrentSalary!.Value * 0.02m / 50) * 50);
+                if (index % 4 == 1 && hired < paid.AddMonths(-6) && paid.AddMonths(3) <= left)
+                    Add(person, types["PerformanceBonus"], paid.AddMonths(3), 600 + index % 5 * 200, note: $"Goals of {year}");
+            }
+        }
+
+        void Add(Employee person, BenefitType type, DateOnly start, decimal amount, int? quantity = null, string? note = null) =>
+            _db.Add(new EmployeeBenefit
+            {
+                Employee = person, BenefitType = type, StartDate = start, Amount = amount, Quantity = quantity, Note = note,
+                Currency = "EUR", CreatedAt = DateTime.UtcNow
+            });
+
+        static DateOnly Later(DateOnly a, DateOnly b) => a > b ? a : b;
     }
 
     private void AddLeave(string deciderId)

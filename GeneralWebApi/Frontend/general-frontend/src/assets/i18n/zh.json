@@ -2146,6 +2146,9 @@
       "leaveDays": "休假天数",
       "leavePerPerson": "人均休假",
       "salary": "平均年薪",
+      "benefits": "福利总额",
+      "benefitsPerPerson": "人均福利",
+      "totalPay": "总薪酬",
       "endingContracts": "到期合同"
     },
     "notes": {
@@ -2156,6 +2159,9 @@
       "leaveDays": "已批准请假的工作日，计入开始的那个月",
       "leavePerPerson": "休假天数 ÷ 平均在职人数",
       "salary": "每个时段结束时的平均值，只统计最常用的币种",
+      "benefits": "工资以外的奖金、补贴等税前金额，计入所属月份，只统计最常用的币种",
+      "benefitsPerPerson": "福利总额 ÷ 平均在职人数",
+      "totalPay": "每月按年薪的十二分之一计算，再加上福利。税前金额，不含公司承担的社保",
       "endingContracts": "结束日期在该时段内的有效和已过期合同"
     },
     "types": {
@@ -2170,7 +2176,65 @@
       "None": "不拆分",
       "Department": "按部门",
       "EmploymentType": "按雇佣类型",
-      "City": "按城市"
+      "City": "按城市",
+      "BenefitType": "按福利类型"
+    }
+  },
+  "benefits": {
+    "title": "薪酬福利",
+    "add": "添加福利",
+    "empty": "还没有福利记录",
+    "failed": "福利加载失败",
+    "gross": "均为税前金额，这里不计算工资单。",
+    "amount": "金额",
+    "perMonth": "每月",
+    "quantity": "数量",
+    "end": "截止日期",
+    "note": "备注",
+    "notePlaceholder": "例如：2026 年上半年目标",
+    "showAll": "再显示 {{count}} 条",
+    "deleteMessage": "要删除“{{name}}”吗？统计中也会去掉它。",
+    "names": {
+      "Bonus": "奖金",
+      "PerformanceBonus": "绩效奖金",
+      "Allowance": "补贴",
+      "MealVouchers": "餐券"
+    },
+    "kinds": {
+      "OneTime": "一次性发放",
+      "Monthly": "每月固定",
+      "Units": "按每月数量"
+    },
+    "amounts": {
+      "OneTime": "金额",
+      "Monthly": "每月金额",
+      "Units": "单张面额"
+    },
+    "starts": {
+      "OneTime": "发放日期",
+      "Monthly": "开始日期",
+      "Units": "所属月份（任选一天）"
+    },
+    "errors": {
+      "type": "请选择类型",
+      "amount": "请输入 0.01 到 1,000,000 之间的金额",
+      "quantity": "请输入 1 到 1000 之间的整数",
+      "day": "请选择日期",
+      "end": "截止日期不能早于开始日期"
+    },
+    "types": {
+      "title": "福利类型",
+      "hint": "员工在工资以外可以得到的福利。这里的修改会立即保存。已有员工使用的类型不能删除，只能停用。",
+      "name": "新类型",
+      "newName": "新名称",
+      "placeholder": "例如：语言津贴",
+      "kind": "记录方式",
+      "add": "添加类型",
+      "rename": "改名",
+      "delete": "删除类型",
+      "deactivate": "停用",
+      "activate": "启用",
+      "inactive": "已停用"
     }
   }
 }

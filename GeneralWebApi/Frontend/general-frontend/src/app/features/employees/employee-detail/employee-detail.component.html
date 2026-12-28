@@ -199,6 +199,14 @@
             </section>
 
             <section>
+              <app-employee-benefits
+                [employeeId]="item.id"
+                [currency]="item.salaryCurrency"
+                [canEdit]="canEdit && !item.anonymizedAt"
+              ></app-employee-benefits>
+            </section>
+
+            <section>
               <h3>{{ 'employees.history.title' | translate }}</h3>
               @if (history(); as periods) {
                 @if (periods.length) {

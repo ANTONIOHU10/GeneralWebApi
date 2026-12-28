@@ -17,11 +17,13 @@ const DEFAULT_CHARTS: ChartSpec[] = [
 export const isSameChart = (a: ChartSpec, b: ChartSpec): boolean =>
   a.metric === b.metric && a.split === b.split && a.type === b.type;
 
-/** Whether the user may see it: cities and some metrics are only for managers and admins */
+/** Whether the user may see it: cities, types of benefits and some metrics are only for managers and admins */
 export const isVisible = (
   { metric, split }: Pick<ChartSpec, 'metric' | 'split'>,
   canSeePersonal: boolean
-): boolean => canSeePersonal || (!METRICS[metric].personal && split !== 'City');
+): boolean =>
+  canSeePersonal ||
+  (!METRICS[metric].personal && split !== 'City' && split !== 'BenefitType');
 
 /**
  * The charts that a user has put on the board, kept in the browser.

@@ -1,0 +1,180 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/employees/employee-benefits/employee-benefits.component.html -->
+<div class="title">
+  <h3>{{ 'benefits.title' | translate }}</h3>
+  @if (canEdit() && !draft()) {
+    <button type="button" class="link" (click)="open()">
+      {{ 'benefits.add' | translate }}
+    </button>
+  }
+</div>
+
+@if (draft(); as draft) {
+  <form id="benefit-form" (ngSubmit)="submit()" novalidate>
+    <div class="fields">
+      <app-base-select
+        selectId="benefit-type"
+        name="typeId"
+        [label]="'common.type' | translate"
+        [required]="true"
+        [options]="typeOptions()"
+        [error]="errors()['typeId'] || ''"
+        [ngModel]="draft.typeId"
+        (ngModelChange)="change({ typeId: $event })"
+      ></app-base-select>
+      <app-base-input
+        type="number"
+        step="0.01"
+        inputId="benefit-amount"
+        name="amount"
+        [label]="'benefits.amounts.' + (kind() || 'OneTime') | translate"
+        [prefixText]="formCurrency()"
+        [required]="true"
+        [error]="errors()['amount'] || ''"
+        [ngModel]="draft.amount"
+        (ngModelChange)="change({ amount: '' + ($event ?? '') })"
+      ></app-base-input>
+      @if (kind() === 'Units') {
+        <app-base-input
+          type="number"
+          inputId="benefit-quantity"
+          name="quantity"
+          [label]="'benefits.quantity' | translate"
+          [required]="true"
+          [error]="errors()['quantity'] || ''"
+          [ngModel]="draft.quantity"
+          (ngModelChange)="change({ quantity: '' + ($event ?? '') })"
+        ></app-base-input>
+      }
+      <app-base-datepicker
+        datepickerId="benefit-start"
+        name="startDate"
+        [label]="'benefits.starts.' + (kind() || 'OneTime') | translate"
+        [required]="true"
+        [error]="errors()['startDate'] || ''"
+        [ngModel]="draft.startDate"
+        (ngModelChange)="change({ startDate: $event || '' })"
+      ></app-base-datepicker>
+      @if (kind() === 'Monthly') {
+        <app-base-datepicker
+          datepickerId="benefit-end"
+          name="endDate"
+          [label]="'benefits.end' | translate"
+          [optional]="true"
+          [error]="errors()['endDate'] || ''"
+          [ngModel]="draft.endDate"
+          (ngModelChange)="change({ endDate: $event || '' })"
+        ></app-base-datepicker>
+      }
+      <app-base-input
+        class="wide"
+        inputId="benefit-note"
+        name="note"
+        [label]="'benefits.note' | translate"
+        [optional]="true"
+        [placeholder]="'benefits.notePlaceholder' | translate"
+        [ngModel]="draft.note"
+        (ngModelChange)="change({ note: ($event || '').slice(0, 200) })"
+      ></app-base-input>
+    </div>
+    <div class="buttons">
+      <app-base-button
+        type="submit"
+        size="small"
+        [text]="'common.save' | translate"
+        [loading]="state.saving()"
+        [disabled]="state.saving()"
+      ></app-base-button>
+      <app-base-button
+        variant="outline"
+        size="small"
+        [text]="'common.cancel' | translate"
+        [disabled]="state.saving()"
+        (buttonClick)="close()"
+      ></app-base-button>
+    </div>
+  </form>
+}
+
+@if (failed()) {
+  <p class="muted">{{ 'benefits.failed' | translate }}</p>
+} @else if (rows()) {
+  @if (rows()!.length) {
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ 'common.type' | translate }}</th>
+            <th>{{ 'employees.detail.period' | translate }}</th>
+            <th class="number">{{ 'benefits.amount' | translate }}</th>
+            @if (canEdit()) {
+              <th>
+                <span class="visually-hidden">{{
+                  'common.actions' | translate
+                }}</span>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.benefit.id) {
+            <tr>
+              <td>
+                {{ row.name }}
+                @if (row.benefit.note) {
+                  <div class="note">{{ row.benefit.note }}</div>
+                }
+              </td>
+              <td>{{ row.period }}</td>
+              <td class="number">
+                {{ row.amount }}
+                @if (row.detail) {
+                  <div class="note">{{ row.detail }}</div>
+                }
+              </td>
+              @if (canEdit()) {
+                <td class="row-actions">
+                  <button
+                    type="button"
+                    class="link"
+                    [attr.aria-label]="
+                      ('common.edit' | translate) +
+                      ': ' +
+                      row.name +
+                      ', ' +
+                      row.period
+                    "
+                    (click)="open(row.benefit)"
+                  >
+                    {{ 'common.edit' | translate }}
+                  </button>
+                  <button
+                    type="button"
+                    class="link"
+                    [attr.aria-label]="
+                      ('common.delete' | translate) +
+                      ': ' +
+                      row.name +
+                      ', ' +
+                      row.period
+                    "
+                    (click)="remove(row.benefit, row.name)"
+                  >
+                    {{ 'common.delete' | translate }}
+                  </button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (hiddenCount()) {
+      <button type="button" class="link more" (click)="showAll.set(true)">
+        {{ 'benefits.showAll' | translate: { count: hiddenCount() } }}
+      </button>
+    }
+    <p class="note">{{ 'benefits.gross' | translate }}</p>
+  } @else if (!draft()) {
+    <p class="muted">{{ 'benefits.empty' | translate }}</p>
+  }
+}

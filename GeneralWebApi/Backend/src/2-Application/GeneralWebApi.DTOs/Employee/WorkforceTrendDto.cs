@@ -5,7 +5,10 @@ public enum WorkforceSplit
     None,
     Department,
     EmploymentType,
-    City
+    City,
+
+    /// <summary>Only has the benefits: an employee can have several types</summary>
+    BenefitType
 }
 
 /// <param name="City">Only for those who may see addresses</param>
@@ -58,7 +61,7 @@ public class WorkforceTrendGroupDto
     public int[] Hires { get; set; } = [];
     public int[] Leavers { get; set; } = [];
 
-    // Null when the user may not see leave, salaries and contracts
+    // Null when the user may not see leave, salaries, benefits and contracts
 
     /// <summary>
     /// Approved working days, in the month in which the leave starts
@@ -72,4 +75,9 @@ public class WorkforceTrendGroupDto
     public int[]? SalaryCount { get; set; }
 
     public int[]? EndingContracts { get; set; }
+
+    /// <summary>
+    /// Bonuses, allowances and others besides the salary, in the same currency
+    /// </summary>
+    public decimal[]? Benefits { get; set; }
 }

@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using GeneralWebApi.Domain.Entities.Anagraphy;
+using GeneralWebApi.Domain.Entities.Benefits;
 using GeneralWebApi.Domain.Entities.Documents;
 using GeneralWebApi.Domain.Entities.Leave;
 using GeneralWebApi.DTOs.Employee;
@@ -68,6 +69,13 @@ public class WorkforceTrendTestContainerTests
             NewLeave(old, new DateOnly(2027, 1, 4), 0.5m),
             NewLeave(old, new DateOnly(2027, 1, 11), 3, LeaveStatuses.Rejected),
             NewLeave(old, new DateOnly(2027, 3, 16), 3)); // not started yet
+        db.AddRange(
+            NewBenefit(old, 1, 1_000, new DateOnly(2027, 1, 15)),
+            NewBenefit(old, 1, 9_000, new DateOnly(2027, 1, 15), currency: "USD"),
+            NewBenefit(old, 1, 9_000, new DateOnly(2027, 3, 16)), // not paid yet
+            NewBenefit(old, 3, 100, new DateOnly(2020, 1, 10), end: new DateOnly(2027, 2, 10)),
+            NewBenefit(left, 3, 50, new DateOnly(2026, 12, 20)), // until the person left in January
+            NewBenefit(leavesLater, 4, 8, new DateOnly(2027, 3, 1), quantity: 10));
         await db.SaveChangesAsync();
         var repository = new WorkforceTrendRepository(db);
 
@@ -86,6 +94,8 @@ public class WorkforceTrendTestContainerTests
             Assert.Equal(total.Headcount[month + 1], total.Headcount[month] + total.Hires[month] - total.Leavers[month]);
         Assert.Equal([5.5m, 0, 0], total.LeaveDays!.TakeLast(3));
         Assert.Equal([0, 0, 1], total.EndingContracts!.TakeLast(3));
+        Assert.All(total.Benefits!.Take(32), amount => Assert.Equal(100, amount));
+        Assert.Equal([150, 1_150, 100, 80], total.Benefits.TakeLast(4));
         // Dollars are left out: 40 + 60 + 20 + 30 thousand in December, 40 + 30 + 50 in March
         Assert.Equal((150_000m, 4), (total.SalarySum![32], total.SalaryCount![32]));
         Assert.Equal((120_000m, 3), (total.SalarySum[35], total.SalaryCount[35]));
@@ -101,6 +111,13 @@ public class WorkforceTrendTestContainerTests
         var onlySales = await repository.GetAsync(new(WorkforceSplit.None, sales.Id, null), Now);
         Assert.Equal(inSales.Headcount, onlySales.Groups.Single().Headcount);
         Assert.Equal(inSales.SalarySum, onlySales.Groups.Single().SalarySum);
+
+        Assert.Equal([150, 1_150, 100, 0], inResearch.Benefits!.TakeLast(4));
+
+        var types = (await repository.GetAsync(new(WorkforceSplit.BenefitType, null, null), Now)).Groups;
+        Assert.Equal([("Bonus", 0), ("Allowance", 2), ("MealVouchers", 3)], types.Select(g => (g.Name, g.Rank!.Value)));
+        Assert.Equal([150, 150, 100, 0], types[1].Benefits!.TakeLast(4));
+        Assert.Equal(80, types[2].Benefits![35]);
 
         var cities = (await repository.GetAsync(new(WorkforceSplit.City, null, null), Now)).Groups;
 // Cities where nobody works today are among the others
@@ -147,6 +164,17 @@ public class WorkforceTrendTestContainerTests
         WorkingDays = days,
         Status = status,
         IsActive = true,
+    };
+
+    private static EmployeeBenefit NewBenefit(Employee employee, int type, decimal amount, DateOnly start, DateOnly? end = null, int? quantity = null, string currency = "EUR") => new()
+    {
+        Employee = employee,
+        BenefitTypeId = type,
+        Amount = amount,
+        Quantity = quantity,
+        Currency = currency,
+        StartDate = start,
+        EndDate = end,
     };
 
     private static Contract NewContract(DateTime end, string status = "Active") => new()

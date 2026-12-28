@@ -1,0 +1,105 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/company-settings/benefit-types/benefit-types.component.html -->
+<h2>{{ 'benefits.types.title' | translate }}</h2>
+<p>{{ 'benefits.types.hint' | translate }}</p>
+
+@if (failed()) {
+  <p>{{ 'benefits.failed' | translate }}</p>
+  <div class="buttons">
+    <app-base-button
+      variant="outline"
+      [text]="'common.retry' | translate"
+      (buttonClick)="load()"
+    ></app-base-button>
+  </div>
+} @else {
+  <ul>
+    @for (row of rows(); track row.type.id) {
+      <li [class.inactive]="!row.type.isActive">
+        <div class="type">
+          <strong>{{ row.name }}</strong>
+          <span>
+            {{ 'benefits.kinds.' + row.type.kind | translate }}
+            @if (!row.type.isActive) {
+              · {{ 'benefits.types.inactive' | translate }}
+            }
+          </span>
+        </div>
+        <div class="buttons">
+          <app-base-button
+            variant="outline"
+            size="small"
+            [text]="'benefits.types.rename' | translate"
+            [disabled]="state.saving()"
+            (buttonClick)="rename(row.type, row.name)"
+          ></app-base-button>
+          <app-base-button
+            variant="outline"
+            size="small"
+            [text]="
+              (row.type.isActive
+                ? 'benefits.types.deactivate'
+                : 'benefits.types.activate'
+              ) | translate
+            "
+            [disabled]="state.saving()"
+            (buttonClick)="toggle(row.type, row.name)"
+          ></app-base-button>
+          @if (!row.type.isUsed) {
+            <app-base-button
+              variant="outline"
+              size="small"
+              [text]="'benefits.types.delete' | translate"
+              [disabled]="state.saving()"
+              (buttonClick)="remove(row.type, row.name)"
+            ></app-base-button>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+
+  <form (ngSubmit)="submit()" novalidate>
+    <app-base-input
+      class="name"
+      inputId="benefit-type-name"
+      name="benefitTypeName"
+      [label]="
+        (editing() ? 'benefits.types.newName' : 'benefits.types.name')
+          | translate
+      "
+      [placeholder]="'benefits.types.placeholder' | translate"
+      [ngModel]="name()"
+      (ngModelChange)="name.set(($event || '').slice(0, 60))"
+    ></app-base-input>
+    @if (!editing()) {
+      <app-base-select
+        class="kind"
+        selectId="benefit-type-kind"
+        name="benefitTypeKind"
+        [label]="'benefits.types.kind' | translate"
+        [options]="kindOptions()"
+        [ngModel]="kind()"
+        (ngModelChange)="kind.set($event)"
+      ></app-base-select>
+    }
+    <div class="buttons">
+      <app-base-button
+        type="submit"
+        variant="outline"
+        [icon]="editing() ? '' : 'add'"
+        [text]="
+          (editing() ? 'benefits.types.rename' : 'benefits.types.add')
+            | translate
+        "
+        [disabled]="!name().trim() || state.saving()"
+      ></app-base-button>
+      @if (editing()) {
+        <app-base-button
+          variant="outline"
+          [text]="'common.cancel' | translate"
+          (buttonClick)="clear()"
+        ></app-base-button>
+      }
+    </div>
+  </form>
+}

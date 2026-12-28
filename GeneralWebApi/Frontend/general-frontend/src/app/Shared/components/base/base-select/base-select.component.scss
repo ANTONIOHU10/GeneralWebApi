@@ -10,10 +10,6 @@
   width: 100%;
   overflow: visible;
   z-index: 1;
-
-  &.dropdown-open {
-    z-index: 10001;
-  }
 }
 
 .select-label {
@@ -114,10 +110,9 @@
 }
 
 .select-dropdown {
-  position: absolute;
-  top: calc(100% + $spacing-1);
-  left: 0;
-  right: 0;
+  // In the flow of its overlay, which needs the height to open upwards near the end of the page
+  width: 100%;
+  box-sizing: border-box;
   background: var(--bg-surface);
   border: 1px solid var(--border-secondary);
   border-radius: $border-radius-xl;

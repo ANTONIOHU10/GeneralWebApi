@@ -218,6 +218,7 @@ public partial class DataRetentionRepository : IDataRetentionRepository
         await _context.Checklists.Where(c => c.EmployeeId == id).ExecuteDeleteAsync(cancellationToken);
 
         await _context.EmploymentChanges.Where(c => c.EmployeeId == id).ExecuteDeleteAsync(cancellationToken);
+        await _context.EmployeeBenefits.Where(b => b.EmployeeId == id).ExecuteDeleteAsync(cancellationToken);
         await _context.LeaveRequests.Where(l => l.EmployeeId == id).ExecuteDeleteAsync(cancellationToken);
         await _context.LeaveBalances.Where(b => b.EmployeeId == id).ExecuteDeleteAsync(cancellationToken);
         await _context.EmployeeRoles.Where(r => r.EmployeeId == id).ExecuteDeleteAsync(cancellationToken);
@@ -325,6 +326,9 @@ public partial class DataRetentionRepository : IDataRetentionRepository
             ids.AddRange(await FindEntityAsync(logs, "Contracts", contractIds, cancellationToken));
             var checklistIds = await IdsAsync(_context.Checklists.Where(c => c.EmployeeId == person.Id).Select(c => c.Id), cancellationToken);
             ids.AddRange(await FindEntityAsync(logs, "Checklists", checklistIds, cancellationToken));
+
+            var benefitIds = await IdsAsync(_context.EmployeeBenefits.Where(b => b.EmployeeId == person.Id).Select(b => b.Id), cancellationToken);
+            ids.AddRange(await FindEntityAsync(logs, "Benefits", benefitIds, cancellationToken));
 
             // A new employee has no ID in the address yet
             ids.AddRange(await FindJsonAsync(logs.Where(a => a.EntityType == "Employees" && a.EntityId == "N/A"),

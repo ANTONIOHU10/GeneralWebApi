@@ -984,6 +984,204 @@ namespace GeneralWebApi.Integration.Migrations
                     b.ToTable("PermissionAuditLogs", (string)null);
                 });
 
+            modelBuilder.Entity("GeneralWebApi.Domain.Entities.Benefits.BenefitType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Key")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
+
+                    b.ToTable("BenefitTypes", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 12, 28, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = "",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Key = "Bonus",
+                            Kind = "OneTime",
+                            Name = "Bonus",
+                            SortOrder = 1,
+                            Version = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 12, 28, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = "",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Key = "PerformanceBonus",
+                            Kind = "OneTime",
+                            Name = "Performance bonus",
+                            SortOrder = 2,
+                            Version = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2026, 12, 28, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = "",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Key = "Allowance",
+                            Kind = "Monthly",
+                            Name = "Allowance",
+                            SortOrder = 3,
+                            Version = 1
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTime(2026, 12, 28, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = "",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Key = "MealVouchers",
+                            Kind = "Units",
+                            Name = "Meal vouchers",
+                            SortOrder = 4,
+                            Version = 1
+                        });
+                });
+
+            modelBuilder.Entity("GeneralWebApi.Domain.Entities.Benefits.EmployeeBenefit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("BenefitTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BenefitTypeId");
+
+                    b.HasIndex("EmployeeId", "StartDate");
+
+                    b.ToTable("EmployeeBenefits", (string)null);
+                });
+
             modelBuilder.Entity("GeneralWebApi.Domain.Entities.Documents.Approvals.ContractApproval", b =>
                 {
                     b.Property<int>("Id")
@@ -3392,6 +3590,25 @@ namespace GeneralWebApi.Integration.Migrations
                     b.Navigation("Department");
 
                     b.Navigation("ParentPosition");
+                });
+
+            modelBuilder.Entity("GeneralWebApi.Domain.Entities.Benefits.EmployeeBenefit", b =>
+                {
+                    b.HasOne("GeneralWebApi.Domain.Entities.Benefits.BenefitType", "BenefitType")
+                        .WithMany()
+                        .HasForeignKey("BenefitTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GeneralWebApi.Domain.Entities.Anagraphy.Employee", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("BenefitType");
+
+                    b.Navigation("Employee");
                 });
 
             modelBuilder.Entity("GeneralWebApi.Domain.Entities.Documents.Approvals.ContractApproval", b =>

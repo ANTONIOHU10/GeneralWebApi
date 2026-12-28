@@ -43,6 +43,7 @@ import {
   getContractStatusVariant,
   getContractTypeLabelKey,
 } from '../../contracts/contract-status';
+import { EmployeeBenefitsComponent } from '../employee-benefits/employee-benefits.component';
 import { EmployeeFormComponent } from '../employee-form/employee-form.component';
 import {
   getEmploymentTypeLabelKey,
@@ -65,6 +66,7 @@ import { EmploymentPeriod, toPeriods } from './employment-history';
     BaseDropdownComponent,
     BaseErrorComponent,
     BaseLoadingComponent,
+    EmployeeBenefitsComponent,
     EmployeeFormComponent,
     TranslatePipe,
   ],

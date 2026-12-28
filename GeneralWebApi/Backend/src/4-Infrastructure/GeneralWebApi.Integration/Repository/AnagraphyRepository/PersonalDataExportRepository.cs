@@ -81,6 +81,23 @@ public partial class PersonalDataExportRepository : IPersonalDataExportRepositor
                     RecordedAt = c.CreatedAt
                 })
                 .ToListAsync(cancellationToken),
+            Benefits = await _context.EmployeeBenefits
+                .Where(b => b.EmployeeId == employeeId)
+                .OrderBy(b => b.StartDate).ThenBy(b => b.Id)
+                .Select(b => new ExportedBenefit
+                {
+                    Name = b.BenefitType.Name,
+                    Kind = b.BenefitType.Kind,
+                    Amount = b.Amount,
+                    Quantity = b.Quantity,
+                    Currency = b.Currency,
+                    StartDate = b.StartDate,
+                    EndDate = b.EndDate,
+                    Note = b.Note,
+                    CreatedAt = b.CreatedAt,
+                    DeletedAt = b.DeletedAt
+                })
+                .ToListAsync(cancellationToken),
             Contracts = await GetContractsAsync(employeeId, cancellationToken),
             LeaveRequests = await _context.LeaveRequests
                 .Where(l => l.EmployeeId == employeeId)

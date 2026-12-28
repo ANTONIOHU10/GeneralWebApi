@@ -13,6 +13,9 @@ export type MetricId =
   | 'leaveDays'
   | 'leavePerPerson'
   | 'salary'
+  | 'benefits'
+  | 'benefitsPerPerson'
+  | 'totalPay'
   | 'endingContracts';
 
 export type ChartType = 'line' | 'area' | 'column' | 'rank' | 'heat' | 'table';
@@ -35,6 +38,9 @@ export const METRICS: Record<MetricId, Metric> = {
   leaveDays: { unit: 'days', additive: true, personal: true },
   leavePerPerson: { unit: 'days', additive: false, personal: true },
   salary: { unit: 'money', additive: false, personal: true },
+  benefits: { unit: 'money', additive: true, personal: true },
+  benefitsPerPerson: { unit: 'money', additive: false, personal: true },
+  totalPay: { unit: 'money', additive: true, personal: true },
   endingContracts: { unit: 'number', additive: true, personal: true },
 };
 export const METRIC_IDS = Object.keys(METRICS) as MetricId[];
@@ -51,6 +57,7 @@ export const SPLITS: WorkforceSplit[] = [
   'Department',
   'EmploymentType',
   'City',
+  'BenefitType',
 ];
 
 /** What a chart shows */
@@ -72,6 +79,12 @@ export function canStack({ metric, split }: Omit<ChartSpec, 'type'>): boolean {
   return METRICS[metric].additive || split === 'None';
 }
 
+/** The types of benefits only divide the benefits */
+export const isSplitAllowed = (
+  metric: MetricId,
+  split: WorkforceSplit
+): boolean => split !== 'BenefitType' || metric === 'benefits';
+
 /** Whether the type can show the metric and the split without misleading */
 export function isTypeAllowed(spec: ChartSpec): boolean {
   switch (spec.type) {
@@ -86,6 +99,9 @@ export function isTypeAllowed(spec: ChartSpec): boolean {
 
 /** The nearest chart that makes sense after one of the choices has changed */
 export function fitSpec(spec: ChartSpec): ChartSpec {
+  if (!isSplitAllowed(spec.metric, spec.split)) {
+    return fitSpec({ ...spec, split: 'None' });
+  }
   const comparesGroups = spec.type === 'rank' || spec.type === 'heat';
   return isTypeAllowed(spec) && !(comparesGroups && spec.split === 'None')
     ? spec
@@ -138,6 +154,7 @@ export function combine(groups: WorkforceTrendGroup[]): WorkforceTrendGroup {
     salarySum: add(groups.map(g => g.salarySum)),
     salaryCount: add(groups.map(g => g.salaryCount)),
     endingContracts: add(groups.map(g => g.endingContracts)),
+    benefits: add(groups.map(g => g.benefits)),
   };
 }
 
@@ -173,6 +190,18 @@ export function measure(
     case 'leavePerPerson': {
       const days = sum(group.leaveDays);
       return staff && days !== null ? days / staff : null;
+    }
+    case 'benefitsPerPerson': {
+      const amount = sum(group.benefits);
+      return staff && amount !== null ? amount / staff : null;
+    }
+    case 'totalPay': {
+      // Salaries are for a year
+      const salaries = sum(group.salarySum);
+      const benefits = sum(group.benefits);
+      return salaries === null || benefits === null
+        ? null
+        : salaries / 12 + benefits;
     }
     default:
       return sum(group[metric]);

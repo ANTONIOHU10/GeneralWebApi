@@ -2146,6 +2146,9 @@
       "leaveDays": "Assenze",
       "leavePerPerson": "Assenze a persona",
       "salary": "Retribuzione annua media",
+      "benefits": "Benefit",
+      "benefitsPerPerson": "Benefit a persona",
+      "totalPay": "Retribuzione totale",
       "endingContracts": "Contratti in scadenza"
     },
     "notes": {
@@ -2156,6 +2159,9 @@
       "leaveDays": "Giorni lavorativi di assenza approvati, nel mese in cui iniziano",
       "leavePerPerson": "Giorni di assenza divisi per il numero medio di dipendenti",
       "salary": "Alla fine di ogni periodo, solo nella valuta più frequente",
+      "benefits": "Bonus, indennità e altro oltre alla retribuzione, lordi, nel mese di competenza e solo nella valuta più frequente",
+      "benefitsPerPerson": "Benefit divisi per il numero medio di dipendenti",
+      "totalPay": "Un dodicesimo delle retribuzioni annue per ogni mese, più i benefit. Lordo, senza i contributi a carico dell'azienda",
       "endingContracts": "Contratti attivi e scaduti con data di fine nel periodo"
     },
     "types": {
@@ -2170,7 +2176,65 @@
       "None": "Tutti insieme",
       "Department": "Per reparto",
       "EmploymentType": "Per tipo di impiego",
-      "City": "Per città"
+      "City": "Per città",
+      "BenefitType": "Per tipo di benefit"
+    }
+  },
+  "benefits": {
+    "title": "Benefit",
+    "add": "Aggiungi benefit",
+    "empty": "Ancora nessun benefit",
+    "failed": "Impossibile caricare i benefit",
+    "gross": "Importi lordi, senza imposte. Qui non si calcolano le buste paga.",
+    "amount": "Importo",
+    "perMonth": "al mese",
+    "quantity": "Numero",
+    "end": "Fino al",
+    "note": "Nota",
+    "notePlaceholder": "Per esempio: obiettivi del primo semestre 2026",
+    "showAll": "Mostra altri {{count}}",
+    "deleteMessage": "Eliminare \"{{name}}\"? Viene tolto anche dalle statistiche.",
+    "names": {
+      "Bonus": "Bonus",
+      "PerformanceBonus": "Premio di risultato",
+      "Allowance": "Indennità",
+      "MealVouchers": "Buoni pasto"
+    },
+    "kinds": {
+      "OneTime": "Pagato una volta",
+      "Monthly": "Uguale ogni mese",
+      "Units": "Numero di pezzi al mese"
+    },
+    "amounts": {
+      "OneTime": "Importo",
+      "Monthly": "Importo al mese",
+      "Units": "Valore di uno"
+    },
+    "starts": {
+      "OneTime": "Giorno del pagamento",
+      "Monthly": "Dal",
+      "Units": "Un giorno qualsiasi del mese"
+    },
+    "errors": {
+      "type": "Scegli un tipo",
+      "amount": "Inserisci un importo da 0,01 a 1.000.000",
+      "quantity": "Inserisci un numero intero da 1 a 1000",
+      "day": "Scegli un giorno",
+      "end": "La fine non può essere prima dell'inizio"
+    },
+    "types": {
+      "title": "Tipi di benefit",
+      "hint": "Quello che i dipendenti possono ricevere oltre alla retribuzione. Le modifiche qui sono salvate subito. Un tipo già assegnato non si può eliminare, solo disattivare.",
+      "name": "Nuovo tipo",
+      "newName": "Nuovo nome",
+      "placeholder": "Per esempio: Indennità linguistica",
+      "kind": "Come si conta",
+      "add": "Aggiungi tipo",
+      "rename": "Rinomina",
+      "delete": "Elimina tipo",
+      "deactivate": "Disattiva",
+      "activate": "Attiva",
+      "inactive": "non attivo"
     }
   }
 }

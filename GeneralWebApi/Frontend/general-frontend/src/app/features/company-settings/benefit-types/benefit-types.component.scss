@@ -1,0 +1,74 @@
+/* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/company-settings/benefit-types/benefit-types.component.scss */
+@use '../../../../styles/core/variable' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+  max-width: 760px;
+  margin-top: $spacing-8;
+  padding-top: $spacing-6;
+  border-top: 1px solid var(--border-secondary);
+}
+
+h2 {
+  margin: 0;
+  font-size: $font-size-lg;
+}
+
+p {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-3;
+  padding: $spacing-3 0;
+  border-bottom: 1px solid var(--border-secondary);
+}
+
+.type {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+
+  span {
+    font-size: $font-size-sm;
+    color: var(--text-tertiary);
+  }
+}
+
+.inactive strong {
+  color: var(--text-tertiary);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-2;
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: $spacing-3;
+}
+
+.name,
+.kind {
+  flex: 1 1 220px;
+}

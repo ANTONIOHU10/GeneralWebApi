@@ -2146,6 +2146,9 @@
       "leaveDays": "Leave",
       "leavePerPerson": "Leave per person",
       "salary": "Average yearly salary",
+      "benefits": "Benefits",
+      "benefitsPerPerson": "Benefits per person",
+      "totalPay": "Total pay",
       "endingContracts": "Ending contracts"
     },
     "notes": {
@@ -2156,6 +2159,9 @@
       "leaveDays": "Working days of approved leave, in the month in which it starts",
       "leavePerPerson": "Days of leave divided by the average headcount",
       "salary": "At the end of each period, only in the most frequent currency",
+      "benefits": "Bonuses, allowances and others besides the salary, gross, in the month in which they are due and only in the most frequent currency",
+      "benefitsPerPerson": "Benefits divided by the average headcount",
+      "totalPay": "A twelfth of the yearly salaries for each month, plus the benefits. Gross, without the contributions of the company",
       "endingContracts": "Active and expired contracts whose end date is in the period"
     },
     "types": {
@@ -2170,7 +2176,65 @@
       "None": "All together",
       "Department": "By department",
       "EmploymentType": "By employment type",
-      "City": "By city"
+      "City": "By city",
+      "BenefitType": "By type of benefit"
+    }
+  },
+  "benefits": {
+    "title": "Benefits",
+    "add": "Add benefit",
+    "empty": "No benefits yet",
+    "failed": "The benefits could not be loaded",
+    "gross": "Gross amounts, without taxes. Payslips are not calculated here.",
+    "amount": "Amount",
+    "perMonth": "per month",
+    "quantity": "Number",
+    "end": "Until",
+    "note": "Note",
+    "notePlaceholder": "For example: goals of the first half of 2026",
+    "showAll": "Show {{count}} more",
+    "deleteMessage": "Delete \"{{name}}\"? It is also removed from the statistics.",
+    "names": {
+      "Bonus": "Bonus",
+      "PerformanceBonus": "Performance bonus",
+      "Allowance": "Allowance",
+      "MealVouchers": "Meal vouchers"
+    },
+    "kinds": {
+      "OneTime": "Paid once",
+      "Monthly": "The same every month",
+      "Units": "Number of pieces in a month"
+    },
+    "amounts": {
+      "OneTime": "Amount",
+      "Monthly": "Amount per month",
+      "Units": "Value of one"
+    },
+    "starts": {
+      "OneTime": "Day of payment",
+      "Monthly": "From",
+      "Units": "Any day of the month"
+    },
+    "errors": {
+      "type": "Choose a type",
+      "amount": "Enter an amount from 0.01 to 1,000,000",
+      "quantity": "Enter a whole number from 1 to 1000",
+      "day": "Choose a day",
+      "end": "The end cannot be before the start"
+    },
+    "types": {
+      "title": "Types of benefits",
+      "hint": "What employees can get besides the salary. Changes here are saved at once. A type that somebody has cannot be deleted, only deactivated.",
+      "name": "New type",
+      "newName": "New name",
+      "placeholder": "For example: Language allowance",
+      "kind": "How it is counted",
+      "add": "Add type",
+      "rename": "Rename",
+      "delete": "Delete type",
+      "deactivate": "Deactivate",
+      "activate": "Activate",
+      "inactive": "not active"
     }
   }
 }

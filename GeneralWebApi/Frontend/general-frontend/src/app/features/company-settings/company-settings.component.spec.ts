@@ -1,3 +1,4 @@
+import { BenefitService } from '@core/services/benefit.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject, of } from 'rxjs';
 import { provideTranslationKeys } from '../../../testing/translation';
@@ -37,6 +38,7 @@ describe('CompanySettingsComponent', () => {
       imports: [CompanySettingsComponent],
       providers: [
         provideTranslationKeys(),
+        { provide: BenefitService, useValue: { getTypes: () => of([]) } },
         {
           provide: CompanySettingsService,
           useValue: { getSettings: () => of(SAVED), update },

@@ -1,6 +1,7 @@
 using System.Data;
 using GeneralWebApi.Domain.Entities.Anagraphy;
 using GeneralWebApi.Domain.Entities.Base;
+using GeneralWebApi.Domain.Entities.Benefits;
 using GeneralWebApi.Domain.Entities.Documents;
 using GeneralWebApi.Domain.Entities.Documents.Approvals;
 using GeneralWebApi.Domain.Entities.Leave;
@@ -91,6 +92,8 @@ public class PerformanceDataSeeder
             var balances = new List<LeaveBalance>();
             await seeder.InsertAsync(seeder.CreateLeave(people, balances, manager.Id.ToString()));
             await seeder.InsertAsync(balances);
+            var types = await db.BenefitTypes.Where(t => t.Key != null).ToDictionaryAsync(t => t.Key!, t => t.Id);
+            await seeder.InsertAsync(seeder.CreateBenefits(people, types));
             await seeder.AddAuditLogsAsync(employees * AuditLogsPerEmployee, admin.Id, manager.Id, user.Id);
 
             if (transaction != null)
@@ -365,6 +368,38 @@ public class PerformanceDataSeeder
 
             foreach (var (year, days) in usedDays)
                 balances.Add(new LeaveBalance { EmployeeId = person.Id, Year = year, EntitledDays = 20, UsedDays = days, CreatedAt = DateTime.UtcNow });
+        }
+    }
+
+    /// <summary>
+    /// Meal vouchers of a year for all, an allowance for one in three and a bonus for half of them
+    /// </summary>
+    private IEnumerable<EmployeeBenefit> CreateBenefits(List<Employee> people, Dictionary<string, int> types)
+    {
+        // Of its own, so that the other data stays the same
+        var random = new Random(20260102);
+        var month = DateOnly.FromDateTime(_today).AddDays(1 - _today.Day);
+        foreach (var person in people)
+        {
+            var hired = DateOnly.FromDateTime(person.HireDate);
+            var left = person.TerminationDate == null ? DateOnly.MaxValue : DateOnly.FromDateTime(person.TerminationDate.Value);
+            for (var ago = 0; ago < 12; ago++)
+            {
+                var day = month.AddMonths(-ago);
+                if (day >= hired && day <= left)
+                    yield return New("MealVouchers", day, 8, random.Next(12, 23));
+            }
+            if (random.Next(3) == 0)
+                yield return New("Allowance", hired, random.Next(4, 20) * 10);
+            var paid = new DateOnly(_today.Year - 1, 12, 15);
+            if (random.Next(2) == 0 && paid >= hired && paid <= left)
+                yield return New("Bonus", paid, random.Next(5, 40) * 50);
+
+            EmployeeBenefit New(string type, DateOnly start, decimal amount, int? quantity = null) => new()
+            {
+                EmployeeId = person.Id, BenefitTypeId = types[type], StartDate = start, Amount = amount, Quantity = quantity,
+                Currency = "EUR", CreatedAt = DateTime.UtcNow
+            };
         }
     }
 

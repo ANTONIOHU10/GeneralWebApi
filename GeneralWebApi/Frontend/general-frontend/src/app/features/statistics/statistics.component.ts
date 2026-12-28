@@ -30,6 +30,7 @@ import {
   WorkforceTrend,
   WorkforceTrendGroup,
 } from 'app/contracts/employees/workforce-trend.model';
+import { getBenefitName } from '../employees/employee-benefits/benefit-values';
 import { getEmploymentTypeLabelKey } from '../employees/employee-status';
 import {
   isSameChart,
@@ -52,6 +53,7 @@ import {
   combine,
   fitSpec,
   getBuckets,
+  isSplitAllowed,
   isTypeAllowed,
   measure,
   yearBefore,
@@ -142,15 +144,21 @@ export class StatisticsComponent {
     ...this.cities().map(value => ({ value, label: value })),
   ]);
   splitOptions = computed<SelectOption[]>(() =>
-    SPLITS.filter(split => split !== 'City' || this.canSeePersonal).map(
-      value => ({ value, label: this.t(`statistics.splits.${value}`) })
-    )
+    SPLITS.filter(
+      split =>
+        isSplitAllowed(this.spec().metric, split) &&
+        isVisible({ metric: this.spec().metric, split }, this.canSeePersonal)
+    ).map(value => ({ value, label: this.t(`statistics.splits.${value}`) }))
   );
 
-  /** The answer for the large chart, or any other: all have the same months */
-  private current = computed(
-    () => this.trends()[this.spec().split] ?? Object.values(this.trends())[0]
-  );
+  /** Any answer with all metrics: together they have the same months and sums */
+  private current = computed(() => {
+    const trends = this.trends();
+    const split = [this.spec().split, ...SPLITS].find(
+      split => split !== 'BenefitType' && trends[split]
+    );
+    return split && trends[split];
+  });
   private buckets = computed(() => {
     const trend = this.current();
     return trend ? getBuckets(trend, this.months(), this.byQuarter()) : [];
@@ -307,7 +315,14 @@ export class StatisticsComponent {
         departmentId: this.departmentId() ?? undefined,
         city: this.city() || undefined,
         splits: [
-          ...new Set([this.spec(), ...this.pins()].map(({ split }) => split)),
+          ...new Set(
+            [this.spec(), ...this.pins()]
+              .map(({ split }) => split)
+              // The metrics above need one that has all of them
+              .flatMap(split =>
+                split === 'BenefitType' ? [split, 'None'] : [split]
+              )
+          ),
         ].sort(),
       })
     );
@@ -448,15 +463,18 @@ export class StatisticsComponent {
   private getGroups(split: WorkforceSplit) {
     return (this.trends()[split]?.groups ?? []).map(group => {
       const isOthers = group.rank === null;
-      const type = split === 'EmploymentType' && group.name;
+      const name =
+        split === 'BenefitType'
+          ? getBenefitName(this.t, group.name, group.name)
+          : split === 'EmploymentType' && group.name
+            ? this.t(getEmploymentTypeLabelKey(group.name))
+            : group.name;
       return {
         group,
         isOthers,
         name: isOthers
           ? this.t('statistics.others')
-          : type
-            ? this.t(getEmploymentTypeLabelKey(type))
-            : group.name || this.t('employees.reports.notSpecified'),
+          : name || this.t('employees.reports.notSpecified'),
         color: isOthers
           ? 'var(--chart-others)'
           : `var(--chart-${group.rank! + 1})`,

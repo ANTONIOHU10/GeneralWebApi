@@ -108,6 +108,7 @@ public static class ServiceCollectionExtensions
             .ValidateOnStart();
         services.AddScoped<IDataRetentionService, DataRetentionService>();
         services.AddScoped<IWorkforceTrendService, WorkforceTrendService>();
+        services.AddScoped<IBenefitService, BenefitService>();
         services.AddScoped<IContractReminderService, ContractReminderService>();
         services.AddHostedService<ContractReminderWorker>();
         services.AddScoped<IChecklistService, ChecklistService>();

@@ -115,6 +115,9 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("GET", "/api/v1/leave-requests/balances/1")]
     [InlineData("GET", "/api/v1/employees/statistics")]
     [InlineData("GET", "/api/v1/employees/statistics/trend")]
+    [InlineData("GET", "/api/v1/employees/1/benefits")]
+    [InlineData("GET", "/api/v1/benefits/types")]
+    [InlineData("POST", "/api/v1/benefits")]
     [InlineData("GET", "/api/v1/employees/1/history")]
     [InlineData("GET", "/api/v1/employees/1/personal-data")]
     [InlineData("GET", "/api/v1/data-retention")]
@@ -207,6 +210,9 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("GET", "/api/v1/leave-requests/mine", "User")]
     [InlineData("GET", "/api/v1/employees/statistics", "User")]
     [InlineData("GET", "/api/v1/employees/statistics/trend", "User")]
+    [InlineData("GET", "/api/v1/benefits/types", "Manager")]
+    [InlineData("POST", "/api/v1/benefits", "Manager")]
+    [InlineData("DELETE", "/api/v1/benefits/types/1", "Admin")]
     [InlineData("GET", "/api/v1/employees/1/history", "Manager")]
     [InlineData("GET", "/api/v1/employees/1/personal-data", "Admin")]
     [InlineData("GET", "/api/v1/employees/import/template", "Manager")]
@@ -227,6 +233,7 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
 
     [Theory]
     [InlineData("?split=City")]
+    [InlineData("?split=BenefitType")]
     [InlineData("?city=Rome")]
     public async Task WorkforceTrend_ByCity_IsRefusedForUsers(string query)
     {

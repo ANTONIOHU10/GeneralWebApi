@@ -11,6 +11,7 @@ using GeneralWebApi.Caching.Services;
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Anagraphy;
 using GeneralWebApi.Domain.Entities.Audit;
+using GeneralWebApi.Domain.Entities.Benefits;
 using GeneralWebApi.Domain.Entities.Documents;
 using GeneralWebApi.Domain.Entities.Documents.Approvals;
 using GeneralWebApi.Domain.Entities.Leave;
@@ -232,6 +233,8 @@ public sealed class DataRetentionTestContainerTests : IDisposable
             new Education { Employee = person, Institution = "U", Degree = "D", FieldOfStudy = "F", StartDate = leftOn },
             new Certification { Employee = person, Name = "C", IssuingOrganization = "O", IssueDate = leftOn },
             new LeaveBalance { Employee = person, Year = 2015, EntitledDays = 20 },
+            new EmployeeBenefit { Employee = person, BenefitTypeId = 1, Amount = 500, Currency = "EUR", StartDate = new DateOnly(2015, 12, 15) },
+            new EmployeeBenefit { Employee = colleague, BenefitTypeId = 1, Amount = 500, Currency = "EUR", StartDate = new DateOnly(2015, 12, 15) },
             new EmploymentChange { Employee = person, EmploymentStatus = "Active", EmploymentType = "FullTime", Salary = 1 },
             new EmploymentChange { Employee = colleague, Manager = person, EmploymentStatus = "Active", EmploymentType = "FullTime", Salary = 1 },
             new Domain.Entities.Tasks.Task { UserId = userId, Title = $"Call Rossi{_key}" },
@@ -287,6 +290,7 @@ public sealed class DataRetentionTestContainerTests : IDisposable
         (await db.Contracts.CountAsync(c => c.EmployeeId == colleague)).Should().Be(1);
         (await db.IdentityDocuments.CountAsync(d => d.EmployeeId == colleague)).Should().Be(1);
         (await db.EmploymentChanges.CountAsync(c => c.EmployeeId == colleague)).Should().Be(1);
+        (await db.EmployeeBenefits.CountAsync(b => b.EmployeeId == colleague)).Should().Be(1);
         var leave = await db.LeaveRequests.SingleAsync(l => l.EmployeeId == colleague);
         leave.Reason.Should().Be("trip");
         (await db.ContactChangeRequests.CountAsync(r => r.EmployeeId == colleague)).Should().Be(1);

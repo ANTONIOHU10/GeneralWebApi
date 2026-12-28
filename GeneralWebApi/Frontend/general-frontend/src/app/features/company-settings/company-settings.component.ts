@@ -21,6 +21,7 @@ import {
   CompanySettings,
   CompanySettingsService,
 } from '@core/services/company-settings.service';
+import { BenefitTypesComponent } from './benefit-types/benefit-types.component';
 import { getToday } from '../contracts/contract-dates';
 
 // Same limits as the API
@@ -62,6 +63,7 @@ interface Draft extends Record<NumberKey, number | null> {
     BaseInputComponent,
     BaseLoadingComponent,
     BasePrivatePageContainerComponent,
+    BenefitTypesComponent,
     TranslatePipe,
   ],
   templateUrl: './company-settings.component.html',

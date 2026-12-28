@@ -26,6 +26,7 @@ const newGroup = (
   salarySum: zeros(),
   salaryCount: zeros(),
   endingContracts: zeros(),
+  benefits: zeros(),
   ...change,
 });
 
@@ -137,7 +138,36 @@ describe('combine', () => {
   });
 });
 
+describe('pay', () => {
+  const group = newGroup({
+    salarySum: withValues({ 34: 120_000, 35: 240_000 }),
+    benefits: withValues({ 34: 500, 35: 1_500 }),
+  });
+
+  it('adds a twelfth of the yearly salaries for each month', () => {
+    expect(measure(group, 'totalPay', [35])).toBe(21_500);
+    expect(measure(group, 'totalPay', [34, 35])).toBe(32_000);
+    expect(measure(group, 'benefitsPerPerson', [34, 35])).toBe(200);
+  });
+
+  it('is unknown for those who may not see it', () => {
+    const hidden = newGroup({ salarySum: null, benefits: null });
+    expect(measure(hidden, 'totalPay', [35])).toBeNull();
+    expect(measure(hidden, 'benefitsPerPerson', [35])).toBeNull();
+  });
+});
+
 describe('fitSpec', () => {
+  it('divides only the benefits by their type', () => {
+    const spec = { split: 'BenefitType', type: 'rank' } as const;
+    expect(fitSpec({ ...spec, metric: 'benefits' }).split).toBe('BenefitType');
+    expect(fitSpec({ ...spec, metric: 'hires' })).toEqual({
+      metric: 'hires',
+      split: 'None',
+      type: 'line',
+    });
+  });
+
   it.each<ChartSpec>([
     { metric: 'turnover', split: 'None', type: 'area' },
     { metric: 'salary', split: 'Department', type: 'column' },

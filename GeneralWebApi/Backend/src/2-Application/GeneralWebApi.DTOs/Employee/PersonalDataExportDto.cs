@@ -17,6 +17,7 @@ public class PersonalDataExportDto
 
     public ExportedEmployee Employee { get; set; } = null!;
     public List<ExportedChange> EmploymentHistory { get; set; } = [];
+    public List<ExportedBenefit> Benefits { get; set; } = [];
     public List<ExportedContract> Contracts { get; set; } = [];
     public List<ExportedLeaveRequest> LeaveRequests { get; set; } = [];
     public List<ExportedLeaveBalance> LeaveBalances { get; set; } = [];
@@ -120,6 +121,23 @@ public class ExportedChange
     public decimal? Salary { get; set; }
     public string? SalaryCurrency { get; set; }
     public DateTime RecordedAt { get; set; }
+}
+
+/// <summary>
+/// The amount is for once, for every month or for one piece, as the kind says
+/// </summary>
+public class ExportedBenefit
+{
+    public string Name { get; set; } = string.Empty;
+    public string Kind { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public int? Quantity { get; set; }
+    public string Currency { get; set; } = string.Empty;
+    public DateOnly StartDate { get; set; }
+    public DateOnly? EndDate { get; set; }
+    public string? Note { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime? DeletedAt { get; set; }
 }
 
 public class ExportedContract

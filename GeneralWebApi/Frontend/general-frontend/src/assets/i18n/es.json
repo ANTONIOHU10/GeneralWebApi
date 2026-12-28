@@ -2146,6 +2146,9 @@
       "leaveDays": "Ausencias",
       "leavePerPerson": "Ausencias por persona",
       "salary": "Salario anual medio",
+      "benefits": "Beneficios",
+      "benefitsPerPerson": "Beneficios por persona",
+      "totalPay": "Retribución total",
       "endingContracts": "Contratos que terminan"
     },
     "notes": {
@@ -2156,6 +2159,9 @@
       "leaveDays": "Días laborables de ausencia aprobados, en el mes en que empiezan",
       "leavePerPerson": "Días de ausencia divididos por la plantilla media",
       "salary": "Al final de cada período, solo en la moneda más frecuente",
+      "benefits": "Primas, complementos y otros conceptos además del salario, brutos, en el mes en que corresponden y solo en la moneda más frecuente",
+      "benefitsPerPerson": "Beneficios divididos por la plantilla media",
+      "totalPay": "Una doceava parte de los salarios anuales por cada mes, más los beneficios. Bruto, sin las cotizaciones de la empresa",
       "endingContracts": "Contratos activos y vencidos con fecha de fin en el período"
     },
     "types": {
@@ -2170,7 +2176,65 @@
       "None": "Todos juntos",
       "Department": "Por departamento",
       "EmploymentType": "Por tipo de empleo",
-      "City": "Por ciudad"
+      "City": "Por ciudad",
+      "BenefitType": "Por tipo de beneficio"
+    }
+  },
+  "benefits": {
+    "title": "Beneficios",
+    "add": "Añadir beneficio",
+    "empty": "Aún no hay beneficios",
+    "failed": "No se pudieron cargar los beneficios",
+    "gross": "Importes brutos, sin impuestos. Aquí no se calculan nóminas.",
+    "amount": "Importe",
+    "perMonth": "al mes",
+    "quantity": "Cantidad",
+    "end": "Hasta",
+    "note": "Nota",
+    "notePlaceholder": "Por ejemplo: objetivos del primer semestre de 2026",
+    "showAll": "Mostrar {{count}} más",
+    "deleteMessage": "¿Eliminar \"{{name}}\"? También se quita de las estadísticas.",
+    "names": {
+      "Bonus": "Prima",
+      "PerformanceBonus": "Prima por desempeño",
+      "Allowance": "Complemento",
+      "MealVouchers": "Vales de comida"
+    },
+    "kinds": {
+      "OneTime": "Se paga una vez",
+      "Monthly": "Igual cada mes",
+      "Units": "Número de unidades al mes"
+    },
+    "amounts": {
+      "OneTime": "Importe",
+      "Monthly": "Importe al mes",
+      "Units": "Valor de una unidad"
+    },
+    "starts": {
+      "OneTime": "Día de pago",
+      "Monthly": "Desde",
+      "Units": "Cualquier día del mes"
+    },
+    "errors": {
+      "type": "Elige un tipo",
+      "amount": "Introduce un importe entre 0,01 y 1.000.000",
+      "quantity": "Introduce un número entero entre 1 y 1000",
+      "day": "Elige un día",
+      "end": "El final no puede ser anterior al inicio"
+    },
+    "types": {
+      "title": "Tipos de beneficios",
+      "hint": "Lo que los empleados pueden recibir además del salario. Los cambios se guardan al momento. Un tipo que alguien tiene no se puede eliminar, solo desactivar.",
+      "name": "Nuevo tipo",
+      "newName": "Nuevo nombre",
+      "placeholder": "Por ejemplo: Complemento por idiomas",
+      "kind": "Cómo se cuenta",
+      "add": "Añadir tipo",
+      "rename": "Cambiar nombre",
+      "delete": "Eliminar tipo",
+      "deactivate": "Desactivar",
+      "activate": "Activar",
+      "inactive": "inactivo"
     }
   }
 }

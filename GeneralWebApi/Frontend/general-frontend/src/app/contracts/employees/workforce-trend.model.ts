@@ -1,4 +1,10 @@
-export type WorkforceSplit = 'None' | 'Department' | 'EmploymentType' | 'City';
+export type WorkforceSplit =
+  | 'None'
+  | 'Department'
+  | 'EmploymentType'
+  | 'City'
+  /** Only has the benefits */
+  | 'BenefitType';
 
 /** One value for every month; see WorkforceTrendDto in the backend */
 export interface WorkforceTrendGroup {
@@ -14,6 +20,8 @@ export interface WorkforceTrendGroup {
   salarySum: number[] | null;
   salaryCount: number[] | null;
   endingContracts: number[] | null;
+  /** Bonuses, allowances and others besides the salary */
+  benefits: number[] | null;
 }
 
 export interface WorkforceTrend {
