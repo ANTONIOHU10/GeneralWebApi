@@ -3,6 +3,7 @@ using GeneralWebApi.Domain.Entities.Anagraphy;
 using GeneralWebApi.Domain.Entities.Documents;
 using GeneralWebApi.Domain.Entities.Documents.Approvals;
 using GeneralWebApi.Domain.Entities.Benefits;
+using GeneralWebApi.Domain.Entities.Budgets;
 using GeneralWebApi.Domain.Entities.Leave;
 using GeneralWebApi.Domain.Entities.SelfService;
 using GeneralWebApi.Domain.Entities.Settings;
@@ -64,6 +65,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<LeaveRequest> LeaveRequests { get; set; }
     public DbSet<BenefitType> BenefitTypes { get; set; }
     public DbSet<EmployeeBenefit> EmployeeBenefits { get; set; }
+    public DbSet<Budget> Budgets { get; set; }
     public DbSet<LeaveBalance> LeaveBalances { get; set; }
 
     public DbSet<Checklist> Checklists { get; set; }

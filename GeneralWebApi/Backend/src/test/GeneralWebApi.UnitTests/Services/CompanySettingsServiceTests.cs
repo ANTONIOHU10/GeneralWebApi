@@ -27,6 +27,7 @@ public sealed class CompanySettingsServiceTests : IDisposable
             AnnualLeaveDays = 26,
             CleanUpAfterDays = 30,
             AnonymizeAfterYears = 10,
+            ContributionPercent = 0,
             OwnReasonsUntil = new DateOnly(2026, 12, 31)
         });
         settings.CompanyHolidays.Should().BeEmpty();

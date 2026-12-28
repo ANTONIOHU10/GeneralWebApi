@@ -109,6 +109,13 @@ export const routes: Routes = [
             m => m.StatisticsComponent
           ),
       },
+      {
+        path: 'budgets',
+        loadComponent: () =>
+          import('./features/budgets/budgets.component').then(
+            m => m.BudgetsComponent
+          ),
+      },
       { path: 'onboarding', component: OnboardingListComponent },
       { path: 'contact-changes', component: ContactChangeListComponent },
 

@@ -44,6 +44,7 @@ const ENDPOINTS = {
   'Statistics: all': () => 'employees/statistics/trend',
   'Statistics: by department': () =>
     'employees/statistics/trend?split=Department',
+  'Budget: this year': () => `budgets/${new Date().getFullYear()}`,
   'Contracts: first pages': i => `contracts?pageNumber=${i + 1}&pageSize=10`,
   'Contracts: search by name': i => `contracts?searchTerm=${name(i)}&pageSize=10`,
   'Contracts: ending in 30 days': () => 'contracts/expiring?daysFromNow=30',

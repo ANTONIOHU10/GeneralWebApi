@@ -240,7 +240,8 @@
     "monitoringAudit": "监控与审计",
     "auditLogs": "审计日志",
     "systemMonitor": "系统监控",
-    "statistics": "统计分析"
+    "statistics": "统计分析",
+    "budgets": "预算"
   },
   "breadcrumb": {
     "companySettings": "公司设置",
@@ -278,7 +279,8 @@
     "monitoringAudit": "监控与审计",
     "auditLogs": "审计日志",
     "systemMonitor": "系统监控",
-    "statistics": "统计分析"
+    "statistics": "统计分析",
+    "budgets": "预算"
   },
   "notifications": {
     "title": "通知",
@@ -1530,6 +1532,11 @@
       "day": "请选择日期",
       "name": "请输入名称",
       "twice": "这一天已经在列表里"
+    },
+    "budget": {
+      "title": "预算",
+      "contributions": "公司承担的社保等费用（占工资的 %）",
+      "contributionsHint": "社保、离职金（TFR）和保险的估算比例，0 到 60。它取决于行业和公司规模，请向劳动顾问确认。只用于预算。"
     }
   },
   "dataRetention": {
@@ -2235,6 +2242,56 @@
       "deactivate": "停用",
       "activate": "启用",
       "inactive": "已停用"
+    }
+  },
+  "budgets": {
+    "title": "预算",
+    "subtitle": "各部门的人员成本上限和实际成本",
+    "search": "搜索部门",
+    "create": "创建预算",
+    "edit": "编辑预算",
+    "none": "这一年还没有预算",
+    "unallocated": "还有 {{amount}} 未分配",
+    "until": "截至 {{month}} 底",
+    "notBegun": "这一年还没有开始",
+    "expectedNote": "按目前的情况继续计算",
+    "enough": "在预算之内",
+    "notEnough": "预算不够",
+    "all": "所有部门",
+    "deleted": "{{name}}（已删除）",
+    "noDepartment": "没有部门",
+    "departments": "部门",
+    "departmentsNote": "只计算直接属于该部门的员工，下级部门有自己的预算。点击部门可以查看各月。",
+    "department": "部门",
+    "empty": "没有可显示的成本或预算",
+    "showMore": "显示更多（{{count}}）",
+    "byMonth": "按月",
+    "showAll": "显示所有部门",
+    "month": "月份",
+    "year": "全年",
+    "salaries": "工资",
+    "contributions": "社保等（{{percent}}%）",
+    "benefits": "福利",
+    "cost": "成本",
+    "isExpected": "预计",
+    "costNote": "税前工资平均分到 12 个月，加上福利。预计的月份按目前的员工和工资计算，并包括已录入的入职、离职和福利。不包括其他币种的成本。",
+    "noContributions": "还没有包括社保：管理员可以在公司设置里填写估算比例。",
+    "totalLabel": "公司总预算（{{currency}}）",
+    "fillIn": "按预计成本填写",
+    "editHint": "年度金额会平均分到各月。要单独修改某个月，请打开“按月”。",
+    "yearBudget": "年度预算",
+    "yearOf": "{{name}} 的年度预算",
+    "monthsOf": "{{name}} 的各月预算",
+    "allocated": "已分配 {{amount}}",
+    "wrong": "请只输入 0 或以上的金额",
+    "totalMissing": "请输入公司总预算",
+    "tooMuch": "比公司总预算多 {{amount}}",
+    "tiles": {
+      "total": "总预算",
+      "allocated": "部门预算",
+      "soFar": "目前成本",
+      "expected": "全年预计",
+      "left": "剩余"
     }
   }
 }

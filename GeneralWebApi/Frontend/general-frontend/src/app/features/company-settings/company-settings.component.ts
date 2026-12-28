@@ -29,6 +29,7 @@ const LIMITS = {
   annualLeaveDays: [20, 60],
   cleanUpAfterDays: [30, 3650],
   anonymizeAfterYears: [5, 50],
+  contributionPercent: [0, 60],
 } as const;
 const MAX_HOLIDAYS = 40;
 
@@ -223,6 +224,7 @@ export class CompanySettingsComponent {
       annualLeaveDays: settings.annualLeaveDays,
       cleanUpAfterDays: settings.cleanUpAfterDays,
       anonymizeAfterYears: settings.anonymizeAfterYears,
+      contributionPercent: settings.contributionPercent,
       ownReasonsUntil: settings.ownReasonsUntil,
       holidays: settings.companyHolidays.map(({ day, name }) => {
         const everyYear = day.length === 5;
@@ -243,6 +245,7 @@ export class CompanySettingsComponent {
       annualLeaveDays: draft.annualLeaveDays ?? NaN,
       cleanUpAfterDays: draft.cleanUpAfterDays ?? NaN,
       anonymizeAfterYears: draft.anonymizeAfterYears ?? NaN,
+      contributionPercent: draft.contributionPercent ?? NaN,
       ownReasonsUntil: draft.ownReasonsUntil,
       companyHolidays: draft.holidays.map(row => ({
         day: toDay(row),
@@ -269,6 +272,7 @@ function describe(settings: CompanySettings): string {
     settings.annualLeaveDays,
     settings.cleanUpAfterDays,
     settings.anonymizeAfterYears,
+    settings.contributionPercent,
     settings.ownReasonsUntil,
     [...settings.companyHolidays]
       .sort(compare)

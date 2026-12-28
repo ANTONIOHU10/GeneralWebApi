@@ -240,7 +240,8 @@
     "monitoringAudit": "Monitoring & Audit",
     "auditLogs": "Audit Logs",
     "systemMonitor": "System Monitor",
-    "statistics": "Statistics"
+    "statistics": "Statistics",
+    "budgets": "Budget"
   },
   "breadcrumb": {
     "companySettings": "Company settings",
@@ -278,7 +279,8 @@
     "monitoringAudit": "Monitoring & Audit",
     "auditLogs": "Audit Logs",
     "systemMonitor": "System Monitor",
-    "statistics": "Statistics"
+    "statistics": "Statistics",
+    "budgets": "Budget"
   },
   "notifications": {
     "title": "Notifications",
@@ -1530,6 +1532,11 @@
       "day": "Choose a day",
       "name": "Enter a name",
       "twice": "This day is already in the list"
+    },
+    "budget": {
+      "title": "Budget",
+      "contributions": "Contributions paid by the company (% of the salary)",
+      "contributionsHint": "An estimate of social security, severance pay (TFR) and insurance, from 0 to 60. It depends on the sector and the size of the company: ask your payroll advisor. Only used for the budget."
     }
   },
   "dataRetention": {
@@ -2235,6 +2242,56 @@
       "deactivate": "Deactivate",
       "activate": "Activate",
       "inactive": "not active"
+    }
+  },
+  "budgets": {
+    "title": "Budget",
+    "subtitle": "What the employees of each department may cost, and what they do",
+    "search": "Search departments",
+    "create": "Create budget",
+    "edit": "Edit budget",
+    "none": "No budget for this year yet",
+    "unallocated": "{{amount}} not allocated",
+    "until": "Until the end of {{month}}",
+    "notBegun": "The year has not begun",
+    "expectedNote": "If everything goes on like today",
+    "enough": "Within the budget",
+    "notEnough": "The budget is not enough",
+    "all": "All departments",
+    "deleted": "{{name}} (deleted)",
+    "noDepartment": "Without a department",
+    "departments": "Departments",
+    "departmentsNote": "Only the employees directly in the department: those below it have their own budget. Choose a department to see its months.",
+    "department": "Department",
+    "empty": "There are no costs or budgets to show",
+    "showMore": "Show more ({{count}})",
+    "byMonth": "By month",
+    "showAll": "Show all departments",
+    "month": "Month",
+    "year": "Whole year",
+    "salaries": "Salaries",
+    "contributions": "Contributions ({{percent}}%)",
+    "benefits": "Benefits",
+    "cost": "Cost",
+    "isExpected": "expected",
+    "costNote": "Gross salaries divided over twelve months, plus benefits. The expected months use today's employees and salaries, with the hires, departures and benefits already entered. Costs in other currencies are not included.",
+    "noContributions": "Social security is not included yet: an admin can enter an estimated percentage in the company settings.",
+    "totalLabel": "Budget of the company ({{currency}})",
+    "fillIn": "Fill in with the expected costs",
+    "editHint": "An amount for the year is divided equally over the months. Open \"By month\" to change single months.",
+    "yearBudget": "Budget for the year",
+    "yearOf": "Budget of {{name}} for the year",
+    "monthsOf": "Budget of {{name}} by month",
+    "allocated": "{{amount}} allocated",
+    "wrong": "Enter only amounts from 0",
+    "totalMissing": "Enter the budget of the company",
+    "tooMuch": "{{amount}} more than the budget of the company",
+    "tiles": {
+      "total": "Total",
+      "allocated": "Department budget",
+      "soFar": "Cost so far",
+      "expected": "Expected for the year",
+      "left": "Left"
     }
   }
 }

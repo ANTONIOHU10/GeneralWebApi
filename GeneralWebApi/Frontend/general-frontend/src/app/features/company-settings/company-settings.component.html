@@ -90,6 +90,21 @@
       </section>
 
       <section>
+        <h2>{{ 'companySettings.budget.title' | translate }}</h2>
+        <app-base-input
+          class="short"
+          type="number"
+          inputId="settings-contributions"
+          name="contributionPercent"
+          [label]="'companySettings.budget.contributions' | translate"
+          [hint]="'companySettings.budget.contributionsHint' | translate"
+          [error]="errors()['contributionPercent'] || ''"
+          [ngModel]="draft.contributionPercent"
+          (ngModelChange)="setNumber('contributionPercent', $event)"
+        ></app-base-input>
+      </section>
+
+      <section>
         <h2>{{ 'companySettings.retention.title' | translate }}</h2>
         <p>{{ 'companySettings.retention.hint' | translate }}</p>
         <app-base-input

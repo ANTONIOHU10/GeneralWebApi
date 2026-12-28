@@ -4,6 +4,7 @@ using GeneralWebApi.Integration.Repository;
 using GeneralWebApi.Integration.Repository.AnagraphyRepository;
 using GeneralWebApi.Integration.Repository.BasesRepository;
 using GeneralWebApi.Integration.Repository.BenefitsRepository;
+using GeneralWebApi.Integration.Repository.BudgetsRepository;
 using GeneralWebApi.Integration.Repository.DocumentRepository;
 using GeneralWebApi.Integration.Repository.DocumentsRepository;
 using GeneralWebApi.Integration.Repository.DocumentsRepository.Approvals;
@@ -166,6 +167,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IDataRetentionRepository, DataRetentionRepository>();
         services.AddScoped<IWorkforceTrendRepository, WorkforceTrendRepository>();
         services.AddScoped<IBenefitRepository, BenefitRepository>();
+        services.AddScoped<IBudgetRepository, BudgetRepository>();
         services.AddScoped<IEducationRepository, EducationRepository>();
         services.AddScoped<IIdentityDocumentRepository, IdentityDocumentRepository>();
         services.AddScoped<IPositionRepository, PositionRepository>();

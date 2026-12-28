@@ -1,0 +1,323 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/budgets/budgets.component.html -->
+<app-base-private-page-container
+  [title]="t('budgets.title')"
+  [subtitle]="t('budgets.subtitle')"
+>
+  <div class="page">
+    <div class="filter-bar">
+      <app-base-select
+        class="filter-select"
+        selectId="budget-year"
+        [options]="yearOptions"
+        [disabled]="!!draft()"
+        [ngModel]="year()"
+        (ngModelChange)="changeYear($event)"
+      ></app-base-select>
+      <app-base-input
+        class="filter-search"
+        inputId="budget-search"
+        [placeholder]="t('budgets.search')"
+        [ngModel]="search()"
+        (ngModelChange)="changeSearch($event || '')"
+      ></app-base-input>
+      @if (canEdit && budget() && !draft()) {
+        <app-base-button
+          class="edit"
+          icon="edit"
+          [text]="
+            t(budget()!.total === null ? 'budgets.create' : 'budgets.edit')
+          "
+          (buttonClick)="edit()"
+        ></app-base-button>
+      }
+    </div>
+
+    @if (error()) {
+      <app-base-error [message]="error()!" (retry)="load()"></app-base-error>
+    } @else if (!budget()) {
+      <app-base-loading [config]="{ centered: true }"></app-base-loading>
+    } @else if (draft()) {
+      @let draft = this.draft()!;
+      <form class="panel" (ngSubmit)="submit()" novalidate>
+        <div class="total">
+          <app-base-input
+            type="number"
+            inputId="budget-total"
+            name="total"
+            [label]="
+              t('budgets.totalLabel', { currency: budget()!.currency || 'EUR' })
+            "
+            [ngModel]="draft.total"
+            (ngModelChange)="setTotal($event)"
+          ></app-base-input>
+          <app-base-button
+            variant="outline"
+            [text]="t('budgets.fillIn')"
+            (buttonClick)="fillIn()"
+          ></app-base-button>
+        </div>
+        <p>{{ t('budgets.editHint') }}</p>
+
+        <div class="table-scroll" tabindex="0">
+          <table class="edit-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ t('budgets.department') }}</th>
+                <th class="expected-cost" scope="col">
+                  {{ t('budgets.tiles.expected') }}
+                </th>
+                <th scope="col">{{ t('budgets.yearBudget') }}</th>
+                <th scope="col"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows(); track row.id) {
+                @let department = draft.departments[row.id!];
+                <tr>
+                  <th scope="row">{{ row.name }}</th>
+                  <td class="expected-cost">{{ row.expected }}</td>
+                  <td>
+                    <input
+                      class="amount"
+                      type="number"
+                      min="0"
+                      [attr.aria-label]="
+                        t('budgets.yearOf', { name: row.name })
+                      "
+                      [attr.aria-invalid]="check()!.wrong.has(row.id!)"
+                      [value]="department.year"
+                      (input)="setYear(row.id!, $any($event.target).value)"
+                    />
+                  </td>
+                  <td>
+                    <button
+                      class="link"
+                      type="button"
+                      [attr.aria-expanded]="openId() === row.id"
+                      [attr.aria-label]="
+                        t('budgets.monthsOf', { name: row.name })
+                      "
+                      (click)="toggleMonths(row.id!)"
+                    >
+                      {{ t('budgets.byMonth') }}
+                    </button>
+                  </td>
+                </tr>
+                @if (openId() === row.id) {
+                  <tr>
+                    <td colspan="4">
+                      <div class="months">
+                        @for (month of monthNames(); track $index) {
+                          <label>
+                            {{ month.short }}
+                            <input
+                              class="amount"
+                              type="number"
+                              min="0"
+                              [value]="department.months[$index]"
+                              (input)="
+                                setMonth(
+                                  row.id!,
+                                  $index,
+                                  $any($event.target).value
+                                )
+                              "
+                            />
+                          </label>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (hiddenCount()) {
+          <button class="link" type="button" (click)="showMore()">
+            {{ t('budgets.showMore', { count: hiddenCount() }) }}
+          </button>
+        }
+
+        <div class="save-bar">
+          <div role="status">
+            <span>{{
+              t('budgets.allocated', { amount: format(check()!.allocated) })
+            }}</span>
+            @if (check()!.wrong.size) {
+              <strong class="bad">{{ t('budgets.wrong') }}</strong>
+            } @else if (!draft.total) {
+              <strong>{{ t('budgets.totalMissing') }}</strong>
+            } @else if ((check()!.unallocated ?? 0) < 0) {
+              <strong class="bad">{{
+                t('budgets.tooMuch', { amount: format(-check()!.unallocated!) })
+              }}</strong>
+            } @else {
+              <strong>{{
+                t('budgets.unallocated', {
+                  amount: format(check()!.unallocated),
+                })
+              }}</strong>
+            }
+          </div>
+          <app-base-button
+            variant="outline"
+            [text]="t('common.cancel')"
+            [disabled]="state.saving()"
+            (buttonClick)="cancel()"
+          ></app-base-button>
+          <app-base-button
+            type="submit"
+            [text]="t('common.save')"
+            [loading]="state.saving()"
+            [disabled]="!check()!.valid || state.saving()"
+          ></app-base-button>
+        </div>
+      </form>
+    } @else {
+      <div class="tiles">
+        @for (tile of tiles(); track $index) {
+          <div class="tile">
+            <span>{{ tile.name }}</span>
+            <span class="tile-value" [class.bad]="tile.bad">{{
+              tile.value
+            }}</span>
+            <span class="tile-note">{{ tile.note }}</span>
+          </div>
+        }
+      </div>
+
+      <section class="panel" id="budget-departments">
+        <h3>{{ t('budgets.departments') }}</h3>
+        <p>{{ t('budgets.departmentsNote') }}</p>
+        <div class="table-scroll" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{{ t('budgets.department') }}</th>
+                <th scope="col">{{ t('budgets.tiles.allocated') }}</th>
+                <th scope="col">{{ t('budgets.tiles.soFar') }}</th>
+                <th scope="col">{{ t('budgets.tiles.expected') }}</th>
+                <th scope="col">{{ t('budgets.tiles.left') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows(); track row.id) {
+                <tr
+                  [class.selected]="
+                    row.id !== null && row.id === selected().cost.departmentId
+                  "
+                >
+                  <th scope="row">
+                    @if (row.id === null) {
+                      {{ row.name }}
+                    } @else {
+                      <button
+                        class="link"
+                        type="button"
+                        (click)="select(row.id)"
+                      >
+                        {{ row.name }}
+                      </button>
+                    }
+                  </th>
+                  <td>{{ row.budget }}</td>
+                  <td>{{ row.soFar }}</td>
+                  <td>{{ row.expected }}</td>
+                  <td [class.bad]="row.isOver">{{ row.left }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5">{{ t('budgets.empty') }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (hiddenCount()) {
+          <button class="link" type="button" (click)="showMore()">
+            {{ t('budgets.showMore', { count: hiddenCount() }) }}
+          </button>
+        }
+      </section>
+
+      <section class="panel" id="budget-months">
+        <div class="panel-heading">
+          <h3>{{ t('budgets.byMonth') }}: {{ selected().name }}</h3>
+          @if (!selected().isAll) {
+            <button class="link" type="button" (click)="select(null)">
+              {{ t('budgets.showAll') }}
+            </button>
+          }
+        </div>
+        <app-statistics-chart [chart]="chart()"></app-statistics-chart>
+        <div class="legend">
+          @for (series of chart().series; track series.name) {
+            <span>
+              <span
+                class="key"
+                [class.dashed]="series.dashed"
+                [style.color]="series.color"
+              ></span>
+              {{ series.name }}
+            </span>
+          }
+        </div>
+        <div class="table-scroll" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{{ t('budgets.month') }}</th>
+                <th scope="col">{{ t('budgets.tiles.allocated') }}</th>
+                <th scope="col">{{ t('budgets.salaries') }}</th>
+                <th scope="col">
+                  {{
+                    t('budgets.contributions', {
+                      percent: budget()!.contributionPercent,
+                    })
+                  }}
+                </th>
+                <th scope="col">{{ t('budgets.benefits') }}</th>
+                <th scope="col">{{ t('budgets.cost') }}</th>
+                <th scope="col">{{ t('budgets.tiles.left') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of months().rows; track $index) {
+                <tr>
+                  <th scope="row">
+                    {{ row.name }}
+                    @if (row.isExpected) {
+                      <span class="expected">{{
+                        t('budgets.isExpected')
+                      }}</span>
+                    }
+                  </th>
+                  @for (cell of row.cells; track $index) {
+                    <td [class.bad]="$last && row.isOver">{{ cell }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">{{ months().total.name }}</th>
+                @for (cell of months().total.cells; track $index) {
+                  <td [class.bad]="$last && months().total.isOver">
+                    {{ cell }}
+                  </td>
+                }
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p>
+          {{ t('budgets.costNote') }}
+          @if (!budget()!.contributionPercent) {
+            {{ t('budgets.noContributions') }}
+          }
+        </p>
+      </section>
+    }
+  </div>
+</app-base-private-page-container>

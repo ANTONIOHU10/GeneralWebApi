@@ -85,6 +85,10 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
         { labelKey: 'breadcrumb.hrManagement', icon: 'people' },
         { labelKey: 'breadcrumb.statistics', icon: 'insights' },
       ],
+      '/private/budgets': [
+        { labelKey: 'breadcrumb.hrManagement', icon: 'people' },
+        { labelKey: 'breadcrumb.budgets', icon: 'account_balance_wallet' },
+      ],
       '/private/onboarding': [
         { labelKey: 'breadcrumb.hrManagement', icon: 'people' },
         { labelKey: 'breadcrumb.onboarding', icon: 'person_add' },
@@ -245,6 +249,7 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
       'breadcrumb.departments': '/private/departments',
       'breadcrumb.positions': '/private/positions',
       'breadcrumb.statistics': '/private/statistics',
+      'breadcrumb.budgets': '/private/budgets',
       'breadcrumb.onboarding': '/private/onboarding',
       'breadcrumb.contractManagement': '/private/contracts',
       'breadcrumb.contracts': '/private/contracts',

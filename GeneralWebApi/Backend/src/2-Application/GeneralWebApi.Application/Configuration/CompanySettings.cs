@@ -26,4 +26,9 @@ public class CompanySettings
 
     /// <summary>See <see cref="DataRetentionSettings.AnonymizeAfterYears"/></summary>
     public int AnonymizeAfterYears { get; set; }
+
+    /// <summary>
+    /// Estimate of what the company pays on top of the salaries, such as social security. Only for the budgets
+    /// </summary>
+    public int ContributionPercent { get; set; }
 }

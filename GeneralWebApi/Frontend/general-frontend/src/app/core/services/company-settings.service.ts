@@ -16,6 +16,8 @@ export interface CompanySettings {
   ownReasonsUntil: string;
   cleanUpAfterDays: number;
   anonymizeAfterYears: number;
+  /** Estimate of what the company pays on top of the salaries */
+  contributionPercent: number;
   /** Sent back with a change, so that nobody overwrites the change of someone else */
   version: string;
 }

@@ -240,7 +240,8 @@
     "monitoringAudit": "Monitoreo y auditoría",
     "auditLogs": "Registros de auditoría",
     "systemMonitor": "Monitor del sistema",
-    "statistics": "Estadísticas"
+    "statistics": "Estadísticas",
+    "budgets": "Presupuesto"
   },
   "breadcrumb": {
     "companySettings": "Configuración de la empresa",
@@ -278,7 +279,8 @@
     "monitoringAudit": "Monitoreo y auditoría",
     "auditLogs": "Registros de auditoría",
     "systemMonitor": "Monitor del sistema",
-    "statistics": "Estadísticas"
+    "statistics": "Estadísticas",
+    "budgets": "Presupuesto"
   },
   "notifications": {
     "title": "Notificaciones",
@@ -1530,6 +1532,11 @@
       "day": "Elige un día",
       "name": "Introduce un nombre",
       "twice": "Este día ya está en la lista"
+    },
+    "budget": {
+      "title": "Presupuesto",
+      "contributions": "Cotizaciones a cargo de la empresa (% del salario)",
+      "contributionsHint": "Una estimación de seguridad social, indemnización (TFR) y seguros, de 0 a 60. Depende del sector y del tamaño de la empresa: consulta a tu asesor laboral. Solo se usa para el presupuesto."
     }
   },
   "dataRetention": {
@@ -2235,6 +2242,56 @@
       "deactivate": "Desactivar",
       "activate": "Activar",
       "inactive": "inactivo"
+    }
+  },
+  "budgets": {
+    "title": "Presupuesto",
+    "subtitle": "Cuánto pueden costar los empleados de cada departamento y cuánto cuestan",
+    "search": "Buscar departamentos",
+    "create": "Crear presupuesto",
+    "edit": "Editar presupuesto",
+    "none": "Aún no hay presupuesto para este año",
+    "unallocated": "{{amount}} sin asignar",
+    "until": "Hasta el final de {{month}}",
+    "notBegun": "El año no ha empezado",
+    "expectedNote": "Si todo sigue como hoy",
+    "enough": "Dentro del presupuesto",
+    "notEnough": "El presupuesto no es suficiente",
+    "all": "Todos los departamentos",
+    "deleted": "{{name}} (eliminado)",
+    "noDepartment": "Sin departamento",
+    "departments": "Departamentos",
+    "departmentsNote": "Solo los empleados directamente en el departamento: los departamentos inferiores tienen su propio presupuesto. Elige un departamento para ver sus meses.",
+    "department": "Departamento",
+    "empty": "No hay costes ni presupuestos que mostrar",
+    "showMore": "Mostrar más ({{count}})",
+    "byMonth": "Por mes",
+    "showAll": "Mostrar todos los departamentos",
+    "month": "Mes",
+    "year": "Año completo",
+    "salaries": "Salarios",
+    "contributions": "Cotizaciones ({{percent}} %)",
+    "benefits": "Beneficios",
+    "cost": "Coste",
+    "isExpected": "previsto",
+    "costNote": "Salarios brutos divididos en doce meses, más los beneficios. Los meses previstos usan los empleados y salarios de hoy, con las altas, bajas y beneficios ya introducidos. No se incluyen los costes en otras monedas.",
+    "noContributions": "Las cotizaciones aún no están incluidas: un administrador puede introducir un porcentaje estimado en los ajustes de la empresa.",
+    "totalLabel": "Presupuesto de la empresa ({{currency}})",
+    "fillIn": "Rellenar con los costes previstos",
+    "editHint": "Un importe anual se divide en partes iguales entre los meses. Abre \"Por mes\" para cambiar meses concretos.",
+    "yearBudget": "Presupuesto anual",
+    "yearOf": "Presupuesto anual de {{name}}",
+    "monthsOf": "Presupuesto de {{name}} por mes",
+    "allocated": "{{amount}} asignados",
+    "wrong": "Introduce solo importes desde 0",
+    "totalMissing": "Introduce el presupuesto de la empresa",
+    "tooMuch": "{{amount}} más que el presupuesto de la empresa",
+    "tiles": {
+      "total": "Total",
+      "allocated": "Presupuesto del departamento",
+      "soFar": "Coste hasta ahora",
+      "expected": "Previsto para el año",
+      "left": "Restante"
     }
   }
 }

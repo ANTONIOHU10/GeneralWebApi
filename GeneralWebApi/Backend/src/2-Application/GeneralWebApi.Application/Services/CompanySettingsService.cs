@@ -32,6 +32,8 @@ public class CompanySettingsService : ICompanySettingsService
         // A mistake here would let data be deleted that is still needed
         Number("DataRetention.CleanUpAfterDays", s => s.CleanUpAfterDays, (s, v) => s.CleanUpAfterDays = v, 30, 3650),
         Number("DataRetention.AnonymizeAfterYears", s => s.AnonymizeAfterYears, (s, v) => s.AnonymizeAfterYears = v, 5, 50),
+        // 0 until an admin knows it: it depends on the sector and the size of the company
+        Number("Budget.ContributionPercent", s => s.ContributionPercent, (s, v) => s.ContributionPercent = v, 0, 60),
         new("Contracts.OwnReasonsUntil",
             s => s.OwnReasonsUntil.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             (s, text) =>
@@ -89,6 +91,7 @@ public class CompanySettingsService : ICompanySettingsService
             OwnReasonsUntil = dto.OwnReasonsUntil,
             CleanUpAfterDays = dto.CleanUpAfterDays,
             AnonymizeAfterYears = dto.AnonymizeAfterYears,
+            ContributionPercent = dto.ContributionPercent,
             CompanyHolidays = (dto.CompanyHolidays ?? [])
                 .Select(h => new CompanyHoliday { Day = h.Day?.Trim() ?? string.Empty, Name = h.Name?.Trim() ?? string.Empty })
                 .OrderBy(h => h.Day, StringComparer.Ordinal)
@@ -159,6 +162,7 @@ public class CompanySettingsService : ICompanySettingsService
         OwnReasonsUntil = settings.OwnReasonsUntil,
         CleanUpAfterDays = settings.CleanUpAfterDays,
         AnonymizeAfterYears = settings.AnonymizeAfterYears,
+        ContributionPercent = settings.ContributionPercent,
         CompanyHolidays = settings.CompanyHolidays.Select(h => new CompanyHolidayDto { Day = h.Day, Name = h.Name }).ToList(),
         Version = GetVersion(settings)
     };

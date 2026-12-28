@@ -20,6 +20,7 @@ const SAVED: CompanySettings = {
   ownReasonsUntil: '2026-12-31',
   cleanUpAfterDays: 30,
   anonymizeAfterYears: 10,
+  contributionPercent: 0,
   version: 'v1',
 };
 

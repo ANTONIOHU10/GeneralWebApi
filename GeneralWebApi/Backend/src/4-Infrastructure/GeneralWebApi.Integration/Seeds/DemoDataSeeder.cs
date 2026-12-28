@@ -1,10 +1,12 @@
 using GeneralWebApi.Domain.Entities;
 using GeneralWebApi.Domain.Entities.Anagraphy;
 using GeneralWebApi.Domain.Entities.Benefits;
+using GeneralWebApi.Domain.Entities.Budgets;
 using GeneralWebApi.Domain.Entities.Audit;
 using GeneralWebApi.Domain.Entities.Documents;
 using GeneralWebApi.Domain.Entities.Documents.Approvals;
 using GeneralWebApi.Domain.Entities.Leave;
+using GeneralWebApi.Domain.Entities.Settings;
 using GeneralWebApi.Domain.Entities.Notifications;
 using GeneralWebApi.Domain.Entities.Onboarding;
 using GeneralWebApi.Domain.Entities.SelfService;
@@ -48,6 +50,7 @@ public class DemoDataSeeder
         seeder.AddContracts(admin.Id.ToString(), manager.Id.ToString());
         seeder.AddHistory();
         await seeder.AddBenefitsAsync();
+        seeder.AddBudgets(admin.Id.ToString());
         seeder.AddLeave(manager.Id.ToString());
         seeder.AddChecklists(admin.Id, manager.Id);
         seeder.AddContactChanges(admin.Id);
@@ -409,6 +412,29 @@ public class DemoDataSeeder
             });
 
         static DateOnly Later(DateOnly a, DateOnly b) => a > b ? a : b;
+    }
+
+    /// <summary>
+    /// For this year and the next one. Some departments cost more than planned
+    /// </summary>
+    private void AddBudgets(string adminId)
+    {
+        _db.Add(new SystemSetting { Key = "Budget.ContributionPercent", Value = "30", UpdatedAt = DateTime.UtcNow, UpdatedBy = adminId });
+        for (var year = _today.Year; year <= _today.Year + 1; year++)
+        {
+            var budget = new Budget { Year = year, Currency = "EUR", CreatedAt = DateTime.UtcNow };
+            foreach (var (code, department) in _departments)
+            {
+                var salaries = _people.Values.Where(p => p.Department == department && !(p.TerminationDate < _today)).Sum(p => p.CurrentSalary ?? 0);
+                var planned = salaries * 1.36m * (code is "SUP" or "MKT" ? 0.88m : 1.04m) * (year == _today.Year ? 1 : 1.03m);
+                var month = Math.Round(planned / 12 / 100) * 100;
+                if (month == 0) continue;
+                for (var number = 1; number <= 12; number++)
+                    budget.Departments.Add(new DepartmentBudget { Department = department, Month = number, Amount = month });
+            }
+            budget.Total = Math.Ceiling(budget.Departments.Sum(d => d.Amount) / 50_000) * 50_000;
+            _db.Add(budget);
+        }
     }
 
     private void AddLeave(string deciderId)

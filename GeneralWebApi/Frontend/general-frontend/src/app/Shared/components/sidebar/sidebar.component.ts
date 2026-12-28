@@ -131,6 +131,12 @@ export class SidebarComponent implements OnInit, OnDestroy {
           route: '/private/statistics',
         },
         {
+          label: 'sidebar.budgets',
+          icon: 'account_balance_wallet',
+          route: '/private/budgets',
+          roles: ['Admin', 'Manager'], // Same rule as the API
+        },
+        {
           label: 'sidebar.onboarding',
           icon: 'checklist',
           route: '/private/onboarding',

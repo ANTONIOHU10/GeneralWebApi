@@ -1182,6 +1182,89 @@ namespace GeneralWebApi.Integration.Migrations
                     b.ToTable("EmployeeBenefits", (string)null);
                 });
 
+            modelBuilder.Entity("GeneralWebApi.Domain.Entities.Budgets.Budget", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Total")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Year")
+                        .IsUnique();
+
+                    b.ToTable("Budgets", (string)null);
+                });
+
+            modelBuilder.Entity("GeneralWebApi.Domain.Entities.Budgets.DepartmentBudget", b =>
+                {
+                    b.Property<int>("BudgetId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Month")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("BudgetId", "DepartmentId", "Month");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.ToTable("DepartmentBudgets", (string)null);
+                });
+
             modelBuilder.Entity("GeneralWebApi.Domain.Entities.Documents.Approvals.ContractApproval", b =>
                 {
                     b.Property<int>("Id")
@@ -3611,6 +3694,25 @@ namespace GeneralWebApi.Integration.Migrations
                     b.Navigation("Employee");
                 });
 
+            modelBuilder.Entity("GeneralWebApi.Domain.Entities.Budgets.DepartmentBudget", b =>
+                {
+                    b.HasOne("GeneralWebApi.Domain.Entities.Budgets.Budget", "Budget")
+                        .WithMany("Departments")
+                        .HasForeignKey("BudgetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GeneralWebApi.Domain.Entities.Anagraphy.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Budget");
+
+                    b.Navigation("Department");
+                });
+
             modelBuilder.Entity("GeneralWebApi.Domain.Entities.Documents.Approvals.ContractApproval", b =>
                 {
                     b.HasOne("GeneralWebApi.Domain.Entities.Documents.Contract", "Contract")
@@ -3874,6 +3976,11 @@ namespace GeneralWebApi.Integration.Migrations
                     b.Navigation("Employees");
 
                     b.Navigation("SubPositions");
+                });
+
+            modelBuilder.Entity("GeneralWebApi.Domain.Entities.Budgets.Budget", b =>
+                {
+                    b.Navigation("Departments");
                 });
 
             modelBuilder.Entity("GeneralWebApi.Domain.Entities.Documents.Approvals.ContractApproval", b =>

@@ -10,6 +10,7 @@ public class CompanySettingsDto
     public DateOnly OwnReasonsUntil { get; set; }
     public int CleanUpAfterDays { get; set; }
     public int AnonymizeAfterYears { get; set; }
+    public int ContributionPercent { get; set; }
 
     /// <summary>
     /// Sent back with a change, so that nobody overwrites the change of someone else

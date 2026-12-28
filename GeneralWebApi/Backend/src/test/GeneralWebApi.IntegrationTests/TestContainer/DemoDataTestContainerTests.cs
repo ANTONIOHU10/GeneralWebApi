@@ -45,6 +45,7 @@ public class DemoDataTestContainerTests
         Assert.True(await again.Users.AllAsync(u => u.EmployeeId != null));
         Assert.False(await again.Employees.AnyAsync(e => e.FirstName.Contains("?") || e.LastName.Contains("?")));
         Assert.True(await again.LeaveRequests.AnyAsync());
+        Assert.Equal(2, await again.Budgets.CountAsync(b => b.Departments.Sum(d => d.Amount) <= b.Total));
         Assert.Equal(5, await again.EmployeeBenefits.Select(b => b.BenefitTypeId).Distinct().CountAsync());
         Assert.Equal(3, await again.ContractApprovals.CountAsync(a => a.Status == "Pending"));
 

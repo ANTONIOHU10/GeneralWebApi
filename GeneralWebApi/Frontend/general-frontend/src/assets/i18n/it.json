@@ -240,7 +240,8 @@
     "monitoringAudit": "Monitoraggio e Audit",
     "auditLogs": "Log di Audit",
     "systemMonitor": "Monitor Sistema",
-    "statistics": "Statistiche"
+    "statistics": "Statistiche",
+    "budgets": "Budget"
   },
   "breadcrumb": {
     "companySettings": "Impostazioni aziendali",
@@ -278,7 +279,8 @@
     "monitoringAudit": "Monitoraggio e Audit",
     "auditLogs": "Log di Audit",
     "systemMonitor": "Monitor Sistema",
-    "statistics": "Statistiche"
+    "statistics": "Statistiche",
+    "budgets": "Budget"
   },
   "notifications": {
     "title": "Notifiche",
@@ -1530,6 +1532,11 @@
       "day": "Scegli un giorno",
       "name": "Inserisci un nome",
       "twice": "Questo giorno è già nell'elenco"
+    },
+    "budget": {
+      "title": "Budget",
+      "contributions": "Contributi a carico dell'azienda (% dello stipendio)",
+      "contributionsHint": "Una stima di contributi previdenziali, TFR e assicurazione, da 0 a 60. Dipende dal settore e dalla dimensione dell'azienda: chiedi al consulente del lavoro. Usata solo per il budget."
     }
   },
   "dataRetention": {
@@ -2235,6 +2242,56 @@
       "deactivate": "Disattiva",
       "activate": "Attiva",
       "inactive": "non attivo"
+    }
+  },
+  "budgets": {
+    "title": "Budget",
+    "subtitle": "Quanto possono costare i dipendenti di ogni reparto, e quanto costano",
+    "search": "Cerca reparti",
+    "create": "Crea budget",
+    "edit": "Modifica budget",
+    "none": "Nessun budget per quest'anno",
+    "unallocated": "{{amount}} non assegnati",
+    "until": "Fino alla fine di {{month}}",
+    "notBegun": "L'anno non è iniziato",
+    "expectedNote": "Se tutto continua come oggi",
+    "enough": "Entro il budget",
+    "notEnough": "Il budget non basta",
+    "all": "Tutti i reparti",
+    "deleted": "{{name}} (eliminato)",
+    "noDepartment": "Senza reparto",
+    "departments": "Reparti",
+    "departmentsNote": "Solo i dipendenti direttamente nel reparto: quelli dei reparti inferiori hanno un budget proprio. Scegli un reparto per vedere i mesi.",
+    "department": "Reparto",
+    "empty": "Non ci sono costi o budget da mostrare",
+    "showMore": "Mostra altri ({{count}})",
+    "byMonth": "Per mese",
+    "showAll": "Mostra tutti i reparti",
+    "month": "Mese",
+    "year": "Anno intero",
+    "salaries": "Stipendi",
+    "contributions": "Contributi ({{percent}}%)",
+    "benefits": "Benefit",
+    "cost": "Costo",
+    "isExpected": "previsto",
+    "costNote": "Stipendi lordi divisi in dodici mesi, più i benefit. I mesi previsti usano i dipendenti e gli stipendi di oggi, con le assunzioni, le uscite e i benefit già inseriti. I costi in altre valute non sono inclusi.",
+    "noContributions": "I contributi non sono ancora inclusi: un amministratore può inserire una percentuale stimata nelle impostazioni aziendali.",
+    "totalLabel": "Budget dell'azienda ({{currency}})",
+    "fillIn": "Compila con i costi previsti",
+    "editHint": "Un importo annuale viene diviso in parti uguali tra i mesi. Apri \"Per mese\" per cambiare i singoli mesi.",
+    "yearBudget": "Budget annuale",
+    "yearOf": "Budget annuale di {{name}}",
+    "monthsOf": "Budget di {{name}} per mese",
+    "allocated": "{{amount}} assegnati",
+    "wrong": "Inserisci solo importi da 0",
+    "totalMissing": "Inserisci il budget dell'azienda",
+    "tooMuch": "{{amount}} in più del budget dell'azienda",
+    "tiles": {
+      "total": "Totale",
+      "allocated": "Budget del reparto",
+      "soFar": "Costo finora",
+      "expected": "Previsto per l'anno",
+      "left": "Residuo"
     }
   }
 }
