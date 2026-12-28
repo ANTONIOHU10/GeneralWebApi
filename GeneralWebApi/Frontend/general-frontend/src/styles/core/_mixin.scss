@@ -571,15 +571,8 @@
       }
     }
 
-    // Scroll sideways instead of squeezing the columns
-    .list-table ::ng-deep {
-      .table-wrapper {
-        overflow-x: auto;
-      }
-
-      .base-table {
-        min-width: 720px;
-      }
+    .list-table .name-text > * {
+      white-space: normal;
     }
 
     .card-grid {

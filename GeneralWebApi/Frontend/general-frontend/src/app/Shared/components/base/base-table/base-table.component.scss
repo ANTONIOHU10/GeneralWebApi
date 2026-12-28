@@ -289,6 +289,10 @@
       max-width: 100%;
     }
 
+    &.wrap > span:not(.material-icons) {
+      white-space: normal;
+    }
+
     // Boolean cells should not have ellipsis
     .boolean-cell {
       overflow: visible;
@@ -514,38 +518,102 @@
     }
   }
 
-  .table-wrapper {
-    overflow-x: auto;
+  // The columns do not fit: each row becomes a block with one value below the other
+  .base-table {
+    &,
+    thead,
+    tbody,
+    tbody tr {
+      display: block;
+    }
   }
 
-  .base-table {
-    min-width: 520px;
-
-    th,
-    td {
-      padding: $spacing-3 $spacing-3;
+  // Only what sorts the list is left of the header
+  .table-header-row {
+    tr {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: $spacing-3;
+      border-bottom: var(--table-header-line) solid var(--border-secondary);
     }
+
+    th {
+      display: none;
+      width: auto !important; // The width of the column is an inline style
+      padding: $spacing-2 0;
+      border-bottom: none;
+      position: static;
+      overflow: visible;
+
+      &.sortable {
+        display: block;
+      }
+    }
+  }
+
+  .header-content {
+    gap: 0;
   }
 
   .table-body {
-    td {
-      font-size: $font-size-xs;
-      line-height: 1.4;
+    $label-width: 7.5rem;
+
+    tr {
+      position: relative; // For the menu in the corner
+      padding: $spacing-2 0;
+    }
+
+    td.table-cell {
+      display: flow-root;
+      max-width: none;
+      padding: $spacing-1 $spacing-3;
+      border-bottom: none;
+      text-align: left !important; // The alignment of the column is an inline style
+      white-space: normal;
+      overflow-wrap: anywhere;
+
+      > span:not(.material-icons) {
+        white-space: normal;
+      }
+
+      &[data-label] {
+        padding-left: calc(#{$spacing-3} + #{$label-width} + #{$spacing-2});
+
+        &::before {
+          content: attr(data-label);
+          float: left;
+          width: $label-width;
+          margin-left: calc(-1 * (#{$label-width} + #{$spacing-2}));
+          color: var(--text-tertiary);
+        }
+      }
     }
 
     td.actions-cell {
-      min-width: 110px;
-      padding: $spacing-2 $spacing-2;
+      display: block;
+      max-width: none;
+      min-width: 0;
+      padding: $spacing-1 $spacing-3;
+      border-bottom: none;
+      position: static;
+      background: none;
+      box-shadow: none;
+      text-align: right;
+
+      &.menu {
+        position: absolute;
+        top: $spacing-2;
+        padding: 0;
+      }
     }
-  }
 
-  .actions-container {
-    flex-direction: column;
-    gap: $spacing-1;
-  }
+    // Room for the menu
+    tr:has(> .menu) > td:first-child {
+      padding-right: $spacing-12;
+    }
 
-  .action-button {
-    width: 100%;
-    justify-content: center;
+    .boolean-cell {
+      justify-content: flex-start;
+    }
   }
 }

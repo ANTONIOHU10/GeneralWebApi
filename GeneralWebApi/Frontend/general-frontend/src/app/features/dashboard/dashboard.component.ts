@@ -209,6 +209,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         label: t('approvals.columns.step'),
         width: '24%',
         type: 'text',
+        wrap: true,
       },
       {
         key: 'dueDate',

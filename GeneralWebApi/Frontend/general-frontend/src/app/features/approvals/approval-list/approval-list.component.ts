@@ -175,6 +175,7 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
         label: this.translationService.translate('approvals.columns.step'),
         width: '19%',
         type: 'text',
+        wrap: true,
         sortable: true,
       },
       {

@@ -147,9 +147,3 @@ section a {
   flex: none;
   font-variant-numeric: tabular-nums;
 }
-
-@include mobile-only {
-  .list-table ::ng-deep .base-table {
-    min-width: 480px;
-  }
-}

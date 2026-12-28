@@ -96,6 +96,7 @@
           <td
             *ngFor="let column of columns; trackBy: trackByColumn"
             [class]="getCellClass(column)"
+            [attr.data-label]="getPhoneLabel(column)"
             [style.text-align]="column.align || 'left'"
           >
             <ng-container [ngSwitch]="column.type">
@@ -132,6 +133,7 @@
           <td
             *ngIf="actions.length > 0"
             class="actions-cell"
+            [class.menu]="config.actionsMenu"
             (click)="$event.stopPropagation()"
           >
             <app-base-dropdown

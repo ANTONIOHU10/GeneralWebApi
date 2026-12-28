@@ -236,9 +236,7 @@
             .nav-text {
               font-size: $font-size-sm;
               font-weight: $font-weight-medium;
-              white-space: nowrap;
-              overflow: hidden;
-              text-overflow: ellipsis;
+              line-height: 1.3; // Long names continue on a second line
             }
 
             .nav-count {

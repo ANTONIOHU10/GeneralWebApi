@@ -41,6 +41,7 @@ export interface TableColumn {
     | 'boolean'
     | 'custom';
   muted?: boolean; // Less important text
+  wrap?: boolean; // Long text continues on a second line instead of being cut
   emptyText?: string; // Shown muted if there is no value (default: —)
   templateKey?: string; // Key to match with ContentChild template reference
   template?: TemplateRef<unknown>; // Deprecated: kept for backward compatibility
@@ -424,7 +425,15 @@ export class BaseTableComponent implements OnInit, OnChanges, AfterContentInit {
     if (column.muted) {
       classes.push('muted');
     }
+    if (column.wrap) {
+      classes.push('wrap');
+    }
     return classes.join(' ');
+  }
+
+  // Phones show the label beside each value. The name is the title of its row and needs none
+  getPhoneLabel(column: TableColumn): string | null {
+    return column.templateKey === 'name' ? null : column.label || null;
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
