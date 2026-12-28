@@ -1,7 +1,9 @@
 using GeneralWebApi.Domain.Entities.Anagraphy;
 using GeneralWebApi.Domain.Entities.Benefits;
+using GeneralWebApi.Domain.Entities.Leave;
 using GeneralWebApi.DTOs.Benefits;
 using GeneralWebApi.Integration.Context;
+using GeneralWebApi.Integration.Repository.BudgetsRepository;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
@@ -66,6 +68,75 @@ public class BenefitRepository : IBenefitRepository
 
     public Task<Employee?> FindEmployeeAsync(int id, CancellationToken cancellationToken = default) =>
         _context.Employees.AsNoTracking().FirstOrDefaultAsync(e => e.Id == id && !e.IsDeleted, cancellationToken);
+
+    public Task<List<BenefitCandidate>> GetCandidatesAsync(
+        BenefitPeriod period, int max, int? departmentId, List<int>? employeeIds, CancellationToken cancellationToken = default)
+    {
+        var from = period.FirstDayOfMonth.ToDateTime(TimeOnly.MinValue);
+        var after = from.AddMonths(1);
+        var given = GetGiven(period);
+        var query = _context.Employees.AsNoTracking()
+            .Where(e => !e.IsDeleted && e.IsActive && e.AnonymizedAt == null && e.HireDate < after
+                && (e.TerminationDate == null ? !EmploymentCosts.LeftStatuses.Contains(e.EmploymentStatus) : e.TerminationDate >= from));
+        if (departmentId != null)
+            query = query.Where(e => e.DepartmentId == departmentId);
+        if (employeeIds != null)
+            query = query.Where(e => employeeIds.Contains(e.Id));
+        return query
+            .OrderBy(e => e.LastName).ThenBy(e => e.FirstName).ThenBy(e => e.Id)
+            .Take(max)
+            .Select(e => new BenefitCandidate(
+                e.Id, e.FirstName + " " + e.LastName, e.Department!.Name, e.EmploymentType, e.SalaryCurrency, e.HireDate, e.TerminationDate,
+                given.Any(b => b.EmployeeId == e.Id)))
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task<List<LeavePeriod>> GetApprovedLeaveAsync(List<int> employeeIds, DateOnly from, DateOnly until, CancellationToken cancellationToken = default) =>
+        _context.LeaveRequests
+            .Where(l => employeeIds.Contains(l.EmployeeId) && !l.IsDeleted && l.Status == LeaveStatuses.Approved && l.StartDate <= until && l.EndDate >= from)
+            .Select(l => new LeavePeriod(l.EmployeeId, l.StartDate, l.EndDate))
+            .ToListAsync(cancellationToken);
+
+    public Task<decimal?> GetLastAmountAsync(int typeId, CancellationToken cancellationToken = default) =>
+        _context.EmployeeBenefits.Where(b => b.BenefitTypeId == typeId && !b.IsDeleted)
+            .OrderByDescending(b => b.Id).Select(b => (decimal?)b.Amount).FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<bool> TrySaveBatchAsync(
+        BenefitPeriod period, List<EmployeeBenefit> benefits, HashSet<int> expected, CancellationToken cancellationToken = default)
+    {
+        var ids = benefits.ConvertAll(b => b.EmployeeId);
+        var (firstId, createdAt) = (benefits[0].EmployeeId, benefits[0].CreatedAt);
+        var isFree = true;
+        _context.EmployeeBenefits.AddRange(benefits);
+        await _context.Database.CreateExecutionStrategy().ExecuteInTransactionAsync(async token =>
+        {
+            // The row stays locked until the end of the transaction
+            await _context.Database.ExecuteSqlAsync($"SELECT Id FROM BenefitTypes WITH (UPDLOCK, HOLDLOCK) WHERE Id = {period.TypeId}", token);
+            var given = await GetGiven(period).Where(b => ids.Contains(b.EmployeeId)).Select(b => b.EmployeeId).Distinct().ToListAsync(token);
+            isFree = given.TrueForAll(expected.Contains);
+            if (isFree)
+                await _context.SaveChangesAsync(acceptAllChangesOnSuccess: false, token);
+        }, token => _context.EmployeeBenefits.AnyAsync(b => b.BenefitTypeId == period.TypeId && b.EmployeeId == firstId && b.CreatedAt == createdAt, token),
+        cancellationToken);
+        if (isFree)
+            _context.ChangeTracker.AcceptAllChanges();
+        else
+            _context.ChangeTracker.Clear();
+        return isFree;
+    }
+
+    /// <summary>
+    /// Benefits of the same type in the same month, or for a monthly one with a day in common
+    /// </summary>
+    private IQueryable<EmployeeBenefit> GetGiven(BenefitPeriod period)
+    {
+        var query = _context.EmployeeBenefits.Where(b => b.BenefitTypeId == period.TypeId && !b.IsDeleted);
+        var (from, until) = (period.FirstDayOfMonth, period.LastDayOfMonth);
+        if (period.Kind != BenefitKinds.Monthly)
+            return query.Where(b => b.StartDate >= from && b.StartDate <= until);
+        var end = period.End ?? DateOnly.MaxValue;
+        return query.Where(b => b.StartDate <= end && (b.EndDate == null || b.EndDate >= period.Start));
+    }
 
     public void Add(BenefitType type) => _context.BenefitTypes.Add(type);
 

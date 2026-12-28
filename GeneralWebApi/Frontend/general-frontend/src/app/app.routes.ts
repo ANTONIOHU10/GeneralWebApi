@@ -117,6 +117,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'benefits',
+        loadComponent: () =>
+          import('./features/benefit-batch/benefit-batch.component').then(
+            m => m.BenefitBatchComponent
+          ),
+      },
+      {
         path: 'projects',
         loadComponent: () =>
           import(

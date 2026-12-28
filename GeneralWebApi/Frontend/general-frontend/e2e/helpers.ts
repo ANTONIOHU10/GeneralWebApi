@@ -1,4 +1,4 @@
-import { Browser, Page, expect, test } from '@playwright/test';
+import { Browser, BrowserContext, Page, expect, test } from '@playwright/test';
 
 const PASSWORDS = {
   admin: 'Admin@123456',
@@ -28,12 +28,22 @@ export async function signIn(
   }
 }
 
-/** A browser of its own for another person */
+let opened: { testId: string; context: BrowserContext }[] = [];
+
+/** A browser of its own for another person, open until the next test needs one */
 export async function openAs(
   browser: Browser,
   username: keyof typeof PASSWORDS
 ): Promise<Page> {
-  const page = await (await browser.newContext()).newPage();
+  // Dozens of open pages make the browser so slow that later tests fail
+  const { testId } = test.info();
+  const old = opened.filter(o => o.testId !== testId);
+  opened = opened.filter(o => o.testId === testId);
+  await Promise.all(old.map(({ context }) => context.close()));
+
+  const context = await browser.newContext();
+  opened.push({ testId, context });
+  const page = await context.newPage();
   await signIn(page, username);
   await expect(page).toHaveURL(/\/private\//);
   return page;

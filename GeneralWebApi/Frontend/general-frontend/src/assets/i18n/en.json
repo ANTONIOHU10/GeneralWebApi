@@ -242,7 +242,8 @@
     "systemMonitor": "System Monitor",
     "statistics": "Statistics",
     "budgets": "Budget",
-    "projects": "Projects"
+    "projects": "Projects",
+    "benefits": "Give benefits"
   },
   "breadcrumb": {
     "companySettings": "Company settings",
@@ -282,7 +283,8 @@
     "systemMonitor": "System Monitor",
     "statistics": "Statistics",
     "budgets": "Budget",
-    "projects": "Projects"
+    "projects": "Projects",
+    "benefits": "Give benefits"
   },
   "notifications": {
     "title": "Notifications",
@@ -2244,6 +2246,28 @@
       "deactivate": "Deactivate",
       "activate": "Activate",
       "inactive": "not active"
+    },
+    "batch": {
+      "title": "Give benefits",
+      "subtitle": "One benefit for many employees, such as the meal vouchers of a month or a bonus",
+      "allDepartments": "All departments",
+      "start": "Choose a type to see the employees.",
+      "tooMany": "These are more than 2,000 employees. Choose a department.",
+      "search": "Search employees",
+      "hint": "Employees who work here in this month, only those directly in the department. The amount above is for everybody; you can change it in each row.",
+      "estimateHint": "The number is an estimate: working days without holidays and without days of approved leave, also half days. Days worked from home are included. Please check it.",
+      "estimate": "Estimate",
+      "days": "{{days}} working days, {{leave}} with leave",
+      "partTime": "Part-time: check the days",
+      "given": "Already has it in this period",
+      "selectAll": "Select all",
+      "empty": "No employees found",
+      "selected": "{{count}} selected",
+      "wrong": "{{count}} with a wrong amount or number",
+      "total": "Total: {{total}}",
+      "give": "Give benefit",
+      "confirmTitle": "Give \"{{name}}\"?",
+      "confirmMessage": "{{count}} employees get it. Total: {{total}}. To undo it, it must be deleted for each employee."
     }
   },
   "budgets": {

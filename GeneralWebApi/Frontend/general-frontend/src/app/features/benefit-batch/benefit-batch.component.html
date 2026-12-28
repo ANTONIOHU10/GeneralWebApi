@@ -1,0 +1,239 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/benefit-batch/benefit-batch.component.html -->
+<app-base-private-page-container
+  [title]="t('benefits.batch.title')"
+  [subtitle]="t('benefits.batch.subtitle')"
+>
+  <div class="page">
+    <div class="panel fields">
+      <app-base-select
+        selectId="batch-type"
+        [label]="t('common.type')"
+        [placeholder]="t('benefits.errors.type')"
+        [options]="typeOptions()"
+        [ngModel]="typeId()"
+        (ngModelChange)="changeType($event)"
+      ></app-base-select>
+      <app-base-select
+        selectId="batch-department"
+        [label]="t('budgets.department')"
+        [searchable]="true"
+        [remoteSearch]="true"
+        [options]="departmentOptions()"
+        [placeholder]="t('benefits.batch.allDepartments')"
+        [ngModel]="departmentId()"
+        (ngModelChange)="changeDepartment($event)"
+        (dropdownOpen)="departmentSearch$.next('')"
+        (searchChange)="departmentSearch$.next($event)"
+      ></app-base-select>
+      <app-base-datepicker
+        datepickerId="batch-start"
+        [label]="t('benefits.starts.' + kind())"
+        [ngModel]="startDate()"
+        (ngModelChange)="changeStart($event || '')"
+      ></app-base-datepicker>
+      @if (kind() === 'Monthly') {
+        <app-base-datepicker
+          datepickerId="batch-end"
+          [label]="t('benefits.end')"
+          [optional]="true"
+          [error]="
+            endDate() && endDate() < startDate() ? t('benefits.errors.end') : ''
+          "
+          [ngModel]="endDate()"
+          (ngModelChange)="changeEnd($event || '')"
+        ></app-base-datepicker>
+      }
+      <app-base-input
+        type="number"
+        step="0.01"
+        inputId="batch-amount"
+        [label]="t('benefits.amounts.' + kind())"
+        [ngModel]="amount()"
+        (ngModelChange)="amount.set('' + ($event ?? ''))"
+      ></app-base-input>
+      <app-base-input
+        inputId="batch-note"
+        [label]="t('benefits.note')"
+        [optional]="true"
+        [placeholder]="t('benefits.notePlaceholder')"
+        [ngModel]="note()"
+        (ngModelChange)="note.set(($event || '').slice(0, 200))"
+      ></app-base-input>
+    </div>
+
+    @if (error()) {
+      <app-base-error [message]="error()!" (retry)="load()"></app-base-error>
+    } @else if (loading()) {
+      <app-base-loading [config]="{ centered: true }"></app-base-loading>
+    } @else if (tooMany()) {
+      <p role="status">{{ t('benefits.batch.tooMany') }}</p>
+    } @else if (rows()) {
+      <form class="panel" (ngSubmit)="submit()" novalidate>
+        <div class="panel-heading">
+          <h3>{{ t('projects.employees') }}</h3>
+          <app-base-input
+            inputId="batch-search"
+            name="search"
+            [placeholder]="t('benefits.batch.search')"
+            [ngModel]="search()"
+            (ngModelChange)="changeSearch($event || '')"
+          ></app-base-input>
+        </div>
+        <p>
+          {{ t('benefits.batch.hint') }}
+          @if (kind() === 'Units') {
+            {{ t('benefits.batch.estimateHint') }}
+          }
+        </p>
+        <div class="table-scroll" tabindex="0">
+          <table id="batch-employees">
+            <thead>
+              <tr>
+                <th scope="col">
+                  <label class="person">
+                    <input
+                      type="checkbox"
+                      [checked]="allSelected()"
+                      [attr.aria-label]="t('benefits.batch.selectAll')"
+                      (change)="selectAll($any($event.target).checked)"
+                    />
+                    {{ t('projects.employee') }}
+                  </label>
+                </th>
+                @if (kind() === 'Units') {
+                  <th class="text" scope="col">
+                    {{ t('benefits.batch.estimate') }}
+                  </th>
+                  <th scope="col">{{ t('benefits.quantity') }}</th>
+                }
+                <th scope="col">{{ t('benefits.amounts.' + kind()) }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of shown(); track row.employee.employeeId) {
+                @let employee = row.employee;
+                @let id = employee.employeeId;
+                @let isWrong = check().wrong.has(id);
+                <tr [class.left-out]="!row.selected">
+                  <th scope="row">
+                    <label class="person">
+                      <input
+                        type="checkbox"
+                        [checked]="row.selected"
+                        (change)="
+                          changeRow(id, {
+                            selected: $any($event.target).checked,
+                          })
+                        "
+                      />
+                      <span>
+                        {{ employee.employeeName }}
+                        <span class="tile-note">
+                          {{ employee.departmentName }}
+                        </span>
+                        @if (employee.alreadyGiven) {
+                          <strong class="given">{{
+                            t('benefits.batch.given')
+                          }}</strong>
+                        }
+                      </span>
+                    </label>
+                  </th>
+                  @if (kind() === 'Units') {
+                    <td class="text">
+                      {{
+                        t('benefits.batch.days', {
+                          days: employee.workingDays,
+                          leave: employee.leaveDays,
+                        })
+                      }}
+                      @if (employee.isPartTime) {
+                        <div class="given">
+                          {{ t('benefits.batch.partTime') }}
+                        </div>
+                      }
+                    </td>
+                    <td>
+                      <input
+                        class="amount quantity"
+                        type="number"
+                        min="1"
+                        [disabled]="!row.selected"
+                        [attr.aria-label]="
+                          t('benefits.quantity') + ': ' + employee.employeeName
+                        "
+                        [attr.aria-invalid]="isWrong"
+                        [value]="row.quantity"
+                        (input)="
+                          changeRow(id, {
+                            quantity: $any($event.target).value,
+                          })
+                        "
+                      />
+                    </td>
+                  }
+                  <td>
+                    <span class="tile-note">{{ employee.currency }}</span>
+                    <input
+                      class="amount"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      [disabled]="!row.selected"
+                      [attr.aria-label]="
+                        t('benefits.amounts.' + kind()) +
+                        ': ' +
+                        employee.employeeName
+                      "
+                      [attr.aria-invalid]="isWrong"
+                      [value]="row.amount ?? amount()"
+                      (input)="
+                        changeRow(id, { amount: $any($event.target).value })
+                      "
+                    />
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4">{{ t('benefits.batch.empty') }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (hiddenCount()) {
+          <button class="link" type="button" (click)="showMore()">
+            {{ t('budgets.showMore', { count: hiddenCount() }) }}
+          </button>
+        }
+
+        <div class="save-bar">
+          <div role="status">
+            <span>{{
+              t('benefits.batch.selected', { count: check().count })
+            }}</span>
+            @if (check().wrong.size) {
+              <strong class="bad">{{
+                t('benefits.batch.wrong', { count: check().wrong.size })
+              }}</strong>
+            } @else if (check().count) {
+              <strong>{{
+                t('benefits.batch.total', { total: totals() })
+              }}</strong>
+            }
+          </div>
+          <app-base-button
+            type="submit"
+            [text]="t('benefits.batch.give')"
+            [loading]="state.saving()"
+            [disabled]="
+              !check().count || !!check().wrong.size || state.saving()
+            "
+          ></app-base-button>
+        </div>
+      </form>
+    } @else {
+      <p>{{ t('benefits.batch.start') }}</p>
+    }
+  </div>
+</app-base-private-page-container>

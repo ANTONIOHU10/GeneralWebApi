@@ -120,7 +120,7 @@ public class LeaveService : ILeaveService
         CheckLength(reason);
 
         var settings = await GetSettingsAsync(cancellationToken);
-        decimal workingDays = LeaveRequest.CountWorkingDays(start, end, GetHolidays(start.Year, settings).Select(h => h.Date).ToHashSet());
+        decimal workingDays = LeaveRequest.CountWorkingDays(start, end, settings.GetHolidays(start.Year));
         if (dayPart != null)
             workingDays /= 2;
         if (workingDays == 0)

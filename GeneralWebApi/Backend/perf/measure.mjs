@@ -45,6 +45,7 @@ const ENDPOINTS = {
   'Statistics: by department': () =>
     'employees/statistics/trend?split=Department',
   'Budget: this year': () => `budgets/${new Date().getFullYear()}`,
+  'Benefits: vouchers of a month': i => `benefits/batch?benefitTypeId=4&startDate=2026-06-01&departmentId=${i + 1}`,
   'Projects: first pages': i => `projects?pageNumber=${(i % 20) + 1}&pageSize=10`,
   'Projects: details': i => `projects/${i + 1}`,
   'Contracts: first pages': i => `contracts?pageNumber=${i + 1}&pageSize=10`,

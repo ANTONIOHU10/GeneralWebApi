@@ -35,6 +35,8 @@ public class BenefitTypeHandlers :
 public class EmployeeBenefitHandlers :
     IRequestHandler<GetEmployeeBenefitsQuery, List<EmployeeBenefitDto>>,
     IRequestHandler<SaveEmployeeBenefitCommand, EmployeeBenefitDto>,
+    IRequestHandler<GetBenefitBatchQuery, BenefitBatchPreviewDto>,
+    IRequestHandler<SaveBenefitBatchCommand, BenefitBatchSavedDto>,
     IRequestHandler<DeleteEmployeeBenefitCommand>
 {
     private readonly IBenefitService _service;
@@ -49,6 +51,12 @@ public class EmployeeBenefitHandlers :
 
     public Task<EmployeeBenefitDto> Handle(SaveEmployeeBenefitCommand request, CancellationToken cancellationToken) =>
         _service.SaveAsync(request.Id, request.Benefit, request.NotForEmployeeId, cancellationToken);
+
+    public Task<BenefitBatchPreviewDto> Handle(GetBenefitBatchQuery request, CancellationToken cancellationToken) =>
+        _service.PreviewBatchAsync(request.BenefitTypeId, request.StartDate, request.EndDate, request.DepartmentId, request.ExceptEmployeeId, cancellationToken);
+
+    public Task<BenefitBatchSavedDto> Handle(SaveBenefitBatchCommand request, CancellationToken cancellationToken) =>
+        _service.SaveBatchAsync(request.Batch, request.NotForEmployeeId, cancellationToken);
 
     public Task Handle(DeleteEmployeeBenefitCommand request, CancellationToken cancellationToken) =>
         _service.DeleteAsync(request.Id, request.NotForEmployeeId, cancellationToken);

@@ -242,7 +242,8 @@
     "systemMonitor": "Monitor del sistema",
     "statistics": "Estadísticas",
     "budgets": "Presupuesto",
-    "projects": "Proyectos"
+    "projects": "Proyectos",
+    "benefits": "Asignar beneficios"
   },
   "breadcrumb": {
     "companySettings": "Configuración de la empresa",
@@ -282,7 +283,8 @@
     "systemMonitor": "Monitor del sistema",
     "statistics": "Estadísticas",
     "budgets": "Presupuesto",
-    "projects": "Proyectos"
+    "projects": "Proyectos",
+    "benefits": "Asignar beneficios"
   },
   "notifications": {
     "title": "Notificaciones",
@@ -2244,6 +2246,28 @@
       "deactivate": "Desactivar",
       "activate": "Activar",
       "inactive": "inactivo"
+    },
+    "batch": {
+      "title": "Asignar beneficios",
+      "subtitle": "Un beneficio para muchos empleados, como los vales de comida de un mes o una prima",
+      "allDepartments": "Todos los departamentos",
+      "start": "Elige un tipo para ver los empleados.",
+      "tooMany": "Son más de 2.000 empleados. Elige un departamento.",
+      "search": "Buscar empleados",
+      "hint": "Empleados que trabajan aquí en este mes, solo los que están directamente en el departamento. El importe de arriba vale para todos; puedes cambiarlo en cada fila.",
+      "estimateHint": "La cantidad es una estimación: días laborables sin festivos y sin días de ausencia aprobada, también de medio día. Los días de trabajo desde casa están incluidos. Compruébala.",
+      "estimate": "Estimación",
+      "days": "{{days}} días laborables, {{leave}} con ausencia",
+      "partTime": "Tiempo parcial: comprueba los días",
+      "given": "Ya lo tiene en este período",
+      "selectAll": "Seleccionar todos",
+      "empty": "No se encontraron empleados",
+      "selected": "{{count}} seleccionados",
+      "wrong": "{{count}} con importe o cantidad incorrectos",
+      "total": "Total: {{total}}",
+      "give": "Asignar beneficio",
+      "confirmTitle": "¿Asignar \"{{name}}\"?",
+      "confirmMessage": "Lo reciben {{count}} empleados. Total: {{total}}. Para deshacerlo hay que eliminarlo de cada empleado."
     }
   },
   "budgets": {

@@ -1,3 +1,4 @@
+using GeneralWebApi.Domain.Entities.Leave;
 using GeneralWebApi.Domain.Entities.Settings;
 
 namespace GeneralWebApi.Application.Configuration;
@@ -14,6 +15,12 @@ public class CompanySettings
     /// Days off besides the national holidays. A change applies to new requests: the days of the others are stored with them
     /// </summary>
     public List<CompanyHoliday> CompanyHolidays { get; set; } = [];
+
+    /// <summary>
+    /// The national holidays and those of the company
+    /// </summary>
+    public HashSet<DateOnly> GetHolidays(int year) =>
+        ItalianHolidays.Get(year).Select(h => h.Date).Concat(CompanyHolidays.Select(h => h.GetDate(year)).OfType<DateOnly>()).ToHashSet();
 
     /// <summary>
     /// Until this day the employer and the employee can agree on a reason of their own for a fixed term.

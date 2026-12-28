@@ -2,9 +2,11 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { BaseHttpService } from './base-http.service';
 import {
+  BenefitBatchPreview,
   BenefitKind,
   BenefitType,
   EmployeeBenefit,
+  SaveBenefitBatch,
   SaveEmployeeBenefit,
 } from 'app/contracts/benefits/benefit.model';
 
@@ -52,6 +54,19 @@ export class BenefitService extends BaseHttpService {
     return id === null
       ? this.post<EmployeeBenefit>(this.endpoint, benefit)
       : this.put<EmployeeBenefit>(`${this.endpoint}/${id}`, benefit);
+  }
+
+  previewBatch(query: {
+    benefitTypeId: number;
+    startDate: string;
+    endDate?: string;
+    departmentId?: number;
+  }): Observable<BenefitBatchPreview> {
+    return this.get<BenefitBatchPreview>(`${this.endpoint}/batch`, query);
+  }
+
+  saveBatch(batch: SaveBenefitBatch): Observable<{ count: number }> {
+    return this.post<{ count: number }>(`${this.endpoint}/batch`, batch);
   }
 
   remove(id: number): Observable<unknown> {

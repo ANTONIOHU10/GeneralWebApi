@@ -242,7 +242,8 @@
     "systemMonitor": "Monitor Sistema",
     "statistics": "Statistiche",
     "budgets": "Budget",
-    "projects": "Progetti"
+    "projects": "Progetti",
+    "benefits": "Assegna benefit"
   },
   "breadcrumb": {
     "companySettings": "Impostazioni aziendali",
@@ -282,7 +283,8 @@
     "systemMonitor": "Monitor Sistema",
     "statistics": "Statistiche",
     "budgets": "Budget",
-    "projects": "Progetti"
+    "projects": "Progetti",
+    "benefits": "Assegna benefit"
   },
   "notifications": {
     "title": "Notifiche",
@@ -2244,6 +2246,28 @@
       "deactivate": "Disattiva",
       "activate": "Attiva",
       "inactive": "non attivo"
+    },
+    "batch": {
+      "title": "Assegna benefit",
+      "subtitle": "Un benefit per molti dipendenti, come i buoni pasto di un mese o un bonus",
+      "allDepartments": "Tutti i reparti",
+      "start": "Scegli un tipo per vedere i dipendenti.",
+      "tooMany": "Sono più di 2.000 dipendenti. Scegli un reparto.",
+      "search": "Cerca dipendenti",
+      "hint": "I dipendenti che lavorano qui in questo mese, solo quelli direttamente nel reparto. L'importo qui sopra vale per tutti; puoi cambiarlo in ogni riga.",
+      "estimateHint": "Il numero è una stima: giorni lavorativi senza festività e senza giorni di assenza approvata, anche di mezza giornata. I giorni di lavoro da casa sono inclusi. Controllalo.",
+      "estimate": "Stima",
+      "days": "{{days}} giorni lavorativi, {{leave}} con assenza",
+      "partTime": "Part-time: controlla i giorni",
+      "given": "Ce l'ha già in questo periodo",
+      "selectAll": "Seleziona tutti",
+      "empty": "Nessun dipendente trovato",
+      "selected": "{{count}} selezionati",
+      "wrong": "{{count}} con importo o numero errato",
+      "total": "Totale: {{total}}",
+      "give": "Assegna benefit",
+      "confirmTitle": "Assegnare \"{{name}}\"?",
+      "confirmMessage": "Lo ricevono {{count}} dipendenti. Totale: {{total}}. Per annullare bisogna eliminarlo da ogni dipendente."
     }
   },
   "budgets": {

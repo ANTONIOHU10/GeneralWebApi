@@ -49,6 +49,20 @@ public class BenefitsController : ControllerBase
     public async Task<ActionResult<ApiResponse<EmployeeBenefitDto>>> Create([FromBody] SaveEmployeeBenefitDto dto, CancellationToken cancellationToken) =>
         await SendAsync(new SaveEmployeeBenefitCommand(null, dto, await GetNotAllowedAsync(cancellationToken)), "Benefit added successfully", cancellationToken);
 
+    /// <summary>
+    /// Who can get a benefit, to give it to many at once. Nothing is saved
+    /// </summary>
+    [HttpGet("batch")]
+    public async Task<ActionResult<ApiResponse<BenefitBatchPreviewDto>>> PreviewBatch(
+        CancellationToken cancellationToken, [FromQuery] int benefitTypeId, [FromQuery] DateOnly startDate, [FromQuery] DateOnly? endDate = null,
+        [FromQuery] int? departmentId = null) =>
+        await SendAsync(new GetBenefitBatchQuery(benefitTypeId, startDate, endDate, departmentId, await GetNotAllowedAsync(cancellationToken)),
+            "Employees retrieved successfully", cancellationToken);
+
+    [HttpPost("batch")]
+    public async Task<ActionResult<ApiResponse<BenefitBatchSavedDto>>> SaveBatch([FromBody] SaveBenefitBatchDto dto, CancellationToken cancellationToken) =>
+        await SendAsync(new SaveBenefitBatchCommand(dto, await GetNotAllowedAsync(cancellationToken)), "Benefits added successfully", cancellationToken);
+
     [HttpPut("{id:int}")]
     public async Task<ActionResult<ApiResponse<EmployeeBenefitDto>>> Update(int id, [FromBody] SaveEmployeeBenefitDto dto, CancellationToken cancellationToken) =>
         await SendAsync(new SaveEmployeeBenefitCommand(id, dto, await GetNotAllowedAsync(cancellationToken)), "Benefit saved successfully", cancellationToken);

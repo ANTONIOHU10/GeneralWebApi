@@ -15,4 +15,7 @@ public record DeleteBenefitTypeCommand(int Id) : IRequest<List<BenefitTypeDto>>;
 /// <param name="NotForEmployeeId">The employee who may not be changed</param>
 public record SaveEmployeeBenefitCommand(int? Id, SaveEmployeeBenefitDto Benefit, int? NotForEmployeeId) : IRequest<EmployeeBenefitDto>;
 
+/// <param name="NotForEmployeeId">The employee who may not be changed</param>
+public record SaveBenefitBatchCommand(SaveBenefitBatchDto Batch, int? NotForEmployeeId) : IRequest<BenefitBatchSavedDto>;
+
 public record DeleteEmployeeBenefitCommand(int Id, int? NotForEmployeeId) : IRequest;

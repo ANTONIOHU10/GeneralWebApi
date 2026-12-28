@@ -40,3 +40,39 @@ export type SaveEmployeeBenefit = Pick<
   | 'note'
   | 'version'
 >;
+
+/** Who can get a benefit, to give it to many at once */
+export interface BenefitBatchPreview {
+  /** More than can be saved at once: there are no employees then */
+  tooMany: boolean;
+  lastAmount: number | null;
+  employees: BenefitBatchCandidate[];
+}
+
+export interface BenefitBatchCandidate {
+  employeeId: number;
+  employeeName: string;
+  departmentName: string | null;
+  currency: string;
+  /** The days on which they work are not known */
+  isPartTime: boolean;
+  /** In the same month or period */
+  alreadyGiven: boolean;
+  /** Only for pieces, of the month; leave counts only on working days */
+  workingDays: number;
+  leaveDays: number;
+}
+
+export interface SaveBenefitBatch {
+  benefitTypeId: number;
+  startDate: string;
+  endDate: string | null;
+  note: string | null;
+  employees: {
+    employeeId: number;
+    amount: number;
+    quantity: number | null;
+    /** What the preview said, so that nobody gets something twice by mistake */
+    alreadyGiven: boolean;
+  }[];
+}

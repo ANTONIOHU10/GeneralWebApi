@@ -14,5 +14,16 @@ public interface IBenefitService
     /// <param name="id">Null for a new one</param>
     /// <param name="notForEmployeeId">The employee who may not be changed: a manager does not decide on the own pay</param>
     Task<EmployeeBenefitDto> SaveAsync(int? id, SaveEmployeeBenefitDto dto, int? notForEmployeeId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The employees of a department, or all, who are employed in the month, with an estimated number of pieces
+    /// </summary>
+    Task<BenefitBatchPreviewDto> PreviewBatchAsync(
+        int benefitTypeId, DateOnly startDate, DateOnly? endDate, int? departmentId, int? exceptEmployeeId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gives a benefit to many employees: all of them or, after an error, nobody
+    /// </summary>
+    Task<BenefitBatchSavedDto> SaveBatchAsync(SaveBenefitBatchDto dto, int? notForEmployeeId, CancellationToken cancellationToken = default);
     Task DeleteAsync(int id, int? notForEmployeeId, CancellationToken cancellationToken = default);
 }

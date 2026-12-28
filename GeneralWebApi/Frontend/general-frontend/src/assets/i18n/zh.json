@@ -242,7 +242,8 @@
     "systemMonitor": "系统监控",
     "statistics": "统计分析",
     "budgets": "预算",
-    "projects": "项目"
+    "projects": "项目",
+    "benefits": "批量发放福利"
   },
   "breadcrumb": {
     "companySettings": "公司设置",
@@ -282,7 +283,8 @@
     "systemMonitor": "系统监控",
     "statistics": "统计分析",
     "budgets": "预算",
-    "projects": "项目"
+    "projects": "项目",
+    "benefits": "批量发放福利"
   },
   "notifications": {
     "title": "通知",
@@ -2244,6 +2246,28 @@
       "deactivate": "停用",
       "activate": "启用",
       "inactive": "已停用"
+    },
+    "batch": {
+      "title": "批量发放福利",
+      "subtitle": "一次给多名员工发放同一种福利，例如每月餐券或奖金",
+      "allDepartments": "所有部门",
+      "start": "请先选择类型，再查看员工。",
+      "tooMany": "员工超过 2,000 名，请选择一个部门。",
+      "search": "搜索员工",
+      "hint": "显示当月在职的员工，只包括直接属于该部门的人。上面的金额适用于所有人，也可以在每一行单独修改。",
+      "estimateHint": "张数是估算值：工作日减去节假日和已批准请假的日子（半天假也算一天）。在家办公的日子也计算在内。请核对。",
+      "estimate": "估算",
+      "days": "{{days}} 个工作日，其中 {{leave}} 天请假",
+      "partTime": "兼职：请核对天数",
+      "given": "这段时间已经有了",
+      "selectAll": "全选",
+      "empty": "没有找到员工",
+      "selected": "已选 {{count}} 人",
+      "wrong": "{{count}} 人的金额或数量有误",
+      "total": "合计：{{total}}",
+      "give": "发放福利",
+      "confirmTitle": "发放“{{name}}”？",
+      "confirmMessage": "将发给 {{count}} 名员工，合计 {{total}}。发放后如需撤销，要逐个员工删除。"
     }
   },
   "budgets": {

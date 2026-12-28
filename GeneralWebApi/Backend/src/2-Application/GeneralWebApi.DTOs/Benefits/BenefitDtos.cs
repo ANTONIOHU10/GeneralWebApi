@@ -44,6 +44,64 @@ public class EmployeeBenefitDto
     public int Version { get; set; }
 }
 
+/// <summary>
+/// The employees who can get a benefit at the same time
+/// </summary>
+public class BenefitBatchPreviewDto
+{
+    /// <summary>
+    /// More than can be saved at once: choose a department. There are no rows then
+    /// </summary>
+    public bool TooMany { get; set; }
+
+    /// <summary>
+    /// The one that was entered last, such as the value of a meal voucher
+    /// </summary>
+    public decimal? LastAmount { get; set; }
+    public List<BenefitBatchCandidateDto> Employees { get; set; } = [];
+}
+
+public class BenefitBatchCandidateDto
+{
+    public int EmployeeId { get; set; }
+    public string EmployeeName { get; set; } = string.Empty;
+    public string? DepartmentName { get; set; }
+    public string Currency { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The days of the week on which they work are not known, so the estimate can be too high
+    /// </summary>
+    public bool IsPartTime { get; set; }
+
+    /// <summary>
+    /// The employee has this benefit in the same month or period
+    /// </summary>
+    public bool AlreadyGiven { get; set; }
+
+    /// <summary>
+    /// Only for pieces: working days of the month while employed, and on how many of them there is approved leave
+    /// </summary>
+    public int WorkingDays { get; set; }
+    public int LeaveDays { get; set; }
+}
+
+public class SaveBenefitBatchDto
+{
+    public int BenefitTypeId { get; set; }
+    public DateOnly StartDate { get; set; }
+    public DateOnly? EndDate { get; set; }
+    public string? Note { get; set; }
+    public List<SaveBenefitBatchRowDto> Employees { get; set; } = [];
+}
+
+/// <param name="AlreadyGiven">What the preview said: nobody gets something twice without having seen it</param>
+public record SaveBenefitBatchRowDto(int EmployeeId, decimal Amount, int? Quantity, bool AlreadyGiven);
+
+/// <summary>
+/// Without names and amounts: the answer goes into the audit log
+/// </summary>
+public record BenefitBatchSavedDto(int BenefitTypeId, DateOnly StartDate, int Count);
+
 public class SaveEmployeeBenefitDto
 {
     /// <summary>

@@ -1,0 +1,64 @@
+/* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/benefit-batch/benefit-batch.component.scss */
+@use '../../../styles/core/variable' as *;
+@use '../budgets/cost-page';
+@use '../budgets/edit-table';
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+
+.person {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: $spacing-3;
+  cursor: pointer;
+
+  .tile-note {
+    display: block;
+  }
+}
+
+.given {
+  font-size: $font-size-xs;
+  color: var(--text-secondary);
+}
+
+.left-out {
+  color: var(--text-tertiary);
+}
+
+.quantity {
+  width: 80px;
+}
+
+.amount:disabled {
+  opacity: 0.6;
+}
+
+td .tile-note {
+  margin-right: $spacing-2;
+}
+
+// Name, number and amount side by side without scrolling
+@media (max-width: $breakpoint-sm) {
+  th,
+  td {
+    padding-right: $spacing-1;
+    padding-left: $spacing-1;
+    white-space: normal;
+  }
+
+  td .tile-note {
+    display: block;
+    margin-right: 0;
+  }
+
+  .amount {
+    width: 64px;
+  }
+
+  .quantity {
+    width: 52px;
+  }
+}

@@ -1,0 +1,53 @@
+/* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/budgets/_edit-table.scss */
+// Tables with fields and a bar to save them
+@use '../../../styles/core/variable' as *;
+
+.amount {
+  width: 140px;
+  min-height: $control-height-sm;
+  padding: 0 $spacing-2;
+  border: 1px solid var(--border-primary);
+  border-radius: $border-radius-md;
+  background: var(--bg-surface);
+  font: inherit;
+  text-align: right;
+  color: var(--text-primary);
+
+  &:focus-visible {
+    outline: 2px solid var(--border-focus);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: $error-600;
+  }
+}
+
+// These would be scroll areas of their own, where the bar below could not stay in sight
+:host ::ng-deep app-base-private-page-container {
+  .layout-content-area,
+  .layout-page-content {
+    overflow: visible;
+  }
+}
+
+// Always in sight, because the table can be long
+.save-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-3;
+  padding: $spacing-3 0;
+  border-top: 1px solid var(--border-secondary);
+  background: var(--page-bg);
+  font-size: $font-size-sm;
+  color: var(--text-secondary);
+
+  > div {
+    display: flex;
+    flex: 1 1 240px;
+    flex-wrap: wrap;
+    gap: $spacing-1 $spacing-4;
+  }
+}
