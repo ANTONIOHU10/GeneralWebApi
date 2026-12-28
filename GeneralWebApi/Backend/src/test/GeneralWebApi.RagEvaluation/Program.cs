@@ -20,8 +20,15 @@ var questions = EvaluationData.LoadQuestions();
 List<IRetriever> retrievers = [new SharedWordsRetriever(policies, today)];
 
 using var model = ModelDownload.IsReady ? new E5EmbeddingModel(ModelDownload.Folder) : null;
-if (model != null) retrievers.Add(new VectorRetriever(model, policies, today));
-else Console.WriteLine("Without vectors: run this program once with -- download\n");
+if (model == null) Console.WriteLine("Without vectors: run this program once with -- download\n");
+foreach (var withTitle in new[] { false, true })
+{
+    var keywords = new KeywordRetriever(policies, today, withTitle);
+    retrievers.Add(keywords);
+    if (model == null) continue;
+    var vectors = new VectorRetriever(model, policies, today, withTitle);
+    retrievers.AddRange([vectors, new HybridRetriever(vectors, keywords)]);
+}
 
 Console.WriteLine($"{policies.Count} documents, {questions.Count} questions ({questions.Count(q => q.Tool != null)} for a tool, not measured), {count} passages\n");
 var runs = retrievers.Select(r => (r.Name, Results: Evaluator.Run(r, questions, count, today))).ToList();
