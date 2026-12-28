@@ -15,7 +15,6 @@ using GeneralWebApi.Contracts.Extensions;
 using GeneralWebApi.Application.Extensions;
 using GeneralWebApi.Caching.Extensions;
 using GeneralWebApi.HttpClient.Extensions;
-using GeneralWebApi.Scheduler.Extensions;
 using GeneralWebApi.Email.Extensions;
 using GeneralWebApi.Messaging.Extensions;
 using GeneralWebApi.Middleware;
@@ -110,9 +109,6 @@ builder.Services.AddApiVersioningServices();
 
 // add external http client
 builder.Services.AddExternalHttpClient(builder.Configuration);
-
-// add scheduler services
-builder.Services.AddSchedulerServices(builder.Configuration);
 
 // add email service
 builder.Services.AddEmailService(builder.Configuration);

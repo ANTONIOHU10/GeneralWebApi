@@ -104,7 +104,6 @@ public static class ServiceCollectionExtensions
         );
 
         // register the database service, with all the basic methods to interact with the database
-        services.AddScoped<IDatabaseService, DatabaseService>();
 
         // register the migration service, to be used to migrate the database
         services.AddScoped<IDatabaseMigrationService, DatabaseMigrationService>();

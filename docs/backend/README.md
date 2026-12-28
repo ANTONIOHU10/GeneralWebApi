@@ -1,446 +1,73 @@
-# GeneralWebApi Backend
+# Backend
 
-## 🏗️ Enterprise-Grade .NET Web API Solution
+The API of Accordo: .NET 9, SQL Server, Redis and RabbitMQ. In production it also serves the built Angular site.
 
-A comprehensive, modern .NET Web API project built with enterprise-grade architecture patterns, implementing Clean Architecture principles with proper separation of concerns, advanced authentication systems, distributed caching, and comprehensive infrastructure services.
+## Technology
 
----
+| For | Used |
+|---|---|
+| Web API | ASP.NET Core 9, API versioning, Scalar for the interactive documentation |
+| Requests | MediatR (commands and queries), FluentValidation, AutoMapper |
+| Data | Entity Framework Core 9 with SQL Server and migrations |
+| Cache | Redis, only for a few lists and reports. Without it the API still works |
+| Messages and email | MassTransit with RabbitMQ (can be switched off), MailKit, an outbox table |
+| Files | ClosedXML and CsvHelper for import and export |
+| Login | JWT with refresh tokens, optional two-factor authentication, API keys for other systems |
+| Logs | Serilog to the console |
+| Tests | xUnit, Moq, FluentAssertions, Testcontainers |
 
-## 🚀 Technology Stack
-
-### Core Framework & Runtime
-
-- **.NET 9.0** - Latest .NET framework with cutting-edge features and performance improvements
-- **ASP.NET Core Web API** - Modern, high-performance web API framework
-- **C# 12** - Primary programming language with latest language features
-- **Visual Studio 2022** - Professional development environment
-
-### Architecture Patterns
-
-- **Clean Architecture** - Layered architecture with clear separation of concerns
-- **Domain-Driven Design (DDD)** - Business logic centered around domain models
-- **Repository Pattern** - Data access abstraction and testability
-- **Dependency Injection** - Inversion of control for better testability and maintainability
-- **CQRS (Command Query Responsibility Segregation)** - Partial implementation for command/query separation
-- **Mediator Pattern** - Decoupled communication between components
-
-### Data Access & Persistence
-
-- **Entity Framework Core 9.0.7** - Primary ORM for database operations
-- **SQL Server** - Enterprise relational database management system
-- **Dapper 2.1.66** - Lightweight ORM for high-performance queries
-- **Connection Pooling** - Optimized database connection management
-- **Database Migrations** - Version-controlled schema changes
-- **Health Checks** - Database connectivity monitoring and diagnostics
-
-### Authentication & Authorization
-
-- **JWT Bearer Authentication** - Stateless token-based authentication
-- **API Key Authentication** - Alternative authentication method for service-to-service communication
-- **Role-based Authorization (RBAC)** - Fixed roles: Admin, Manager, User
-- **Claims-based Authentication** - Flexible user identity system
-- **Microsoft.AspNetCore.Authentication.JwtBearer 9.0.7** - JWT implementation
-- **Policy-based Authorization** - Policies on top of the fixed roles
-
-### Caching & Performance
-
-- **Redis** - Distributed caching solution for high availability
-- **StackExchange.Redis** - High-performance Redis client library
-- **Microsoft.Extensions.Caching.StackExchangeRedis 9.0.7** - ASP.NET Core Redis integration
-- **In-memory Caching** - Built-in ASP.NET Core caching for local data
-- **Cache-aside Pattern** - Application-level cache management strategy
-
-### Logging & Monitoring
-
-- **Serilog 4.3.0** - Structured logging framework with rich formatting
-- **Serilog.AspNetCore 9.0.0** - ASP.NET Core integration
-- **Serilog.Sinks.Console 6.0.0** - Console logging output
-- **Structured Logging** - JSON-formatted log entries for better analysis
-- **Log Context** - Request correlation and distributed tracing
-- **Health Checks** - Application and infrastructure monitoring
-
-### Task Scheduling & Background Processing
-
-- **Quartz 3.8.1** - Enterprise job scheduling library
-- **Quartz.Extensions.Hosting 3.8.1** - Hosted service integration
-- **Quartz.Extensions.DependencyInjection 3.8.1** - DI container integration
-- **Cron Expressions** - Flexible scheduling patterns
-- **Job Persistence** - Reliable job execution and recovery
-
-### HTTP Client & External Services
-
-- **Microsoft.Extensions.Http 9.0.8** - HTTP client factory with best practices
-- **Retry Policies** - Automatic request retry mechanisms for resilience
-- **Timeout Configuration** - Request timeout management
-- **Circuit Breaker Pattern** - Fault tolerance implementation
-- **Polly Integration** - Advanced resilience patterns
-
-### File Management & Storage
-
-- **File Upload/Download** - Multi-format file support with validation
-- **File Validation** - Extension and size validation
-- **Local File Storage** - File system-based storage with security
-- **Document Processing** - PDF, image, and document handling capabilities
-
-### API Documentation & Versioning
-
-- **Scalar.AspNetCore 2.6.0** - Modern API documentation generator
-- **Microsoft.AspNetCore.Mvc.Versioning.ApiExplorer 5.1.0** - API versioning support
-- **OpenAPI/Swagger** - API specification and interactive testing
-- **API Versioning** - Backward compatibility management
-
-### Health Monitoring & Diagnostics
-
-- **AspNetCore.HealthChecks.SqlServer 9.0.0** - Database health checks
-- **Redis Health Checks** - Cache service monitoring
-- **Custom Health Checks** - Application-specific monitoring
-- **Health Check UI** - Visual health status dashboard
-
----
-
-## 🏛️ Project Architecture
-
-### Layered Architecture Structure
+## Structure
 
 ```
-1-Presentation/           # Presentation Layer
-├── GeneralWebApi.WebApi/         # Web API project
-└── GeneralWebApi.Contracts/      # API contracts and DTOs
-
-2-Application/            # Application Layer
-├── GeneralWebApi.Application/          # Application services
-├── GeneralWebApi.Application.Common/   # Common application components
-├── GeneralWebApi.DTOs/                 # Data Transfer Objects
-└── GeneralWebApi.Abstractions/         # Interface abstractions
-
-3-Domain/                 # Domain Layer
-├── GeneralWebApi.Domain/         # Domain entities and business logic
-└── GeneralWebApi.Domain.Shared/  # Shared domain components
-
-4-Infrastructure/         # Infrastructure Layer
-├── GeneralWebApi.Caching/        # Caching services
-├── GeneralWebApi.Email/          # Email services
-├── GeneralWebApi.FileOperation/  # File management
-├── GeneralWebApi.HttpClient/     # HTTP client services
-├── GeneralWebApi.Identity/       # Authentication services
-├── GeneralWebApi.Integration/    # Data integration
-├── GeneralWebApi.Logging/        # Logging services
-└── GeneralWebApi.Scheduler/      # Task scheduling
-
-5-Shared/                # Shared Layer
-├── GeneralWebApi.Common/         # Common utilities
-└── GeneralWebApi.Shared/         # Shared resources
+src/
+├── 1-Presentation/    WebApi (controllers, middleware, Program.cs), Contracts
+├── 2-Application/     Features (commands, queries, handlers), services, DTOs
+├── 3-Domain/          entities, enums, constants
+├── 4-Infrastructure/  Integration (EF Core), Identity, Caching, Email, messaging, files, HTTP client, logging
+├── 5-Shared/          common helpers
+└── test/              unit and integration tests
 ```
 
-### Architecture Benefits
+A request goes from the controller to a MediatR handler, an application service, a repository and the `ApplicationDbContext`.
 
-- **Separation of Concerns** - Clear boundaries between layers
-- **Testability** - Each layer can be tested independently
-- **Maintainability** - Easy to modify and extend functionality
-- **Scalability** - Modular design supports horizontal scaling
-- **Flexibility** - Easy to swap implementations
+The layers follow the idea of Clean Architecture, but not strictly: the application layer uses the repositories and the EF Core project directly. This keeps the code smaller, but ties it to EF Core.
 
----
+Commands and queries are separate classes, but they use the same database and the same model.
 
-## 🔧 Key Features & Capabilities
+## Background work
 
-### Security Features
+Hosted services, without a scheduler library:
 
-- ✅ **Multi-Authentication Support** - JWT + API Key authentication
-- ✅ **Role-based Access Control** - Fixed roles: Admin, Manager, User
-- ✅ **Secure Token Management** - JWT token validation and refresh
-- ✅ **API Key Management** - Client-specific authentication
-- ✅ **Audit Logging** - Comprehensive operation tracking
-- ✅ **Data Encryption** - Sensitive data protection
+- `ContractReminderWorker` and `ChecklistReminderWorker` look every hour for reminders that are due, and send each one once.
+- `OutboxWorker` sends the emails that were saved together with a business change, so that none is lost when the email server does not answer.
 
-### Performance Features
+## Security
 
-- ✅ **Distributed Caching** - Redis-based caching system
-- ✅ **Connection Pooling** - Database connection optimization
-- ✅ **Async/Await Pattern** - Non-blocking operations throughout
-- ✅ **Health Monitoring** - Real-time service monitoring
-- ✅ **Query Optimization** - Efficient database queries
-- ✅ **Response Compression** - Reduced payload sizes
+- Every endpoint requires a login unless it is marked with `[AllowAnonymous]`. An integration test checks the roles of the endpoints.
+- Three fixed roles: Admin, Manager and User, with the policies `AdminOnly`, `ManagerOrAdmin`, `UserOrAdmin` and `AllRoles`. The roles and permissions stored in the database are not checked by any endpoint yet (see the [roadmap](../ROADMAP.md)).
+- Requests are limited for each user or address, with a stricter limit where a password or a code can be guessed.
+- Changes are written to an audit log.
 
-### Scalability Features
+## Start
 
-- ✅ **Task Scheduling** - Background job processing
-- ✅ **File Management** - Scalable file handling
-- ✅ **API Versioning** - Backward compatibility
-- ✅ **Microservice Ready** - Modular architecture
-- ✅ **Load Balancing** - Horizontal scaling support
-- ✅ **Stateless Design** - Session-independent operations
+Needs the .NET 9 SDK and SQL Server on `localhost:1433`. Redis and RabbitMQ are in `docker-compose.yml`.
 
-### Development Features
+```bash
+cd GeneralWebApi/Backend
+dotnet run --project src/1-Presentation/GeneralWebApi.WebApi/GeneralWebApi.csproj --launch-profile Accordo-Test
+```
 
-- ✅ **Structured Logging** - Comprehensive logging system
-- ✅ **API Documentation** - Auto-generated documentation
-- ✅ **Health Checks** - Service monitoring and diagnostics
-- ✅ **Database Migrations** - Schema versioning
-- ✅ **Dependency Injection** - Loose coupling and testability
-- ✅ **Configuration Management** - Environment-specific settings
+The migrations are applied at the start. The documentation of the API is at `https://localhost:7297/scalar/v1`.
 
----
+| Profile | For |
+|---|---|
+| `Accordo-Test` | development |
+| `Accordo-Demo` | demonstrations, with an invented company in a database of its own |
+| `Accordo-Perf` | measuring the speed with 10,000 employees, see `perf/measure.mjs` |
 
-## 🛠️ Development Tools & Environment
+Tests: `dotnet test src/test/GeneralWebApi.UnitTests`. The integration tests need Docker, see the [test plan](TEST_PLAN.md). For servers see the [deployment guide](Deployment_Guide.md).
 
-### Required Tools
-
-- **Visual Studio 2022** - Primary IDE with .NET 9 support
-- **.NET CLI** - Command-line tools for development
-- **NuGet** - Package management system
-- **Git** - Version control system
-- **SQL Server Management Studio** - Database management
-- **Postman/Insomnia** - API testing and documentation
-
-### Development Environment Setup
-
-1. Install .NET 9.0 SDK
-2. Install Visual Studio 2022
-3. Install SQL Server (LocalDB or Full)
-4. Install Redis (Docker recommended)
-5. Clone repository and restore packages
-6. Configure connection strings
-7. Run database migrations
-8. Start the application
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- .NET 9.0 SDK
-- Visual Studio 2022 or VS Code
-- SQL Server (LocalDB or Full)
-- Redis Server
-- Git
-
-### Installation Steps
-
-1. **Clone the repository**
-
-   ```bash
-   git clone <repository-url>
-   cd GeneralWebApi/Backend
-   ```
-
-2. **Restore packages**
-
-   ```bash
-   dotnet restore
-   ```
-
-3. **Configure database connection**
-
-   - Update `appsettings.json` with your SQL Server connection string
-   - Update Redis connection string if needed
-
-4. **Run database migrations**
-
-   ```bash
-   dotnet ef database update
-   ```
-
-5. **Start Redis server**
-
-   ```bash
-   # Using Docker
-   docker run -d -p 6379:6379 redis:alpine
-   ```
-
-6. **Run the application**
-
-   ```bash
-   dotnet run --project src/1-Presentation/GeneralWebApi.WebApi
-   ```
-
-7. **Access API documentation**
-   - Navigate to `https://localhost:7297/scalar/v1` for API documentation
-
----
-
-## 📊 API Endpoints
-
-### Core Endpoints
-
-- **Authentication**: `/api/v1/auth/*`
-- **Employees**: `/api/v1/employees/*`
-- **Departments**: `/api/v1/departments/*`
-- **Roles**: `/api/v1/roles/*`
-- **Audit Logs**: `/api/v1/audit-logs/*`
-- **Health Checks**: `/health`
-
-### API Features
-
-- **RESTful Design** - Standard HTTP methods and status codes
-- **Pagination** - Efficient data retrieval for large datasets
-- **Filtering** - Advanced query capabilities
-- **Sorting** - Multi-field sorting support
-- **Search** - Full-text search capabilities
-- **Versioning** - API version management
-
----
-
-## 🔒 Security Implementation
-
-### Authentication Methods
-
-- **JWT Bearer Tokens** - Stateless authentication
-- **API Keys** - Service-to-service authentication
-- **Refresh Tokens** - Long-term access management
-
-### Authorization Policies
-
-- **Role-based Access** - User role management
-- **Policy-based Authorization** - `AdminOnly`, `ManagerOrAdmin`, `UserOrAdmin`, `AllRoles`
-- The roles and permissions in the database are only stored: no endpoint checks them yet (see `docs/ROADMAP.md`)
-
-### Security Features
-
-- **HTTPS Enforcement** - Secure communication
-- **CORS Configuration** - Cross-origin request handling
-- **Rate Limiting** - API abuse prevention
-- **Input Validation** - Data sanitization
-- **SQL Injection Prevention** - Parameterized queries
-
----
-
-## 📈 Performance & Monitoring
-
-### Performance Optimizations
-
-- **Async/Await** - Non-blocking operations
-- **Connection Pooling** - Database efficiency
-- **Caching Strategy** - Reduced database load
-- **Response Compression** - Bandwidth optimization
-- **Query Optimization** - Efficient data retrieval
-
-### Monitoring Capabilities
-
-- **Health Checks** - Service status monitoring
-- **Structured Logging** - Comprehensive logging
-- **Performance Metrics** - Application performance tracking
-- **Error Tracking** - Exception monitoring
-- **Audit Logging** - Operation tracking
-
----
-
-## 🐳 Containerization & Deployment
-
-### Docker Support
-
-- **Multi-stage Builds** - Optimized container images
-- **Docker Compose** - Multi-container orchestration
-- **Volume Management** - Persistent data storage
-- **Environment Configuration** - Container-specific settings
-
-### Deployment Options
-
-- **IIS Deployment** - Windows server deployment
-- **Docker Containers** - Containerized deployment
-- **Azure App Service** - Cloud deployment
-- **Kubernetes** - Container orchestration
-
----
-
-## 📐 Conventions
+## Conventions
 
 - **Error responses**: in `ApiResponse<T>`, `error` is a short classification for logs and developers, and `message` is the detailed text shown to users. The frontend displays `message` first and falls back to `error`.
-- **Email**: set `Email:Enabled` to `false` to run without SMTP. For development, use a Mailtrap inbox and keep the credentials out of the repository.
-
----
-
-## 🧪 Testing Strategy
-
-### Test Types
-
-- **Unit Tests** - Individual component testing
-- **Integration Tests** - Component interaction testing
-- **API Tests** - Endpoint testing
-- **Performance Tests** - Load and stress testing
-
-### Testing Tools
-
-- **xUnit** - Unit testing framework
-- **Moq** - Mocking framework
-- **TestContainers** - Integration testing
-- **Postman/Newman** - API testing
-
----
-
-## 📚 Documentation
-
-### Available Documentation
-
-- **API Documentation** - Interactive API explorer
-- **Architecture Documentation** - System design details
-- **Deployment Guide** - Deployment instructions
-- **Development Guide** - Development setup and guidelines
-
-### Documentation Tools
-
-- **Scalar** - Modern API documentation
-- **OpenAPI/Swagger** - API specification
-- **Markdown** - Technical documentation
-
----
-
-## 🤝 Contributing
-
-### Development Guidelines
-
-- Follow Clean Architecture principles
-- Write comprehensive unit tests
-- Use meaningful commit messages
-- Follow C# coding conventions
-- Document public APIs
-
-### Code Quality
-
-- **SonarQube** - Code quality analysis
-- **StyleCop** - Code style enforcement
-- **EditorConfig** - Editor configuration
-- **Pre-commit Hooks** - Quality gates
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-## 🆘 Support
-
-For support and questions:
-
-- **Documentation**: Check the `/docs` folder
-- **Issues**: Create GitHub issues for bugs and feature requests
-- **Discussions**: Use GitHub Discussions for questions
-
----
-
-## 🎯 Roadmap
-
-### Planned Features
-
-- [ ] Microservices migration
-- [ ] Advanced caching strategies
-- [ ] Real-time notifications
-- [ ] Advanced analytics
-- [ ] Mobile API support
-- [ ] GraphQL implementation
-
-### Performance Improvements
-
-- [ ] Database query optimization
-- [ ] Caching enhancements
-- [ ] Response time improvements
-- [ ] Memory usage optimization
-
----
-
-**Version**: 1.0.0  
-**Last Updated**: December 2024  
-**Maintainer**: Development Team
+- **Email**: set `Email:Enabled` to `false` to run without SMTP. For development, use a Mailtrap inbox.
