@@ -74,6 +74,62 @@ public class RagEvaluationTests
         retriever.Search("yearly pay review raises", "manager", 1)[0].Policy.Id.Should().Be("manager-handbook");
     }
 
+    [Fact]
+    public void Facts_AreInTheExpectedAnswerOfEveryQuestionThatHasOne()
+    {
+        foreach (var question in Questions.Where(q => q.Evidence.Count > 0))
+        {
+            question.Facts.Should().NotBeEmpty(question.Id);
+            question.Facts.Should().OnlyContain(ways => ways.Any(way => AnswerEvaluator.Says(question.Answer, way)), question.Id);
+        }
+    }
+
+    [Theory]
+    [InlineData("You have 5 days.", "5", true)]
+    [InlineData("You have 5.", "5", true)]
+    [InlineData("Up to 50 euro", "5", false)]
+    [InlineData("It is 7.5 euro", "5", false)]
+    [InlineData("It is 7.5 euro", "7", false)]
+    [InlineData("In 2025, 5 days", "5", true)]
+    [InlineData("每4年换一次", "4", true)]
+    [InlineData("the MONTHLY form", "monthly", true)]
+    [InlineData("HR-2071", "HR-207", false)]
+    [InlineData("about 50% of it", "50%", true)]
+    public void Says_FindsWholeWordsAndNumbers(string text, string words, bool expected) =>
+        AnswerEvaluator.Says(text, words).Should().Be(expected);
+
+    [Theory]
+    [InlineData("8 euro", "milan", true, AnswerOutcome.Right)]
+    [InlineData("8 euro", "rome", true, AnswerOutcome.WrongSource)]
+    [InlineData("7 euro", "milan", true, AnswerOutcome.Wrong)]
+    [InlineData(null, "", true, AnswerOutcome.GaveUp)]
+    [InlineData(null, "", false, AnswerOutcome.NotFound)]
+    public void Score_ChecksFactsAndSources(string? text, string source, bool found, AnswerOutcome expected)
+    {
+        var question = Ask(new Evidence("milan", "worth")) with { Facts = [["8", "eight"]] };
+
+        AnswerEvaluator.Score(question, found, new WrittenAnswer(text, [Passage(source, "worth")], false)).Should().Be(expected);
+    }
+
+    [Fact]
+    public void Score_WithoutEvidence_AnyAnswerIsInvented()
+    {
+        AnswerEvaluator.Score(Ask(), true, new WrittenAnswer(null, [], false)).Should().Be(AnswerOutcome.Right);
+        AnswerEvaluator.Score(Ask(), true, new WrittenAnswer("Yes", [Passage("a", "text")], false)).Should().Be(AnswerOutcome.Invented);
+    }
+
+    [Theory]
+    [InlineData(3, 3)]
+    [InlineData(1, 1)]
+    [InlineData(0, 1)]
+    [InlineData(100, 28)]
+    public void Choose_TakesDifferentQuestions(int count, int expected)
+    {
+        var chosen = AnswerRun.Choose(Questions.Where(q => q.Tool == null).ToList(), count);
+
+        chosen.Should().HaveCount(expected).And.OnlyHaveUniqueItems();
+    }
+
     [Theory]
     [InlineData("title: Text\n")]
     [InlineData("title: Text\naccess: managers\n")]
@@ -83,7 +139,7 @@ public class RagEvaluationTests
         parse.Should().Throw<FormatException>();
     }
 
-    private static Question Ask(params Evidence[] evidence) => new("q", "kind", "user", "?", evidence, "", null);
+    private static Question Ask(params Evidence[] evidence) => new("q", "kind", "user", "?", evidence, "", null, []);
 
     private static Passage Passage(string document, string text, string access = "all", DateOnly? until = null) =>
         new(new Policy(document, document, access, until, text), "Heading", text);

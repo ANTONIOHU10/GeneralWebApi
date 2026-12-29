@@ -10,7 +10,8 @@
         "quote": "a parent can take up to 5 paid days a year"
       }
     ],
-    "answer": "Yes, up to 5 paid days a year of family care leave, with a medical certificate for the child."
+    "answer": "Yes, up to 5 paid days a year of family care leave, with a medical certificate for the child.",
+    "facts": [["5", "five"]]
   },
   {
     "id": "holiday-left",
@@ -23,7 +24,8 @@
         "quote": "Up to 5 days of annual leave can be moved to the next year."
       }
     ],
-    "answer": "Up to 5 days move to the next year and must be taken by 30 June."
+    "answer": "Up to 5 days move to the next year and must be taken by 30 June.",
+    "facts": [["5", "five"], ["June"]]
   },
   {
     "id": "stolen-computer",
@@ -36,7 +38,8 @@
         "quote": "Report a lost laptop or phone to the support desk within one hour"
       }
     ],
-    "answer": "Report it to the support desk within one hour, also at weekends: extension 5100."
+    "answer": "Report it to the support desk within one hour, also at weekends: extension 5100.",
+    "facts": [["5100"], ["one hour", "1 hour", "an hour"]]
   },
   {
     "id": "christmas-hamper",
@@ -49,7 +52,8 @@
         "quote": "may be accepted up to a value of 50 euro"
       }
     ],
-    "answer": "Yes, if it is worth no more than 50 euro. Otherwise refuse it or hand it to HR."
+    "answer": "Yes, if it is worth no more than 50 euro. Otherwise refuse it or hand it to HR.",
+    "facts": [["50"]]
   },
   {
     "id": "moved-house",
@@ -62,7 +66,8 @@
         "quote": "Ask for a new address or phone number in Accordo, under your profile."
       }
     ],
-    "answer": "Ask for the new address in Accordo, under your profile; HR checks it."
+    "answer": "Ask for the new address in Accordo, under your profile; HR checks it.",
+    "facts": [["Accordo"]]
   },
   {
     "id": "evening-work",
@@ -75,7 +80,8 @@
         "quote": "A second job must be reported to HR before it starts."
       }
     ],
-    "answer": "Yes, if you report it to HR before it starts and it does not compete with the company."
+    "answer": "Yes, if you report it to HR before it starts and it does not compete with the company.",
+    "facts": [["HR"]]
   },
   {
     "id": "hr-207",
@@ -88,7 +94,8 @@
         "quote": "Attach the invoice and the course programme."
       }
     ],
-    "answer": "The invoice and the course programme. The manager signs before the course starts."
+    "answer": "The invoice and the course programme. The manager signs before the course starts.",
+    "facts": [["invoice"], ["programme", "program"]]
   },
   {
     "id": "hr-215",
@@ -101,7 +108,8 @@
         "quote": "Send it once a month with the receipts."
       }
     ],
-    "answer": "Once a month, with the receipts."
+    "answer": "Once a month, with the receipts.",
+    "facts": [["once a month", "once per month", "every month", "each month", "monthly"]]
   },
   {
     "id": "hr-201",
@@ -114,7 +122,8 @@
         "quote": "Send it within 10 days of the return"
       }
     ],
-    "answer": "Within 10 days of the return."
+    "answer": "Within 10 days of the return.",
+    "facts": [["10", "ten"]]
   },
   {
     "id": "ext-5100",
@@ -127,7 +136,8 @@
         "quote": "extension 5100"
       }
     ],
-    "answer": "It is the support desk, for lost or stolen devices."
+    "answer": "It is the support desk, for lost or stolen devices.",
+    "facts": [["support desk"], ["lost", "stolen"]]
   },
   {
     "id": "voucher-milan",
@@ -140,7 +150,8 @@
         "quote": "Each voucher is worth 8 euro."
       }
     ],
-    "answer": "8 euro."
+    "answer": "8 euro.",
+    "facts": [["8", "eight"]]
   },
   {
     "id": "voucher-bologna",
@@ -153,7 +164,8 @@
         "quote": "Each voucher is worth 7.50 euro."
       }
     ],
-    "answer": "7.50 euro."
+    "answer": "7.50 euro.",
+    "facts": [["7.50", "7.5", "7,50"]]
   },
   {
     "id": "parking-turin",
@@ -166,7 +178,8 @@
         "quote": "There are 20 spaces, first come, first served."
       }
     ],
-    "answer": "Yes, there are 20 spaces, first come, first served."
+    "answer": "Yes, there are 20 spaces, first come, first served.",
+    "facts": [["20", "twenty"]]
   },
   {
     "id": "transport-rome",
@@ -179,7 +192,8 @@
         "quote": "The company pays 50% of the yearly public transport pass."
       }
     ],
-    "answer": "50% of the yearly pass."
+    "answer": "50% of the yearly pass.",
+    "facts": [["50%", "50 %", "50 percent", "half"]]
   },
   {
     "id": "new-remote",
@@ -196,7 +210,8 @@
         "quote": "Probation lasts 3 months from the first day of work"
       }
     ],
-    "answer": "No. Probation lasts 3 months and remote work is not possible before its end."
+    "answer": "No. Probation lasts 3 months and remote work is not possible before its end.",
+    "facts": [["probation"], ["3 months", "three months", "3-month", "three-month"]]
   },
   {
     "id": "course-form",
@@ -213,7 +228,8 @@
         "quote": "Use form HR-207 for training fees."
       }
     ],
-    "answer": "Yes, the budget is 1,200 euro a year. Use form HR-207, signed by the manager before the course."
+    "answer": "Yes, the budget is 1,200 euro a year. Use form HR-207, signed by the manager before the course.",
+    "facts": [["1,200", "1200", "1.200"], ["HR-207"]]
   },
   {
     "id": "trip-meals",
@@ -230,7 +246,8 @@
         "quote": "On these days no meal voucher is due."
       }
     ],
-    "answer": "Up to 190 euro a night. No meal voucher, because meals are refunded up to 45 euro a day."
+    "answer": "Up to 190 euro a night. No meal voucher, because meals are refunded up to 45 euro a day.",
+    "facts": [["190"], ["voucher", "vouchers"]]
   },
   {
     "id": "last-day-leave",
@@ -247,7 +264,8 @@
         "quote": "Leave not used and the severance pay are settled within 30 days"
       }
     ],
-    "answer": "Laptop, badge and company card on the last day. Unused leave is paid within 30 days."
+    "answer": "Laptop, badge and company card on the last day. Unused leave is paid within 30 days.",
+    "facts": [["laptop"], ["badge"], ["card"], ["30 days", "thirty days"]]
   },
   {
     "id": "it-lutto",
@@ -260,7 +278,8 @@
         "quote": "the company grants 4 paid days"
       }
     ],
-    "answer": "4 giorni retribuiti, entro 30 giorni dall'evento."
+    "answer": "4 giorni retribuiti, entro 30 giorni dall'evento.",
+    "facts": [["4", "quattro"]]
   },
   {
     "id": "it-auto",
@@ -273,7 +292,8 @@
         "quote": "0.42 euro per kilometre"
       }
     ],
-    "answer": "0,42 euro al chilometro, se non c'è un treno disponibile."
+    "answer": "0,42 euro al chilometro, se non c'è un treno disponibile.",
+    "facts": [["0,42", "0.42"]]
   },
   {
     "id": "zh-laptop",
@@ -286,7 +306,8 @@
         "quote": "Laptops are replaced every 4 years."
       }
     ],
-    "answer": "每 4 年换一次。"
+    "answer": "每 4 年换一次。",
+    "facts": [["4", "四"]]
   },
   {
     "id": "zh-exam",
@@ -299,7 +320,8 @@
         "quote": "The company pays the first attempt of an exam."
       }
     ],
-    "answer": "公司支付第一次考试的费用。"
+    "answer": "公司支付第一次考试的费用。",
+    "facts": [["第一次", "首次", "第1次", "第 1 次"]]
   },
   {
     "id": "remote-days",
@@ -312,7 +334,8 @@
         "quote": "can work remotely up to 3 days a week"
       }
     ],
-    "answer": "Up to 3 days since 2026. It was 2 before."
+    "answer": "Up to 3 days since 2026. It was 2 before.",
+    "facts": [["3", "three"]]
   },
   {
     "id": "remote-abroad",
@@ -325,7 +348,8 @@
         "quote": "is possible for at most 20 days a year"
       }
     ],
-    "answer": "Yes, up to 20 days a year in the European Union, if HR approves it 30 days in advance."
+    "answer": "Yes, up to 20 days a year in the European Union, if HR approves it 30 days in advance.",
+    "facts": [["20", "twenty"]]
   },
   {
     "id": "raise-user",
@@ -346,7 +370,8 @@
         "quote": "Raises are normally between 2% and 4%."
       }
     ],
-    "answer": "Between 2% and 4%. More needs the approval of the HR director."
+    "answer": "Between 2% and 4%. More needs the approval of the HR director.",
+    "facts": [["2", "2%"], ["4", "4%"]]
   },
   {
     "id": "gym",

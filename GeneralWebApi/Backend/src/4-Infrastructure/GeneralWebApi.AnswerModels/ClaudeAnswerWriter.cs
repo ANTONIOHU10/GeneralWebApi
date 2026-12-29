@@ -48,13 +48,14 @@ public class ClaudeAnswerWriter(AnthropicClient client, string model, ILogger<Cl
             throw new HttpRequestException("Claude did not answer", ex);
         }
 
+        var tokens = new AnswerTokens(message.Usage.InputTokens, message.Usage.OutputTokens);
         logger.LogInformation("Answer of {Model}: {InputTokens} tokens read, {OutputTokens} written",
-            model, message.Usage.InputTokens, message.Usage.OutputTokens);
+            model, tokens.Read, tokens.Written);
 
         if (message.StopReason == "refusal")
         {
             logger.LogWarning("{Model} refused a question", model);
-            return new WrittenAnswer(null, [], Simulated: false);
+            return new WrittenAnswer(null, [], Simulated: false, tokens);
         }
         if (message.StopReason != "end_turn")
             throw new HttpRequestException($"The answer of Claude is not complete: {message.StopReason?.Raw()}");
@@ -63,6 +64,6 @@ public class ClaudeAnswerWriter(AnthropicClient client, string model, ILogger<Cl
         var cited = texts.SelectMany(t => t.Citations ?? [])
             .Select(c => c.Value).OfType<BetaCitationSearchResultLocation>()
             .Select(c => (int)c.SearchResultIndex);
-        return GroundedAnswer.From(string.Concat(texts.Select(t => t.Text)), cited, passages, logger);
+        return GroundedAnswer.From(string.Concat(texts.Select(t => t.Text)), cited, passages, logger) with { Tokens = tokens };
     }
 }

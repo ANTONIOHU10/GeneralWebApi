@@ -47,8 +47,9 @@ public partial class OpenAiCompatibleAnswerWriter(IHttpClientFactory clients, st
             throw new HttpRequestException("The model did not answer", ex);
         }
 
+        var tokens = new AnswerTokens(response?.Usage?.PromptTokens ?? 0, response?.Usage?.CompletionTokens ?? 0);
         logger.LogInformation("Answer of {Model}: {InputTokens} tokens read, {OutputTokens} written",
-            model, response?.Usage?.PromptTokens, response?.Usage?.CompletionTokens);
+            model, tokens.Read, tokens.Written);
 
         var choice = response?.Choices?.FirstOrDefault();
         if (choice?.Message?.Content is not { } written || choice.FinishReason == "length")
@@ -56,7 +57,7 @@ public partial class OpenAiCompatibleAnswerWriter(IHttpClientFactory clients, st
 
         var text = Thinking().Replace(written, string.Empty);
         var cited = Citation().Matches(text).SelectMany(m => m.Groups[1].Value.Split(',')).Select(n => int.TryParse(n, out var number) ? number - 1 : -1);
-        return GroundedAnswer.From(Citation().Replace(text, string.Empty), cited, passages, logger);
+        return GroundedAnswer.From(Citation().Replace(text, string.Empty), cited, passages, logger) with { Tokens = tokens };
     }
 
     // Some models on this computer write their thinking before the answer

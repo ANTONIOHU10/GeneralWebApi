@@ -16,7 +16,9 @@ public static class ModelDownload
         ("sentencepiece.bpe.model", "sentencepiece.bpe.model", "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865")
     ];
 
-    public static readonly string Folder = Path.Combine(FindBackend(), "models", "multilingual-e5-small");
+    public static readonly string Backend = FindBackend();
+
+    public static readonly string Folder = Path.Combine(Backend, "models", "multilingual-e5-small");
 
     public static bool IsReady => Files.All(f => File.Exists(Path.Combine(Folder, f.Name)));
 

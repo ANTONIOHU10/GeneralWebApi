@@ -4,12 +4,19 @@ using GeneralWebApi.RagEvaluation;
 
 // dotnet run --project src/test/GeneralWebApi.RagEvaluation [-- number of passages]
 // dotnet run --project src/test/GeneralWebApi.RagEvaluation -- download
+// dotnet run --project src/test/GeneralWebApi.RagEvaluation -- answers [--provider Claude] [--questions 28]
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
 
 if (args is ["download"])
 {
     await ModelDownload.RunAsync();
+    return;
+}
+
+if (args is ["answers", .. var options])
+{
+    await AnswerRun.RunAsync(options);
     return;
 }
 

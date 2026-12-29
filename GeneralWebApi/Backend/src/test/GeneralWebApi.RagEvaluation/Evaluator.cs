@@ -13,7 +13,7 @@ public record QuestionResult(
 public static class Evaluator
 {
     /// <summary>
-    /// Only the search is measured, not the answer of a model. Questions for a tool are left out: no search can answer them.
+    /// Only the search is measured; the answers are in AnswerEvaluator. Questions for a tool are left out: no search can answer them.
     /// </summary>
     public static List<QuestionResult> Run(IRetriever retriever, IEnumerable<Question> questions, int count, DateOnly today) =>
         questions.Where(q => q.Tool == null)
@@ -27,11 +27,8 @@ public static class Evaluator
         if (question.Evidence.Count == 0)
             return new(question, found, found.Count == 0, null, null, leaked, outdated);
 
-        var recall = (double)question.Evidence.Count(e => found.Any(p => Contains(p, e))) / question.Evidence.Count;
-        var first = found.TakeWhile(p => !question.Evidence.Any(e => Contains(p, e))).Count();
+        var recall = (double)question.Evidence.Count(e => found.Any(e.IsIn)) / question.Evidence.Count;
+        var first = found.TakeWhile(p => !question.Evidence.Any(e => e.IsIn(p))).Count();
         return new(question, found, recall == 1, recall, first < found.Count ? 1.0 / (first + 1) : 0, leaked, outdated);
     }
-
-    private static bool Contains(Passage passage, Evidence evidence) =>
-        passage.Policy.Id == evidence.Document && passage.Text.Contains(evidence.Quote, StringComparison.Ordinal);
 }
