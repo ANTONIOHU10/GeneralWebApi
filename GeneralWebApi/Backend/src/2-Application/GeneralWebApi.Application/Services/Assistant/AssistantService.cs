@@ -30,7 +30,7 @@ public class AssistantService(IAssistantSearch search, IAnswerWriter writer, IAs
         var strategy = asked.Search == null ? settings.Value.Search : Parse(asked.Search);
 
         // An unknown role reads only what everybody can read
-        var found = search.Get(strategy).Search(question, user.Role is "Admin" or "Manager" ? "manager" : "user", passages);
+        var found = (await search.GetAsync(strategy, cancellationToken)).Search(question, user.Role is "Admin" or "Manager" ? "manager" : "user", passages);
         var available = tools.For(user.Role);
         // A model costs money, so it is asked only when it has something to use or to read
         var choice = asked.OnlySearch || available.Count == 0 ? new ToolChoice([]) : await writer.ChooseToolsAsync(question, available, DateOnly.FromDateTime(DateTime.Today), cancellationToken);

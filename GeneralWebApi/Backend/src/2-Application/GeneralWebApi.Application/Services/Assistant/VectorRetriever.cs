@@ -4,10 +4,16 @@ namespace GeneralWebApi.Application.Services.Assistant;
 /// The passages whose meaning is nearest to the question. Every vector is compared, without an index:
 /// with some thousands of passages this takes milliseconds.
 /// </summary>
-public class VectorRetriever(IEmbeddingModel model, IEnumerable<Policy> policies, Func<DateOnly> today, bool withTitle = true) : IRetriever
+/// <param name="vectors">The passages with the vectors that this model gave them</param>
+public class VectorRetriever(IEmbeddingModel model, IEnumerable<(Passage Passage, float[] Vector)> vectors, Func<DateOnly> today, bool withTitle = true) : IRetriever
 {
-    private readonly List<(Passage Passage, float[] Vector)> _passages =
-        policies.SelectMany(PolicyParser.Split).Select(p => (p, model.EmbedPassage(p.SearchText(withTitle)))).ToList();
+    private readonly List<(Passage Passage, float[] Vector)> _passages = vectors.ToList();
+
+    /// <summary>Calculates all vectors</summary>
+    public VectorRetriever(IEmbeddingModel model, IEnumerable<Policy> policies, Func<DateOnly> today, bool withTitle = true)
+        : this(model, policies.SelectMany(PolicyParser.Split).Select(p => (p, model.EmbedPassage(p.SearchText(withTitle)))), today, withTitle)
+    {
+    }
 
     public string Name => withTitle ? "Vectors + title" : "Vectors";
 

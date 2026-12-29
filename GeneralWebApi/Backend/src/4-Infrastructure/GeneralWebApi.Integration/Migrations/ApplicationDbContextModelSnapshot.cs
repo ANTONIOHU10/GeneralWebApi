@@ -3126,6 +3126,107 @@ namespace GeneralWebApi.Integration.Migrations
                     b.ToTable("RolePermissions", (string)null);
                 });
 
+            modelBuilder.Entity("GeneralWebApi.Domain.Entities.Policies.CompanyPolicy", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Access")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly?>("ValidUntil")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CompanyPolicies", (string)null);
+                });
+
+            modelBuilder.Entity("GeneralWebApi.Domain.Entities.Policies.PolicyPassage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Heading")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("PolicyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("Vector")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("VectorKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PolicyId", "VectorKey")
+                        .IsUnique();
+
+                    b.ToTable("PolicyPassages", (string)null);
+                });
+
             modelBuilder.Entity("GeneralWebApi.Domain.Entities.Projects.Project", b =>
                 {
                     b.Property<int>("Id")
@@ -4031,6 +4132,17 @@ namespace GeneralWebApi.Integration.Migrations
                     b.Navigation("Role");
                 });
 
+            modelBuilder.Entity("GeneralWebApi.Domain.Entities.Policies.PolicyPassage", b =>
+                {
+                    b.HasOne("GeneralWebApi.Domain.Entities.Policies.CompanyPolicy", "Policy")
+                        .WithMany("Passages")
+                        .HasForeignKey("PolicyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Policy");
+                });
+
             modelBuilder.Entity("GeneralWebApi.Domain.Entities.Projects.ProjectAssignment", b =>
                 {
                     b.HasOne("GeneralWebApi.Domain.Entities.Anagraphy.Employee", "Employee")
@@ -4160,6 +4272,11 @@ namespace GeneralWebApi.Integration.Migrations
                     b.Navigation("EmployeeRoles");
 
                     b.Navigation("RolePermissions");
+                });
+
+            modelBuilder.Entity("GeneralWebApi.Domain.Entities.Policies.CompanyPolicy", b =>
+                {
+                    b.Navigation("Passages");
                 });
 
             modelBuilder.Entity("GeneralWebApi.Domain.Entities.Projects.Project", b =>

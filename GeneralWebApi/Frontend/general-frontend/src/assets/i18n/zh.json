@@ -51,7 +51,8 @@
     "stillUnavailable": "服务器仍然没有响应，请稍后再试。",
     "retry": "重试",
     "backToHome": "返回首页",
-    "requestFailed": "无法连接到服务器，请稍后再试。",
+    "requestFailed": "无法连接到服务器。请检查网络连接，然后重试。",
+    "offline": "网络已断开，恢复后可以继续操作。",
     "stillSignedIn": "您仍处于登录状态。"
   },
   "auth": {
@@ -2396,7 +2397,8 @@
     },
     "tabs": {
       "chat": "提问",
-      "admin": "管理"
+      "admin": "管理",
+      "policies": "制度"
     },
     "welcome": "想了解什么？",
     "settings": "下一个问题的设置",
@@ -2526,6 +2528,29 @@
       "discarded": "已放弃，没有创建任务。",
       "noTitle": "请说明要做什么，例如：提醒我周五前交报告。",
       "open": "打开我的任务"
+    },
+    "policies": {
+      "hint": "助手只根据这些制度回答。修改后，从下一个问题开始生效。请不要添加含有个人信息的文件。",
+      "add": "添加制度",
+      "change": "修改制度",
+      "fromFile": "从文件读取（.md、.txt）",
+      "name": "标题",
+      "access": "谁可以查看",
+      "chooseAccess": "选择谁可以查看",
+      "accesses": {
+        "all": "所有人",
+        "manager": "经理和管理员"
+      },
+      "validUntil": "有效期至",
+      "text": "正文",
+      "textHint": "每个主题用单独一行开头，例如“## 餐券”。每个主题会成为助手可以找到的一个段落。",
+      "passages": "段落：{{count}}",
+      "until": "有效期至 {{date}}",
+      "none": "还没有制度。",
+      "failed": "无法加载制度。",
+      "notReadable": "无法把这个文件读成文字",
+      "removeTitle": "删除“{{title}}”？",
+      "removeMessage": "助手将不再根据这份制度回答。"
     }
   }
 }

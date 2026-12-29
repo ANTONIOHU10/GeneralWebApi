@@ -4,16 +4,28 @@
     variant="underline"
     [tabs]="tabs()"
     [activeTabId]="view()"
-    (tabChange)="view.set($event === 'admin' ? 'admin' : 'chat')"
+    (tabChange)="show($event)"
   ></app-base-tabs>
+}
+
+@if (policiesOpened()) {
+  <app-assistant-policies
+    id="tabpanel-policies"
+    role="tabpanel"
+    aria-labelledby="tab-policies"
+    [hidden]="view() !== 'policies'"
+  ></app-assistant-policies>
 }
 
 <div
   class="page"
+  [hidden]="view() === 'policies'"
   [class.with-settings]="view() === 'admin'"
-  [id]="'tabpanel-' + view()"
+  [id]="'tabpanel-' + (view() === 'admin' ? 'admin' : 'chat')"
   [attr.role]="isAdmin ? 'tabpanel' : null"
-  [attr.aria-labelledby]="isAdmin ? 'tab-' + view() : null"
+  [attr.aria-labelledby]="
+    isAdmin ? 'tab-' + (view() === 'admin' ? 'admin' : 'chat') : null
+  "
 >
   @if (view() === 'admin') {
     <aside>

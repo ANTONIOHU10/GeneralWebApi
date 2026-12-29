@@ -51,7 +51,8 @@
     "stillUnavailable": "Il server non risponde ancora. Riprova più tardi.",
     "retry": "Riprova",
     "backToHome": "Torna alla home",
-    "requestFailed": "Impossibile raggiungere il server. Riprova più tardi.",
+    "requestFailed": "Impossibile raggiungere il server. Controlla la connessione di rete e riprova.",
+    "offline": "Nessuna connessione di rete. Potrai continuare quando sarà ripristinata.",
     "stillSignedIn": "Hai ancora effettuato l'accesso."
   },
   "auth": {
@@ -2396,7 +2397,8 @@
     },
     "tabs": {
       "chat": "Chiedi",
-      "admin": "Amministrazione"
+      "admin": "Amministrazione",
+      "policies": "Documenti"
     },
     "welcome": "Che cosa vuoi sapere?",
     "settings": "Per la prossima domanda",
@@ -2526,6 +2528,29 @@
       "discarded": "Annullata. Nessuna attività è stata creata.",
       "noTitle": "Scrivi che cosa va fatto, per esempio: ricordami di inviare il report entro venerdì.",
       "open": "Apri le mie attività"
+    },
+    "policies": {
+      "hint": "L'assistente risponde solo in base a questi documenti. Una modifica vale dalla domanda successiva. Non aggiungere documenti con dati personali.",
+      "add": "Aggiungi un documento",
+      "change": "Modifica il documento",
+      "fromFile": "Da un file (.md, .txt)",
+      "name": "Titolo",
+      "access": "Chi può leggerlo",
+      "chooseAccess": "Scegli chi può leggerlo",
+      "accesses": {
+        "all": "Tutti",
+        "manager": "Manager e amministratori"
+      },
+      "validUntil": "Valido fino al",
+      "text": "Testo",
+      "textHint": "Inizia ogni argomento con una riga come \"## Buoni pasto\". Ognuno diventa un passaggio che l'assistente può trovare.",
+      "passages": "Passaggi: {{count}}",
+      "until": "Valido fino al {{date}}",
+      "none": "Non ci sono ancora documenti.",
+      "failed": "Impossibile caricare i documenti.",
+      "notReadable": "Questo file non può essere letto come testo",
+      "removeTitle": "Eliminare \"{{title}}\"?",
+      "removeMessage": "L'assistente non risponderà più in base a questo documento."
     }
   }
 }

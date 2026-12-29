@@ -1,3 +1,4 @@
+using GeneralWebApi.Application.Services.Assistant;
 using GeneralWebApi.Identity.Extensions;
 using GeneralWebApi.Integration.Extensions;
 using GeneralWebApi.Logging.Configuration;
@@ -144,6 +145,10 @@ if (runMigrations)
             if (!migrated)
             {
                 logger.LogError("Database migration on startup failed. Check logs for details.");
+            }
+            else if (builder.Configuration["Assistant:DocumentsFolder"] is { Length: > 0 } folder)
+            {
+                await services.GetRequiredService<ICompanyPolicyService>().ImportAsync(Path.Combine(app.Environment.ContentRootPath, folder));
             }
         }
         catch (Exception ex)

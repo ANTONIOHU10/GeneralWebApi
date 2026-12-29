@@ -22,6 +22,7 @@ import {
   TabItem,
 } from '../../Shared/components/base';
 import { createTranslator } from '../../Shared/utils/translator';
+import { AssistantPoliciesComponent } from './assistant-policies/assistant-policies.component';
 import { AssistantDataComponent } from './assistant-data/assistant-data.component';
 import { AssistantProposalComponent } from './assistant-proposal/assistant-proposal.component';
 import { AssistantViewComponent } from './assistant-view/assistant-view.component';
@@ -36,11 +37,13 @@ import {
 } from 'app/contracts/assistant/assistant.model';
 
 const PASSAGES = [1, 3, 5, 10];
+const VIEWS = ['chat', 'admin', 'policies'] as const;
+type View = (typeof VIEWS)[number];
 
 /**
- * Answers questions from the policies of the company. Admins have a second tab,
- * where the same conversation also shows what was found, and where they can choose
- * and compare the searches. The conversation is in
+ * Answers questions from the policies of the company. Admins have two more tabs:
+ * one where the same conversation also shows what was found, and where they can choose
+ * and compare the searches, and one with the policies. The conversation is in
  * AssistantChatService.
  */
 @Component({
@@ -50,6 +53,7 @@ const PASSAGES = [1, 3, 5, 10];
     FormsModule,
     NgTemplateOutlet,
     AssistantDataComponent,
+    AssistantPoliciesComponent,
     AssistantProposalComponent,
     AssistantViewComponent,
     AssistantWithdrawComponent,
@@ -74,7 +78,9 @@ export class AssistantComponent {
   readonly maxLength = 500; // Same limit as the API
 
   /** Only admins can leave the chat, which is what everybody else sees */
-  view = signal<'chat' | 'admin'>('chat');
+  view = signal<View>('chat');
+  /** The policies stay when another tab is opened, so that no text is lost */
+  policiesOpened = signal(false);
   question = signal('');
   /** null: what is configured in the API */
   search = signal<Search | null>(null);
@@ -83,10 +89,9 @@ export class AssistantComponent {
   waiting = computed(() => this.turns().some(({ loading }) => loading));
   canAsk = computed(() => !!this.question().trim() && !this.waiting());
 
-  tabs = computed<TabItem[]>(() => [
-    { id: 'chat', label: this.t('assistant.tabs.chat') },
-    { id: 'admin', label: this.t('assistant.tabs.admin') },
-  ]);
+  tabs = computed<TabItem[]>(() =>
+    VIEWS.map(id => ({ id, label: this.t('assistant.tabs.' + id) }))
+  );
   examples = computed(() =>
     ['remote', 'vouchers', 'illness'].map(key =>
       this.t('assistant.examples.' + key)
@@ -110,6 +115,11 @@ export class AssistantComponent {
       if (now > answered) untracked(() => this.showNewest());
       answered = now;
     });
+  }
+
+  show(tab: string): void {
+    this.view.set(VIEWS.find(view => view === tab) ?? 'chat');
+    if (tab === 'policies') this.policiesOpened.set(true);
   }
 
   formatSeconds(milliseconds: number): string {

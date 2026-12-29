@@ -51,7 +51,8 @@
     "stillUnavailable": "El servidor sigue sin responder. Inténtalo de nuevo más tarde.",
     "retry": "Reintentar",
     "backToHome": "Volver al inicio",
-    "requestFailed": "No se puede conectar con el servidor. Inténtalo de nuevo más tarde.",
+    "requestFailed": "No se puede conectar con el servidor. Comprueba tu conexión de red e inténtalo de nuevo.",
+    "offline": "Sin conexión de red. Podrás continuar cuando vuelva.",
     "stillSignedIn": "Tu sesión sigue iniciada."
   },
   "auth": {
@@ -2396,7 +2397,8 @@
     },
     "tabs": {
       "chat": "Preguntar",
-      "admin": "Administración"
+      "admin": "Administración",
+      "policies": "Documentos"
     },
     "welcome": "¿Qué quieres saber?",
     "settings": "Para la próxima pregunta",
@@ -2526,6 +2528,29 @@
       "discarded": "Descartada. No se creó ninguna tarea.",
       "noTitle": "Di qué hay que hacer, por ejemplo: recuérdame enviar el informe antes del viernes.",
       "open": "Abrir mis tareas"
+    },
+    "policies": {
+      "hint": "El asistente responde solo a partir de estos documentos. Un cambio vale desde la siguiente pregunta. No añadas documentos con datos personales.",
+      "add": "Añadir un documento",
+      "change": "Editar el documento",
+      "fromFile": "Desde un archivo (.md, .txt)",
+      "name": "Título",
+      "access": "Quién puede leerlo",
+      "chooseAccess": "Elige quién puede leerlo",
+      "accesses": {
+        "all": "Todos",
+        "manager": "Mánagers y administradores"
+      },
+      "validUntil": "Válido hasta",
+      "text": "Texto",
+      "textHint": "Empieza cada tema con una línea como \"## Vales de comida\". Cada uno se convierte en un fragmento que el asistente puede encontrar.",
+      "passages": "Fragmentos: {{count}}",
+      "until": "Válido hasta el {{date}}",
+      "none": "Todavía no hay documentos.",
+      "failed": "No se pudieron cargar los documentos.",
+      "notReadable": "Este archivo no se puede leer como texto",
+      "removeTitle": "¿Eliminar \"{{title}}\"?",
+      "removeMessage": "El asistente dejará de responder a partir de este documento."
     }
   }
 }

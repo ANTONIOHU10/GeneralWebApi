@@ -5,7 +5,9 @@ namespace GeneralWebApi.Application.Services.Assistant;
 /// <param name="ValidUntil">Last day of a version that was replaced</param>
 public record Policy(string Id, string Title, string Access, DateOnly? ValidUntil, string Text)
 {
+    public const string ForAll = "all", ForManagers = "manager";
+
     /// <summary>Every search must ask this before it looks at the text</summary>
     public bool CanBeFound(string role, DateOnly today) =>
-        (Access == "all" || role == "manager") && (ValidUntil == null || ValidUntil >= today);
+        (Access == ForAll || role == ForManagers) && (ValidUntil == null || ValidUntil >= today);
 }

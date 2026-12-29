@@ -189,10 +189,10 @@ public class AssistantServiceTests
 
         public string Name => "Recording";
 
-        public IRetriever Get(SearchStrategy strategy)
+        public Task<IRetriever> GetAsync(SearchStrategy strategy, CancellationToken cancellationToken)
         {
             Strategy = strategy;
-            return this;
+            return Task.FromResult<IRetriever>(this);
         }
 
         public IReadOnlyList<Passage> Search(string question, string role, int count)

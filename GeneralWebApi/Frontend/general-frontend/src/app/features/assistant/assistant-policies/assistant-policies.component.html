@@ -1,0 +1,127 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/assistant/assistant-policies/assistant-policies.component.html -->
+@if (draft(); as policy) {
+  <h2>
+    {{
+      t(
+        policy.id === null
+          ? 'assistant.policies.add'
+          : 'assistant.policies.change'
+      )
+    }}
+  </h2>
+  <form (ngSubmit)="save()" novalidate>
+    <app-base-input
+      class="wide"
+      inputId="policy-title"
+      name="title"
+      [label]="t('assistant.policies.name')"
+      [required]="true"
+      [ngModel]="policy.title"
+      (ngModelChange)="change({ title: ($event || '').slice(0, maxTitle) })"
+    ></app-base-input>
+    <app-base-select
+      selectId="policy-access"
+      name="access"
+      [label]="t('assistant.policies.access')"
+      [placeholder]="t('assistant.policies.chooseAccess')"
+      [options]="accessOptions()"
+      [ngModel]="policy.access"
+      (ngModelChange)="change({ access: $event })"
+    ></app-base-select>
+    <app-base-datepicker
+      datepickerId="policy-until"
+      name="validUntil"
+      [label]="t('assistant.policies.validUntil')"
+      [optional]="true"
+      [ngModel]="policy.validUntil"
+      (ngModelChange)="change({ validUntil: $event || null })"
+    ></app-base-datepicker>
+    <app-base-textarea
+      class="wide"
+      textareaId="policy-text"
+      name="text"
+      [label]="t('assistant.policies.text')"
+      [hint]="t('assistant.policies.textHint')"
+      [rows]="18"
+      [maxLength]="maxText"
+      [required]="true"
+      [ngModel]="policy.text"
+      (ngModelChange)="change({ text: $event || '' })"
+    ></app-base-textarea>
+    <div class="buttons wide">
+      <app-base-button
+        type="submit"
+        [text]="t('common.save')"
+        [loading]="state.saving()"
+        [disabled]="!canSave()"
+      ></app-base-button>
+      <app-base-button
+        variant="outline"
+        [text]="t('common.cancel')"
+        [disabled]="state.saving()"
+        (buttonClick)="draft.set(null)"
+      ></app-base-button>
+    </div>
+  </form>
+} @else {
+  <p>{{ t('assistant.policies.hint') }}</p>
+  <div class="buttons">
+    <app-base-button
+      icon="add"
+      [text]="t('assistant.policies.add')"
+      (buttonClick)="add()"
+    ></app-base-button>
+    <input
+      #picker
+      type="file"
+      accept=".md,.txt,text/plain,text/markdown"
+      hidden
+      (change)="choose(picker)"
+    />
+    <app-base-button
+      variant="outline"
+      icon="upload_file"
+      [text]="t('assistant.policies.fromFile')"
+      (buttonClick)="picker.click()"
+    ></app-base-button>
+  </div>
+
+  @if (failed()) {
+    <app-base-error
+      inline
+      [message]="t('assistant.policies.failed')"
+      (retry)="load()"
+    ></app-base-error>
+  } @else {
+    <ul>
+      @for (policy of policies(); track policy.id) {
+        <li>
+          <div class="policy">
+            <strong>{{ policy.title }}</strong>
+            <span>{{ describe(policy) }}</span>
+          </div>
+          <div class="buttons">
+            <app-base-button
+              variant="outline"
+              size="small"
+              [text]="t('common.edit')"
+              [disabled]="state.saving()"
+              (buttonClick)="edit(policy)"
+            ></app-base-button>
+            <app-base-button
+              variant="outline"
+              size="small"
+              [text]="t('common.delete')"
+              [disabled]="state.saving()"
+              (buttonClick)="remove(policy)"
+            ></app-base-button>
+          </div>
+        </li>
+      } @empty {
+        @if (policies()) {
+          <li>{{ t('assistant.policies.none') }}</li>
+        }
+      }
+    </ul>
+  }
+}

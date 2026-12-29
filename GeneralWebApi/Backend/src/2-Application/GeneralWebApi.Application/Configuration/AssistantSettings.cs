@@ -65,7 +65,7 @@ public class AssistantSettings
     /// <summary>How many passages an answer is based on</summary>
     public int Passages { get; set; } = 5;
 
-    /// <summary>The policies, as Markdown files. Empty: there is no assistant.</summary>
+    /// <summary>The first policies of a new database, as Markdown files. Later admins change them on the page.</summary>
     public string DocumentsFolder { get; set; } = string.Empty;
 
     /// <summary>The embedding model, not needed for Keywords</summary>

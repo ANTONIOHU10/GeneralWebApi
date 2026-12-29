@@ -51,7 +51,8 @@
     "stillUnavailable": "The server is still not responding. Please try again later.",
     "retry": "Try again",
     "backToHome": "Back to home",
-    "requestFailed": "Cannot reach the server. Please try again later.",
+    "requestFailed": "Cannot reach the server. Check your network connection and try again.",
+    "offline": "No network connection. You can continue when it is back.",
     "stillSignedIn": "You are still signed in."
   },
   "auth": {
@@ -2396,7 +2397,8 @@
     },
     "tabs": {
       "chat": "Ask",
-      "admin": "Admin"
+      "admin": "Admin",
+      "policies": "Policies"
     },
     "welcome": "What would you like to know?",
     "settings": "For the next question",
@@ -2526,6 +2528,29 @@
       "discarded": "Discarded. No task was created.",
       "noTitle": "Say what has to be done, for example: remind me to send the report by Friday.",
       "open": "Open my tasks"
+    },
+    "policies": {
+      "hint": "The assistant answers only from these policies. A change counts from the next question. Do not add documents with personal data.",
+      "add": "Add a policy",
+      "change": "Change the policy",
+      "fromFile": "From a file (.md, .txt)",
+      "name": "Title",
+      "access": "Who can read it",
+      "chooseAccess": "Choose who can read it",
+      "accesses": {
+        "all": "Everybody",
+        "manager": "Managers and admins"
+      },
+      "validUntil": "Valid until",
+      "text": "Text",
+      "textHint": "Begin each topic with a line such as \"## Meal vouchers\". Each one becomes a passage that the assistant can find.",
+      "passages": "Passages: {{count}}",
+      "until": "Valid until {{date}}",
+      "none": "There are no policies yet.",
+      "failed": "The policies could not be loaded.",
+      "notReadable": "This file cannot be read as text",
+      "removeTitle": "Delete \"{{title}}\"?",
+      "removeMessage": "The assistant will no longer answer from this policy."
     }
   }
 }

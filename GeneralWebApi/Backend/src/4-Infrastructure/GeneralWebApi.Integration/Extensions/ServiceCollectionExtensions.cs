@@ -13,6 +13,7 @@ using GeneralWebApi.Integration.Repository.AuditRepository;
 using GeneralWebApi.Integration.Repository.TaskRepository;
 using GeneralWebApi.Integration.Repository.LeaveRepository;
 using GeneralWebApi.Integration.Repository.SettingsRepository;
+using GeneralWebApi.Integration.Repository.PoliciesRepository;
 using GeneralWebApi.Integration.Repository.OnboardingRepository;
 using GeneralWebApi.Integration.Repository.SelfServiceRepository;
 using GeneralWebApi.Integration.Repository.OutboxRepository;
@@ -203,6 +204,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IContactChangeRepository, ContactChangeRepository>();
         services.AddScoped<ILeaveBalanceRepository, LeaveBalanceRepository>();
         services.AddScoped<ICompanySettingsRepository, CompanySettingsRepository>();
+        services.AddScoped<ICompanyPolicyRepository, CompanyPolicyRepository>();
 
         // Outbox
         services.AddScoped<IOutboxRepository, OutboxRepository>();

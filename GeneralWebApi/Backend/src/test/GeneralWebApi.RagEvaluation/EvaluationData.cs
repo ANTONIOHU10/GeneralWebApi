@@ -48,10 +48,7 @@ public static class EvaluationData
 {
     private static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "Data");
 
-    public static List<Policy> LoadPolicies() =>
-        Directory.GetFiles(Path.Combine(Folder, "policies"), "*.md").Order(StringComparer.Ordinal)
-            .Select(path => PolicyParser.Parse(Path.GetFileNameWithoutExtension(path), File.ReadAllText(path)))
-            .ToList();
+    public static List<Policy> LoadPolicies() => PolicyParser.ReadFolder(Path.Combine(Folder, "policies"));
 
     public static List<Question> LoadQuestions(QuestionSet set = QuestionSet.Usual)
     {

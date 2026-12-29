@@ -8,6 +8,10 @@
 .page {
   display: grid;
 
+  &[hidden] {
+    display: none;
+  }
+
   &.with-settings {
     grid-template-columns: minmax(0, 1fr) 260px;
     gap: $spacing-8;

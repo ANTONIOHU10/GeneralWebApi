@@ -3,16 +3,21 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Claims;
 using FluentAssertions;
+using GeneralWebApi.Application.Services.Assistant;
+using GeneralWebApi.Domain.Entities.Policies;
 using GeneralWebApi.Email.Configuration;
 using GeneralWebApi.Identity.Services;
+using GeneralWebApi.Integration.Repository.PoliciesRepository;
 using GeneralWebApi.IntegrationTests.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Moq;
 
 namespace GeneralWebApi.IntegrationTests.LocalTests;
 
@@ -39,6 +44,18 @@ public sealed class NoDatabaseWebApplicationFactory : CustomWebApplicationFactor
         // The model for Vectors is not in git
         builder.UseSetting("Assistant:Search", "Keywords");
         builder.UseSetting("Assistant:Answers:Provider", "Simulated"); // Also when this computer uses a real model
+        builder.ConfigureTestServices(services => services.AddScoped(_ => PoliciesOfTheEvaluation()));
+    }
+
+    private static ICompanyPolicyRepository PoliciesOfTheEvaluation()
+    {
+        var folder = Path.Combine(AppContext.BaseDirectory, "../../../../GeneralWebApi.RagEvaluation/Data/policies");
+        var policies = PolicyParser.ReadFolder(folder)
+            .Select((p, i) => new CompanyPolicy { Id = i + 1, Title = p.Title, Access = p.Access, ValidUntil = p.ValidUntil, Text = p.Text }).ToList();
+        var repository = new Mock<ICompanyPolicyRepository>();
+        repository.Setup(r => r.GetStampAsync(It.IsAny<CancellationToken>())).ReturnsAsync("1");
+        repository.Setup(r => r.GetAllAsync(It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync(policies);
+        return repository.Object;
     }
 }
 
@@ -121,6 +138,7 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("GET", "/api/v1/employees/1/benefits")]
     [InlineData("GET", "/api/v1/benefits/types")]
     [InlineData("GET", "/api/v1/budgets/2026")]
+    [InlineData("GET", "/api/v1/policies")]
     [InlineData("POST", "/api/v1/leave-requests/assistant/1")]
     [InlineData("PUT", "/api/v1/leave-requests/1/withdraw/assistant")]
     [InlineData("POST", "/api/v1/tasks/assistant/1")]
@@ -192,6 +210,9 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("POST", "/api/v1/data-retention/1/hold", "Manager")]
     [InlineData("GET", "/api/v1/company-settings", "Manager")]
     [InlineData("PUT", "/api/v1/company-settings", "Manager")]
+    [InlineData("GET", "/api/v1/policies/1", "Manager")]
+    [InlineData("POST", "/api/v1/policies", "Manager")]
+    [InlineData("DELETE", "/api/v1/policies/1", "Manager")]
     [InlineData("GET", "/api/v1/users/1/two-factor", "Manager")]
     [InlineData("GET", "/api/v1/contracts/term-issues", "User")]
     [InlineData("GET", "/api/v1/benefits/types", "User")]

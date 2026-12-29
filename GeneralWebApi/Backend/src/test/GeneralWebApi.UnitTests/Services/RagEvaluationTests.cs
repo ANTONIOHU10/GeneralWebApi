@@ -182,6 +182,31 @@ public class RagEvaluationTests
         parse.Should().Throw<FormatException>();
     }
 
+    [Theory]
+    [InlineData("Before\n## One\nFirst, form ## 7\n### Small\nMore\n## Empty\n## Two\r\nSecond", "Title|One|Two", "Before|First, form ## 7\n### Small\nMore|Second")]
+    [InlineData("No titles at all", "Title", "No titles at all")]
+    [InlineData("## Only a title", "", "")]
+    public void Split_ReadsWhatAPersonWrites(string text, string headings, string texts)
+    {
+        var passages = PolicyParser.Split(new Policy("1", "Title", "all", null, text)).ToList();
+
+        string.Join('|', passages.Select(p => p.Heading)).Should().Be(headings);
+        string.Join('|', passages.Select(p => p.Text)).Should().Be(texts);
+    }
+
+    [Theory]
+    [InlineData("A sentence of a long policy. ", 100)]
+    [InlineData("没有空格的长句子，", 300)]
+    public void Split_DividesALongSectionAndLosesNothing(string part, int times)
+    {
+        var text = string.Concat(Enumerable.Repeat(part, times)).Trim();
+
+        var passages = PolicyParser.Split(new Policy("1", "Title", "all", null, $"## Long\n{text}")).ToList();
+
+        passages.Should().HaveCountGreaterThan(1).And.OnlyContain(p => p.Text.Length <= 800 && p.Heading == "Long");
+        string.Concat(passages.Select(p => p.Text)).Replace(" ", "").Should().Be(text.Replace(" ", ""));
+    }
+
     private static Question Ask(params Evidence[] evidence) => new("q", "kind", "user", "?", evidence, "", null, []);
 
     private static Passage Passage(string document, string text, string access = "all", DateOnly? until = null) =>

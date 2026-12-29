@@ -165,6 +165,7 @@ public static class ServiceCollectionExtensions
             .Validate(s => s.Answers.IsComplete(), "Assistant:Answers: the chosen provider needs its Model, and OpenAiCompatible also an Address with http or https")
             .ValidateOnStart();
         services.AddSingleton<IAssistantSearch, AssistantSearch>();
+        services.AddScoped<ICompanyPolicyService, CompanyPolicyService>();
         services.AddScoped<IAssistantTool, MyLeaveBalanceTool>();
         services.AddScoped<IAssistantTool, MyLeaveRequestsTool>();
         services.AddScoped<IAssistantTool, RequestLeaveTool>();
