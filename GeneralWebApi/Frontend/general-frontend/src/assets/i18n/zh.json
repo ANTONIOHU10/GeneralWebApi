@@ -243,7 +243,8 @@
     "statistics": "统计分析",
     "budgets": "预算",
     "projects": "项目",
-    "benefits": "批量发放福利"
+    "benefits": "批量发放福利",
+    "assistant": "AI 助手"
   },
   "breadcrumb": {
     "companySettings": "公司设置",
@@ -284,7 +285,8 @@
     "statistics": "统计分析",
     "budgets": "预算",
     "projects": "项目",
-    "benefits": "批量发放福利"
+    "benefits": "批量发放福利",
+    "assistant": "AI 助手"
   },
   "notifications": {
     "title": "通知",
@@ -2363,6 +2365,35 @@
       "employee": "请选择员工",
       "percent": "请输入 1 到 100 的整数",
       "outside": "日期必须在项目时间之内"
+    }
+  },
+  "assistant": {
+    "title": "AI 助手",
+    "subtitle": "根据公司制度回答问题，并附上出处",
+    "question": "你的问题",
+    "placeholder": "例如：每周可以在家工作几天？",
+    "hint": "每个问题单独回答，助手不会记得之前的问题。按 Enter 发送，Shift + Enter 换行。",
+    "ask": "提问",
+    "search": "检索方式",
+    "passages": "段落数量",
+    "configured": "按系统配置",
+    "searches": {
+      "Vectors": "按意思（向量）",
+      "Keywords": "按关键词",
+      "Hybrid": "两者结合（混合）"
+    },
+    "searching": "正在查找制度…",
+    "nothing": "你有权查看的文件里没有答案。",
+    "simulated": "这是模拟回答：只重复排在第一的段落，不一定答对问题。",
+    "sources": "出处",
+    "found": "找到的段落：{{search}}",
+    "noPassages": "没有找到",
+    "compare": "对比三种检索方式",
+    "start": "可以问休假、在家工作、报销等规定。例如：",
+    "examples": {
+      "remote": "每周可以在家工作几天？",
+      "vouchers": "米兰的餐券面额是多少？",
+      "illness": "生病了要怎么办？"
     }
   }
 }

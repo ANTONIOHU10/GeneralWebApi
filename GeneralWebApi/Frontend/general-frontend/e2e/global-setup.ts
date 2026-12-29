@@ -59,6 +59,14 @@ export default async function globalSetup(): Promise<() => void> {
         Redis__ConnectTimeout: '200',
         RabbitMq__Enabled: 'false',
         Email__Enabled: 'false',
+        // The published API is not beside these folders; Keywords needs no model
+        Assistant__Search: 'Keywords',
+        Assistant__DocumentsFolder: resolve(
+          '../../Backend/src/test/GeneralWebApi.RagEvaluation/Data/policies'
+        ),
+        Assistant__ModelFolder: resolve(
+          '../../Backend/models/multilingual-e5-small'
+        ),
       },
     });
     await waitFor(`the application (see ${api}/e2e.log)`, async () => {

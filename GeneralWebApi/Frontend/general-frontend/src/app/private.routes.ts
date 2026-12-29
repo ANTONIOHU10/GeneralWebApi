@@ -42,6 +42,13 @@ export const PRIVATE_ROUTES: Routes = [
           ),
       },
       {
+        path: 'assistant',
+        loadComponent: () =>
+          import('./features/assistant/assistant.component').then(
+            m => m.AssistantComponent
+          ),
+      },
+      {
         path: 'notifications',
         loadComponent: () =>
           import(

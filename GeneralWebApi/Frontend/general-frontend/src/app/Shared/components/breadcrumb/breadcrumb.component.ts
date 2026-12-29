@@ -46,6 +46,9 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
         { labelKey: 'breadcrumb.dashboard', icon: 'dashboard' },
       ],
       '/private/tasks': [{ labelKey: 'breadcrumb.tasks', icon: 'task_alt' }],
+      '/private/assistant': [
+        { labelKey: 'breadcrumb.assistant', icon: 'forum' },
+      ],
       '/private/approvals': [
         { labelKey: 'breadcrumb.myApprovals', icon: 'approval' },
       ],
@@ -247,6 +250,7 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
       'breadcrumb.myApprovals': '/private/approvals',
       'breadcrumb.leave': '/private/leave',
       'breadcrumb.leaveApprovals': '/private/leave-approvals',
+      'breadcrumb.assistant': '/private/assistant',
       'breadcrumb.leaveSearch': '/private/leave-search',
       'breadcrumb.myDetails': '/private/my-details',
       'security.title': '/private/security',

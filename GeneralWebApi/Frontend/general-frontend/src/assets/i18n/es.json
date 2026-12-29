@@ -243,7 +243,8 @@
     "statistics": "Estadísticas",
     "budgets": "Presupuesto",
     "projects": "Proyectos",
-    "benefits": "Asignar beneficios"
+    "benefits": "Asignar beneficios",
+    "assistant": "Asistente"
   },
   "breadcrumb": {
     "companySettings": "Configuración de la empresa",
@@ -284,7 +285,8 @@
     "statistics": "Estadísticas",
     "budgets": "Presupuesto",
     "projects": "Proyectos",
-    "benefits": "Asignar beneficios"
+    "benefits": "Asignar beneficios",
+    "assistant": "Asistente"
   },
   "notifications": {
     "title": "Notificaciones",
@@ -2363,6 +2365,35 @@
       "employee": "Elige un empleado",
       "percent": "Introduce un número entero de 1 a 100",
       "outside": "El día debe estar dentro del proyecto"
+    }
+  },
+  "assistant": {
+    "title": "Asistente",
+    "subtitle": "Respuestas de las normas de la empresa, con sus fuentes",
+    "question": "Tu pregunta",
+    "placeholder": "Por ejemplo: ¿cuántos días puedo trabajar desde casa?",
+    "hint": "Cada pregunta es independiente: el asistente no recuerda las anteriores. Intro la envía, Mayús + Intro añade una línea.",
+    "ask": "Preguntar",
+    "search": "Búsqueda",
+    "passages": "Pasajes",
+    "configured": "Según la configuración",
+    "searches": {
+      "Vectors": "Por significado",
+      "Keywords": "Por palabras clave",
+      "Hybrid": "Ambas (híbrida)"
+    },
+    "searching": "Buscando en las normas…",
+    "nothing": "Ningún documento que puedas leer contiene la respuesta.",
+    "simulated": "Respuesta simulada: repite el primer pasaje encontrado, que puede no responder a la pregunta.",
+    "sources": "Fuentes",
+    "found": "Pasajes encontrados: {{search}}",
+    "noPassages": "Sin resultados",
+    "compare": "Comparar las tres búsquedas",
+    "start": "Pregunta sobre vacaciones, trabajo desde casa, gastos y otras normas. Por ejemplo:",
+    "examples": {
+      "remote": "¿Cuántos días a la semana puedo trabajar desde casa?",
+      "vouchers": "¿Cuánto valen los vales de comida en Milán?",
+      "illness": "¿Qué debo hacer si estoy enfermo?"
     }
   }
 }

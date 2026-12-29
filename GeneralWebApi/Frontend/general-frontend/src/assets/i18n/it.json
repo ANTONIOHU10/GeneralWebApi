@@ -243,7 +243,8 @@
     "statistics": "Statistiche",
     "budgets": "Budget",
     "projects": "Progetti",
-    "benefits": "Assegna benefit"
+    "benefits": "Assegna benefit",
+    "assistant": "Assistente"
   },
   "breadcrumb": {
     "companySettings": "Impostazioni aziendali",
@@ -284,7 +285,8 @@
     "statistics": "Statistiche",
     "budgets": "Budget",
     "projects": "Progetti",
-    "benefits": "Assegna benefit"
+    "benefits": "Assegna benefit",
+    "assistant": "Assistente"
   },
   "notifications": {
     "title": "Notifiche",
@@ -2363,6 +2365,35 @@
       "employee": "Scegli un dipendente",
       "percent": "Inserisci un numero intero da 1 a 100",
       "outside": "Il giorno deve essere compreso nel progetto"
+    }
+  },
+  "assistant": {
+    "title": "Assistente",
+    "subtitle": "Risposte dai regolamenti aziendali, con le fonti",
+    "question": "La tua domanda",
+    "placeholder": "Per esempio: quanti giorni posso lavorare da casa?",
+    "hint": "Ogni domanda è a sé: l'assistente non ricorda le precedenti. Invio la manda, Maiusc + Invio va a capo.",
+    "ask": "Chiedi",
+    "search": "Ricerca",
+    "passages": "Passaggi",
+    "configured": "Come da configurazione",
+    "searches": {
+      "Vectors": "Per significato",
+      "Keywords": "Per parole chiave",
+      "Hybrid": "Entrambe (ibrida)"
+    },
+    "searching": "Ricerca nei regolamenti…",
+    "nothing": "Nessun documento che puoi leggere contiene la risposta.",
+    "simulated": "Risposta simulata: ripete il primo passaggio trovato, che potrebbe non rispondere alla domanda.",
+    "sources": "Fonti",
+    "found": "Passaggi trovati: {{search}}",
+    "noPassages": "Nessun risultato",
+    "compare": "Confronta le tre ricerche",
+    "start": "Chiedi di ferie, lavoro da casa, rimborsi e altre regole. Per esempio:",
+    "examples": {
+      "remote": "Quanti giorni a settimana posso lavorare da casa?",
+      "vouchers": "Quanto valgono i buoni pasto a Milano?",
+      "illness": "Che cosa devo fare se sono malato?"
     }
   }
 }

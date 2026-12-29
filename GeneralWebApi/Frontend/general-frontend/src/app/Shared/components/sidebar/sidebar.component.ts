@@ -74,6 +74,11 @@ export class SidebarComponent implements OnInit, OnDestroy {
         },
         { label: 'sidebar.tasks', icon: 'task_alt', route: '/private/tasks' },
         {
+          label: 'sidebar.assistant',
+          icon: 'forum',
+          route: '/private/assistant',
+        },
+        {
           label: 'sidebar.myApprovals',
           icon: 'approval',
           route: '/private/approvals',

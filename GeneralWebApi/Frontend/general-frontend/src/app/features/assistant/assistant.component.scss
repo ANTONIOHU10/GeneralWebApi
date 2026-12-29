@@ -1,0 +1,98 @@
+/* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/assistant/assistant.component.scss */
+@use '../../../styles/core/variable' as *;
+@use '../budgets/cost-page';
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: $spacing-4;
+
+  app-base-select {
+    flex: 0 1 240px;
+  }
+}
+
+.ask {
+  margin-left: auto;
+}
+
+.turn {
+  overflow-wrap: anywhere;
+}
+
+h4 {
+  margin: 0 0 $spacing-2;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: var(--text-secondary);
+}
+
+// The texts of the documents have lines of their own
+.answer,
+details p {
+  white-space: pre-line;
+}
+
+.answer {
+  max-width: 75ch;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+.simulated {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+
+  .material-icons {
+    font-size: $font-size-lg;
+  }
+}
+
+ul,
+ol {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+  margin: 0;
+  padding-left: $spacing-5;
+  font-size: $font-size-sm;
+}
+
+// Not on the list: the global style gives each li a color of its own
+li {
+  color: var(--text-primary);
+}
+
+li.none {
+  list-style: none;
+  color: var(--text-tertiary);
+}
+
+summary {
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 1px;
+  }
+}
+
+details p {
+  max-width: 75ch;
+  margin-top: $spacing-2;
+  color: var(--text-secondary);
+}
+
+.runs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: $spacing-5;
+}
+
+.examples {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+}

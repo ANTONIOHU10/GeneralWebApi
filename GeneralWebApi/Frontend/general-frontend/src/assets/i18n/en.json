@@ -243,7 +243,8 @@
     "statistics": "Statistics",
     "budgets": "Budget",
     "projects": "Projects",
-    "benefits": "Give benefits"
+    "benefits": "Give benefits",
+    "assistant": "Assistant"
   },
   "breadcrumb": {
     "companySettings": "Company settings",
@@ -284,7 +285,8 @@
     "statistics": "Statistics",
     "budgets": "Budget",
     "projects": "Projects",
-    "benefits": "Give benefits"
+    "benefits": "Give benefits",
+    "assistant": "Assistant"
   },
   "notifications": {
     "title": "Notifications",
@@ -2363,6 +2365,35 @@
       "employee": "Choose an employee",
       "percent": "Enter a whole number from 1 to 100",
       "outside": "The day must be within the project"
+    }
+  },
+  "assistant": {
+    "title": "Assistant",
+    "subtitle": "Answers from the policies of the company, with their sources",
+    "question": "Your question",
+    "placeholder": "For example: how many days can I work from home?",
+    "hint": "Each question stands alone: the assistant does not remember the ones before. Enter sends it, Shift + Enter starts a new line.",
+    "ask": "Ask",
+    "search": "Search",
+    "passages": "Passages",
+    "configured": "As configured",
+    "searches": {
+      "Vectors": "By meaning",
+      "Keywords": "By keywords",
+      "Hybrid": "Both (hybrid)"
+    },
+    "searching": "Searching the policies…",
+    "nothing": "No document that you can read has the answer.",
+    "simulated": "Simulated answer: it repeats the passage found first, which may not answer the question.",
+    "sources": "Sources",
+    "found": "Passages found: {{search}}",
+    "noPassages": "Nothing found",
+    "compare": "Compare the three searches",
+    "start": "Ask about leave, working from home, expenses and other rules. For example:",
+    "examples": {
+      "remote": "How many days a week can I work from home?",
+      "vouchers": "How much are the meal vouchers in Milan?",
+      "illness": "What must I do when I am ill?"
     }
   }
 }

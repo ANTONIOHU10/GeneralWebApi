@@ -1,0 +1,156 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/assistant/assistant.component.html -->
+<app-base-private-page-container
+  [title]="t('assistant.title')"
+  [subtitle]="t('assistant.subtitle')"
+>
+  <div class="page">
+    <form class="panel" (ngSubmit)="submit()" novalidate>
+      <app-base-textarea
+        textareaId="assistant-question"
+        name="question"
+        [label]="t('assistant.question')"
+        [placeholder]="t('assistant.placeholder')"
+        [rows]="2"
+        [maxLength]="maxLength"
+        [hint]="t('assistant.hint')"
+        [ngModel]="question()"
+        (ngModelChange)="question.set($event)"
+        (inputKeydown)="onKeydown($event)"
+      ></app-base-textarea>
+      <div class="controls">
+        @if (isAdmin) {
+          <app-base-select
+            selectId="assistant-search"
+            name="search"
+            [label]="t('assistant.search')"
+            [options]="searchOptions()"
+            [placeholder]="t('assistant.configured')"
+            [ngModel]="search()"
+            (ngModelChange)="search.set($event)"
+          ></app-base-select>
+          <app-base-select
+            selectId="assistant-passages"
+            name="passages"
+            [label]="t('assistant.passages')"
+            [options]="passageOptions()"
+            [placeholder]="t('assistant.configured')"
+            [ngModel]="passages()"
+            (ngModelChange)="passages.set($event)"
+          ></app-base-select>
+        }
+        <app-base-button
+          class="ask"
+          type="submit"
+          icon="send"
+          [text]="t('assistant.ask')"
+          [disabled]="!canAsk()"
+        ></app-base-button>
+      </div>
+    </form>
+
+    @for (turn of turns(); track turn.id) {
+      <article class="panel turn">
+        <h3>{{ turn.asked.question }}</h3>
+        <div aria-live="polite">
+          @if (turn.loading) {
+            <app-base-loading
+              [config]="{ centered: true }"
+              [message]="t('assistant.searching')"
+            ></app-base-loading>
+          } @else if (turn.error) {
+            <app-base-error
+              [message]="turn.error"
+              [retryButtonText]="t('common.retry')"
+              (retry)="retry(turn)"
+            ></app-base-error>
+          } @else if (turn.answer?.answer) {
+            <div class="answer">{{ turn.answer!.answer }}</div>
+          } @else {
+            <div class="answer">{{ t('assistant.nothing') }}</div>
+          }
+        </div>
+
+        @if (turn.answer; as answer) {
+          @if (answer.simulated && answer.answer) {
+            <p class="simulated">
+              <span class="material-icons" aria-hidden="true">info</span>
+              {{ t('assistant.simulated') }}
+            </p>
+          }
+          @if (answer.sources.length) {
+            <div class="sources">
+              <h4>{{ t('assistant.sources') }}</h4>
+              <ul>
+                @for (source of answer.sources; track $index) {
+                  <li>{{ source.title }} › {{ source.heading }}</li>
+                }
+              </ul>
+            </div>
+          }
+
+          @if (answer.run; as run) {
+            @if (turn.runs) {
+              <div class="runs">
+                @for (compared of turn.runs; track compared.search) {
+                  <section>
+                    <h4>{{ getSearchName(compared.search) }}</h4>
+                    <ng-container
+                      *ngTemplateOutlet="found; context: { run: compared }"
+                    ></ng-container>
+                  </section>
+                }
+              </div>
+            } @else {
+              <section>
+                <h4>
+                  {{
+                    t('assistant.found', { search: getSearchName(run.search) })
+                  }}
+                </h4>
+                <ng-container
+                  *ngTemplateOutlet="found; context: { run }"
+                ></ng-container>
+              </section>
+              @if (turn.compareError) {
+                <p class="bad" role="alert">{{ turn.compareError }}</p>
+              }
+              <app-base-button
+                variant="outline"
+                size="small"
+                icon="compare_arrows"
+                [text]="t('assistant.compare')"
+                [loading]="!!turn.comparing"
+                [disabled]="!!turn.comparing"
+                (buttonClick)="compare(turn)"
+              ></app-base-button>
+            }
+          }
+        }
+      </article>
+    } @empty {
+      <div class="examples">
+        <p>{{ t('assistant.start') }}</p>
+        @for (example of examples(); track example) {
+          <button class="link" type="button" (click)="ask(example)">
+            {{ example }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+</app-base-private-page-container>
+
+<ng-template #found let-run="run">
+  <ol>
+    @for (passage of run.passages; track $index) {
+      <li>
+        <details>
+          <summary>{{ passage.title }} › {{ passage.heading }}</summary>
+          <p>{{ passage.text }}</p>
+        </details>
+      </li>
+    } @empty {
+      <li class="none">{{ t('assistant.noPassages') }}</li>
+    }
+  </ol>
+</ng-template>
