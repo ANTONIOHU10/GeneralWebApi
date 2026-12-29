@@ -38,6 +38,7 @@ public sealed class NoDatabaseWebApplicationFactory : CustomWebApplicationFactor
         builder.UseSetting("RabbitMq:Enabled", "false");
         // The model for Vectors is not in git
         builder.UseSetting("Assistant:Search", "Keywords");
+        builder.UseSetting("Assistant:Answers:Provider", "Simulated"); // Also when this computer uses a real model
     }
 }
 

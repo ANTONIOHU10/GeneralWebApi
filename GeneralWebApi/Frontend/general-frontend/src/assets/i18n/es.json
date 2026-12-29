@@ -2372,7 +2372,7 @@
     "subtitle": "Respuestas de las normas de la empresa, con sus fuentes",
     "question": "Tu pregunta",
     "placeholder": "Por ejemplo: ¿cuántos días puedo trabajar desde casa?",
-    "hint": "Cada pregunta es independiente. Intro la envía, Mayús + Intro crea una línea nueva.",
+    "hint": "Cada pregunta es independiente. Intro la envía, Mayús + Intro crea una línea nueva. El chat se conserva hasta que cierres la sesión o esta pestaña.",
     "ask": "Preguntar",
     "search": "Búsqueda",
     "passages": "Pasajes",
@@ -2415,6 +2415,9 @@
       "discard": "Descartar",
       "discarded": "Descartado. No se ha solicitado nada.",
       "noDays": "Indica los días, por ejemplo: solicita un día libre el viernes de la próxima semana."
-    }
+    },
+    "notPossible": "No puedo hacerlo y no se ha cambiado nada. Puedo responder según las políticas, mostrar tus ausencias y preparar una solicitud de ausencia para ti.",
+    "took": "{{seconds}} s",
+    "interrupted": "La respuesta se perdió al volver a cargar la página."
   }
 }

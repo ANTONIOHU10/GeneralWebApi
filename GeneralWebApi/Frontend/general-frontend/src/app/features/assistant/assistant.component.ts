@@ -2,18 +2,18 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   ElementRef,
   Injector,
   afterNextRender,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import { RouterLink } from '@angular/router';
 import {
   BaseButtonComponent,
   BaseErrorComponent,
@@ -25,36 +25,22 @@ import {
 import { createTranslator } from '../../Shared/utils/translator';
 import { AssistantDataComponent } from './assistant-data/assistant-data.component';
 import { AssistantProposalComponent } from './assistant-proposal/assistant-proposal.component';
-import { AssistantService } from '@core/services/assistant.service';
+import { AssistantChatService, Turn } from './assistant-chat.service';
+import { LocaleService } from '@core/services/locale.service';
 import { AuthService } from '@core/services/auth.service';
 import {
-  AssistantAnswer,
   AssistantQuestion,
-  AssistantRun,
   SEARCHES,
   Search,
 } from 'app/contracts/assistant/assistant.model';
 
 const PASSAGES = [1, 3, 5, 10];
 
-/** A question with what came back for it */
-interface Turn {
-  id: number;
-  asked: AssistantQuestion;
-  loading: boolean;
-  answer?: AssistantAnswer;
-  error?: string;
-  comparing?: boolean;
-  /** The same question with every search */
-  runs?: AssistantRun[];
-  compareError?: string;
-}
-
 /**
  * Answers questions from the policies of the company. Admins have a second tab,
  * where the same conversation also shows what was found, and where they can choose
- * and compare the searches. Nothing is kept when the page is left, because a
- * question can be personal.
+ * and compare the searches. The conversation is in
+ * AssistantChatService.
  */
 @Component({
   selector: 'app-assistant',
@@ -62,6 +48,7 @@ interface Turn {
   imports: [
     FormsModule,
     NgTemplateOutlet,
+    RouterLink,
     AssistantDataComponent,
     AssistantProposalComponent,
     BaseButtonComponent,
@@ -74,8 +61,8 @@ interface Turn {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssistantComponent {
-  private assistantService = inject(AssistantService);
-  private destroyRef = inject(DestroyRef);
+  protected chat = inject(AssistantChatService);
+  private locale = inject(LocaleService);
   private injector = inject(Injector);
   private element = inject<ElementRef<HTMLElement>>(ElementRef);
   protected t = createTranslator();
@@ -88,7 +75,7 @@ export class AssistantComponent {
   /** null: what is configured in the API */
   search = signal<Search | null>(null);
   passages = signal<number | null>(null);
-  turns = signal<Turn[]>([]);
+  turns = this.chat.turns;
   waiting = computed(() => this.turns().some(({ loading }) => loading));
   canAsk = computed(() => !!this.question().trim() && !this.waiting());
 
@@ -110,6 +97,24 @@ export class AssistantComponent {
     ...PASSAGES.map(value => ({ value, label: String(value) })),
   ]);
 
+  constructor() {
+    this.chat.open();
+    // Also when somebody comes back to a chat
+    let answered = 0;
+    effect(() => {
+      const now = this.turns().filter(({ loading }) => !loading).length;
+      if (now > answered) untracked(() => this.showNewest());
+      answered = now;
+    });
+  }
+
+  formatSeconds(milliseconds: number): string {
+    return this.locale.formatNumber(milliseconds / 1000, {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    });
+  }
+
   getSearchName(search: Search): string {
     return this.t('assistant.searches.' + search);
   }
@@ -129,54 +134,18 @@ export class AssistantComponent {
 
   ask(question: string): void {
     if (this.waiting()) return;
-    const id = this.turns().length;
     const asked: AssistantQuestion = { question };
     if (this.view() === 'admin') {
       asked.search = this.search() ?? undefined;
       asked.passages = this.passages() ?? undefined;
     }
-    this.turns.update(turns => [...turns, { id, asked, loading: true }]);
+    this.chat.ask(asked);
     this.showNewest();
-    this.send(id, asked);
   }
 
   retry(turn: Turn): void {
     if (this.waiting()) return;
-    this.change(turn.id, { loading: true, error: undefined });
-    this.send(turn.id, turn.asked);
-  }
-
-  compare({ id, asked }: Turn): void {
-    this.change(id, { comparing: true, compareError: undefined });
-    forkJoin(
-      SEARCHES.map(search =>
-        this.assistantService.ask({ ...asked, search, onlySearch: true })
-      )
-    )
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: answers =>
-          this.change(id, {
-            comparing: false,
-            runs: answers.flatMap(({ run }) => run ?? []),
-          }),
-        error: (error: Error) =>
-          this.change(id, { comparing: false, compareError: error.message }),
-      });
-  }
-
-  private send(id: number, asked: AssistantQuestion): void {
-    this.assistantService
-      .ask(asked)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: answer => {
-          this.change(id, { loading: false, answer });
-          this.showNewest();
-        },
-        error: (error: Error) =>
-          this.change(id, { loading: false, error: error.message }),
-      });
+    this.chat.retry(turn);
   }
 
   /** From its question, so that a long answer is read from the start */
@@ -188,12 +157,6 @@ export class AssistantComponent {
           .querySelector('article:last-of-type')
           ?.scrollIntoView?.({ block: 'start' }),
       { injector: this.injector }
-    );
-  }
-
-  private change(id: number, values: Partial<Turn>): void {
-    this.turns.update(turns =>
-      turns.map(turn => (turn.id === id ? { ...turn, ...values } : turn))
     );
   }
 }

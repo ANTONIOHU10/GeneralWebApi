@@ -61,6 +61,8 @@ export default async function globalSetup(): Promise<() => void> {
         Email__Enabled: 'false',
         // The published API is not beside these folders; Keywords needs no model
         Assistant__Search: 'Keywords',
+        // Also when this computer uses a real model
+        Assistant__Answers__Provider: 'Simulated',
         Assistant__DocumentsFolder: resolve(
           '../../Backend/src/test/GeneralWebApi.RagEvaluation/Data/policies'
         ),

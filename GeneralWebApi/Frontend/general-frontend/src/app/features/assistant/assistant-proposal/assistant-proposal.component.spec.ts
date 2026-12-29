@@ -1,9 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Subject } from 'rxjs';
-import { LeaveService } from '@core/services/leave.service';
 import { AssistantToolResult } from 'app/contracts/assistant/assistant.model';
-import { LeavePreview, LeaveRequest } from 'app/contracts/leave/leave.model';
+import { LeavePreview } from 'app/contracts/leave/leave.model';
 import { provideTranslationKeys } from '../../../../testing/translation';
 import { AssistantProposalComponent } from './assistant-proposal.component';
 
@@ -20,27 +18,11 @@ const proposal: LeavePreview = {
 
 describe('AssistantProposalComponent', () => {
   let fixture: ComponentFixture<AssistantProposalComponent>;
-  let confirmed: string[];
-  let reply: Subject<LeaveRequest>;
 
   function create(result: Partial<AssistantToolResult>): void {
-    confirmed = [];
-    reply = new Subject();
     TestBed.configureTestingModule({
       imports: [AssistantProposalComponent],
-      providers: [
-        provideTranslationKeys(),
-        provideRouter([]),
-        {
-          provide: LeaveService,
-          useValue: {
-            confirmProposal: (id: string) => {
-              confirmed.push(id);
-              return reply;
-            },
-          },
-        },
-      ],
+      providers: [provideTranslationKeys(), provideRouter([])],
     });
     fixture = TestBed.createComponent(AssistantProposalComponent);
     fixture.componentRef.setInput('result', {
@@ -58,11 +40,10 @@ describe('AssistantProposalComponent', () => {
     return (fixture.nativeElement as HTMLElement).textContent ?? '';
   }
 
-  it('shows the full day with its weekday and requests nothing yet', () => {
+  it('shows the full day with its weekday', () => {
     create({ proposal });
     expect(shown()).toMatch(/Friday.*January.*2027/);
     expect(shown()).toContain('assistant.proposal.confirm');
-    expect(confirmed).toEqual([]);
   });
 
   it('shows the first and the last day', () => {
@@ -70,28 +51,18 @@ describe('AssistantProposalComponent', () => {
     expect(shown()).toMatch(/Friday.*2027.*Monday.*2027/s);
   });
 
-  it('requests once, by the number of the proposal', () => {
+  it('has nothing to click once it was requested, refused or discarded', () => {
     create({ proposal });
-    fixture.componentInstance.confirm();
-    fixture.componentInstance.confirm();
-    expect(confirmed).toEqual(['abc']);
-
-    reply.next({} as LeaveRequest);
-    expect(shown()).toContain('leave.requested');
-    expect(shown()).not.toContain('assistant.proposal.confirm');
-  });
-
-  it('has nothing to confirm after an error or when it was discarded', () => {
-    create({ proposal });
-    fixture.componentInstance.confirm();
-    reply.error(new Error('Expired'));
-    expect(shown()).toContain('Expired');
-    expect(shown()).not.toContain('assistant.proposal.confirm');
-
-    fixture.componentInstance.state.set('discarded');
-    fixture.componentInstance.confirm();
-    expect(shown()).toContain('assistant.proposal.discarded');
-    expect(confirmed).toHaveLength(1);
+    fixture.componentRef.setInput('error', 'Expired');
+    for (const [state, text] of [
+      ['requested', 'leave.requested'],
+      ['failed', 'Expired'],
+      ['discarded', 'assistant.proposal.discarded'],
+    ]) {
+      fixture.componentRef.setInput('state', state);
+      expect(shown()).toContain(text);
+      expect(shown()).not.toContain('assistant.proposal.confirm');
+    }
   });
 
   it('says why it is not possible, or that the days are missing', () => {

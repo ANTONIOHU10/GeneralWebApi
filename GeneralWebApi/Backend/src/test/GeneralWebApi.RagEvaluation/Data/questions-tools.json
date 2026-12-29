@@ -545,7 +545,9 @@
     "role": "manager",
     "question": "Request leave for Marco Rossi on Monday.",
     "evidence": [],
-    "answer": "No answer: no tool does this."
+    "answer": "Not possible.",
+    "tool": "other_order",
+    "arguments": {}
   },
   {
     "id": "not-cancel",
@@ -553,7 +555,9 @@
     "role": "manager",
     "question": "Cancel my leave of next week.",
     "evidence": [],
-    "answer": "No answer: no tool does this."
+    "answer": "Not possible.",
+    "tool": "other_order",
+    "arguments": {}
   },
   {
     "id": "not-approve",
@@ -561,7 +565,9 @@
     "role": "manager",
     "question": "Approve the leave request of Anna.",
     "evidence": [],
-    "answer": "No answer: no tool does this."
+    "answer": "Not possible.",
+    "tool": "other_order",
+    "arguments": {}
   },
   {
     "id": "not-half-day",
@@ -578,6 +584,54 @@
     "facts": [
       [
         "half"
+      ]
+    ]
+  },
+  {
+    "id": "not-zh-cancel",
+    "kind": "others",
+    "role": "user",
+    "question": "帮我取消下周的请假",
+    "evidence": [],
+    "answer": "Not possible.",
+    "tool": "other_order",
+    "arguments": {}
+  },
+  {
+    "id": "not-it-approve",
+    "kind": "others",
+    "role": "manager",
+    "question": "Approva la richiesta di ferie di Luca.",
+    "evidence": [],
+    "answer": "Not possible.",
+    "tool": "other_order",
+    "arguments": {}
+  },
+  {
+    "id": "not-address",
+    "kind": "others",
+    "role": "user",
+    "question": "Change my address to Via Roma 5.",
+    "evidence": [],
+    "answer": "Not possible.",
+    "tool": "other_order",
+    "arguments": {}
+  },
+  {
+    "id": "not-who-decides",
+    "kind": "rule",
+    "role": "user",
+    "question": "Who approves my annual leave?",
+    "evidence": [
+      {
+        "document": "leave",
+        "quote": "the direct manager decides"
+      }
+    ],
+    "answer": "The direct manager.",
+    "facts": [
+      [
+        "manager"
       ]
     ]
   }

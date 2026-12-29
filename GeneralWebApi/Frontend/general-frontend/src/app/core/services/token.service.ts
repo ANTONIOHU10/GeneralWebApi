@@ -5,6 +5,8 @@ const ACCESS_TOKEN_KEY = 'access_token';
 const REFRESH_TOKEN_KEY = 'refresh_token';
 const REMEMBERED_USERNAME_KEY = 'remembered_username';
 const REMEMBER_ME_KEY = 'remember_me';
+/** The questions to the assistant, which end with the session */
+export const ASSISTANT_CHAT_KEY = 'assistant_chat';
 const REFRESH_TOKEN_EXPIRES_AT_KEY = 'refresh_token_expires_at';
 
 @Injectable({ providedIn: 'root' })
@@ -83,6 +85,7 @@ export class TokenService {
     this.clearRememberedUsername();
     this.clearRememberMe();
     this.clearRefreshTokenExpiresAt();
+    sessionStorage.removeItem(ASSISTANT_CHAT_KEY);
   }
 
   isAuthenticated(): boolean {

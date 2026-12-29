@@ -110,6 +110,15 @@ details p {
   color: var(--text-primary);
 }
 
+.link {
+  font-size: $font-size-sm;
+  color: $primary-500;
+}
+
+.took {
+  font-size: $font-size-xs;
+}
+
 .searching {
   animation: searching 1.6s ease-in-out infinite;
 }

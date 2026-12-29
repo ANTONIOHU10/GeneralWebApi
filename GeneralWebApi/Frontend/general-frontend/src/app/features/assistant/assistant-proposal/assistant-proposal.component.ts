@@ -2,19 +2,17 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   computed,
   inject,
   input,
-  signal,
+  output,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { BaseButtonComponent } from '../../../Shared/components/base';
 import { createTranslator } from '../../../Shared/utils/translator';
-import { LeaveService } from '@core/services/leave.service';
 import { LocaleService } from '@core/services/locale.service';
 import { AssistantToolResult } from 'app/contracts/assistant/assistant.model';
+import { ProposalState } from '../assistant-chat.service';
 import { formatFullDay } from '../../leave/leave-period';
 
 /**
@@ -30,16 +28,14 @@ import { formatFullDay } from '../../leave/leave-period';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssistantProposalComponent {
-  private leaveService = inject(LeaveService);
   private locale = inject(LocaleService);
-  private destroyRef = inject(DestroyRef);
   protected t = createTranslator();
 
   result = input.required<AssistantToolResult>();
-  state = signal<'open' | 'sending' | 'requested' | 'discarded' | 'failed'>(
-    'open'
-  );
-  error = signal('');
+  state = input<ProposalState>('open');
+  error = input<string>();
+  confirmed = output<void>();
+  discarded = output<void>();
 
   /** The first and the last day, or only one */
   days = computed(() => {
@@ -52,22 +48,5 @@ export class AssistantProposalComponent {
 
   formatDays(days: number): string {
     return this.locale.formatNumber(days);
-  }
-
-  confirm(): void {
-    const proposal = this.result().proposal;
-    if (!proposal || this.state() !== 'open') return;
-    this.state.set('sending');
-    this.leaveService
-      .confirmProposal(proposal.id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => this.state.set('requested'),
-        // It can be used only once, so there is no second try
-        error: (error: Error) => {
-          this.error.set(error.message);
-          this.state.set('failed');
-        },
-      });
   }
 }

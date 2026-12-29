@@ -48,13 +48,13 @@
             [text]="t('assistant.proposal.confirm')"
             [loading]="state() === 'sending'"
             [disabled]="state() === 'sending'"
-            (buttonClick)="confirm()"
+            (buttonClick)="confirmed.emit()"
           ></app-base-button>
           <app-base-button
             variant="outline"
             [text]="t('assistant.proposal.discard')"
             [disabled]="state() === 'sending'"
-            (buttonClick)="state.set('discarded')"
+            (buttonClick)="discarded.emit()"
           ></app-base-button>
         </div>
       }

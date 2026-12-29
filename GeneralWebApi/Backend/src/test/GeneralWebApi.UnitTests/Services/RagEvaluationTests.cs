@@ -16,7 +16,7 @@ public class RagEvaluationTests
     [Fact]
     public void Questions_AreCompleteAndNamedOnce()
     {
-        Questions.Should().HaveCount(136);
+        Questions.Should().HaveCount(140);
         HeldOut.Should().HaveCount(30);
         Questions.Select(q => q.Id).Should().OnlyHaveUniqueItems();
         Questions.Select(q => (q.Role, q.Text)).Should().OnlyHaveUniqueItems();
@@ -142,7 +142,7 @@ public class RagEvaluationTests
     [InlineData(3, 3)]
     [InlineData(1, 1)]
     [InlineData(0, 1)]
-    [InlineData(100, 99)]
+    [InlineData(100, 97)]
     public void Choose_TakesDifferentQuestions(int count, int expected)
     {
         var chosen = AnswerRun.Choose(Questions.Where(q => q.Tool == null).ToList(), count);

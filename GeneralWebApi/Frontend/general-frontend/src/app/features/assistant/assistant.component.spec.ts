@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Subject } from 'rxjs';
 import { AssistantService } from '@core/services/assistant.service';
+import { LeaveService } from '@core/services/leave.service';
 import { AuthService } from '@core/services/auth.service';
 import {
   AssistantAnswer,
@@ -39,12 +40,20 @@ describe('AssistantComponent', () => {
 
   function create(role: string): void {
     requests = [];
+    sessionStorage.clear();
     TestBed.configureTestingModule({
       imports: [AssistantComponent],
       providers: [
         provideTranslationKeys(),
         provideRouter([]),
-        { provide: AuthService, useValue: { getRolesFromToken: () => [role] } },
+        {
+          provide: AuthService,
+          useValue: {
+            getRolesFromToken: () => [role],
+            getUserFromToken: () => ({ id: '1' }),
+          },
+        },
+        { provide: LeaveService, useValue: {} },
         {
           provide: AssistantService,
           useValue: {
@@ -87,6 +96,7 @@ describe('AssistantComponent', () => {
     requests[0].reply.next(answer());
     expect(shown()).toContain('Call before 9');
     expect(shown()).toContain('Leave › Illness');
+    expect(shown()).toContain('assistant.took');
     expect(shown()).toContain('assistant.simulated');
     expect(shown()).not.toContain('assistant.compare');
   });
@@ -171,6 +181,33 @@ describe('AssistantComponent', () => {
     expect(shown()).not.toContain('assistant.nothing');
   });
 
+  it('says that something is not possible instead of showing a policy', () => {
+    create('User');
+    page.ask('Cancel my leave');
+    requests[0].reply.next({
+      ...answer(),
+      answer: null,
+      sources: [],
+      toolResults: [
+        {
+          tool: 'other_order',
+          hasEmployee: true,
+          balances: null,
+          requests: null,
+          totalRequests: 0,
+          status: null,
+          type: null,
+          year: null,
+          proposal: null,
+          problem: null,
+        },
+      ],
+    });
+
+    expect(shown()).toContain('assistant.notPossible');
+    expect(shown()).toContain('assistant.data.open');
+  });
+
   it('asks the same again after an error', () => {
     create('Admin');
     page.view.set('admin');
@@ -192,7 +229,7 @@ describe('AssistantComponent', () => {
     page.passages.set(3);
     page.ask('Ill?');
     requests[0].reply.next(answer('Vectors'));
-    page.compare(page.turns()[0]);
+    page['chat'].compare(page.turns()[0]);
 
     const compared = requests.slice(1);
     expect(compared.map(({ asked }) => asked)).toEqual(

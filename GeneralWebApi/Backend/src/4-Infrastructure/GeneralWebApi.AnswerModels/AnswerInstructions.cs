@@ -28,7 +28,8 @@ public static class AnswerInstructions
         You decide whether a question of an employee needs a tool. You do not answer it.
         The tools are for the person who asks: they show their own data in the HR system, or prepare a leave request that this person then confirms. No tool approves, changes or cancels anything.
         Call the tool when the question is about the own data of this person, also when it only needs this data for a decision.
-        Write only {NoTool} when it is about a rule of the company, about data of another person, or about something that no tool does.
+        Most questions are about the company and need no tool: its rules, amounts, forms, offices, equipment and benefits. Then write only {NoTool}, also when it is about data of another person.
+        When the person orders something that no tool does, call other_order.
         Give a tool only the arguments that the question names.
         It is {today:MMMM yyyy}.
         """);

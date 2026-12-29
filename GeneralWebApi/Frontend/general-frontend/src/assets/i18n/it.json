@@ -2372,7 +2372,7 @@
     "subtitle": "Risposte dai regolamenti aziendali, con le fonti",
     "question": "La tua domanda",
     "placeholder": "Per esempio: quanti giorni posso lavorare da casa?",
-    "hint": "Ogni domanda è a sé. Invio la manda, Maiusc + Invio va a capo.",
+    "hint": "Ogni domanda è a sé. Invio la manda, Maiusc + Invio va a capo. La chat resta finché non esci o chiudi questa scheda.",
     "ask": "Chiedi",
     "search": "Ricerca",
     "passages": "Passaggi",
@@ -2415,6 +2415,9 @@
       "discard": "Annulla",
       "discarded": "Annullato. Non è stato richiesto nulla.",
       "noDays": "Indica i giorni, per esempio: chiedi un giorno di ferie venerdì della prossima settimana."
-    }
+    },
+    "notPossible": "Non posso farlo, e nulla è stato modificato. Posso rispondere in base alle policy, mostrare le tue assenze e preparare una tua richiesta di assenza.",
+    "took": "{{seconds}} s",
+    "interrupted": "La risposta è andata persa quando la pagina è stata ricaricata."
   }
 }

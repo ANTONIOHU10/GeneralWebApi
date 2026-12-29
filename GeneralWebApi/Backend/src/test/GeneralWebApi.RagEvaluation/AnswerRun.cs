@@ -63,7 +63,7 @@ public static class AnswerRun
         };
         var heldOut = set == QuestionSet.HeldOut;
         // Like on the site, also for the questions about rules: a tool must not be used for them
-        ToolDefinition[] tools = [MyLeaveBalanceTool.Tool, MyLeaveRequestsTool.Tool, RequestLeaveTool.Tool];
+        ToolDefinition[] tools = [MyLeaveBalanceTool.Tool, MyLeaveRequestsTool.Tool, RequestLeaveTool.Tool, OtherOrderTool.Tool];
         var all = EvaluationData.LoadQuestions(set).Where(q => q.Tool == null || tools.Any(t => t.Name == q.Tool))
             .Where(q => configuration["kind"] is not { } kind || q.Kind == kind).ToList();
         var simulated = settings.Answers.Provider == AnswerProvider.Simulated;

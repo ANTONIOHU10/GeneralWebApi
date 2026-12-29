@@ -52,17 +52,26 @@
         <div aria-live="polite">
           @if (turn.loading) {
             <p class="searching">{{ t('assistant.searching') }}</p>
-          } @else if (turn.error) {
+          } @else if (turn.error || turn.interrupted) {
             <app-base-error
-              [message]="turn.error"
+              [message]="turn.error ?? t('assistant.interrupted')"
               [retryButtonText]="t('common.retry')"
               (retry)="retry(turn)"
             ></app-base-error>
           } @else if (turn.answer?.toolResults?.length) {
             @for (result of turn.answer!.toolResults; track result.tool) {
-              @if (result.tool === 'request_leave') {
+              @if (result.tool === 'other_order') {
+                <div class="answer">{{ t('assistant.notPossible') }}</div>
+                <a class="link" routerLink="/private/leave">{{
+                  t('assistant.data.open')
+                }}</a>
+              } @else if (result.tool === 'request_leave') {
                 <app-assistant-proposal
                   [result]="result"
+                  [state]="turn.proposal ?? 'open'"
+                  [error]="turn.proposalError"
+                  (confirmed)="chat.confirmProposal(turn)"
+                  (discarded)="chat.discardProposal(turn)"
                 ></app-assistant-proposal>
               } @else {
                 <app-assistant-data [result]="result"></app-assistant-data>
@@ -74,6 +83,11 @@
             <div class="answer">{{ t('assistant.nothing') }}</div>
           }
         </div>
+        @if (!turn.loading && turn.took !== undefined) {
+          <p class="took">
+            {{ t('assistant.took', { seconds: formatSeconds(turn.took) }) }}
+          </p>
+        }
 
         @if (turn.answer; as answer) {
           @if (answer.sources.length) {
@@ -123,7 +137,7 @@
                   [text]="t('assistant.compare')"
                   [loading]="!!turn.comparing"
                   [disabled]="!!turn.comparing"
-                  (buttonClick)="compare(turn)"
+                  (buttonClick)="chat.compare(turn)"
                 ></app-base-button>
               }
             </div>

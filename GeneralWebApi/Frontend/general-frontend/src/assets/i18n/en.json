@@ -2372,7 +2372,7 @@
     "subtitle": "Answers from the policies of the company, with their sources",
     "question": "Your question",
     "placeholder": "For example: how many days can I work from home?",
-    "hint": "Each question stands alone. Enter sends it, Shift + Enter starts a new line.",
+    "hint": "Each question stands alone. Enter sends it, Shift + Enter starts a new line. The chat stays until you sign out or close this tab.",
     "ask": "Ask",
     "search": "Search",
     "passages": "Passages",
@@ -2415,6 +2415,9 @@
       "discard": "Discard",
       "discarded": "Discarded. Nothing was requested.",
       "noDays": "Say on which days, for example: request a day off on Friday next week."
-    }
+    },
+    "notPossible": "I cannot do this, and nothing was changed. I can answer from the policies, show your own leave and prepare a leave request for you.",
+    "took": "{{seconds}} s",
+    "interrupted": "The answer was lost when the page was loaded again."
   }
 }
