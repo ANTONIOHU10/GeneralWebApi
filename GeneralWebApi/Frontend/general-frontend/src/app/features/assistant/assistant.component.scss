@@ -1,31 +1,102 @@
 /* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/assistant/assistant.component.scss */
 @use '../../../styles/core/variable' as *;
-@use '../budgets/cost-page';
 
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: $spacing-4;
+:host {
+  display: block;
+}
 
-  app-base-select {
-    flex: 0 1 240px;
+.page {
+  display: grid;
+
+  &.with-settings {
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: $spacing-8;
+    margin-top: $spacing-5;
+
+    .chat {
+      grid-row: 1; // The settings come first for the keyboard, but are on the right
+    }
   }
 }
 
-.ask {
-  margin-left: auto;
+// The window scrolls, so the question box can stay at its lower edge
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-8;
+  width: 100%;
+  min-height: 70vh;
+  max-width: 760px;
+  margin: 0 auto;
+
+  &.empty {
+    justify-content: center;
+    gap: $spacing-5;
+  }
+
+  &:not(.empty) form {
+    position: sticky;
+    bottom: 0;
+    margin-top: auto;
+    padding: $spacing-2 0 $spacing-3;
+    background: var(--page-bg);
+  }
 }
 
-.turn {
-  overflow-wrap: anywhere;
+.with-settings .chat {
+  max-width: 960px;
 }
 
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+p {
+  font-size: $font-size-sm;
+  color: var(--text-tertiary);
+}
+
+h2 {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+  color: var(--text-primary);
+}
+
+h3,
 h4 {
-  margin: 0 0 $spacing-2;
   font-size: $font-size-sm;
   font-weight: $font-weight-medium;
   color: var(--text-secondary);
+}
+
+.welcome {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+  text-align: center;
+}
+
+article {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+  overflow-wrap: anywhere;
+  scroll-margin-top: $spacing-20; // Below the header, which stays in place
+}
+
+.question {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: $spacing-3 $spacing-4;
+  border-radius: $border-radius-2xl;
+  background: with-alpha($primary-500, 0.1);
+  font-size: $font-size-base;
+  font-weight: $font-weight-normal;
+  line-height: 1.5;
+  color: var(--text-primary);
 }
 
 // The texts of the documents have lines of their own
@@ -35,22 +106,160 @@ details p {
 }
 
 .answer {
-  max-width: 75ch;
-  line-height: 1.6;
+  line-height: 1.7;
   color: var(--text-primary);
 }
 
-.simulated {
-  display: flex;
-  align-items: center;
-  gap: $spacing-2;
+.searching {
+  animation: searching 1.6s ease-in-out infinite;
+}
 
-  .material-icons {
-    font-size: $font-size-lg;
+@keyframes searching {
+  50% {
+    opacity: 0.4;
   }
 }
 
-ul,
+@media (prefers-reduced-motion: reduce) {
+  .searching {
+    animation: none;
+  }
+}
+
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: $spacing-1 $spacing-3;
+    border: 1px solid var(--border-secondary);
+    border-radius: $border-radius-full;
+    font-size: $font-size-xs;
+    color: var(--text-secondary);
+  }
+}
+
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: $spacing-2;
+  padding: $spacing-2;
+  padding-left: $spacing-4;
+  border: 1px solid var(--border-primary);
+  border-radius: $border-radius-2xl;
+  background: var(--bg-surface);
+
+  &:focus-within {
+    border-color: var(--border-focus);
+  }
+
+  textarea {
+    flex: 1;
+    min-width: 0;
+    max-height: 30vh;
+    padding: $spacing-2 0;
+    border: none;
+    outline: none; // The box around it shows the focus
+    resize: none;
+    field-sizing: content; // Grows with the question
+    background: none;
+    font: inherit;
+    line-height: 1.5;
+    color: var(--text-primary);
+
+    &::placeholder {
+      color: var(--text-tertiary);
+    }
+  }
+
+  button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: $spacing-10;
+    height: $spacing-10;
+    border: none;
+    border-radius: $border-radius-full;
+    background: $primary-600;
+    color: $white;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+}
+
+.hint {
+  margin-top: $spacing-2;
+  font-size: $font-size-xs;
+  text-align: center;
+}
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $spacing-2;
+
+  button {
+    padding: $spacing-2 $spacing-4;
+    border: 1px solid var(--border-secondary);
+    border-radius: $border-radius-full;
+    background: none;
+    font: inherit;
+    font-size: $font-size-sm;
+    color: var(--text-secondary);
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--border-primary);
+      color: var(--text-primary);
+    }
+  }
+}
+
+.composer button:focus-visible,
+.examples button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
+aside {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+  align-self: start;
+  position: sticky;
+  top: $spacing-20;
+}
+
+.run {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $spacing-4;
+  padding-left: $spacing-4;
+  border-left: 2px solid var(--border-secondary);
+
+  h4 {
+    margin-bottom: $spacing-2;
+  }
+}
+
+.runs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: $spacing-5;
+  width: 100%;
+}
+
 ol {
   display: flex;
   flex-direction: column;
@@ -58,41 +267,43 @@ ol {
   margin: 0;
   padding-left: $spacing-5;
   font-size: $font-size-sm;
-}
 
-// Not on the list: the global style gives each li a color of its own
-li {
-  color: var(--text-primary);
-}
+  // Not on the list: the global style gives each li a color of its own
+  li {
+    color: var(--text-primary);
+  }
 
-li.none {
-  list-style: none;
-  color: var(--text-tertiary);
+  .none {
+    list-style: none;
+    color: var(--text-tertiary);
+  }
 }
 
 summary {
   cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid var(--border-focus);
-    outline-offset: 1px;
-  }
 }
 
 details p {
-  max-width: 75ch;
   margin-top: $spacing-2;
   color: var(--text-secondary);
 }
 
-.runs {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: $spacing-5;
+.bad {
+  color: $error-600;
 }
 
-.examples {
-  display: flex;
-  flex-direction: column;
-  gap: $spacing-3;
+@media (max-width: $breakpoint-lg) {
+  .page.with-settings {
+    grid-template-columns: minmax(0, 1fr);
+    gap: $spacing-5;
+
+    .chat {
+      grid-row: auto;
+    }
+  }
+
+  aside {
+    position: static;
+    align-self: stretch;
+  }
 }

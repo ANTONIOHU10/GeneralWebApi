@@ -12,9 +12,9 @@ test('the assistant answers only from what the person can read', async ({
   await user.locator('#assistant-question').fill(RAISE);
   await user.locator('#assistant-question').press('Enter');
   const answer = user.getByRole('article').first();
-  await expect(answer).toContainText('Sources');
+  await expect(answer.getByRole('list', { name: 'Sources' })).toBeVisible();
   await expect(answer).not.toContainText('between 2% and 4%');
-  await expect(user.locator('#assistant-search')).toHaveCount(0);
+  await expect(user.getByRole('tab')).toHaveCount(0);
 
   const manager = await openAs(browser, 'manager');
   await manager.goto('/private/assistant');
@@ -30,6 +30,8 @@ test('an admin chooses the search and compares all three', async ({
 }) => {
   const page = await openAs(browser, 'admin');
   await page.goto('/private/assistant');
+  await expect(page.locator('#assistant-search')).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Admin' }).click();
   await page.locator('#assistant-search').click();
   await page.getByRole('option', { name: 'By keywords' }).click();
   await page.getByRole('button', { name: /meal vouchers in Milan/ }).click();

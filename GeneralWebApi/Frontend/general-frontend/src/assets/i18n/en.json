@@ -2372,7 +2372,7 @@
     "subtitle": "Answers from the policies of the company, with their sources",
     "question": "Your question",
     "placeholder": "For example: how many days can I work from home?",
-    "hint": "Each question stands alone: the assistant does not remember the ones before. Enter sends it, Shift + Enter starts a new line.",
+    "hint": "Each question stands alone. Enter sends it, Shift + Enter starts a new line.",
     "ask": "Ask",
     "search": "Search",
     "passages": "Passages",
@@ -2389,11 +2389,17 @@
     "found": "Passages found: {{search}}",
     "noPassages": "Nothing found",
     "compare": "Compare the three searches",
-    "start": "Ask about leave, working from home, expenses and other rules. For example:",
     "examples": {
       "remote": "How many days a week can I work from home?",
       "vouchers": "How much are the meal vouchers in Milan?",
       "illness": "What must I do when I am ill?"
-    }
+    },
+    "tabs": {
+      "chat": "Ask",
+      "admin": "Admin"
+    },
+    "welcome": "What would you like to know?",
+    "settings": "For the next question",
+    "settingsNote": "Only admins see this tab. In the other one the assistant looks as it does for everybody and uses the configured search."
   }
 }

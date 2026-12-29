@@ -2372,7 +2372,7 @@
     "subtitle": "Risposte dai regolamenti aziendali, con le fonti",
     "question": "La tua domanda",
     "placeholder": "Per esempio: quanti giorni posso lavorare da casa?",
-    "hint": "Ogni domanda è a sé: l'assistente non ricorda le precedenti. Invio la manda, Maiusc + Invio va a capo.",
+    "hint": "Ogni domanda è a sé. Invio la manda, Maiusc + Invio va a capo.",
     "ask": "Chiedi",
     "search": "Ricerca",
     "passages": "Passaggi",
@@ -2389,11 +2389,17 @@
     "found": "Passaggi trovati: {{search}}",
     "noPassages": "Nessun risultato",
     "compare": "Confronta le tre ricerche",
-    "start": "Chiedi di ferie, lavoro da casa, rimborsi e altre regole. Per esempio:",
     "examples": {
       "remote": "Quanti giorni a settimana posso lavorare da casa?",
       "vouchers": "Quanto valgono i buoni pasto a Milano?",
       "illness": "Che cosa devo fare se sono malato?"
-    }
+    },
+    "tabs": {
+      "chat": "Chiedi",
+      "admin": "Amministrazione"
+    },
+    "welcome": "Che cosa vuoi sapere?",
+    "settings": "Per la prossima domanda",
+    "settingsNote": "Solo gli admin vedono questa scheda. Nell'altra l'assistente appare come a tutti e usa la ricerca configurata."
   }
 }

@@ -2372,7 +2372,7 @@
     "subtitle": "Respuestas de las normas de la empresa, con sus fuentes",
     "question": "Tu pregunta",
     "placeholder": "Por ejemplo: ¿cuántos días puedo trabajar desde casa?",
-    "hint": "Cada pregunta es independiente: el asistente no recuerda las anteriores. Intro la envía, Mayús + Intro añade una línea.",
+    "hint": "Cada pregunta es independiente. Intro la envía, Mayús + Intro crea una línea nueva.",
     "ask": "Preguntar",
     "search": "Búsqueda",
     "passages": "Pasajes",
@@ -2389,11 +2389,17 @@
     "found": "Pasajes encontrados: {{search}}",
     "noPassages": "Sin resultados",
     "compare": "Comparar las tres búsquedas",
-    "start": "Pregunta sobre vacaciones, trabajo desde casa, gastos y otras normas. Por ejemplo:",
     "examples": {
       "remote": "¿Cuántos días a la semana puedo trabajar desde casa?",
       "vouchers": "¿Cuánto valen los vales de comida en Milán?",
       "illness": "¿Qué debo hacer si estoy enfermo?"
-    }
+    },
+    "tabs": {
+      "chat": "Preguntar",
+      "admin": "Administración"
+    },
+    "welcome": "¿Qué quieres saber?",
+    "settings": "Para la próxima pregunta",
+    "settingsNote": "Solo los administradores ven esta pestaña. En la otra, el asistente se ve como para todos y usa la búsqueda configurada."
   }
 }

@@ -3,6 +3,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   inject,
   signal,
@@ -14,11 +17,10 @@ import { forkJoin } from 'rxjs';
 import {
   BaseButtonComponent,
   BaseErrorComponent,
-  BaseLoadingComponent,
-  BasePrivatePageContainerComponent,
   BaseSelectComponent,
-  BaseTextareaComponent,
+  BaseTabsComponent,
   SelectOption,
+  TabItem,
 } from '../../Shared/components/base';
 import { createTranslator } from '../../Shared/utils/translator';
 import { AssistantService } from '@core/services/assistant.service';
@@ -47,9 +49,10 @@ interface Turn {
 }
 
 /**
- * Answers questions from the policies of the company. Admins can also choose the
- * search and compare what each one finds. Nothing is kept when the page is left,
- * because a question can be personal.
+ * Answers questions from the policies of the company. Admins have a second tab,
+ * where the same conversation also shows what was found, and where they can choose
+ * and compare the searches. Nothing is kept when the page is left, because a
+ * question can be personal.
  */
 @Component({
   selector: 'app-assistant',
@@ -59,10 +62,8 @@ interface Turn {
     NgTemplateOutlet,
     BaseButtonComponent,
     BaseErrorComponent,
-    BaseLoadingComponent,
-    BasePrivatePageContainerComponent,
     BaseSelectComponent,
-    BaseTextareaComponent,
+    BaseTabsComponent,
   ],
   templateUrl: './assistant.component.html',
   styleUrl: './assistant.component.scss',
@@ -71,19 +72,26 @@ interface Turn {
 export class AssistantComponent {
   private assistantService = inject(AssistantService);
   private destroyRef = inject(DestroyRef);
+  private injector = inject(Injector);
+  private element = inject<ElementRef<HTMLElement>>(ElementRef);
   protected t = createTranslator();
   readonly isAdmin = inject(AuthService).getRolesFromToken().includes('Admin');
   readonly maxLength = 500; // Same limit as the API
 
+  /** Only admins can leave the chat, which is what everybody else sees */
+  view = signal<'chat' | 'admin'>('chat');
   question = signal('');
   /** null: what is configured in the API */
   search = signal<Search | null>(null);
   passages = signal<number | null>(null);
-  /** Newest first */
   turns = signal<Turn[]>([]);
   waiting = computed(() => this.turns().some(({ loading }) => loading));
   canAsk = computed(() => !!this.question().trim() && !this.waiting());
 
+  tabs = computed<TabItem[]>(() => [
+    { id: 'chat', label: this.t('assistant.tabs.chat') },
+    { id: 'admin', label: this.t('assistant.tabs.admin') },
+  ]);
   examples = computed(() =>
     ['remote', 'vouchers', 'illness'].map(key =>
       this.t('assistant.examples.' + key)
@@ -118,12 +126,13 @@ export class AssistantComponent {
   ask(question: string): void {
     if (this.waiting()) return;
     const id = this.turns().length;
-    const asked = {
-      question,
-      search: this.search() ?? undefined,
-      passages: this.passages() ?? undefined,
-    };
-    this.turns.update(turns => [{ id, asked, loading: true }, ...turns]);
+    const asked: AssistantQuestion = { question };
+    if (this.view() === 'admin') {
+      asked.search = this.search() ?? undefined;
+      asked.passages = this.passages() ?? undefined;
+    }
+    this.turns.update(turns => [...turns, { id, asked, loading: true }]);
+    this.showNewest();
     this.send(id, asked);
   }
 
@@ -157,10 +166,25 @@ export class AssistantComponent {
       .ask(asked)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: answer => this.change(id, { loading: false, answer }),
+        next: answer => {
+          this.change(id, { loading: false, answer });
+          this.showNewest();
+        },
         error: (error: Error) =>
           this.change(id, { loading: false, error: error.message }),
       });
+  }
+
+  /** From its question, so that a long answer is read from the start */
+  private showNewest(): void {
+    if (this.turns().length < 2) return; // The first one is at the top anyway
+    afterNextRender(
+      () =>
+        this.element.nativeElement
+          .querySelector('article:last-of-type')
+          ?.scrollIntoView?.({ block: 'start' }),
+      { injector: this.injector }
+    );
   }
 
   private change(id: number, values: Partial<Turn>): void {

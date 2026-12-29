@@ -1,62 +1,57 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/assistant/assistant.component.html -->
-<app-base-private-page-container
-  [title]="t('assistant.title')"
-  [subtitle]="t('assistant.subtitle')"
+@if (isAdmin) {
+  <app-base-tabs
+    variant="underline"
+    [tabs]="tabs()"
+    [activeTabId]="view()"
+    (tabChange)="view.set($event === 'admin' ? 'admin' : 'chat')"
+  ></app-base-tabs>
+}
+
+<div
+  class="page"
+  [class.with-settings]="view() === 'admin'"
+  [id]="'tabpanel-' + view()"
+  [attr.role]="isAdmin ? 'tabpanel' : null"
+  [attr.aria-labelledby]="isAdmin ? 'tab-' + view() : null"
 >
-  <div class="page">
-    <form class="panel" (ngSubmit)="submit()" novalidate>
-      <app-base-textarea
-        textareaId="assistant-question"
-        name="question"
-        [label]="t('assistant.question')"
-        [placeholder]="t('assistant.placeholder')"
-        [rows]="2"
-        [maxLength]="maxLength"
-        [hint]="t('assistant.hint')"
-        [ngModel]="question()"
-        (ngModelChange)="question.set($event)"
-        (inputKeydown)="onKeydown($event)"
-      ></app-base-textarea>
-      <div class="controls">
-        @if (isAdmin) {
-          <app-base-select
-            selectId="assistant-search"
-            name="search"
-            [label]="t('assistant.search')"
-            [options]="searchOptions()"
-            [placeholder]="t('assistant.configured')"
-            [ngModel]="search()"
-            (ngModelChange)="search.set($event)"
-          ></app-base-select>
-          <app-base-select
-            selectId="assistant-passages"
-            name="passages"
-            [label]="t('assistant.passages')"
-            [options]="passageOptions()"
-            [placeholder]="t('assistant.configured')"
-            [ngModel]="passages()"
-            (ngModelChange)="passages.set($event)"
-          ></app-base-select>
-        }
-        <app-base-button
-          class="ask"
-          type="submit"
-          icon="send"
-          [text]="t('assistant.ask')"
-          [disabled]="!canAsk()"
-        ></app-base-button>
+  @if (view() === 'admin') {
+    <aside>
+      <h3>{{ t('assistant.settings') }}</h3>
+      <app-base-select
+        selectId="assistant-search"
+        [label]="t('assistant.search')"
+        [options]="searchOptions()"
+        [placeholder]="t('assistant.configured')"
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+      ></app-base-select>
+      <app-base-select
+        selectId="assistant-passages"
+        [label]="t('assistant.passages')"
+        [options]="passageOptions()"
+        [placeholder]="t('assistant.configured')"
+        [ngModel]="passages()"
+        (ngModelChange)="passages.set($event)"
+      ></app-base-select>
+      <p>{{ t('assistant.settingsNote') }}</p>
+    </aside>
+  }
+
+  <div class="chat" [class.empty]="!turns().length">
+    @if (!turns().length) {
+      <div class="welcome">
+        <h2>{{ t('assistant.welcome') }}</h2>
+        <p>{{ t('assistant.subtitle') }}</p>
       </div>
-    </form>
+    }
 
     @for (turn of turns(); track turn.id) {
-      <article class="panel turn">
-        <h3>{{ turn.asked.question }}</h3>
+      <article>
+        <h3 class="question">{{ turn.asked.question }}</h3>
         <div aria-live="polite">
           @if (turn.loading) {
-            <app-base-loading
-              [config]="{ centered: true }"
-              [message]="t('assistant.searching')"
-            ></app-base-loading>
+            <p class="searching">{{ t('assistant.searching') }}</p>
           } @else if (turn.error) {
             <app-base-error
               [message]="turn.error"
@@ -71,74 +66,96 @@
         </div>
 
         @if (turn.answer; as answer) {
-          @if (answer.simulated && answer.answer) {
-            <p class="simulated">
-              <span class="material-icons" aria-hidden="true">info</span>
-              {{ t('assistant.simulated') }}
-            </p>
-          }
           @if (answer.sources.length) {
-            <div class="sources">
-              <h4>{{ t('assistant.sources') }}</h4>
-              <ul>
-                @for (source of answer.sources; track $index) {
-                  <li>{{ source.title }} › {{ source.heading }}</li>
-                }
-              </ul>
-            </div>
+            <ul class="sources" [attr.aria-label]="t('assistant.sources')">
+              @for (source of answer.sources; track $index) {
+                <li>{{ source.title }} › {{ source.heading }}</li>
+              }
+            </ul>
+          }
+          @if (answer.simulated && answer.answer) {
+            <p>{{ t('assistant.simulated') }}</p>
           }
 
-          @if (answer.run; as run) {
-            @if (turn.runs) {
-              <div class="runs">
-                @for (compared of turn.runs; track compared.search) {
-                  <section>
-                    <h4>{{ getSearchName(compared.search) }}</h4>
-                    <ng-container
-                      *ngTemplateOutlet="found; context: { run: compared }"
-                    ></ng-container>
-                  </section>
+          @if (view() === 'admin' && answer.run) {
+            <div class="run">
+              @if (turn.runs) {
+                <div class="runs">
+                  @for (compared of turn.runs; track compared.search) {
+                    <section>
+                      <h4>{{ getSearchName(compared.search) }}</h4>
+                      <ng-container
+                        *ngTemplateOutlet="found; context: { run: compared }"
+                      ></ng-container>
+                    </section>
+                  }
+                </div>
+              } @else {
+                <section>
+                  <h4>
+                    {{
+                      t('assistant.found', {
+                        search: getSearchName(answer.run.search),
+                      })
+                    }}
+                  </h4>
+                  <ng-container
+                    *ngTemplateOutlet="found; context: { run: answer.run }"
+                  ></ng-container>
+                </section>
+                @if (turn.compareError) {
+                  <p class="bad" role="alert">{{ turn.compareError }}</p>
                 }
-              </div>
-            } @else {
-              <section>
-                <h4>
-                  {{
-                    t('assistant.found', { search: getSearchName(run.search) })
-                  }}
-                </h4>
-                <ng-container
-                  *ngTemplateOutlet="found; context: { run }"
-                ></ng-container>
-              </section>
-              @if (turn.compareError) {
-                <p class="bad" role="alert">{{ turn.compareError }}</p>
+                <app-base-button
+                  variant="outline"
+                  size="small"
+                  icon="compare_arrows"
+                  [text]="t('assistant.compare')"
+                  [loading]="!!turn.comparing"
+                  [disabled]="!!turn.comparing"
+                  (buttonClick)="compare(turn)"
+                ></app-base-button>
               }
-              <app-base-button
-                variant="outline"
-                size="small"
-                icon="compare_arrows"
-                [text]="t('assistant.compare')"
-                [loading]="!!turn.comparing"
-                [disabled]="!!turn.comparing"
-                (buttonClick)="compare(turn)"
-              ></app-base-button>
-            }
+            </div>
           }
         }
       </article>
-    } @empty {
+    }
+
+    <form (ngSubmit)="submit()" novalidate>
+      <div class="composer">
+        <textarea
+          id="assistant-question"
+          name="question"
+          rows="1"
+          aria-describedby="assistant-hint"
+          [attr.aria-label]="t('assistant.question')"
+          [placeholder]="t('assistant.placeholder')"
+          [maxlength]="maxLength"
+          [ngModel]="question()"
+          (ngModelChange)="question.set($event)"
+          (keydown)="onKeydown($event)"
+        ></textarea>
+        <button
+          type="submit"
+          [attr.aria-label]="t('assistant.ask')"
+          [disabled]="!canAsk()"
+        >
+          <span class="material-icons" aria-hidden="true">arrow_upward</span>
+        </button>
+      </div>
+      <p id="assistant-hint" class="hint">{{ t('assistant.hint') }}</p>
+    </form>
+
+    @if (!turns().length) {
       <div class="examples">
-        <p>{{ t('assistant.start') }}</p>
         @for (example of examples(); track example) {
-          <button class="link" type="button" (click)="ask(example)">
-            {{ example }}
-          </button>
+          <button type="button" (click)="ask(example)">{{ example }}</button>
         }
       </div>
     }
   </div>
-</app-base-private-page-container>
+</div>
 
 <ng-template #found let-run="run">
   <ol>

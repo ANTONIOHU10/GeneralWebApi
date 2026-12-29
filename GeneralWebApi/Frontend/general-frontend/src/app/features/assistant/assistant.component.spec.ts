@@ -120,8 +120,21 @@ describe('AssistantComponent', () => {
     expect(shown()).not.toContain('assistant.simulated');
   });
 
+  it('shows an admin the chat of everybody first, without the settings', () => {
+    create('Admin');
+    page.search.set('Hybrid');
+    page.ask('Ill?');
+    expect(requests[0].asked).toEqual({ question: 'Ill?' });
+    requests[0].reply.next(answer('Vectors'));
+    expect(shown()).not.toContain('assistant.compare');
+
+    page.view.set('admin');
+    expect(shown()).toContain('assistant.compare');
+  });
+
   it('asks the same again after an error', () => {
     create('Admin');
+    page.view.set('admin');
     page.search.set('Hybrid');
     page.ask('Ill?');
     requests[0].reply.error(new Error('No model'));
@@ -136,6 +149,7 @@ describe('AssistantComponent', () => {
 
   it('compares every search with the same question', () => {
     create('Admin');
+    page.view.set('admin');
     page.passages.set(3);
     page.ask('Ill?');
     requests[0].reply.next(answer('Vectors'));

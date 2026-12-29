@@ -2372,7 +2372,7 @@
     "subtitle": "根据公司制度回答问题，并附上出处",
     "question": "你的问题",
     "placeholder": "例如：每周可以在家工作几天？",
-    "hint": "每个问题单独回答，助手不会记得之前的问题。按 Enter 发送，Shift + Enter 换行。",
+    "hint": "每个问题单独回答。按 Enter 发送，Shift + Enter 换行。",
     "ask": "提问",
     "search": "检索方式",
     "passages": "段落数量",
@@ -2389,11 +2389,17 @@
     "found": "找到的段落：{{search}}",
     "noPassages": "没有找到",
     "compare": "对比三种检索方式",
-    "start": "可以问休假、在家工作、报销等规定。例如：",
     "examples": {
       "remote": "每周可以在家工作几天？",
       "vouchers": "米兰的餐券面额是多少？",
       "illness": "生病了要怎么办？"
-    }
+    },
+    "tabs": {
+      "chat": "提问",
+      "admin": "管理"
+    },
+    "welcome": "想了解什么？",
+    "settings": "下一个问题的设置",
+    "settingsNote": "只有管理员能看到这个标签。另一个标签的界面和所有人看到的一样，并使用系统配置的检索方式。"
   }
 }
