@@ -7,10 +7,10 @@ namespace GeneralWebApi.Application.Features.Leave.Handlers;
 
 public class ConfirmLeaveProposalCommandHandler : IRequestHandler<ConfirmLeaveProposalCommand, LeaveRequestDto>
 {
-    private readonly ILeaveProposals _proposals;
+    private readonly IProposals<CreateLeaveRequestDto> _proposals;
     private readonly IMediator _mediator;
 
-    public ConfirmLeaveProposalCommandHandler(ILeaveProposals proposals, IMediator mediator)
+    public ConfirmLeaveProposalCommandHandler(IProposals<CreateLeaveRequestDto> proposals, IMediator mediator)
     {
         _proposals = proposals;
         _mediator = mediator;

@@ -166,6 +166,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPersonalDataExportRepository, PersonalDataExportRepository>();
         services.AddScoped<IDataRetentionRepository, DataRetentionRepository>();
         services.AddScoped<IWorkforceTrendRepository, WorkforceTrendRepository>();
+        services.AddScoped<IEmployeeDirectoryRepository, EmployeeDirectoryRepository>();
         services.AddScoped<IBenefitRepository, BenefitRepository>();
         services.AddScoped<IBudgetRepository, BudgetRepository>();
         services.AddScoped<IProjectRepository, ProjectRepository>();

@@ -3,6 +3,7 @@ import { Subject } from 'rxjs';
 import { AssistantService } from '@core/services/assistant.service';
 import { AuthService } from '@core/services/auth.service';
 import { LeaveService } from '@core/services/leave.service';
+import { TaskService } from '@core/services/task.service';
 import { TokenService } from '@core/services/token.service';
 import {
   AssistantAnswer,
@@ -22,7 +23,14 @@ const prepared: AssistantAnswer = {
   ...answer,
   answer: null,
   toolResults: [
-    { proposal: { id: 'abc' } as LeavePreview } as AssistantToolResult,
+    {
+      tool: 'request_leave',
+      proposal: { id: 'abc' } as LeavePreview,
+    } as AssistantToolResult,
+    {
+      tool: 'create_task',
+      task: { id: 'def', title: 'Report', dueDate: null },
+    } as AssistantToolResult,
   ],
 };
 
@@ -47,6 +55,19 @@ describe('AssistantChatService', () => {
         },
         {
           provide: LeaveService,
+          useValue: {
+            confirmProposal: (id: string) => {
+              confirmed.push(id);
+              return (confirmation = new Subject());
+            },
+            withdrawFromAssistant: (id: number) => {
+              confirmed.push(`withdraw ${id}`);
+              return (confirmation = new Subject());
+            },
+          },
+        },
+        {
+          provide: TaskService,
           useValue: {
             confirmProposal: (id: string) => {
               confirmed.push(id);
@@ -118,14 +139,16 @@ describe('AssistantChatService', () => {
     const chat = load();
     chat.ask({ question: 'Friday off' });
     reply.next(prepared);
-    chat.confirmProposal(chat.turns()[0]);
-    chat.confirmProposal(chat.turns()[0]);
+    chat.confirmProposal(chat.turns()[0], 'request_leave');
+    chat.confirmProposal(chat.turns()[0], 'request_leave');
     expect(confirmed).toEqual(['abc']);
     confirmation.next({} as LeaveRequest);
 
     const again = load();
-    expect(again.turns()[0].proposal).toBe('requested');
-    again.confirmProposal(again.turns()[0]);
+    expect(again.turns()[0].cards).toEqual({
+      request_leave: { state: 'requested' },
+    });
+    again.confirmProposal(again.turns()[0], 'request_leave');
     expect(confirmed).toHaveLength(1);
   });
 
@@ -133,15 +156,34 @@ describe('AssistantChatService', () => {
     const chat = load();
     chat.ask({ question: 'Friday off' });
     reply.next(prepared);
-    chat.confirmProposal(chat.turns()[0]);
+    chat.confirmProposal(chat.turns()[0], 'request_leave');
     confirmation.error(new Error('Expired'));
-    expect(chat.turns()[0]).toMatchObject({
-      proposal: 'failed',
-      proposalError: 'Expired',
+    expect(chat.turns()[0].cards).toEqual({
+      request_leave: { state: 'failed', error: 'Expired' },
     });
 
-    chat.discardProposal(chat.turns()[0]);
-    chat.confirmProposal(chat.turns()[0]);
+    chat.discardProposal(chat.turns()[0], 'request_leave');
+    chat.confirmProposal(chat.turns()[0], 'request_leave');
     expect(confirmed).toHaveLength(1);
+  });
+
+  it('confirms each card of an answer on its own', () => {
+    const chat = load();
+    chat.ask({ question: 'Friday off, and a task' });
+    reply.next(prepared);
+    chat.confirmProposal(chat.turns()[0], 'create_task');
+    confirmation.next({} as LeaveRequest);
+    chat.withdraw(chat.turns()[0], 5);
+    chat.withdraw(chat.turns()[0], 5);
+
+    expect(confirmed).toEqual(['def', 'withdraw 5']);
+    expect(chat.turns()[0].cards).toEqual({
+      create_task: { state: 'requested' },
+      withdraw_5: { state: 'sending' },
+    });
+    // Lost with the page: it can be tried again
+    expect(load().turns()[0].cards).toEqual({
+      create_task: { state: 'requested' },
+    });
   });
 });

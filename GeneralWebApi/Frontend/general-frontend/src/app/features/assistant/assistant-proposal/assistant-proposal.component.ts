@@ -7,6 +7,7 @@ import {
   input,
   output,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { BaseButtonComponent } from '../../../Shared/components/base';
 import { createTranslator } from '../../../Shared/utils/translator';
@@ -15,14 +16,33 @@ import { AssistantToolResult } from 'app/contracts/assistant/assistant.model';
 import { ProposalState } from '../assistant-chat.service';
 import { formatFullDay } from '../../leave/leave-period';
 
+const LEAVE = {
+  check: 'assistant.proposal.check',
+  confirm: 'assistant.proposal.confirm',
+  discarded: 'assistant.proposal.discarded',
+  missing: 'assistant.proposal.noDays',
+  done: 'leave.requested',
+  open: 'assistant.data.open',
+  link: '/private/leave',
+};
+const TASK: typeof LEAVE = {
+  check: 'assistant.task.check',
+  confirm: 'assistant.task.confirm',
+  discarded: 'assistant.task.discarded',
+  missing: 'assistant.task.noTitle',
+  done: 'tasks.saved',
+  open: 'assistant.task.open',
+  link: '/private/tasks',
+};
+
 /**
- * Leave that the assistant has prepared. A model has read the days from the question
- * and can be wrong, so they are shown in full and nothing is requested without a click.
+ * Leave or a task that the assistant has prepared. A model has read it from the question
+ * and can be wrong, so the days are shown in full and nothing is saved without a click.
  */
 @Component({
   selector: 'app-assistant-proposal',
   standalone: true,
-  imports: [RouterLink, BaseButtonComponent],
+  imports: [NgTemplateOutlet, RouterLink, BaseButtonComponent],
   templateUrl: './assistant-proposal.component.html',
   styleUrl: './assistant-proposal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,6 +64,13 @@ export class AssistantProposalComponent {
     return [...new Set([proposal.startDate, proposal.endDate])].map(day =>
       formatFullDay(day, this.locale)
     );
+  });
+
+  texts = computed(() => (this.result().tool === 'create_task' ? TASK : LEAVE));
+
+  due = computed(() => {
+    const day = this.result().task?.dueDate;
+    return day ? formatFullDay(day, this.locale) : null;
   });
 
   formatDays(days: number): string {

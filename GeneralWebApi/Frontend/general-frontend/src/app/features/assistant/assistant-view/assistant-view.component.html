@@ -1,0 +1,53 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/assistant/assistant-view/assistant-view.component.html -->
+<p class="text">{{ view().intro }}</p>
+@if (!result().isPrivate) {
+  <section>
+    @if (!result().hasEmployee) {
+      <p class="text">{{ t('assistant.view.notLinked') }}</p>
+    } @else {
+      @if (view().title) {
+        <h4>{{ view().title }}</h4>
+      }
+      @if (view().figures.length) {
+        <dl>
+          @for (figure of view().figures; track figure.label) {
+            <div>
+              <dt>{{ figure.label }}</dt>
+              <dd [class.bad]="figure.bad">{{ figure.value }}</dd>
+            </div>
+          }
+        </dl>
+      }
+      @if (view().rows.length) {
+        <ul>
+          @for (row of view().rows; track $index) {
+            <li>
+              @if (row.link) {
+                <a [routerLink]="row.link">{{ row.title }}</a>
+              } @else {
+                <span class="text">{{ row.title }}</span>
+              }
+              @for (note of row.notes; track $index) {
+                <span>{{ note }}</span>
+              }
+              @if (row.bad) {
+                <span class="bad">{{ row.bad }}</span>
+              }
+            </li>
+          }
+        </ul>
+      }
+      @if (view().total; as total) {
+        <p>
+          {{ t('assistant.view.more', { shown: view().rows.length, total }) }}
+        </p>
+      }
+      @for (note of view().notes; track note) {
+        <p>{{ note }}</p>
+      }
+      @if (view().link; as link) {
+        <a [routerLink]="link">{{ t('assistant.view.open') }}</a>
+      }
+    }
+  </section>
+}

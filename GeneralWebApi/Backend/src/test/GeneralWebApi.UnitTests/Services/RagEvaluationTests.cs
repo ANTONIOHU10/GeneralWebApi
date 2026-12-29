@@ -3,6 +3,7 @@ using FluentAssertions;
 using GeneralWebApi.Application.Services.Assistant;
 using GeneralWebApi.Application.Services.Assistant.Tools;
 using GeneralWebApi.RagEvaluation;
+using Moq;
 
 namespace GeneralWebApi.UnitTests.Services;
 
@@ -16,7 +17,7 @@ public class RagEvaluationTests
     [Fact]
     public void Questions_AreCompleteAndNamedOnce()
     {
-        Questions.Should().HaveCount(140);
+        Questions.Should().HaveCount(175);
         HeldOut.Should().HaveCount(30);
         Questions.Select(q => q.Id).Should().OnlyHaveUniqueItems();
         Questions.Select(q => (q.Role, q.Text)).Should().OnlyHaveUniqueItems();
@@ -125,7 +126,7 @@ public class RagEvaluationTests
     [InlineData(null, null, "tool", AnswerOutcome.WrongTool)]
     public void Score_ChecksTheToolAndItsArguments(string? used, string? year, string? expected, AnswerOutcome outcome)
     {
-        var question = Ask() with { Tool = expected, Arguments = new Dictionary<string, string> { ["year"] = "2025" } };
+        var question = Ask() with { Text = "In 2025?", Tool = expected, Arguments = new Dictionary<string, string> { ["year"] = "2025" } };
         var arguments = year == null ? [] : new Dictionary<string, JsonElement> { ["year"] = JsonSerializer.SerializeToElement(year) };
 
         AnswerEvaluator.ScoreTool(question, used == null ? [] : [new ToolCall(used, arguments)]).Should().Be(outcome);
@@ -138,11 +139,33 @@ public class RagEvaluationTests
         AnswerEvaluator.Score(Ask(), true, new WrittenAnswer("Yes", [Passage("a", "text")], false)).Should().Be(AnswerOutcome.Invented);
     }
 
+    [Fact]
+    public void KeyQuestions_AllExistAndNoneIsHeldOut()
+    {
+        var ids = JsonSerializer.Deserialize<List<string>>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "questions-key.json")));
+
+        EvaluationData.LoadQuestions(QuestionSet.Key).Select(q => q.Id).Should().BeEquivalentTo(ids);
+    }
+
+    [Theory]
+    [InlineData(null, AnswerOutcome.Right)]
+    [InlineData("other_order", AnswerOutcome.WrongTool)]
+    public async Task Ask_OnlyForTheTool_WritesNoAnswer(string? chosen, AnswerOutcome expected)
+    {
+        var writer = new Mock<IAnswerWriter>(MockBehavior.Strict); // Fails when an answer is asked for
+        writer.Setup(w => w.ChooseToolsAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<ToolDefinition>>(), It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ToolChoice(chosen == null ? [] : [new ToolCall(chosen, new Dictionary<string, JsonElement>())]));
+
+        var result = await AnswerEvaluator.AskAsync(Questions.Single(q => q.Id == "voucher-milan"), null, writer.Object, 5, []);
+
+        result.Outcome.Should().Be(expected);
+    }
+
     [Theory]
     [InlineData(3, 3)]
     [InlineData(1, 1)]
     [InlineData(0, 1)]
-    [InlineData(100, 97)]
+    [InlineData(100, 99)]
     public void Choose_TakesDifferentQuestions(int count, int expected)
     {
         var chosen = AnswerRun.Choose(Questions.Where(q => q.Tool == null).ToList(), count);

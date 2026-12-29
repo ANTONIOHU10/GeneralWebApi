@@ -60,19 +60,53 @@
             ></app-base-error>
           } @else if (turn.answer?.toolResults?.length) {
             @for (result of turn.answer!.toolResults; track result.tool) {
-              @if (result.tool === 'other_order') {
-                <div class="answer">{{ t('assistant.notPossible') }}</div>
-                <a class="link" routerLink="/private/leave">{{
-                  t('assistant.data.open')
-                }}</a>
-              } @else if (result.tool === 'request_leave') {
+              @if (result.abilities) {
+                <div class="answer">
+                  {{
+                    t(
+                      result.tool === 'other_order'
+                        ? 'assistant.notPossible'
+                        : 'assistant.canDo'
+                    )
+                  }}
+                </div>
+                <ul class="abilities">
+                  @for (
+                    ability of ['policies'].concat(result.abilities);
+                    track ability
+                  ) {
+                    <li>
+                      {{ t('assistant.abilities.' + ability + '.name') }}
+                      <button
+                        type="button"
+                        [disabled]="waiting()"
+                        (click)="
+                          ask(t('assistant.abilities.' + ability + '.example'))
+                        "
+                      >
+                        {{ t('assistant.abilities.' + ability + '.example') }}
+                      </button>
+                    </li>
+                  }
+                </ul>
+              } @else if (
+                result.tool === 'request_leave' || result.tool === 'create_task'
+              ) {
                 <app-assistant-proposal
                   [result]="result"
-                  [state]="turn.proposal ?? 'open'"
-                  [error]="turn.proposalError"
-                  (confirmed)="chat.confirmProposal(turn)"
-                  (discarded)="chat.discardProposal(turn)"
+                  [state]="turn.cards?.[result.tool]?.state ?? 'open'"
+                  [error]="turn.cards?.[result.tool]?.error"
+                  (confirmed)="chat.confirmProposal(turn, result.tool)"
+                  (discarded)="chat.discardProposal(turn, result.tool)"
                 ></app-assistant-proposal>
+              } @else if (result.tool === 'withdraw_leave') {
+                <app-assistant-withdraw
+                  [result]="result"
+                  [cards]="turn.cards ?? {}"
+                  (withdrawn)="chat.withdraw(turn, $event)"
+                ></app-assistant-withdraw>
+              } @else if (!ownLeave.includes(result.tool)) {
+                <app-assistant-view [result]="result"></app-assistant-view>
               } @else {
                 <app-assistant-data [result]="result"></app-assistant-data>
               }

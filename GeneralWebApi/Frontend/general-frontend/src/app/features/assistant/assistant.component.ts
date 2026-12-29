@@ -13,7 +13,6 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import {
   BaseButtonComponent,
   BaseErrorComponent,
@@ -25,6 +24,8 @@ import {
 import { createTranslator } from '../../Shared/utils/translator';
 import { AssistantDataComponent } from './assistant-data/assistant-data.component';
 import { AssistantProposalComponent } from './assistant-proposal/assistant-proposal.component';
+import { AssistantViewComponent } from './assistant-view/assistant-view.component';
+import { AssistantWithdrawComponent } from './assistant-withdraw/assistant-withdraw.component';
 import { AssistantChatService, Turn } from './assistant-chat.service';
 import { LocaleService } from '@core/services/locale.service';
 import { AuthService } from '@core/services/auth.service';
@@ -48,9 +49,10 @@ const PASSAGES = [1, 3, 5, 10];
   imports: [
     FormsModule,
     NgTemplateOutlet,
-    RouterLink,
     AssistantDataComponent,
     AssistantProposalComponent,
+    AssistantViewComponent,
+    AssistantWithdrawComponent,
     BaseButtonComponent,
     BaseErrorComponent,
     BaseSelectComponent,
@@ -67,6 +69,8 @@ export class AssistantComponent {
   private element = inject<ElementRef<HTMLElement>>(ElementRef);
   protected t = createTranslator();
   readonly isAdmin = inject(AuthService).getRolesFromToken().includes('Admin');
+  /** Shown with the balance or the requests, everything else as figures and a list */
+  readonly ownLeave = ['get_my_leave_balance', 'get_my_leave_requests'];
   readonly maxLength = 500; // Same limit as the API
 
   /** Only admins can leave the chat, which is what everybody else sees */

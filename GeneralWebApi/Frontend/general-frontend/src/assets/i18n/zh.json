@@ -2416,8 +2416,116 @@
       "discarded": "已放弃，没有提交申请。",
       "noDays": "请说明是哪几天，例如：下周五请一天年假。"
     },
-    "notPossible": "这件事我做不到，系统里没有任何改动。我可以根据公司制度回答问题、查看你自己的请假，以及帮你准备请假申请。",
+    "notPossible": "这件事我做不到，系统里没有任何改动。我可以做这些：",
     "took": "用时 {{seconds}} 秒",
-    "interrupted": "页面重新加载，没有收到这次的回答。"
+    "interrupted": "页面重新加载，没有收到这次的回答。",
+    "canDo": "我可以帮你做这些：",
+    "abilities": {
+      "policies": {
+        "name": "回答公司制度的问题",
+        "example": "每周可以在家工作几天？"
+      },
+      "get_my_leave_balance": {
+        "name": "查看你还剩几天年假",
+        "example": "我还剩几天年假？"
+      },
+      "get_my_leave_requests": {
+        "name": "查看你的请假记录",
+        "example": "我的哪些请假还在等审批？"
+      },
+      "request_leave": {
+        "name": "准备请假申请，由你确认后提交",
+        "example": "下周五请一天年假"
+      },
+      "get_statistics": {
+        "name": "查看在职、入职、离职人数和离职率，也可以按部门或雇佣类型分组",
+        "example": "各部门分别有多少人？"
+      },
+      "find_employees": {
+        "name": "查找同事的职位、经理和邮箱",
+        "example": "Sales 部门有哪些人？"
+      },
+      "get_missing_data": {
+        "name": "查看哪些员工的资料不完整",
+        "example": "哪些员工没有紧急联系人？"
+      },
+      "get_department_budget": {
+        "name": "查看公司或部门的预算",
+        "example": "今年的预算还剩多少？"
+      },
+      "get_projects": {
+        "name": "查看项目的预算和成本",
+        "example": "哪些项目超支了？"
+      },
+      "get_my_benefits": {
+        "name": "查看你的奖金、补贴和餐券",
+        "example": "我收到过哪些福利？"
+      },
+      "get_my_tasks": {
+        "name": "查看你未完成的任务",
+        "example": "我还有哪些任务没完成？"
+      },
+      "get_team_leave": {
+        "name": "查看直属下属什么时候请假",
+        "example": "下周我的团队谁请假？"
+      },
+      "get_open_checklists": {
+        "name": "查看入职和离职还有哪些事没做",
+        "example": "新员工入职还有哪些事没完成？"
+      },
+      "withdraw_leave": {
+        "name": "撤回请假申请，由你选择并确认",
+        "example": "撤回我的请假申请"
+      },
+      "create_task": {
+        "name": "准备一个任务，由你确认",
+        "example": "提醒我周五前交报告"
+      }
+    },
+    "view": {
+      "company": "系统里的公司数据，没有发给模型。",
+      "team": "你的直属下属的请假，没有发给模型。",
+      "checklists": "你能看到的未完成清单，没有发给模型。",
+      "notLinked": "你的账号没有关联员工。",
+      "wholeCompany": "整个公司",
+      "whichDepartment": "“{{name}}”没有对应到唯一的部门。请用下面的名称再问一次：",
+      "noYear": "只有今年和前两年的数据。",
+      "untilToday": "今年的数据统计到今天。",
+      "costOf": "预计 {{cost}}，预算 {{budget}}",
+      "soFar": "目前 {{cost}}",
+      "over": "超支 {{amount}}",
+      "overBudget": "预计成本超过预算",
+      "since": "从 {{date}} 起",
+      "overdue": "已逾期",
+      "moreItems": "还有 {{count}} 项",
+      "more": "显示 {{shown}} 条，共 {{total}} 条",
+      "empty": "没有找到",
+      "open": "打开页面",
+      "private": "只有经理和管理员可以查看员工住在哪里。",
+      "directory": "来自公司通讯录，没有发送给模型。",
+      "missingIntro": "员工资料中缺少的内容，没有发送给模型。",
+      "startsOn": "{{date}} 入职",
+      "missing": {
+        "Phone": "电话",
+        "Address": "地址",
+        "EmergencyContact": "紧急联系人",
+        "TaxCode": "税号",
+        "Department": "部门",
+        "Position": "职位"
+      }
+    },
+    "withdraw": {
+      "approved": "已经批准：只有你的经理或管理员可以取消。",
+      "done": "请假申请已撤回",
+      "none": "这里没有可以撤回的请假申请。"
+    },
+    "task": {
+      "new": "新任务",
+      "check": "请检查任务内容。确认之前不会保存。",
+      "confirm": "创建任务",
+      "discarded": "已放弃，没有创建任务。",
+      "noTitle": "请说明要做什么，例如：提醒我周五前交报告。",
+      "open": "打开我的任务"
+    }
   }
 }

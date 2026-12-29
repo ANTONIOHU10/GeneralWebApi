@@ -2416,8 +2416,116 @@
       "discarded": "Descartado. No se ha solicitado nada.",
       "noDays": "Indica los días, por ejemplo: solicita un día libre el viernes de la próxima semana."
     },
-    "notPossible": "No puedo hacerlo y no se ha cambiado nada. Puedo responder según las políticas, mostrar tus ausencias y preparar una solicitud de ausencia para ti.",
+    "notPossible": "No puedo hacerlo y no se ha cambiado nada. Esto es lo que puedo hacer:",
     "took": "{{seconds}} s",
-    "interrupted": "La respuesta se perdió al volver a cargar la página."
+    "interrupted": "La respuesta se perdió al volver a cargar la página.",
+    "canDo": "Esto es lo que puedo hacer por ti:",
+    "abilities": {
+      "policies": {
+        "name": "Responder preguntas sobre las políticas de la empresa",
+        "example": "¿Cuántos días a la semana puedo trabajar desde casa?"
+      },
+      "get_my_leave_balance": {
+        "name": "Mostrar cuántos días de vacaciones te quedan",
+        "example": "¿Cuántos días de vacaciones me quedan?"
+      },
+      "get_my_leave_requests": {
+        "name": "Mostrar tus solicitudes de ausencia",
+        "example": "¿Qué solicitudes mías siguen pendientes?"
+      },
+      "request_leave": {
+        "name": "Preparar una solicitud de ausencia, que luego confirmas",
+        "example": "Pide un día de vacaciones para mí el viernes de la próxima semana"
+      },
+      "get_statistics": {
+        "name": "Mostrar plantilla, altas, bajas y rotación, también por departamento o tipo de empleo",
+        "example": "¿Cuántas personas trabajan en cada departamento?"
+      },
+      "find_employees": {
+        "name": "Buscar compañeros con su puesto, gerente y correo",
+        "example": "¿Quién trabaja en Sales?"
+      },
+      "get_missing_data": {
+        "name": "Mostrar qué empleados tienen la ficha incompleta",
+        "example": "¿Qué empleados no tienen contacto de emergencia?"
+      },
+      "get_department_budget": {
+        "name": "Mostrar el presupuesto de la empresa o de un departamento",
+        "example": "¿Cuánto presupuesto queda este año?"
+      },
+      "get_projects": {
+        "name": "Mostrar los proyectos con su presupuesto y coste",
+        "example": "¿Qué proyectos superan el presupuesto?"
+      },
+      "get_my_benefits": {
+        "name": "Mostrar tus bonos, complementos y vales de comida",
+        "example": "¿Qué beneficios he recibido?"
+      },
+      "get_my_tasks": {
+        "name": "Mostrar tus tareas abiertas",
+        "example": "¿Qué tareas tengo pendientes?"
+      },
+      "get_team_leave": {
+        "name": "Mostrar cuándo están ausentes las personas a tu cargo",
+        "example": "¿Quién de mi equipo está de vacaciones la próxima semana?"
+      },
+      "get_open_checklists": {
+        "name": "Mostrar qué falta por hacer para quien entra o sale",
+        "example": "¿Qué falta por hacer para los nuevos empleados?"
+      },
+      "withdraw_leave": {
+        "name": "Retirar una solicitud de vacaciones, que eliges y confirmas",
+        "example": "Retira mi solicitud de vacaciones"
+      },
+      "create_task": {
+        "name": "Preparar una tarea, que después confirmas",
+        "example": "Recuérdame enviar el informe antes del viernes"
+      }
+    },
+    "view": {
+      "company": "Datos de la empresa desde el sistema. No se enviaron al modelo.",
+      "team": "Ausencias de las personas a tu cargo directo. No se enviaron al modelo.",
+      "checklists": "Listas abiertas que puedes ver. No se enviaron al modelo.",
+      "notLinked": "Tu cuenta no está vinculada a un empleado.",
+      "wholeCompany": "Toda la empresa",
+      "whichDepartment": "Ningún departamento coincide de forma única con «{{name}}». Pregunta otra vez con uno de estos nombres:",
+      "noYear": "Solo hay datos de este año y de los dos anteriores.",
+      "untilToday": "Este año cuenta hasta hoy.",
+      "costOf": "Previsto: {{cost}} de {{budget}}",
+      "soFar": "{{cost}} hasta ahora",
+      "over": "{{amount}} por encima",
+      "overBudget": "Coste previsto superior al presupuesto",
+      "since": "desde el {{date}}",
+      "overdue": "Con retraso",
+      "moreItems": "{{count}} más",
+      "more": "{{shown}} de {{total}}",
+      "empty": "No se encontró nada",
+      "open": "Abrir la página",
+      "private": "Solo los gerentes y administradores pueden ver dónde viven los empleados.",
+      "directory": "Del directorio de la empresa. No se ha enviado al modelo.",
+      "missingIntro": "Lo que falta en las fichas de los empleados. No se ha enviado al modelo.",
+      "startsOn": "empieza el {{date}}",
+      "missing": {
+        "Phone": "Teléfono",
+        "Address": "Dirección",
+        "EmergencyContact": "Contacto de emergencia",
+        "TaxCode": "Código fiscal",
+        "Department": "Departamento",
+        "Position": "Puesto"
+      }
+    },
+    "withdraw": {
+      "approved": "Ya está aprobada: solo tu responsable o un administrador puede cancelarla.",
+      "done": "Solicitud retirada",
+      "none": "Aquí no hay solicitudes que se puedan retirar."
+    },
+    "task": {
+      "new": "Nueva tarea",
+      "check": "Comprueba la tarea. No se guarda nada hasta que confirmes.",
+      "confirm": "Crear tarea",
+      "discarded": "Descartada. No se creó ninguna tarea.",
+      "noTitle": "Di qué hay que hacer, por ejemplo: recuérdame enviar el informe antes del viernes.",
+      "open": "Abrir mis tareas"
+    }
   }
 }

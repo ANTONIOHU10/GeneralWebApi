@@ -26,6 +26,9 @@ public interface IAssistantTool
     /// </summary>
     IReadOnlyList<Role> Roles { get; }
 
+    /// <summary>False for a tool that only talks about the assistant: its result names the abilities of the person</summary>
+    bool IsAbility => true;
+
     /// <param name="question">To check that the arguments are really from it</param>
     Task<AssistantToolResultDto> RunAsync(IReadOnlyDictionary<string, JsonElement> arguments, string question, AssistantUser user, CancellationToken cancellationToken);
 }
@@ -53,10 +56,15 @@ public class AssistantTools(IEnumerable<IAssistantTool> tools, ILogger<Assistant
         // Each tool once, also when the model repeats itself
         foreach (var call in calls.DistinctBy(c => c.Name))
         {
-            if (allowed.TryGetValue(call.Name, out var tool))
-                results.Add(await tool.RunAsync(call.Arguments, question, user, cancellationToken));
-            else
+            if (!allowed.TryGetValue(call.Name, out var tool))
+            {
                 logger.LogWarning("The model chose a tool that the user does not have");
+                continue;
+            }
+            var result = await tool.RunAsync(call.Arguments, question, user, cancellationToken);
+            if (!tool.IsAbility)
+                result.Abilities = Allowed(user.Role).Where(t => t.IsAbility).Select(t => t.Definition.Name).ToList();
+            results.Add(result);
         }
         return results;
     }

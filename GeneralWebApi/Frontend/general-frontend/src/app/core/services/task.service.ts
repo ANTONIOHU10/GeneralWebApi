@@ -114,6 +114,11 @@ export class TaskService extends BaseHttpService {
     );
   }
 
+  /** Creates what the assistant has prepared, exactly as it was shown */
+  confirmProposal(id: string): Observable<BackendTask> {
+    return this.post<BackendTask>(`${this.endpoint}/assistant/${id}`, {});
+  }
+
   // Update task
   updateTask(
     id: string,

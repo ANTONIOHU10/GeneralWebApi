@@ -29,40 +29,57 @@
       }
     </dl>
 
-    @switch (state()) {
-      @case ('requested') {
-        <p class="good" role="status">{{ t('leave.requested') }}</p>
-        <a routerLink="/private/leave">{{ t('assistant.data.open') }}</a>
-      }
-      @case ('discarded') {
-        <p role="status">{{ t('assistant.proposal.discarded') }}</p>
-      }
-      @case ('failed') {
-        <p class="bad" role="alert">{{ error() }}</p>
-        <a routerLink="/private/leave">{{ t('assistant.data.open') }}</a>
-      }
-      @default {
-        <p>{{ t('assistant.proposal.check') }}</p>
-        <div class="actions">
-          <app-base-button
-            [text]="t('assistant.proposal.confirm')"
-            [loading]="state() === 'sending'"
-            [disabled]="state() === 'sending'"
-            (buttonClick)="confirmed.emit()"
-          ></app-base-button>
-          <app-base-button
-            variant="outline"
-            [text]="t('assistant.proposal.discard')"
-            [disabled]="state() === 'sending'"
-            (buttonClick)="discarded.emit()"
-          ></app-base-button>
-        </div>
-      }
-    }
+    <ng-container [ngTemplateOutlet]="actions"></ng-container>
+  } @else if (result().task) {
+    @let task = result().task!;
+    <h4>{{ t('assistant.task.new') }}</h4>
+    <div class="days">
+      <strong>{{ task.title }}</strong>
+    </div>
+    <dl>
+      <div>
+        <dt>{{ t('tasks.dueDateLabel') }}</dt>
+        <dd>{{ due() ?? t('tasks.due.none') }}</dd>
+      </div>
+    </dl>
+    <ng-container [ngTemplateOutlet]="actions"></ng-container>
   } @else if (!result().hasEmployee) {
     <p>{{ t('leave.notLinkedDescription') }}</p>
   } @else {
-    <p>{{ result().problem ?? t('assistant.proposal.noDays') }}</p>
-    <a routerLink="/private/leave">{{ t('assistant.data.open') }}</a>
+    <p>{{ result().problem ?? t(texts().missing) }}</p>
+    <a [routerLink]="texts().link">{{ t(texts().open) }}</a>
   }
 </section>
+
+<ng-template #actions>
+  @switch (state()) {
+    @case ('requested') {
+      <p class="good" role="status">{{ t(texts().done) }}</p>
+      <a [routerLink]="texts().link">{{ t(texts().open) }}</a>
+    }
+    @case ('discarded') {
+      <p role="status">{{ t(texts().discarded) }}</p>
+    }
+    @case ('failed') {
+      <p class="bad" role="alert">{{ error() }}</p>
+      <a [routerLink]="texts().link">{{ t(texts().open) }}</a>
+    }
+    @default {
+      <p>{{ t(texts().check) }}</p>
+      <div class="actions">
+        <app-base-button
+          [text]="t(texts().confirm)"
+          [loading]="state() === 'sending'"
+          [disabled]="state() === 'sending'"
+          (buttonClick)="confirmed.emit()"
+        ></app-base-button>
+        <app-base-button
+          variant="outline"
+          [text]="t('assistant.proposal.discard')"
+          [disabled]="state() === 'sending'"
+          (buttonClick)="discarded.emit()"
+        ></app-base-button>
+      </div>
+    }
+  }
+</ng-template>

@@ -34,7 +34,13 @@ public enum QuestionSet
     HeldOut,
 
     /// <summary>Whether a tool is used when it should be, with the right arguments, and never otherwise</summary>
-    Tools
+    Tools,
+
+    /// <summary>
+    /// A few of the usual and the tool questions, chosen because a change has broken them before. To see quickly
+    /// whether something goes wrong, not to say how good it is.
+    /// </summary>
+    Key
 }
 
 /// <summary>Reads the folder Data, which the build copies beside the program</summary>
@@ -49,6 +55,11 @@ public static class EvaluationData
 
     public static List<Question> LoadQuestions(QuestionSet set = QuestionSet.Usual)
     {
+        if (set == QuestionSet.Key)
+        {
+            var ids = JsonSerializer.Deserialize<HashSet<string>>(File.ReadAllText(Path.Combine(Folder, "questions-key.json")))!;
+            return [.. LoadQuestions().Concat(LoadQuestions(QuestionSet.Tools)).Where(q => ids.Contains(q.Id))];
+        }
         var file = set switch
         {
             QuestionSet.HeldOut => "questions-held-out.json",

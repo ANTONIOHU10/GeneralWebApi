@@ -61,6 +61,14 @@ export class LeaveService extends BaseHttpService {
     return this.post<LeaveRequest>(`${this.endpoint}/assistant/${id}`, {});
   }
 
+  /** Withdraws a request that the assistant has shown: the audit log sees the difference */
+  withdrawFromAssistant(id: number): Observable<LeaveRequest> {
+    return this.put<LeaveRequest>(
+      `${this.endpoint}/${id}/withdraw/assistant`,
+      {}
+    );
+  }
+
   withdraw(id: number): Observable<LeaveRequest> {
     return this.put<LeaveRequest>(`${this.endpoint}/${id}/withdraw`, {});
   }

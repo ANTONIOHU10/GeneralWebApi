@@ -2416,8 +2416,116 @@
       "discarded": "Discarded. Nothing was requested.",
       "noDays": "Say on which days, for example: request a day off on Friday next week."
     },
-    "notPossible": "I cannot do this, and nothing was changed. I can answer from the policies, show your own leave and prepare a leave request for you.",
+    "notPossible": "I cannot do this, and nothing was changed. This is what I can do:",
     "took": "{{seconds}} s",
-    "interrupted": "The answer was lost when the page was loaded again."
+    "interrupted": "The answer was lost when the page was loaded again.",
+    "canDo": "This is what I can do for you:",
+    "abilities": {
+      "policies": {
+        "name": "Answer questions about the policies of the company",
+        "example": "How many days a week can I work from home?"
+      },
+      "get_my_leave_balance": {
+        "name": "Show how many days of leave you have left",
+        "example": "How many days of leave do I have left?"
+      },
+      "get_my_leave_requests": {
+        "name": "Show your leave requests",
+        "example": "Which of my leave requests are still pending?"
+      },
+      "request_leave": {
+        "name": "Prepare a leave request, which you then confirm",
+        "example": "Request a day off for me on Friday next week"
+      },
+      "get_statistics": {
+        "name": "Show headcount, hires, leavers and turnover, also by department or type of employment",
+        "example": "How many people work in each department?"
+      },
+      "find_employees": {
+        "name": "Look up colleagues with their position, manager and email",
+        "example": "Who works in Sales?"
+      },
+      "get_missing_data": {
+        "name": "Show which employees have incomplete records",
+        "example": "Which employees have no emergency contact?"
+      },
+      "get_department_budget": {
+        "name": "Show the budget of the company or a department",
+        "example": "How much of the budget is left this year?"
+      },
+      "get_projects": {
+        "name": "Show projects with their budget and cost",
+        "example": "Which projects are over budget?"
+      },
+      "get_my_benefits": {
+        "name": "Show your bonuses, allowances and meal vouchers",
+        "example": "Which benefits have I received?"
+      },
+      "get_my_tasks": {
+        "name": "Show your open tasks",
+        "example": "What is on my to-do list?"
+      },
+      "get_team_leave": {
+        "name": "Show when your direct reports are on leave",
+        "example": "Who of my team is on leave next week?"
+      },
+      "get_open_checklists": {
+        "name": "Show what is still to do for people who start or leave",
+        "example": "What still has to be done for the new employees?"
+      },
+      "withdraw_leave": {
+        "name": "Withdraw a leave request, which you choose and confirm",
+        "example": "Withdraw my leave request"
+      },
+      "create_task": {
+        "name": "Prepare a task, which you then confirm",
+        "example": "Remind me to send the report by Friday"
+      }
+    },
+    "view": {
+      "company": "Figures of the company from the system. They were not sent to the model.",
+      "team": "Leave of your direct reports. It was not sent to the model.",
+      "checklists": "Open checklists that you can see. They were not sent to the model.",
+      "notLinked": "Your account is not linked to an employee.",
+      "wholeCompany": "Whole company",
+      "whichDepartment": "No single department matches “{{name}}”. Ask again with one of these names:",
+      "noYear": "The figures are only known for this year and the two before.",
+      "untilToday": "This year counts until today.",
+      "costOf": "Expected {{cost}} of {{budget}}",
+      "soFar": "{{cost}} so far",
+      "over": "{{amount}} over",
+      "overBudget": "Expected to cost more than their budget",
+      "since": "since {{date}}",
+      "overdue": "Overdue",
+      "moreItems": "{{count}} more",
+      "more": "{{shown}} of {{total}}",
+      "empty": "Nothing found",
+      "open": "Open the page",
+      "private": "Only managers and admins can see where employees live.",
+      "directory": "From the directory of the company. It was not sent to the model.",
+      "missingIntro": "What is missing in the records of the employees. It was not sent to the model.",
+      "startsOn": "starts on {{date}}",
+      "missing": {
+        "Phone": "Phone",
+        "Address": "Address",
+        "EmergencyContact": "Emergency contact",
+        "TaxCode": "Tax code",
+        "Department": "Department",
+        "Position": "Position"
+      }
+    },
+    "withdraw": {
+      "approved": "Already approved: only your manager or an admin can cancel it.",
+      "done": "Leave request withdrawn",
+      "none": "No leave request here can be withdrawn."
+    },
+    "task": {
+      "new": "New task",
+      "check": "Check the task. Nothing is saved until you confirm.",
+      "confirm": "Create task",
+      "discarded": "Discarded. No task was created.",
+      "noTitle": "Say what has to be done, for example: remind me to send the report by Friday.",
+      "open": "Open my tasks"
+    }
   }
 }

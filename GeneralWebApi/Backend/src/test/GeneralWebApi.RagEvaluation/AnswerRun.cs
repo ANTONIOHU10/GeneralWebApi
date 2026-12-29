@@ -18,7 +18,7 @@ namespace GeneralWebApi.RagEvaluation;
 /// </summary>
 public static class AnswerRun
 {
-    // A real model can cost money, so it answers all the questions only when somebody asks for it
+    // A model of a service can cost money, so it answers all the questions only when somebody asks for it
     private const int FewQuestions = 3;
 
     // Not in git
@@ -49,37 +49,46 @@ public static class AnswerRun
 
         await using var services = new ServiceCollection().AddLogging().Configure<AssistantSettings>(section).AddAnswerModels().BuildServiceProvider();
         var writer = services.GetRequiredService<IAnswerWriter>();
-        using var model = settings.Search == SearchStrategy.Keywords ? null
+        var onlyTools = configuration["only"] switch
+        {
+            null => false,
+            "tools" => true,
+            var other => throw new InvalidOperationException($"--only {other}: only tools is possible")
+        };
+        using var model = onlyTools || settings.Search == SearchStrategy.Keywords ? null
             : ModelDownload.IsReady ? new E5EmbeddingModel(ModelDownload.Folder)
             : throw new InvalidOperationException("The embedding model is not there: use -- download, or --search Keywords");
-        var retriever = Retriever(settings.Search, model);
+        var retriever = onlyTools ? null : Retriever(settings.Search, model);
+        var search = retriever?.Name ?? "only the choice of the tool";
 
         var set = configuration["set"] switch
         {
             null => QuestionSet.Usual,
             "held-out" => QuestionSet.HeldOut,
             "tools" => QuestionSet.Tools,
-            var other => throw new InvalidOperationException($"--set {other}: only held-out and tools are possible")
+            "key" => QuestionSet.Key,
+            var other => throw new InvalidOperationException($"--set {other}: only held-out, tools and key are possible")
         };
         var heldOut = set == QuestionSet.HeldOut;
         // Like on the site, also for the questions about rules: a tool must not be used for them
-        ToolDefinition[] tools = [MyLeaveBalanceTool.Tool, MyLeaveRequestsTool.Tool, RequestLeaveTool.Tool, OtherOrderTool.Tool];
-        var all = EvaluationData.LoadQuestions(set).Where(q => q.Tool == null || tools.Any(t => t.Name == q.Tool))
+        var tools = AllTools();
+        var all = EvaluationData.LoadQuestions(set)
             .Where(q => configuration["kind"] is not { } kind || q.Kind == kind).ToList();
-        var simulated = settings.Answers.Provider == AnswerProvider.Simulated;
-        var questions = Choose(all, configuration.GetValue("questions", simulated ? all.Count : FewQuestions));
+        var free = settings.Answers.Provider == AnswerProvider.Simulated
+            || (settings.Answers.Provider == AnswerProvider.OpenAiCompatible && new Uri(settings.Answers.OpenAiCompatible.Address).IsLoopback);
+        var questions = Choose(all, configuration.GetValue("questions", free ? all.Count : FewQuestions));
         var name = settings.Answers.Provider switch
         {
             AnswerProvider.Claude => settings.Answers.Claude.Model,
             AnswerProvider.OpenAiCompatible => settings.Answers.OpenAiCompatible.Model,
             var provider => provider.ToString()
         };
-        Console.WriteLine($"{name}, {retriever.Name}, {settings.Passages} passages, {questions.Count} of {all.Count} {(set == QuestionSet.Usual ? "" : $"{configuration["set"]} ")}questions\n");
+        Console.WriteLine($"{name}, {search}, {(onlyTools ? "" : $"{settings.Passages} passages, ")}{questions.Count} of {all.Count} {(set == QuestionSet.Usual ? "" : $"{configuration["set"]} ")}questions\n");
 
         var results = new List<AnswerResult>();
         foreach (var question in questions)
         {
-            var result = await AnswerEvaluator.AskAsync(question, retriever, writer, settings.Passages, tools);
+            var result = await AnswerEvaluator.AskAsync(question, retriever, writer, settings.Passages, For(tools, question.Role));
             results.Add(result);
             var unreachable = results.Count == 1 && result.Outcome == AnswerOutcome.Failed;
             // Who reads the held-out questions starts to improve for them
@@ -96,10 +105,10 @@ public static class AnswerRun
             Console.WriteLine($"  {outcome,-12}{results.Count(r => r.Outcome == outcome)}/{results.Count}");
         var tokens = results.SelectMany(r => new[] { r.Choice?.Tokens, r.Answer?.Tokens }).OfType<AnswerTokens>().ToList();
         Console.WriteLine($"\n  {results.Average(r => r.Time.TotalSeconds):0.0} s for each answer, tokens read {tokens.Sum(t => t.Read)}, written {tokens.Sum(t => t.Written)}");
-        Console.WriteLine("  Only facts and sources are checked: read the answers too, above all where the question wants a yes or no.");
+        if (!onlyTools) Console.WriteLine("  Only facts and sources are checked: read the answers too, above all where the question wants a yes or no.");
         if (questions.Count < all.Count)
             Console.WriteLine($"  All questions: --questions {all.Count}");
-        Console.WriteLine($"  Saved: {Save(name, retriever.Name, settings.Passages, configuration["set"], results)}");
+        Console.WriteLine($"  Saved: {Save(name, search, settings.Passages, configuration["set"], results)}");
     }
 
     /// <summary>Keeps the instructions too, because the results are only valid for them</summary>
@@ -146,6 +155,17 @@ public static class AnswerRun
         count = Math.Clamp(count, 1, all.Count);
         return Enumerable.Range(0, count).Select(i => all[count == 1 ? 0 : i * (all.Count - 1) / (count - 1)]).ToList();
     }
+
+    /// <summary>Every tool of the API, so that a new one cannot be forgotten. Only described, never run: they get no services.</summary>
+    public static IReadOnlyList<IAssistantTool> AllTools() =>
+        [.. typeof(IAssistantTool).Assembly.GetTypes()
+            .Where(t => t is { IsClass: true, IsAbstract: false } && t.IsAssignableTo(typeof(IAssistantTool)))
+            .OrderBy(t => t.Name)
+            .Select(t => (IAssistantTool)Activator.CreateInstance(t, new object?[t.GetConstructors().Single().GetParameters().Length])!)];
+
+    /// <summary>What somebody with this role is offered on the site</summary>
+    public static IReadOnlyList<ToolDefinition> For(IReadOnlyList<IAssistantTool> tools, string role) =>
+        [.. tools.Where(t => t.Roles.Any(r => string.Equals(r.ToString(), role, StringComparison.OrdinalIgnoreCase))).Select(t => t.Definition)];
 
     private static string? Tools(ToolChoice? choice) =>
         choice is { Calls.Count: > 0 } ? string.Join(", ", choice.Calls.Select(c => $"{c.Name} {JsonSerializer.Serialize(c.Arguments)}")) : null;

@@ -790,7 +790,8 @@
     "question": "What is the turnover of Customer Support this year?",
     "evidence": [],
     "answer": "Calculated by the statistics of Accordo. The report of 2025 is not the answer.",
-    "tool": "get_statistics"
+    "tool": "get_statistics",
+    "arguments": { "department": "Customer Support" }
   },
   {
     "id": "headcount",
@@ -799,6 +800,7 @@
     "question": "How many people work in Engineering today?",
     "evidence": [],
     "answer": "Calculated by the statistics of Accordo.",
-    "tool": "get_statistics"
+    "tool": "get_statistics",
+    "arguments": { "department": "Engineering" }
   }
 ]

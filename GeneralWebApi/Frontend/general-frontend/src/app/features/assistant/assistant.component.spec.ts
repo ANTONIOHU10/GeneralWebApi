@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { Subject } from 'rxjs';
 import { AssistantService } from '@core/services/assistant.service';
 import { LeaveService } from '@core/services/leave.service';
+import { TaskService } from '@core/services/task.service';
 import { AuthService } from '@core/services/auth.service';
 import {
   AssistantAnswer,
@@ -53,6 +54,7 @@ describe('AssistantComponent', () => {
             getUserFromToken: () => ({ id: '1' }),
           },
         },
+        { provide: TaskService, useValue: {} },
         { provide: LeaveService, useValue: {} },
         {
           provide: AssistantService,
@@ -168,6 +170,7 @@ describe('AssistantComponent', () => {
       year: 2026,
       proposal: null,
       problem: null,
+      abilities: null,
     };
     requests[0].reply.next({
       ...answer(),
@@ -181,7 +184,7 @@ describe('AssistantComponent', () => {
     expect(shown()).not.toContain('assistant.nothing');
   });
 
-  it('says that something is not possible instead of showing a policy', () => {
+  it('says what is not possible and what is, with an example to ask', () => {
     create('User');
     page.ask('Cancel my leave');
     requests[0].reply.next({
@@ -200,12 +203,19 @@ describe('AssistantComponent', () => {
           year: null,
           proposal: null,
           problem: null,
+          abilities: ['get_my_leave_balance'],
         },
       ],
     });
 
     expect(shown()).toContain('assistant.notPossible');
-    expect(shown()).toContain('assistant.data.open');
+    expect(shown()).toContain('assistant.abilities.policies.name');
+    (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLElement>('.abilities li:last-child button')!
+      .click();
+    expect(requests[1].asked).toEqual({
+      question: 'assistant.abilities.get_my_leave_balance.example',
+    });
   });
 
   it('asks the same again after an error', () => {

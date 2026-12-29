@@ -1,0 +1,45 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/assistant/assistant-withdraw/assistant-withdraw.component.html -->
+<section>
+  @if (!result().hasEmployee) {
+    <p>{{ t('leave.notLinkedDescription') }}</p>
+  } @else {
+    @if (days(); as days) {
+      <h4>{{ days }}</h4>
+    }
+    @for (request of result().requests ?? []; track request.id) {
+      <h4>{{ t('leave.types.' + request.type) }}</h4>
+      <div class="days">
+        <strong>{{ formatPeriod(request) }}</strong>
+      </div>
+      @if (request.status === 'Approved') {
+        <p>{{ t('assistant.withdraw.approved') }}</p>
+      } @else {
+        @let card = getCard(request.id);
+        @switch (card.state) {
+          @case ('requested') {
+            <p class="good" role="status">
+              {{ t('assistant.withdraw.done') }}
+            </p>
+          }
+          @case ('failed') {
+            <p class="bad" role="alert">{{ card.error }}</p>
+          }
+          @default {
+            <div class="actions">
+              <app-base-button
+                variant="outline"
+                [text]="t('leave.withdraw')"
+                [loading]="card.state === 'sending'"
+                [disabled]="card.state === 'sending'"
+                (buttonClick)="withdrawn.emit(request.id)"
+              ></app-base-button>
+            </div>
+          }
+        }
+      }
+    } @empty {
+      <p>{{ t('assistant.withdraw.none') }}</p>
+    }
+    <a routerLink="/private/leave">{{ t('assistant.data.open') }}</a>
+  }
+</section>

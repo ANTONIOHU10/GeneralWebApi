@@ -2416,8 +2416,116 @@
       "discarded": "Annullato. Non è stato richiesto nulla.",
       "noDays": "Indica i giorni, per esempio: chiedi un giorno di ferie venerdì della prossima settimana."
     },
-    "notPossible": "Non posso farlo, e nulla è stato modificato. Posso rispondere in base alle policy, mostrare le tue assenze e preparare una tua richiesta di assenza.",
+    "notPossible": "Non posso farlo, e nulla è stato modificato. Ecco cosa posso fare:",
     "took": "{{seconds}} s",
-    "interrupted": "La risposta è andata persa quando la pagina è stata ricaricata."
+    "interrupted": "La risposta è andata persa quando la pagina è stata ricaricata.",
+    "canDo": "Ecco cosa posso fare per te:",
+    "abilities": {
+      "policies": {
+        "name": "Rispondere a domande sulle policy aziendali",
+        "example": "Quanti giorni alla settimana posso lavorare da casa?"
+      },
+      "get_my_leave_balance": {
+        "name": "Mostrare quanti giorni di ferie ti restano",
+        "example": "Quanti giorni di ferie mi restano?"
+      },
+      "get_my_leave_requests": {
+        "name": "Mostrare le tue richieste di assenza",
+        "example": "Quali delle mie richieste sono ancora in attesa?"
+      },
+      "request_leave": {
+        "name": "Preparare una richiesta di assenza, che poi confermi tu",
+        "example": "Chiedi un giorno di ferie per me venerdì della prossima settimana"
+      },
+      "get_statistics": {
+        "name": "Mostrare organico, assunzioni, uscite e turnover, anche per reparto o tipo di impiego",
+        "example": "Quante persone lavorano in ogni reparto?"
+      },
+      "find_employees": {
+        "name": "Cercare colleghi con posizione, responsabile ed email",
+        "example": "Chi lavora in Sales?"
+      },
+      "get_missing_data": {
+        "name": "Mostrare quali dipendenti hanno schede incomplete",
+        "example": "Quali dipendenti non hanno un contatto di emergenza?"
+      },
+      "get_department_budget": {
+        "name": "Mostrare il budget dell’azienda o di un reparto",
+        "example": "Quanto budget resta quest’anno?"
+      },
+      "get_projects": {
+        "name": "Mostrare i progetti con budget e costi",
+        "example": "Quali progetti superano il budget?"
+      },
+      "get_my_benefits": {
+        "name": "Mostrare i tuoi bonus, indennità e buoni pasto",
+        "example": "Quali benefit ho ricevuto?"
+      },
+      "get_my_tasks": {
+        "name": "Mostrare le tue attività aperte",
+        "example": "Quali attività devo ancora completare?"
+      },
+      "get_team_leave": {
+        "name": "Mostrare quando sono assenti i tuoi diretti collaboratori",
+        "example": "Chi del mio team è in ferie la prossima settimana?"
+      },
+      "get_open_checklists": {
+        "name": "Mostrare che cosa resta da fare per chi entra o esce",
+        "example": "Che cosa resta da fare per i nuovi dipendenti?"
+      },
+      "withdraw_leave": {
+        "name": "Ritirare una richiesta di ferie, che scegli e confermi",
+        "example": "Ritira la mia richiesta di ferie"
+      },
+      "create_task": {
+        "name": "Preparare un’attività, che poi confermi",
+        "example": "Ricordami di inviare il report entro venerdì"
+      }
+    },
+    "view": {
+      "company": "Dati aziendali dal sistema. Non sono stati inviati al modello.",
+      "team": "Assenze dei tuoi diretti collaboratori. Non sono state inviate al modello.",
+      "checklists": "Liste aperte che puoi vedere. Non sono state inviate al modello.",
+      "notLinked": "Il tuo account non è collegato a un dipendente.",
+      "wholeCompany": "Tutta l’azienda",
+      "whichDepartment": "Nessun reparto corrisponde in modo univoco a “{{name}}”. Ripeti la domanda con uno di questi nomi:",
+      "noYear": "I dati sono disponibili solo per quest’anno e i due precedenti.",
+      "untilToday": "Quest’anno è calcolato fino a oggi.",
+      "costOf": "Previsti {{cost}} su {{budget}}",
+      "soFar": "{{cost}} finora",
+      "over": "{{amount}} oltre il budget",
+      "overBudget": "Costo previsto superiore al budget",
+      "since": "dal {{date}}",
+      "overdue": "In ritardo",
+      "moreItems": "altre {{count}}",
+      "more": "{{shown}} di {{total}}",
+      "empty": "Nessun risultato",
+      "open": "Apri la pagina",
+      "private": "Solo i manager e gli amministratori possono vedere dove abitano i dipendenti.",
+      "directory": "Dalla rubrica aziendale. Non è stato inviato al modello.",
+      "missingIntro": "Che cosa manca nelle schede dei dipendenti. Non è stato inviato al modello.",
+      "startsOn": "inizia il {{date}}",
+      "missing": {
+        "Phone": "Telefono",
+        "Address": "Indirizzo",
+        "EmergencyContact": "Contatto di emergenza",
+        "TaxCode": "Codice fiscale",
+        "Department": "Reparto",
+        "Position": "Posizione"
+      }
+    },
+    "withdraw": {
+      "approved": "Già approvata: solo il tuo responsabile o un amministratore può annullarla.",
+      "done": "Richiesta ritirata",
+      "none": "Qui non ci sono richieste che si possono ritirare."
+    },
+    "task": {
+      "new": "Nuova attività",
+      "check": "Controlla l’attività. Non viene salvato nulla finché non confermi.",
+      "confirm": "Crea attività",
+      "discarded": "Annullata. Nessuna attività è stata creata.",
+      "noTitle": "Scrivi che cosa va fatto, per esempio: ricordami di inviare il report entro venerdì.",
+      "open": "Apri le mie attività"
+    }
   }
 }

@@ -16,9 +16,9 @@ public class RequestLeaveToolTests
     private static readonly DateOnly Wednesday = new(2027, 3, 10);
     private readonly Mock<IMediator> _mediator = new();
     private DateTime _now = new(2027, 3, 10, 9, 0, 0, DateTimeKind.Utc);
-    private readonly LeaveProposals _proposals;
+    private readonly Proposals<CreateLeaveRequestDto> _proposals;
 
-    public RequestLeaveToolTests() => _proposals = new LeaveProposals(() => _now);
+    public RequestLeaveToolTests() => _proposals = new Proposals<CreateLeaveRequestDto>(() => _now);
 
     [Theory]
     [InlineData("today", "2027-03-10")]
@@ -54,6 +54,7 @@ public class RequestLeaveToolTests
     [InlineData("Three days from 07/06", """{"start_date":"2027-06-07","end_date":"2027-06-09"}""", "2027-06-07", "2027-06-09")]
     [InlineData("Tomorrow", """{"start":"tomorrow","start_date":"2027-03-17"}""", "2027-03-11", "2027-03-11")]
     [InlineData("Tomorrow to the 15th", """{"start":"tomorrow","end_date":"2027-03-15"}""", "2027-03-11", "2027-03-15")]
+    [InlineData("Next Friday", """{"when":"next_week_friday"}""", "2027-03-19", "2027-03-19")] // The name of another tool
     [InlineData("In 2 weeks, room 17", """{"start_date":"2027-03-24"}""", null, null)]
     [InlineData("On 17 June", """{"start_date":"2027-06-07"}""", null, null)]
     public void Read_TakesOnlyADateThatThePersonSaid(string question, string arguments, string? start, string? end)
@@ -124,7 +125,7 @@ public class RequestLeaveToolTests
     public void Proposals_Expire()
     {
         var id = _proposals.Add(Asking, new CreateLeaveRequestDto());
-        _now += LeaveProposals.Lifetime;
+        _now += Proposals<CreateLeaveRequestDto>.Lifetime;
 
         _proposals.Take(id, Asking).Should().BeNull();
     }

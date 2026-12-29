@@ -13,11 +13,12 @@ public class OtherOrderTool : IAssistantTool
 {
     public static readonly ToolDefinition Tool = new(
         "other_order",
-        "For an order to do something in the HR system that no other tool does: cancel, approve, reject or change something, or request leave for a colleague. Only when the person tells you to do it, never for a question.",
+        "For an order to do something in the HR system that no other tool does: approve, reject or change something, or request leave for a colleague. Only when the person tells you to do it, never for a question.",
         new Dictionary<string, JsonElement>());
 
     public ToolDefinition Definition => Tool;
     public IReadOnlyList<Role> Roles => [Role.User, Role.Manager, Role.Admin];
+    public bool IsAbility => false;
 
     public Task<AssistantToolResultDto> RunAsync(IReadOnlyDictionary<string, JsonElement> arguments, string question, AssistantUser user, CancellationToken cancellationToken) =>
         Task.FromResult(new AssistantToolResultDto { Tool = Tool.Name, HasEmployee = true });

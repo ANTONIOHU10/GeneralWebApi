@@ -20,6 +20,11 @@ dd {
   font-size: $font-size-sm;
 }
 
+// The global color of texts is the same in the dark theme
+p {
+  color: inherit;
+}
+
 h4 {
   font-weight: $font-weight-medium;
 }

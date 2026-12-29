@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using GeneralWebApi.Application.Features.Tasks.Commands;
 using GeneralWebApi.Application.Features.Tasks.Queries;
 using GeneralWebApi.Contracts.Common;
@@ -76,6 +77,20 @@ public class TasksController : BaseController
             return CreatedAtAction(nameof(GetTask), new { id = result.Id },
                 ApiResponse<TaskDto>.SuccessResult(result, "Task created successfully"));
         });
+    }
+
+    /// <summary>
+    /// Create the task that the assistant has prepared. An address of its own, so that the audit log shows where it came from.
+    /// </summary>
+    /// <param name="proposalId">The number of the proposal</param>
+    /// <returns>Created task</returns>
+    [HttpPost("assistant/{proposalId}")]
+    [Authorize(Policy = "AllRoles")]
+    public async Task<ActionResult<ApiResponse<TaskDto>>> ConfirmProposal(string proposalId)
+    {
+        var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+        var result = await _mediator.Send(new ConfirmTaskProposalCommand { ProposalId = proposalId, UserId = userId });
+        return Ok(ApiResponse<TaskDto>.SuccessResult(result, "Task created successfully"));
     }
 
     /// <summary>

@@ -3,7 +3,9 @@ using FluentAssertions;
 using GeneralWebApi.Application.Features.Leave.Queries;
 using GeneralWebApi.Application.Services.Assistant.Tools;
 using GeneralWebApi.DTOs.Leave;
+using GeneralWebApi.Domain.Enums;
 using MediatR;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
 namespace GeneralWebApi.UnitTests.Services;
@@ -35,10 +37,27 @@ public class AssistantToolsTests
     }
 
     [Theory]
+    [InlineData("list_abilities")]
+    [InlineData("other_order")]
+    public async Task Abilities_AreTheToolsOfTheRole(string chosen)
+    {
+        var onlyManagers = new Mock<IAssistantTool>();
+        onlyManagers.Setup(t => t.Definition).Returns(new ToolDefinition("managers", "", new Dictionary<string, JsonElement>()));
+        onlyManagers.Setup(t => t.Roles).Returns([Role.Manager]);
+        onlyManagers.Setup(t => t.IsAbility).Returns(true);
+        var tools = new AssistantTools([new MyLeaveBalanceTool(_mediator.Object), onlyManagers.Object, new OtherOrderTool(), new AbilitiesTool()], NullLogger<AssistantTools>.Instance);
+
+        var results = await tools.RunAsync([new ToolCall(chosen, Arguments("{}"))], "?", User, default);
+
+        results.Single().Abilities.Should().Equal("get_my_leave_balance");
+    }
+
+    [Theory]
     [InlineData("{}", 3, 2, 1)]
     [InlineData("""{"status":"pending"}""", 2)]
     [InlineData("""{"type":"Annual","year":2026}""", 3, 2)]
     [InlineData("""{"year":"2025"}""", 1)] // Small models write numbers as texts
+    [InlineData("""{"year":2001}""", 3, 2, 1)] // Not in the question, so invented
     [InlineData("""{"status":"Lost","type":null,"year":"soon"}""", 3, 2, 1)] // What cannot be right is no filter
     public async Task Requests_AreFilteredWithTheLatestFirst(string arguments, params int[] expected)
     {
@@ -69,7 +88,7 @@ public class AssistantToolsTests
     }
 
     private Task<GeneralWebApi.DTOs.Assistant.AssistantToolResultDto> Requests(string arguments) =>
-        new MyLeaveRequestsTool(_mediator.Object).RunAsync(Arguments(arguments), "?", User, default);
+        new MyLeaveRequestsTool(_mediator.Object).RunAsync(Arguments(arguments), "In 2025 or 2026?", User, default);
 
     private static Dictionary<string, JsonElement> Arguments(string json) => JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json)!;
 

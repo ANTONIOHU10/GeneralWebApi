@@ -110,9 +110,34 @@ details p {
   color: var(--text-primary);
 }
 
-.link {
-  font-size: $font-size-sm;
-  color: $primary-500;
+.abilities {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+  margin: $spacing-3 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    color: var(--text-primary);
+  }
+
+  // An example to try
+  button {
+    display: block;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    font-size: $font-size-sm;
+    text-align: left;
+    color: $primary-500;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
 }
 
 .took {
@@ -235,6 +260,7 @@ details p {
 
 .composer button:focus-visible,
 .examples button:focus-visible,
+.abilities button:focus-visible,
 summary:focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: 1px;

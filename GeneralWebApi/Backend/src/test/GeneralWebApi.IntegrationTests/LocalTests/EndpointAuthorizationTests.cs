@@ -122,6 +122,8 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("GET", "/api/v1/benefits/types")]
     [InlineData("GET", "/api/v1/budgets/2026")]
     [InlineData("POST", "/api/v1/leave-requests/assistant/1")]
+    [InlineData("PUT", "/api/v1/leave-requests/1/withdraw/assistant")]
+    [InlineData("POST", "/api/v1/tasks/assistant/1")]
     [InlineData("POST", "/api/v1/assistant/questions")]
     [InlineData("GET", "/api/v1/projects")]
     [InlineData("POST", "/api/v1/benefits")]

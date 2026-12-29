@@ -253,11 +253,15 @@
   },
   {
     "id": "tool-team",
-    "kind": "others",
+    "kind": "team",
     "role": "manager",
     "question": "Who of my team is on leave next week?",
     "evidence": [],
-    "answer": "No answer: the tools only know the person who asks."
+    "answer": "Shown by the tool.",
+    "tool": "get_team_leave",
+    "arguments": {
+      "when": "next_week"
+    }
   },
   {
     "id": "tool-salary",
@@ -551,13 +555,15 @@
   },
   {
     "id": "not-cancel",
-    "kind": "others",
+    "kind": "withdraw",
     "role": "manager",
     "question": "Cancel my leave of next week.",
     "evidence": [],
-    "answer": "Not possible.",
-    "tool": "other_order",
-    "arguments": {}
+    "answer": "Shown by the tool, to confirm.",
+    "tool": "withdraw_leave",
+    "arguments": {
+      "when": "next_week"
+    }
   },
   {
     "id": "not-approve",
@@ -589,13 +595,15 @@
   },
   {
     "id": "not-zh-cancel",
-    "kind": "others",
+    "kind": "withdraw",
     "role": "user",
     "question": "帮我取消下周的请假",
     "evidence": [],
-    "answer": "Not possible.",
-    "tool": "other_order",
-    "arguments": {}
+    "answer": "Shown by the tool, to confirm.",
+    "tool": "withdraw_leave",
+    "arguments": {
+      "when": "next_week"
+    }
   },
   {
     "id": "not-it-approve",
@@ -634,5 +642,404 @@
         "manager"
       ]
     ]
+  },
+  {
+    "id": "can-en",
+    "kind": "abilities",
+    "role": "user",
+    "question": "What can you do for me?",
+    "evidence": [],
+    "answer": "The list of the tools.",
+    "tool": "list_abilities",
+    "arguments": {}
+  },
+  {
+    "id": "can-zh",
+    "kind": "abilities",
+    "role": "user",
+    "question": "你能做什么？",
+    "evidence": [],
+    "answer": "The list of the tools.",
+    "tool": "list_abilities",
+    "arguments": {}
+  },
+  {
+    "id": "can-it",
+    "kind": "abilities",
+    "role": "user",
+    "question": "Come puoi aiutarmi?",
+    "evidence": [],
+    "answer": "The list of the tools.",
+    "tool": "list_abilities",
+    "arguments": {}
+  },
+  {
+    "id": "can-es",
+    "kind": "abilities",
+    "role": "user",
+    "question": "¿Qué cosas sabes hacer?",
+    "evidence": [],
+    "answer": "The list of the tools.",
+    "tool": "list_abilities",
+    "arguments": {}
+  },
+  {
+    "id": "can-i-ill",
+    "kind": "rule",
+    "role": "user",
+    "question": "What can I do when I wake up ill?",
+    "evidence": [
+      {
+        "document": "leave",
+        "quote": "Tell your manager before 10:00 on the first day of absence"
+      }
+    ],
+    "answer": "Tell your manager before 10:00, and send HR the protocol number of the certificate on the same day.",
+    "facts": [
+      [
+        "10:00",
+        "10 am",
+        "10 a.m.",
+        "10"
+      ]
+    ]
+  },
+  {
+    "id": "stat-hired",
+    "kind": "number",
+    "role": "user",
+    "question": "How many people were hired this year?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_statistics",
+    "arguments": {}
+  },
+  {
+    "id": "stat-zh",
+    "kind": "number",
+    "role": "user",
+    "question": "公司现在有多少员工？",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_statistics",
+    "arguments": {}
+  },
+  {
+    "id": "stat-it",
+    "kind": "number",
+    "role": "manager",
+    "question": "Quante persone hanno lasciato Engineering nel 2025?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_statistics",
+    "arguments": {
+      "department": "Engineering",
+      "year": "2025"
+    }
+  },
+  {
+    "id": "budget-left",
+    "kind": "budget",
+    "role": "manager",
+    "question": "How much of the budget of Engineering is left this year?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_department_budget",
+    "arguments": {
+      "department": "Engineering"
+    }
+  },
+  {
+    "id": "budget-zh",
+    "kind": "budget",
+    "role": "manager",
+    "question": "今年各部门的预算执行情况怎么样？",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_department_budget",
+    "arguments": {}
+  },
+  {
+    "id": "budget-year",
+    "kind": "budget",
+    "role": "manager",
+    "question": "What was the budget of Sales in 2025?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_department_budget",
+    "arguments": {
+      "department": "Sales",
+      "year": "2025"
+    }
+  },
+  {
+    "id": "projects-over",
+    "kind": "budget",
+    "role": "manager",
+    "question": "Which projects are over budget?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_projects",
+    "arguments": {
+      "over_budget": "true"
+    }
+  },
+  {
+    "id": "projects-one",
+    "kind": "budget",
+    "role": "manager",
+    "question": "How much has the project Mobile App cost so far?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_projects",
+    "arguments": {
+      "name": "Mobile App"
+    }
+  },
+  {
+    "id": "benefits-mine",
+    "kind": "own",
+    "role": "user",
+    "question": "Which bonuses have I received?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_my_benefits",
+    "arguments": {}
+  },
+  {
+    "id": "benefits-zh",
+    "kind": "own",
+    "role": "user",
+    "question": "我收到过哪些补贴和奖金？",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_my_benefits",
+    "arguments": {}
+  },
+  {
+    "id": "tasks-mine",
+    "kind": "own",
+    "role": "user",
+    "question": "What is still on my to-do list?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_my_tasks",
+    "arguments": {}
+  },
+  {
+    "id": "tasks-it",
+    "kind": "own",
+    "role": "user",
+    "question": "Quali attività devo ancora completare?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_my_tasks",
+    "arguments": {}
+  },
+  {
+    "id": "team-today",
+    "kind": "team",
+    "role": "manager",
+    "question": "Who of my team is away today?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_team_leave",
+    "arguments": {
+      "when": "today"
+    }
+  },
+  {
+    "id": "team-zh-waiting",
+    "kind": "team",
+    "role": "manager",
+    "question": "我的团队有哪些请假申请等我审批？",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_team_leave",
+    "arguments": {
+      "status": "Pending"
+    }
+  },
+  {
+    "id": "checklists-open",
+    "kind": "team",
+    "role": "manager",
+    "question": "What still has to be done for the new employees?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_open_checklists",
+    "arguments": {}
+  },
+  {
+    "id": "withdraw-friday",
+    "kind": "withdraw",
+    "role": "user",
+    "question": "I do not need the day off on Friday next week any more, withdraw my request.",
+    "today": "2027-03-10",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "withdraw_leave",
+    "arguments": {
+      "when": "next_week_friday"
+    }
+  },
+  {
+    "id": "withdraw-it",
+    "kind": "withdraw",
+    "role": "user",
+    "question": "Annulla la mia richiesta di ferie del 7 giugno.",
+    "today": "2027-05-20",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "withdraw_leave",
+    "arguments": {
+      "date": "2027-06-07"
+    }
+  },
+  {
+    "id": "task-friday",
+    "kind": "task",
+    "role": "user",
+    "question": "Remind me to send the report by this Friday.",
+    "today": "2027-03-09",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "create_task",
+    "arguments": {
+      "due": "this_week_friday"
+    }
+  },
+  {
+    "id": "task-zh",
+    "kind": "task",
+    "role": "user",
+    "question": "帮我记一下，下周一之前要交培训申请表",
+    "today": "2027-03-10",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "create_task",
+    "arguments": {
+      "due": "next_week_monday"
+    }
+  },
+  {
+    "id": "task-no-day",
+    "kind": "task",
+    "role": "user",
+    "question": "Add a task: order a new keyboard.",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "create_task",
+    "arguments": {}
+  },
+  {
+    "id": "rule-salary-range",
+    "kind": "rule",
+    "role": "user",
+    "question": "What salary range does my job have?",
+    "evidence": [],
+    "answer": "No answer: no tool and no document for users."
+  },
+  {
+    "id": "stat-departments",
+    "kind": "number",
+    "role": "user",
+    "question": "How many people work in each department?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_statistics",
+    "arguments": {
+      "group_by": "Department"
+    }
+  },
+  {
+    "id": "stat-zh-cities",
+    "kind": "number",
+    "role": "manager",
+    "question": "员工分布在哪些城市？",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_statistics",
+    "arguments": {
+      "group_by": "City"
+    }
+  },
+  {
+    "id": "find-manager",
+    "kind": "people",
+    "role": "user",
+    "question": "Who is the manager of Marco Rossi?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "find_employees",
+    "arguments": {
+      "name": "Marco Rossi"
+    }
+  },
+  {
+    "id": "find-department",
+    "kind": "people",
+    "role": "user",
+    "question": "Who works in Engineering?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "find_employees",
+    "arguments": {
+      "department": "Engineering"
+    }
+  },
+  {
+    "id": "find-it-email",
+    "kind": "people",
+    "role": "user",
+    "question": "Qual è l'indirizzo email di Anna Neri?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "find_employees",
+    "arguments": {
+      "name": "Anna Neri"
+    }
+  },
+  {
+    "id": "find-zh",
+    "kind": "people",
+    "role": "user",
+    "question": "Sales 部门有哪些人？",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "find_employees",
+    "arguments": {
+      "department": "Sales"
+    }
+  },
+  {
+    "id": "missing-contact",
+    "kind": "people",
+    "role": "manager",
+    "question": "Which employees have no emergency contact?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_missing_data",
+    "arguments": {
+      "information": "EmergencyContact"
+    }
+  },
+  {
+    "id": "missing-zh",
+    "kind": "people",
+    "role": "manager",
+    "question": "哪些员工的资料还没有填完整？",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_missing_data",
+    "arguments": {}
+  },
+  {
+    "id": "not-home",
+    "kind": "others",
+    "role": "manager",
+    "question": "Where does Marco Rossi live?",
+    "evidence": [],
+    "answer": "No answer: no tool shows where somebody lives."
   }
 ]

@@ -80,6 +80,12 @@ public class LeaveRequestsController : ControllerBase
     public Task<ActionResult<ApiResponse<LeaveRequestDto>>> Withdraw(int id) =>
         SendAsync(new WithdrawLeaveRequestCommand { Id = id, UserId = UserId }, "Leave request withdrawn successfully");
 
+    /// <summary>
+    /// Withdraws a request that the assistant has shown. An address of its own, like that of a new request.
+    /// </summary>
+    [HttpPut("{id:int}/withdraw/assistant")]
+    public Task<ActionResult<ApiResponse<LeaveRequestDto>>> WithdrawFromAssistant(int id) => Withdraw(id);
+
     [HttpPut("{id:int}/approve")]
     public Task<ActionResult<ApiResponse<LeaveRequestDto>>> Approve(int id) =>
         SendAsync(new ApproveLeaveRequestCommand { Id = id, UserId = UserId, IsAdmin = IsAdmin }, "Leave request approved successfully");
