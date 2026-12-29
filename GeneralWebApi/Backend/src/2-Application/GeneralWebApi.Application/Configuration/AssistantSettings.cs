@@ -13,6 +13,47 @@ public enum SearchStrategy
     Hybrid
 }
 
+/// <summary>Who writes the answers</summary>
+public enum AnswerProvider
+{
+    /// <summary>No model: repeats the first passage</summary>
+    Simulated,
+
+    Claude,
+
+    /// <summary>OpenAI and every service with the same API, also on this computer (Ollama)</summary>
+    OpenAiCompatible
+}
+
+public class AnswerSettings
+{
+    public AnswerProvider Provider { get; set; } = AnswerProvider.Simulated;
+    public ClaudeSettings Claude { get; set; } = new();
+    public OpenAiCompatibleSettings OpenAiCompatible { get; set; } = new();
+
+    /// <summary>What the chosen provider needs is there; the others are not checked</summary>
+    public bool IsComplete() => Provider switch
+    {
+        AnswerProvider.Claude => !string.IsNullOrWhiteSpace(Claude.Model),
+        AnswerProvider.OpenAiCompatible => !string.IsNullOrWhiteSpace(OpenAiCompatible.Model)
+            && Uri.TryCreate(OpenAiCompatible.Address, UriKind.Absolute, out var address) && address.Scheme is "http" or "https",
+        _ => true
+    };
+}
+
+public class ClaudeSettings
+{
+    public string Model { get; set; } = string.Empty;
+}
+
+public class OpenAiCompatibleSettings
+{
+    /// <summary>Without /chat/completions</summary>
+    public string Address { get; set; } = string.Empty;
+
+    public string Model { get; set; } = string.Empty;
+}
+
 /// <summary>Technical settings of the assistant. Folders can be relative to the folder of the API.</summary>
 public class AssistantSettings
 {
@@ -29,4 +70,6 @@ public class AssistantSettings
 
     /// <summary>The embedding model, not needed for Keywords</summary>
     public string ModelFolder { get; set; } = string.Empty;
+
+    public AnswerSettings Answers { get; set; } = new();
 }

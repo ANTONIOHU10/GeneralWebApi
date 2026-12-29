@@ -8,6 +8,8 @@ export interface AssistantQuestion {
   search?: Search;
   /** Only for admins: how many passages */
   passages?: number;
+  /** Only for admins: no answer, because a model can cost money */
+  onlySearch?: boolean;
 }
 
 export interface AssistantPassage {

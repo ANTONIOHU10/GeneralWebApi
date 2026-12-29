@@ -147,6 +147,7 @@ describe('AssistantComponent', () => {
         question: 'Ill?',
         passages: 3,
         search,
+        onlySearch: true,
       }))
     );
     for (const { asked, reply } of compared) {

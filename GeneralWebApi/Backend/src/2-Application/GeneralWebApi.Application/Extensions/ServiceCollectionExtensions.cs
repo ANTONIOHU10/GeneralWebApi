@@ -155,13 +155,14 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICompanySettingsService, CompanySettingsService>();
         services.AddScoped<IPersonalDataService, PersonalDataService>();
 
-        // Assistant; the embedding model is registered by AddEmbeddings
+        // Assistant; the models are registered by AddEmbeddings and AddAnswerModels
         services.AddOptions<AssistantSettings>().BindConfiguration(AssistantSettings.SectionName)
             .Validate(s => Enum.IsDefined(s.Search), $"Assistant:Search must be one of: {string.Join(", ", Enum.GetNames<SearchStrategy>())}")
             .Validate(s => s.Passages is >= 1 and <= AssistantSettings.MaxPassages, $"Assistant:Passages must be 1 to {AssistantSettings.MaxPassages}")
+            .Validate(s => Enum.IsDefined(s.Answers.Provider), $"Assistant:Answers:Provider must be one of: {string.Join(", ", Enum.GetNames<AnswerProvider>())}")
+            .Validate(s => s.Answers.IsComplete(), "Assistant:Answers: the chosen provider needs its Model, and OpenAiCompatible also an Address with http or https")
             .ValidateOnStart();
         services.AddSingleton<IAssistantSearch, AssistantSearch>();
-        services.AddSingleton<IAnswerWriter, SimulatedAnswerWriter>();
         services.AddScoped<IAssistantService, AssistantService>();
 
         // Outbox: sends what other services saved with their changes

@@ -136,7 +136,9 @@ export class AssistantComponent {
   compare({ id, asked }: Turn): void {
     this.change(id, { comparing: true, compareError: undefined });
     forkJoin(
-      SEARCHES.map(search => this.assistantService.ask({ ...asked, search }))
+      SEARCHES.map(search =>
+        this.assistantService.ask({ ...asked, search, onlySearch: true })
+      )
     )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

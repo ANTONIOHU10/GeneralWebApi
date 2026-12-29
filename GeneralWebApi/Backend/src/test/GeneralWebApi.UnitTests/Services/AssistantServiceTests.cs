@@ -3,6 +3,7 @@ using GeneralWebApi.Application.Configuration;
 using GeneralWebApi.Application.Services.Assistant;
 using GeneralWebApi.DTOs.Assistant;
 using Microsoft.Extensions.Options;
+using Moq;
 
 namespace GeneralWebApi.UnitTests.Services;
 
@@ -44,11 +45,12 @@ public class AssistantServiceTests
     }
 
     [Theory]
-    [InlineData("User", "Keywords", null)]
-    [InlineData("Manager", null, 3)]
-    public async Task Ask_OthersCannotChoose(string role, string? search, int? passages)
+    [InlineData("User", "Keywords", null, false)]
+    [InlineData("Manager", null, 3, false)]
+    [InlineData("Manager", null, null, true)]
+    public async Task Ask_OthersCannotChoose(string role, string? search, int? passages, bool onlySearch)
     {
-        var ask = () => Service().AskAsync(new AskAssistantDto { Question = "Raise?", Search = search, Passages = passages }, role);
+        var ask = () => Service().AskAsync(new AskAssistantDto { Question = "Raise?", Search = search, Passages = passages, OnlySearch = onlySearch }, role);
 
         await ask.Should().ThrowAsync<UnauthorizedAccessException>();
         _search.Question.Should().BeNull();
@@ -83,6 +85,20 @@ public class AssistantServiceTests
         answer.Sources.Should().BeEmpty();
     }
 
+    [Theory]
+    [InlineData(true, 5)]
+    [InlineData(false, 0)]
+    public async Task Ask_WithoutNeedOfAnAnswer_DoesNotAskTheModel(bool onlySearch, int found)
+    {
+        _search.Found = _search.Found.Take(found).ToList();
+        var writer = new Mock<IAnswerWriter>(MockBehavior.Strict); // Fails when it is called
+
+        var answer = await Service(writer: writer.Object).AskAsync(new AskAssistantDto { Question = "Raise?", OnlySearch = onlySearch }, "Admin");
+
+        answer.Answer.Should().BeNull();
+        answer.Run!.Passages.Should().HaveCount(found);
+    }
+
     [Fact]
     public void Search_ADocumentThatEndsWhileTheApiRuns_IsNoLongerFound()
     {
@@ -96,8 +112,8 @@ public class AssistantServiceTests
         keywords.Search("raise", "user", 1).Should().BeEmpty();
     }
 
-    private AssistantService Service(SearchStrategy search = SearchStrategy.Vectors, int passages = 5) =>
-        new(_search, new SimulatedAnswerWriter(), Options.Create(new AssistantSettings { Search = search, Passages = passages }));
+    private AssistantService Service(SearchStrategy search = SearchStrategy.Vectors, int passages = 5, IAnswerWriter? writer = null) =>
+        new(_search, writer ?? new SimulatedAnswerWriter(), Options.Create(new AssistantSettings { Search = search, Passages = passages }));
 
     private sealed class RecordingSearch : IAssistantSearch, IRetriever
     {

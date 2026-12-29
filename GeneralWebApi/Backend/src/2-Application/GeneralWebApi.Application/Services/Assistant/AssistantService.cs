@@ -17,7 +17,7 @@ public class AssistantService(IAssistantSearch search, IAnswerWriter writer, IOp
     public async Task<AssistantAnswerDto> AskAsync(AskAssistantDto asked, string? role, CancellationToken cancellationToken = default)
     {
         var isAdmin = role == "Admin";
-        if (!isAdmin && (asked.Search != null || asked.Passages != null))
+        if (!isAdmin && (asked.Search != null || asked.Passages != null || asked.OnlySearch))
             throw new UnauthorizedAccessException("Only an admin can choose how the assistant searches");
 
         var question = asked.Question?.Trim() ?? string.Empty;
@@ -30,7 +30,10 @@ public class AssistantService(IAssistantSearch search, IAnswerWriter writer, IOp
 
         // An unknown role reads only what everybody can read
         var found = search.Get(strategy).Search(question, role is "Admin" or "Manager" ? "manager" : "user", passages);
-        var answer = await writer.WriteAsync(question, found, cancellationToken);
+        // A model costs money, so it is asked only when there is something to read
+        var answer = asked.OnlySearch || found.Count == 0
+            ? new WrittenAnswer(null, [], Simulated: false)
+            : await writer.WriteAsync(question, found, cancellationToken);
         return new AssistantAnswerDto
         {
             Answer = answer.Text,

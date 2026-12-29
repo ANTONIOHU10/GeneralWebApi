@@ -9,6 +9,9 @@ public class AskAssistantDto
 
     /// <summary>Only for admins: how many passages instead of the configured number</summary>
     public int? Passages { get; set; }
+
+    /// <summary>Only for admins: no answer, to compare searches without paying a model</summary>
+    public bool OnlySearch { get; set; }
 }
 
 public class AssistantAnswerDto

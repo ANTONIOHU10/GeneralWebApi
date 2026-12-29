@@ -16,6 +16,7 @@ using GeneralWebApi.Application.Extensions;
 using GeneralWebApi.Caching.Extensions;
 using GeneralWebApi.HttpClient.Extensions;
 using GeneralWebApi.Email.Extensions;
+using GeneralWebApi.AnswerModels.Extensions;
 using GeneralWebApi.Embeddings.Extensions;
 using GeneralWebApi.Messaging.Extensions;
 using GeneralWebApi.Middleware;
@@ -119,6 +120,7 @@ builder.Services.AddRabbitMqMessaging(builder.Configuration);
 
 // add the embedding model of the assistant, which runs on this computer
 builder.Services.AddEmbeddings();
+builder.Services.AddAnswerModels();
 
 // add global exception handling
 builder.Services.AddGlobalExceptionHandling();

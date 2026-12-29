@@ -26,6 +26,7 @@ One .NET application. It serves the API under `/api/v1`, the Angular site from `
 | `Database__ConnectionString` | SQL Server connection string |
 | `JWT_SECRET` | Key that signs the logins, at least 32 random characters. Without it every request to the API fails. Never use the one in `launchSettings.json`: it is public. `Authentication__Jwt__SecretKey` is read when this one is not set |
 | `TWO_FACTOR_SECRET` | Key that encrypts the data of two-factor authentication, at least 32 random characters. Without it `JWT_SECRET` is used. Never change the one in use: all users with two-factor authentication would be locked out until an admin resets them (for the only admin: delete the row in `UserTwoFactors`) |
+| `ANTHROPIC_API_KEY`, `ASSISTANT_API_KEY` | Only when a model writes the answers of the assistant (`Assistant:Answers:Provider`): the first for `Claude`, the second for `OpenAiCompatible` |
 | `Email__FrontendBaseUrl` | Address of the site, for example `https://hr.example.com`. The links in the emails start with it; the default is `http://localhost:4200` |
 | `Email__SmtpHost`, `Email__SmtpPort`, `Email__SmtpUsername`, `Email__SmtpPassword`, `Email__FromEmail` | Mail server and sender. The default is a Mailtrap sandbox, which delivers nothing to real people. `Email__Enabled=false` turns emails off |
 
