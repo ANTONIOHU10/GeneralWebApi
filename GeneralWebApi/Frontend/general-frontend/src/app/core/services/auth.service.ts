@@ -154,8 +154,8 @@ export class AuthService extends BaseHttpService {
     if (!decoded) return null;
 
     return {
-      id: decoded.sub,
-      username: decoded.name,
+      id: decoded.nameid,
+      username: decoded.unique_name,
       email: decoded.email,
     };
   }

@@ -1,8 +1,9 @@
 import { jwtDecode } from 'jwt-decode';
 
 export interface DecodedJwt {
-  sub?: string;
-  name?: string;
+  /** The names that .NET gives to the id and the name of the user */
+  nameid?: string;
+  unique_name?: string;
   email?: string;
   role?: string[] | string;
   roles?: string[] | string;
