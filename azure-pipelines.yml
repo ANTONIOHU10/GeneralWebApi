@@ -5,9 +5,6 @@
 trigger:
 - main
 
-pool:
-  vmImage: 'windows-latest'
-
 variables:
   # Root folder of the solution inside repo
   rootDir: 'GeneralWebApi'
@@ -36,120 +33,203 @@ variables:
   # npm reads this variable by itself; the cache step below saves the same folder
   npm_config_cache: '$(Pipeline.Workspace)/.npm'
 
-steps:
-# Install Node
-- task: NodeTool@0
-  displayName: 'Use Node.js 20.x'
-  inputs:
-    versionSource: 'spec'
-    versionSpec: '20.x'
+jobs:
+# Why a job of its own: these tests start SQL Server in a Linux container, which the Windows
+# agents of Microsoft cannot run
+- job: SystemTests
+  displayName: 'Tests with a real database'
+  pool:
+    vmImage: 'ubuntu-latest'
+  steps:
+  # Install Node
+  - task: NodeTool@0
+    displayName: 'Use Node.js 20.x'
+    inputs:
+      versionSource: 'spec'
+      versionSpec: '20.x'
 
-# Why: packages already downloaded by an earlier run are reused, until package-lock.json changes
-- task: Cache@2
-  displayName: 'Cache npm packages'
-  inputs:
-    key: 'npm | "$(Agent.OS)" | $(angularProjectPath)/package-lock.json'
-    restoreKeys: |
-      npm | "$(Agent.OS)"
-    path: '$(npm_config_cache)'
+  # Why: packages already downloaded by an earlier run are reused, until package-lock.json changes
+  - task: Cache@2
+    displayName: 'Cache npm packages'
+    inputs:
+      key: 'npm | "$(Agent.OS)" | $(angularProjectPath)/package-lock.json'
+      restoreKeys: |
+        npm | "$(Agent.OS)"
+      path: '$(npm_config_cache)'
 
-# Why "npm ci" and not "npm install": it installs exactly the versions in package-lock.json,
-# so the same commit always gives the same build
-- script: npm ci
-  workingDirectory: '$(Build.SourcesDirectory)/$(angularProjectPath)'
-  displayName: 'Install Angular packages'
-  # disable husky: git hooks are only useful on a developer's computer
-  env:
-    HUSKY: 0
+  # Why "npm ci" and not "npm install": it installs exactly the versions in package-lock.json,
+  # so the same commit always gives the same build
+  - script: npm ci
+    workingDirectory: '$(Build.SourcesDirectory)/$(angularProjectPath)'
+    displayName: 'Install Angular packages'
+    # disable husky: git hooks are only useful on a developer's computer
+    env:
+      HUSKY: 0
 
-# Check code quality; an error here stops the pipeline before anything is built or published
-- script: npm run lint
-  workingDirectory: '$(Build.SourcesDirectory)/$(angularProjectPath)'
-  displayName: 'Lint Angular code'
+  - task: UseDotNet@2
+    displayName: 'Use .NET SDK 9.x'
+    inputs:
+      packageType: 'sdk'
+      version: '9.x'
 
-- script: npm run format:check
-  workingDirectory: '$(Build.SourcesDirectory)/$(angularProjectPath)'
-  displayName: 'Check code formatting'
+  # Queries, migrations and saving at the same time, on a temporary SQL Server
+  - script: dotnet test $(testsPath)/GeneralWebApi.IntegrationTests -c $(buildConfiguration) --filter "FullyQualifiedName~TestContainer"
+    workingDirectory: '$(Build.SourcesDirectory)'
+    displayName: 'Run database tests'
 
-- script: npm test
-  workingDirectory: '$(Build.SourcesDirectory)/$(angularProjectPath)'
-  displayName: 'Run Angular unit tests'
+  # Why --with-deps: the agent does not have all the system libraries that the browser needs
+  - script: npx playwright install --with-deps chromium
+    workingDirectory: '$(Build.SourcesDirectory)/$(angularProjectPath)'
+    displayName: 'Install the test browser'
 
-# Build Angular
-# Why BUILD_VERSION: it is part of the address of the translation files, so after a deployment
-# the browser downloads the new texts instead of using the ones it has cached
-- script: npm run build -- --configuration test --define BUILD_VERSION=$(Build.BuildId)
-  workingDirectory: '$(Build.SourcesDirectory)/$(angularProjectPath)'
-  displayName: 'Build Angular app'
+  # Builds the site and the API and starts them with the demo company (e2e/global-setup.ts)
+  - script: npm run e2e
+    workingDirectory: '$(Build.SourcesDirectory)/$(angularProjectPath)'
+    displayName: 'Run end-to-end tests'
+    # a forgotten test.only makes the run fail
+    env:
+      CI: true
 
-# Why before "dotnet publish": publish includes wwwroot, so the API and the site ship together
-- task: CopyFiles@2
-  displayName: 'Copy Angular site to wwwroot'
-  inputs:
-    SourceFolder: '$(Build.SourcesDirectory)/$(angularDistPath)'
-    Contents: '**'
-    TargetFolder: '$(webRootTarget)'
-    CleanTargetFolder: true
-    OverWrite: true
+  # Why: a failure on the agent is hard to repeat. Screenshots and traces show what the browser
+  # saw; open a trace with "npx playwright show-trace"
+  - task: CopyFiles@2
+    displayName: 'Collect the results of failed tests'
+    condition: failed()
+    inputs:
+      SourceFolder: '$(Build.SourcesDirectory)/$(angularProjectPath)/dist'
+      Contents: |
+        e2e-results/**
+        e2e-api/e2e.log
+      TargetFolder: '$(Build.ArtifactStagingDirectory)'
 
-# Install .NET SDK
-- task: UseDotNet@2
-  displayName: 'Use .NET SDK 9.x'
-  inputs:
-    packageType: 'sdk'
-    version: '9.x'
+  - task: PublishBuildArtifacts@1
+    displayName: 'Publish the results of failed tests'
+    condition: failed()
+    inputs:
+      PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+      ArtifactName: 'failed-tests'
+      publishLocation: 'Container'
 
-# Restore .NET dependencies
-- script: dotnet restore $(solutionPath)
-  workingDirectory: '$(Build.SourcesDirectory)'
-  displayName: 'Restore .NET packages'
+# Why after the tests: when one fails there is no deploy.zip, so it cannot be deployed by mistake
+- job: Package
+  displayName: 'Check, build and package'
+  dependsOn: SystemTests
+  pool:
+    vmImage: 'windows-latest'
+  steps:
+  # Install Node
+  - task: NodeTool@0
+    displayName: 'Use Node.js 20.x'
+    inputs:
+      versionSource: 'spec'
+      versionSpec: '20.x'
 
-# Run the tests that need no database, Redis or Docker; a failure stops the pipeline before publishing
-- script: dotnet test $(testsPath)/GeneralWebApi.UnitTests -c $(buildConfiguration)
-  workingDirectory: '$(Build.SourcesDirectory)'
-  displayName: 'Run unit tests'
+  # Why: packages already downloaded by an earlier run are reused, until package-lock.json changes
+  - task: Cache@2
+    displayName: 'Cache npm packages'
+    inputs:
+      key: 'npm | "$(Agent.OS)" | $(angularProjectPath)/package-lock.json'
+      restoreKeys: |
+        npm | "$(Agent.OS)"
+      path: '$(npm_config_cache)'
 
-- script: dotnet test $(testsPath)/GeneralWebApi.IntegrationTests -c $(buildConfiguration) --filter "FullyQualifiedName~EndpointAuthorizationTests"
-  workingDirectory: '$(Build.SourcesDirectory)'
-  displayName: 'Run endpoint permission tests'
+  # Why "npm ci" and not "npm install": it installs exactly the versions in package-lock.json,
+  # so the same commit always gives the same build
+  - script: npm ci
+    workingDirectory: '$(Build.SourcesDirectory)/$(angularProjectPath)'
+    displayName: 'Install Angular packages'
+    # disable husky: git hooks are only useful on a developer's computer
+    env:
+      HUSKY: 0
 
-# Publish Web API
-- script: dotnet publish $(webProjectPath) -c $(buildConfiguration) -o "$(publishPath)"
-  workingDirectory: '$(Build.SourcesDirectory)'
-  displayName: 'Publish .NET Web API'
+  # Check code quality; an error here stops the pipeline before anything is built or published
+  - script: npm run lint
+    workingDirectory: '$(Build.SourcesDirectory)/$(angularProjectPath)'
+    displayName: 'Lint Angular code'
 
-# Why zip here: a download from Azure DevOps wraps everything in a "drop" folder. Deployed like
-# that, Azure does not find web.config and the site answers 403/404. deploy.zip has the files at
-# its root, so it can be deployed without repacking.
-- task: ArchiveFiles@2
-  displayName: 'Create deploy.zip'
-  inputs:
-    rootFolderOrFile: '$(publishPath)'
-    includeRootFolder: false
-    archiveType: 'zip'
-    archiveFile: '$(packagePath)'
-    replaceExistingArchive: true
+  - script: npm run format:check
+    workingDirectory: '$(Build.SourcesDirectory)/$(angularProjectPath)'
+    displayName: 'Check code formatting'
 
-# Why: a wrong layout still deploys "successfully" and only shows up as a broken site.
-# Failing here is cheaper than finding out online.
-- powershell: |
-    $ErrorActionPreference = 'Stop'
-    Add-Type -AssemblyName System.IO.Compression.FileSystem
-    $zip = [IO.Compression.ZipFile]::OpenRead('$(packagePath)')
-    $files = $zip.Entries | ForEach-Object { $_.FullName.Replace('\', '/') }
-    $zip.Dispose()
-    $missing = 'web.config', 'GeneralWebApi.dll', 'wwwroot/index.html' | Where-Object { $files -notcontains $_ }
-    if ($missing) {
-      Write-Host "##vso[task.logissue type=error]deploy.zip has a wrong layout, missing: $($missing -join ', ')"
-      exit 1
-    }
-    Write-Host "deploy.zip is ready: $($files.Count) entries"
-  displayName: 'Check the layout of deploy.zip'
+  - script: npm test
+    workingDirectory: '$(Build.SourcesDirectory)/$(angularProjectPath)'
+    displayName: 'Run Angular unit tests'
 
-# Publish artifact for manual deployment
-- task: PublishBuildArtifacts@1
-  displayName: 'Publish build artifacts'
-  inputs:
-    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
-    ArtifactName: 'drop'
-    publishLocation: 'Container'
+  # Build Angular
+  # Why BUILD_VERSION: it is part of the address of the translation files, so after a deployment
+  # the browser downloads the new texts instead of using the ones it has cached
+  - script: npm run build -- --configuration test --define BUILD_VERSION=$(Build.BuildId)
+    workingDirectory: '$(Build.SourcesDirectory)/$(angularProjectPath)'
+    displayName: 'Build Angular app'
+
+  # Why before "dotnet publish": publish includes wwwroot, so the API and the site ship together
+  - task: CopyFiles@2
+    displayName: 'Copy Angular site to wwwroot'
+    inputs:
+      SourceFolder: '$(Build.SourcesDirectory)/$(angularDistPath)'
+      Contents: '**'
+      TargetFolder: '$(webRootTarget)'
+      CleanTargetFolder: true
+      OverWrite: true
+
+  # Install .NET SDK
+  - task: UseDotNet@2
+    displayName: 'Use .NET SDK 9.x'
+    inputs:
+      packageType: 'sdk'
+      version: '9.x'
+
+  # Restore .NET dependencies
+  - script: dotnet restore $(solutionPath)
+    workingDirectory: '$(Build.SourcesDirectory)'
+    displayName: 'Restore .NET packages'
+
+  # Run the tests that need no database, Redis or Docker; a failure stops the pipeline before publishing
+  - script: dotnet test $(testsPath)/GeneralWebApi.UnitTests -c $(buildConfiguration)
+    workingDirectory: '$(Build.SourcesDirectory)'
+    displayName: 'Run unit tests'
+
+  - script: dotnet test $(testsPath)/GeneralWebApi.IntegrationTests -c $(buildConfiguration) --filter "FullyQualifiedName~EndpointAuthorizationTests"
+    workingDirectory: '$(Build.SourcesDirectory)'
+    displayName: 'Run endpoint permission tests'
+
+  # Publish Web API
+  - script: dotnet publish $(webProjectPath) -c $(buildConfiguration) -o "$(publishPath)"
+    workingDirectory: '$(Build.SourcesDirectory)'
+    displayName: 'Publish .NET Web API'
+
+  # Why zip here: a download from Azure DevOps wraps everything in a "drop" folder. Deployed like
+  # that, Azure does not find web.config and the site answers 403/404. deploy.zip has the files at
+  # its root, so it can be deployed without repacking.
+  - task: ArchiveFiles@2
+    displayName: 'Create deploy.zip'
+    inputs:
+      rootFolderOrFile: '$(publishPath)'
+      includeRootFolder: false
+      archiveType: 'zip'
+      archiveFile: '$(packagePath)'
+      replaceExistingArchive: true
+
+  # Why: a wrong layout still deploys "successfully" and only shows up as a broken site.
+  # Failing here is cheaper than finding out online.
+  - powershell: |
+      $ErrorActionPreference = 'Stop'
+      Add-Type -AssemblyName System.IO.Compression.FileSystem
+      $zip = [IO.Compression.ZipFile]::OpenRead('$(packagePath)')
+      $files = $zip.Entries | ForEach-Object { $_.FullName.Replace('\', '/') }
+      $zip.Dispose()
+      $missing = 'web.config', 'GeneralWebApi.dll', 'wwwroot/index.html' | Where-Object { $files -notcontains $_ }
+      if ($missing) {
+        Write-Host "##vso[task.logissue type=error]deploy.zip has a wrong layout, missing: $($missing -join ', ')"
+        exit 1
+      }
+      Write-Host "deploy.zip is ready: $($files.Count) entries"
+    displayName: 'Check the layout of deploy.zip'
+
+  # Publish artifact for manual deployment
+  - task: PublishBuildArtifacts@1
+    displayName: 'Publish build artifacts'
+    inputs:
+      PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+      ArtifactName: 'drop'
+      publishLocation: 'Container'

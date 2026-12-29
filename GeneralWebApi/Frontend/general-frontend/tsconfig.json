@@ -33,7 +33,7 @@
     "baseUrl": "./src",
     "paths": {
       "@core/*": ["app/core/*"],
-      "@shared/*": ["app/shared/*"],
+      "@shared/*": ["app/Shared/*"],
       "@features/*": ["app/features/*"],
       "@layout/*": ["app/layout/*"],
       "@environments/*": ["environments/*"],
