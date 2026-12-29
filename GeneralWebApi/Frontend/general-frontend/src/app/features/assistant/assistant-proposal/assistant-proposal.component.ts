@@ -76,6 +76,16 @@ export class AssistantProposalComponent {
 
   texts = computed(() => (this.result().tool === 'create_task' ? TASK : LEAVE));
 
+  /** With the last day but not the first, only the first is asked for */
+  missing = computed(() => {
+    const last = this.result().to;
+    return last
+      ? this.t('assistant.proposal.noStart', {
+          date: formatFullDay(last, this.locale),
+        })
+      : this.t(this.texts().missing);
+  });
+
   due = computed(() => {
     const day = this.result().task?.dueDate;
     return day ? formatFullDay(day, this.locale) : null;

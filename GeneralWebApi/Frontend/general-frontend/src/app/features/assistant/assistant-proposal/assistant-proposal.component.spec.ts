@@ -74,5 +74,11 @@ describe('AssistantProposalComponent', () => {
       problem: null,
     });
     expect(shown()).toContain('assistant.proposal.noDays');
+
+    fixture.componentRef.setInput('result', {
+      ...fixture.componentInstance.result(),
+      to: '2026-12-31',
+    });
+    expect(shown()).toContain('assistant.proposal.noStart');
   });
 });

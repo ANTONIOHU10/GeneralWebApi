@@ -533,6 +533,75 @@
     }
   },
   {
+    "id": "ask-zh-day-only",
+    "kind": "request",
+    "role": "user",
+    "question": "申请今天到31号的",
+    "today": "2026-12-29",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "start_date": "2026-12-29",
+      "end_date": "2026-12-31"
+    }
+  },
+  {
+    "id": "ask-zh-in-words",
+    "kind": "request",
+    "role": "user",
+    "question": "从明天到12月三十一号请年假",
+    "today": "2026-12-29",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "start_date": "2026-12-30",
+      "end_date": "2026-12-31"
+    }
+  },
+  {
+    "id": "ask-zh-year-end",
+    "kind": "request",
+    "role": "user",
+    "question": "可以帮我申请一个从明天到年底的休假请求吗",
+    "today": "2026-12-14",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "start_date": "2026-12-15",
+      "end_date": "2026-12-31"
+    }
+  },
+  {
+    "id": "ask-it-month-end",
+    "kind": "request",
+    "role": "user",
+    "question": "Vorrei ferie da lunedì prossimo fino a fine mese.",
+    "today": "2027-06-09",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "start_date": "2027-06-14",
+      "end_date": "2027-06-30"
+    }
+  },
+  {
+    "id": "ask-zh-no-start",
+    "kind": "request",
+    "role": "user",
+    "question": "申请到今年12月三十一号的",
+    "today": "2026-12-29",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "end_date": "2026-12-31"
+    }
+  },
+  {
     "id": "ask-no-date",
     "kind": "request",
     "role": "user",

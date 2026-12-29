@@ -46,8 +46,45 @@ public static partial class ToolDays
     /// <summary>For the argument "when" of a tool that looks for something: a day or a longer time</summary>
     public static readonly string[] Periods = ["this_week", "next_week", "this_month", "next_month", .. Days];
 
-    /// <summary>A date that the person did not say was calculated by the model</summary>
-    public static bool IsIn(string question, DateOnly date) => Regex.IsMatch(question, $"(?<![0-9])0?{date.Day}(?![0-9])");
+    /// <summary>The last day of a longer leave can also be the end of the month or year in which it starts</summary>
+    public static readonly string[] LastDays = [.. Days, "end_of_month", "end_of_year"];
+
+    /// <summary>A date that the person did not say was calculated by the model. In Chinese the day can be written in words: 三十一号</summary>
+    public static bool IsIn(string question, DateOnly date) =>
+        Regex.IsMatch(question, $"(?<![0-9])0?{date.Day}(?![0-9])|(?<![一二三四五六七八九十]){InChinese(date.Day)}[号號日]");
+
+    /// <summary>
+    /// "31号" without a month: the model can only guess the month, so it is the first such day from the given one.
+    /// Only for Chinese, where 号 and 日 show that no month was said.
+    /// </summary>
+    public static DateOnly WithMonth(string question, DateOnly date, DateOnly from) =>
+        Regex.IsMatch(question, $@"(?<![0-9一二三四五六七八九十/.\-]|月\s*)(0?{date.Day}|{InChinese(date.Day)})\s*[号號日]") ? FirstFrom(date.Day, from) : date;
+
+    /// <summary>The last day of a time that starts at <paramref name="from"/></summary>
+    public static DateOnly? ResolveLast(string? text, string question, DateOnly from, DateOnly today, bool pastIsPossible) =>
+        text?.ToLowerInvariant().Replace(' ', '_') switch
+        {
+            "end_of_month" => new DateOnly(from.Year, from.Month, 1).AddMonths(1).AddDays(-1),
+            "end_of_year" => new DateOnly(from.Year, 12, 31),
+            // Small models sometimes write only the number of the day. January has all of them.
+            { } number when int.TryParse(number, out var day) => day is >= 1 and <= 31 && IsIn(question, new DateOnly(from.Year, 1, day)) ? FirstFrom(day, from) : null,
+            _ => Resolve(text, today, pastIsPossible)
+        };
+
+    private static DateOnly FirstFrom(int day, DateOnly from)
+    {
+        var month = new DateOnly(from.Year, from.Month, 1);
+        while (day > DateTime.DaysInMonth(month.Year, month.Month) || month.AddDays(day - 1) < from)
+            month = month.AddMonths(1);
+        return month.AddDays(day - 1);
+    }
+
+    private static string InChinese(int day)
+    {
+        const string digits = "一二三四五六七八九";
+        var tens = (day / 10) switch { 0 => "", 1 => "十", var many => $"{digits[many - 1]}十" };
+        return day % 10 == 0 ? tens : $"{tens}{digits[day % 10 - 1]}";
+    }
 
     /// <summary>One day: the date when the person said one, otherwise what they said instead</summary>
     public static DateOnly? Read(IReadOnlyDictionary<string, JsonElement> arguments, string day, string date, string question, DateOnly today) =>

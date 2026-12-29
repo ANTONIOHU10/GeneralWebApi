@@ -54,7 +54,7 @@ export interface AssistantToolResult {
   proposal: LeavePreview | null;
   /** Why it cannot be requested. Without this and a proposal, the days are missing. */
   problem: string | null;
-  /** The days that the lists are limited to */
+  /** The days that the lists are limited to. Only `to` for leave without a first day */
   from?: string | null;
   to?: string | null;
   /** The department that was found, or the text for which none was found */

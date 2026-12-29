@@ -57,6 +57,17 @@ public class RequestLeaveToolTests
     [InlineData("Next Friday", """{"when":"next_week_friday"}""", "2027-03-19", "2027-03-19")] // The name of another tool
     [InlineData("In 2 weeks, room 17", """{"start_date":"2027-03-24"}""", null, null)]
     [InlineData("On 17 June", """{"start_date":"2027-06-07"}""", null, null)]
+    [InlineData("今天到31号", """{"start":"today","end":"31"}""", "2027-03-10", "2027-03-31")]
+    [InlineData("今天到31号", """{"start":"today","end":"2027-03-31"}""", "2027-03-10", "2027-03-31")]
+    [InlineData("今天到31号", """{"start":"today","end_date":"2028-01-31"}""", "2027-03-10", "2027-03-31")] // The month was guessed
+    [InlineData("今天到五号", """{"start":"today","end_date":"2027-03-05"}""", "2027-03-10", "2027-04-05")]
+    [InlineData("今天到12月三十一号", """{"start":"today","end_date":"2027-12-31"}""", "2027-03-10", "2027-12-31")]
+    [InlineData("从5号开始请三天", """{"start_date":"2027-03-05","end_date":"2027-03-07"}""", "2027-04-05", "2027-04-07")]
+    [InlineData("明天请三天", """{"start_date":"2027-03-03"}""", null, null)] // Three days, not the third
+    [InlineData("从明天到年底", """{"start":"tomorrow","end":"end_of_year"}""", "2027-03-11", "2027-12-31")]
+    [InlineData("From 7 June to the end of the month", """{"start_date":"2027-06-07","end":"end_of_month"}""", "2027-06-07", "2027-06-30")]
+    [InlineData("Tomorrow", """{"start":"tomorrow","end":"31"}""", null, null)]
+    [InlineData("到12月31号", """{"end_date":"2027-12-31"}""", null, null)]
     public void Read_TakesOnlyADateThatThePersonSaid(string question, string arguments, string? start, string? end)
     {
         var request = Read(arguments, question);
@@ -87,6 +98,14 @@ public class RequestLeaveToolTests
 
         result.Problem.Should().Be("Too few days");
         result.Proposal.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Tool_WithoutTheFirstDay_SaysTheLastOne()
+    {
+        var result = await RunAsync("""{"end_date":"2027-06-07"}""");
+
+        (result.Proposal, result.To).Should().Be((null, new DateOnly(2027, 6, 7)));
     }
 
     [Fact]

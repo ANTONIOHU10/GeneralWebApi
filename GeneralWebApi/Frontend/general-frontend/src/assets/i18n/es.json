@@ -2416,7 +2416,8 @@
       "confirm": "Solicitar ausencia",
       "discard": "Descartar",
       "discarded": "Descartado. No se ha solicitado nada.",
-      "noDays": "Indica los días, por ejemplo: solicita un día libre el viernes de la próxima semana."
+      "noDays": "Indica los días, por ejemplo: solicita un día libre el viernes de la próxima semana.",
+      "noStart": "Hasta el {{date}}, pero ¿desde qué día? Pregunta de nuevo con ambos, por ejemplo: solicita vacaciones desde mañana hasta fin de mes."
     },
     "notPossible": "No puedo hacerlo y no se ha cambiado nada. Esto es lo que puedo hacer:",
     "took": "{{seconds}} s",

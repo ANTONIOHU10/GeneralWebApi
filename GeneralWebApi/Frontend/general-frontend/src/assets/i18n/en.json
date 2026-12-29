@@ -2416,7 +2416,8 @@
       "confirm": "Request leave",
       "discard": "Discard",
       "discarded": "Discarded. Nothing was requested.",
-      "noDays": "Say on which days, for example: request a day off on Friday next week."
+      "noDays": "Say on which days, for example: request a day off on Friday next week.",
+      "noStart": "Until {{date}}, but from which day? Ask again with both, for example: request leave from tomorrow until the end of the month."
     },
     "notPossible": "I cannot do this, and nothing was changed. This is what I can do:",
     "took": "{{seconds}} s",

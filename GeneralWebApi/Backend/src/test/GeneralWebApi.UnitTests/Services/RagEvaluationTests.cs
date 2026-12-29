@@ -17,7 +17,7 @@ public class RagEvaluationTests
     [Fact]
     public void Questions_AreCompleteAndNamedOnce()
     {
-        Questions.Should().HaveCount(175);
+        Questions.Should().HaveCount(180);
         HeldOut.Should().HaveCount(30);
         Questions.Select(q => q.Id).Should().OnlyHaveUniqueItems();
         Questions.Select(q => (q.Role, q.Text)).Should().OnlyHaveUniqueItems();

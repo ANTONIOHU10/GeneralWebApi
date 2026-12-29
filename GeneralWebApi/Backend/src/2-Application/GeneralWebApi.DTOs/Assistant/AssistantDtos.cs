@@ -63,10 +63,10 @@ public class AssistantToolResultDto
     /// <summary>Leave that is requested only when the user confirms it</summary>
     public LeavePreviewDto? Proposal { get; set; }
 
-    /// <summary>Why the leave cannot be requested. Without this and a proposal, the question did not say when.</summary>
+    /// <summary>Why the leave cannot be requested. Without this and a proposal, the question did not say when, or with <see cref="To"/> not from when.</summary>
     public string? Problem { get; set; }
 
-    /// <summary>The days that the lists are limited to, null for no limit</summary>
+    /// <summary>The days that the lists are limited to, null for no limit. Only <see cref="To"/> for leave without a first day</summary>
     public DateOnly? From { get; set; }
     public DateOnly? To { get; set; }
 

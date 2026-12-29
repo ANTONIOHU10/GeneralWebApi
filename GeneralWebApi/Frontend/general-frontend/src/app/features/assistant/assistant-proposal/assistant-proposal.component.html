@@ -46,7 +46,7 @@
   } @else if (!result().hasEmployee) {
     <p>{{ t('leave.notLinkedDescription') }}</p>
   } @else {
-    <p>{{ result().problem ?? t(texts().missing) }}</p>
+    <p>{{ result().problem ?? missing() }}</p>
     <a [routerLink]="texts().link">{{ t(texts().open) }}</a>
   }
 </section>

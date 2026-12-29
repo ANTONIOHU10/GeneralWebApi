@@ -2416,7 +2416,8 @@
       "confirm": "Richiedi assenza",
       "discard": "Annulla",
       "discarded": "Annullato. Non è stato richiesto nulla.",
-      "noDays": "Indica i giorni, per esempio: chiedi un giorno di ferie venerdì della prossima settimana."
+      "noDays": "Indica i giorni, per esempio: chiedi un giorno di ferie venerdì della prossima settimana.",
+      "noStart": "Fino a {{date}}, ma da quale giorno? Chiedi di nuovo con entrambi, per esempio: chiedi ferie da domani fino a fine mese."
     },
     "notPossible": "Non posso farlo, e nulla è stato modificato. Ecco cosa posso fare:",
     "took": "{{seconds}} s",
