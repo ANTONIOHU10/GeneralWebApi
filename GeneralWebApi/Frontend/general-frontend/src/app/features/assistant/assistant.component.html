@@ -58,6 +58,10 @@
               [retryButtonText]="t('common.retry')"
               (retry)="retry(turn)"
             ></app-base-error>
+          } @else if (turn.answer?.toolResults?.length) {
+            @for (result of turn.answer!.toolResults; track result.tool) {
+              <app-assistant-data [result]="result"></app-assistant-data>
+            }
           } @else if (turn.answer?.answer) {
             <div class="answer">{{ turn.answer!.answer }}</div>
           } @else {

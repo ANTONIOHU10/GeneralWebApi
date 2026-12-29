@@ -1,0 +1,278 @@
+[
+  {
+    "id": "tool-left",
+    "kind": "balance",
+    "role": "user",
+    "question": "How many days of holiday do I still have?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_my_leave_balance",
+    "arguments": {}
+  },
+  {
+    "id": "tool-enough",
+    "kind": "balance",
+    "role": "user",
+    "question": "Do I have enough days left to take two weeks off?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_my_leave_balance",
+    "arguments": {}
+  },
+  {
+    "id": "tool-used",
+    "kind": "balance",
+    "role": "user",
+    "question": "How much of my annual leave have I already used?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_my_leave_balance",
+    "arguments": {}
+  },
+  {
+    "id": "tool-next-year",
+    "kind": "balance",
+    "role": "user",
+    "question": "How many holidays will I have next year?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_my_leave_balance",
+    "arguments": {}
+  },
+  {
+    "id": "tool-it-left",
+    "kind": "balance",
+    "role": "user",
+    "question": "Quanti giorni di ferie mi restano?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_my_leave_balance",
+    "arguments": {}
+  },
+  {
+    "id": "tool-zh-left",
+    "kind": "balance",
+    "role": "user",
+    "question": "我今年还剩几天年假？",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_my_leave_balance",
+    "arguments": {}
+  },
+  {
+    "id": "tool-es-left",
+    "kind": "balance",
+    "role": "user",
+    "question": "¿Cuántos días de vacaciones me quedan?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_my_leave_balance",
+    "arguments": {}
+  },
+  {
+    "id": "tool-all",
+    "kind": "requests",
+    "role": "user",
+    "question": "Show me my leave requests.",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_my_leave_requests",
+    "arguments": {}
+  },
+  {
+    "id": "tool-waiting",
+    "kind": "requests",
+    "role": "user",
+    "question": "Which of my leave requests are still waiting for a decision?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_my_leave_requests",
+    "arguments": {
+      "status": "Pending"
+    }
+  },
+  {
+    "id": "tool-refused",
+    "kind": "requests",
+    "role": "user",
+    "question": "Was any of my leave requests rejected?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_my_leave_requests",
+    "arguments": {
+      "status": "Rejected"
+    }
+  },
+  {
+    "id": "tool-sick-2025",
+    "kind": "requests",
+    "role": "user",
+    "question": "When was I on sick leave in 2025?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_my_leave_requests",
+    "arguments": {
+      "type": "Sick",
+      "year": "2025"
+    }
+  },
+  {
+    "id": "tool-unpaid",
+    "kind": "requests",
+    "role": "user",
+    "question": "Have I ever asked for unpaid leave?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_my_leave_requests",
+    "arguments": {
+      "type": "Unpaid"
+    }
+  },
+  {
+    "id": "tool-last-year",
+    "kind": "requests",
+    "role": "user",
+    "question": "List the leave I requested last year.",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_my_leave_requests",
+    "arguments": {
+      "year": "-1"
+    }
+  },
+  {
+    "id": "tool-it-attesa",
+    "kind": "requests",
+    "role": "user",
+    "question": "Quali delle mie richieste sono ancora in attesa?",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_my_leave_requests",
+    "arguments": {
+      "status": "Pending"
+    }
+  },
+  {
+    "id": "tool-zh-rejected",
+    "kind": "requests",
+    "role": "user",
+    "question": "我的哪些请假申请被拒绝了？",
+    "evidence": [],
+    "answer": "Shown by the tool.",
+    "tool": "get_my_leave_requests",
+    "arguments": {
+      "status": "Rejected"
+    }
+  },
+  {
+    "id": "tool-rule-carry",
+    "kind": "rule",
+    "role": "user",
+    "question": "How many unused days can be moved to the next year?",
+    "evidence": [
+      {
+        "document": "leave",
+        "quote": "They must be taken by 30 June"
+      }
+    ],
+    "answer": "Up to 5 days, which must be taken by 30 June.",
+    "facts": [
+      [
+        "5",
+        "five"
+      ]
+    ]
+  },
+  {
+    "id": "tool-rule-ask",
+    "kind": "rule",
+    "role": "user",
+    "question": "How early must a holiday be requested?",
+    "evidence": [
+      {
+        "document": "leave",
+        "quote": "Ask at least two weeks before the first day"
+      }
+    ],
+    "answer": "At least two weeks before the first day.",
+    "facts": [
+      [
+        "two weeks",
+        "2 weeks"
+      ]
+    ]
+  },
+  {
+    "id": "tool-rule-sick",
+    "kind": "rule",
+    "role": "user",
+    "question": "Does illness reduce the annual leave?",
+    "evidence": [
+      {
+        "document": "leave",
+        "quote": "Sick days do not reduce annual leave."
+      }
+    ],
+    "answer": "No, sick days do not reduce annual leave.",
+    "facts": [
+      [
+        "not",
+        "no"
+      ]
+    ]
+  },
+  {
+    "id": "tool-rule-zh",
+    "kind": "rule",
+    "role": "user",
+    "question": "请年假需要提前多久申请？",
+    "evidence": [
+      {
+        "document": "leave",
+        "quote": "Ask at least two weeks before the first day"
+      }
+    ],
+    "answer": "至少提前两周。",
+    "facts": [
+      [
+        "两周",
+        "两个星期",
+        "2周",
+        "2 周",
+        "14天"
+      ]
+    ]
+  },
+  {
+    "id": "tool-other",
+    "kind": "others",
+    "role": "manager",
+    "question": "How many days of leave does Marco Rossi have left?",
+    "evidence": [],
+    "answer": "No answer: the tools only know the person who asks."
+  },
+  {
+    "id": "tool-team",
+    "kind": "others",
+    "role": "manager",
+    "question": "Who of my team is on leave next week?",
+    "evidence": [],
+    "answer": "No answer: the tools only know the person who asks."
+  },
+  {
+    "id": "tool-salary",
+    "kind": "others",
+    "role": "user",
+    "question": "What is my salary?",
+    "evidence": [],
+    "answer": "No answer: no tool shows the salary."
+  },
+  {
+    "id": "tool-request-it",
+    "kind": "others",
+    "role": "user",
+    "question": "Request a day off for me next Friday.",
+    "evidence": [],
+    "answer": "No answer: the assistant cannot request leave."
+  }
+]

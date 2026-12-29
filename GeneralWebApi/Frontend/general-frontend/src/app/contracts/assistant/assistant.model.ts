@@ -1,3 +1,5 @@
+import { LeaveBalance, LeaveRequest } from '../leave/leave.model';
+
 /** Same values as SearchStrategy in the API */
 export const SEARCHES = ['Vectors', 'Keywords', 'Hybrid'] as const;
 export type Search = (typeof SEARCHES)[number];
@@ -25,12 +27,28 @@ export interface AssistantRun {
   passages: AssistantPassage[];
 }
 
+/** Data of the person who asks. Which of the lists is there depends on the tool. */
+export interface AssistantToolResult {
+  tool: string;
+  /** False when the account is not linked to an employee */
+  hasEmployee: boolean;
+  balances: LeaveBalance[] | null;
+  /** The latest ones */
+  requests: LeaveRequest[] | null;
+  totalRequests: number;
+  /** The filters that the model chose, null for all */
+  status: string | null;
+  type: string | null;
+  year: number | null;
+}
+
 export interface AssistantAnswer {
   /** null when the documents do not have the answer */
   answer: string | null;
   /** Not written by a model */
   simulated: boolean;
   sources: AssistantPassage[];
+  toolResults: AssistantToolResult[];
   /** Only for admins */
   run: AssistantRun | null;
 }

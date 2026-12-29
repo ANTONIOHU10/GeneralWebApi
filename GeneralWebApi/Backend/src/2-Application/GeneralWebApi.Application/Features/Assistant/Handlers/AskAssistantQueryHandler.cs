@@ -1,5 +1,6 @@
 using GeneralWebApi.Application.Features.Assistant.Queries;
 using GeneralWebApi.Application.Services.Assistant;
+using GeneralWebApi.Application.Services.Assistant.Tools;
 using GeneralWebApi.DTOs.Assistant;
 using MediatR;
 
@@ -15,5 +16,5 @@ public class AskAssistantQueryHandler : IRequestHandler<AskAssistantQuery, Assis
     }
 
     public Task<AssistantAnswerDto> Handle(AskAssistantQuery request, CancellationToken cancellationToken) =>
-        _assistantService.AskAsync(request.Asked, request.Role, cancellationToken);
+        _assistantService.AskAsync(request.Asked, new AssistantUser(request.UserId, request.Role), cancellationToken);
 }

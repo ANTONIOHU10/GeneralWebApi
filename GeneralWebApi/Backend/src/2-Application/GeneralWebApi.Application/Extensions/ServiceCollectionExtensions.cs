@@ -29,6 +29,7 @@ using GeneralWebApi.Application.Services.Contracts.Approvals;
 using GeneralWebApi.Application.Configuration;
 using GeneralWebApi.Application.Services.Outbox;
 using GeneralWebApi.Application.Services.Assistant;
+using GeneralWebApi.Application.Services.Assistant.Tools;
 using GeneralWebApi.Messaging.Services;
 
 namespace GeneralWebApi.Application.Extensions;
@@ -163,6 +164,9 @@ public static class ServiceCollectionExtensions
             .Validate(s => s.Answers.IsComplete(), "Assistant:Answers: the chosen provider needs its Model, and OpenAiCompatible also an Address with http or https")
             .ValidateOnStart();
         services.AddSingleton<IAssistantSearch, AssistantSearch>();
+        services.AddScoped<IAssistantTool, MyLeaveBalanceTool>();
+        services.AddScoped<IAssistantTool, MyLeaveRequestsTool>();
+        services.AddScoped<IAssistantTools, AssistantTools>();
         services.AddScoped<IAssistantService, AssistantService>();
 
         // Outbox: sends what other services saved with their changes

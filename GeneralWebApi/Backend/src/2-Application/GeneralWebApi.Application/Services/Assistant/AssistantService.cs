@@ -1,4 +1,5 @@
 using GeneralWebApi.Application.Configuration;
+using GeneralWebApi.Application.Services.Assistant.Tools;
 using GeneralWebApi.DTOs.Assistant;
 using Microsoft.Extensions.Options;
 
@@ -6,17 +7,17 @@ namespace GeneralWebApi.Application.Services.Assistant;
 
 public interface IAssistantService
 {
-    /// <param name="role">Role of the user who asks, which decides what can be found</param>
-    Task<AssistantAnswerDto> AskAsync(AskAssistantDto asked, string? role, CancellationToken cancellationToken = default);
+    /// <param name="user">Who asks: the role decides what can be found and which tools there are</param>
+    Task<AssistantAnswerDto> AskAsync(AskAssistantDto asked, AssistantUser user, CancellationToken cancellationToken = default);
 }
 
-public class AssistantService(IAssistantSearch search, IAnswerWriter writer, IOptions<AssistantSettings> settings) : IAssistantService
+public class AssistantService(IAssistantSearch search, IAnswerWriter writer, IAssistantTools tools, IOptions<AssistantSettings> settings) : IAssistantService
 {
     public const int MaxQuestionLength = 500;
 
-    public async Task<AssistantAnswerDto> AskAsync(AskAssistantDto asked, string? role, CancellationToken cancellationToken = default)
+    public async Task<AssistantAnswerDto> AskAsync(AskAssistantDto asked, AssistantUser user, CancellationToken cancellationToken = default)
     {
-        var isAdmin = role == "Admin";
+        var isAdmin = user.Role == "Admin";
         if (!isAdmin && (asked.Search != null || asked.Passages != null || asked.OnlySearch))
             throw new UnauthorizedAccessException("Only an admin can choose how the assistant searches");
 
@@ -29,15 +30,19 @@ public class AssistantService(IAssistantSearch search, IAnswerWriter writer, IOp
         var strategy = asked.Search == null ? settings.Value.Search : Parse(asked.Search);
 
         // An unknown role reads only what everybody can read
-        var found = search.Get(strategy).Search(question, role is "Admin" or "Manager" ? "manager" : "user", passages);
-        // A model costs money, so it is asked only when there is something to read
-        var answer = asked.OnlySearch || found.Count == 0
+        var found = search.Get(strategy).Search(question, user.Role is "Admin" or "Manager" ? "manager" : "user", passages);
+        var available = tools.For(user.Role);
+        // A model costs money, so it is asked only when it has something to use or to read
+        var choice = asked.OnlySearch || available.Count == 0 ? new ToolChoice([]) : await writer.ChooseToolsAsync(question, available, cancellationToken);
+        var results = await tools.RunAsync(choice.Calls, user, cancellationToken);
+        var answer = asked.OnlySearch || results.Count > 0 || found.Count == 0
             ? new WrittenAnswer(null, [], Simulated: false)
             : await writer.WriteAsync(question, found, cancellationToken);
         return new AssistantAnswerDto
         {
             Answer = answer.Text,
             Simulated = answer.Simulated,
+            ToolResults = results,
             Sources = answer.Sources.Select(ToDto).ToList(),
             Run = isAdmin ? new AssistantRunDto { Search = strategy.ToString(), Passages = found.Select(ToDto).ToList() } : null
         };

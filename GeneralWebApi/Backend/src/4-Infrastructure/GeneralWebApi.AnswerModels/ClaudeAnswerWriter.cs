@@ -2,6 +2,7 @@ using Anthropic;
 using Anthropic.Exceptions;
 using Anthropic.Models.Beta.Messages;
 using GeneralWebApi.Application.Services.Assistant;
+using GeneralWebApi.Application.Services.Assistant.Tools;
 using Microsoft.Extensions.Logging;
 
 namespace GeneralWebApi.AnswerModels;
@@ -15,6 +16,27 @@ public class ClaudeAnswerWriter(AnthropicClient client, string model, ILogger<Cl
     // The thinking of the model counts too
     private const int MaxTokens = 8000;
 
+    public async Task<ToolChoice> ChooseToolsAsync(string question, IReadOnlyList<ToolDefinition> tools, CancellationToken cancellationToken)
+    {
+        var (message, tokens) = await SendAsync(new MessageCreateParams
+        {
+            Model = model,
+            MaxTokens = MaxTokens,
+            System = AnswerInstructions.ForTools(),
+            OutputConfig = new BetaOutputConfig { Effort = Effort.Low },
+            Tools = tools.Select(t => (BetaToolUnion)new BetaTool
+            {
+                Name = t.Name,
+                Description = t.Description,
+                InputSchema = new() { Properties = t.Parameters.ToDictionary() }
+            }).ToList(),
+            Messages = [new BetaUserMessageParam { Content = question }]
+        }, cancellationToken);
+        return new ToolChoice(message.StopReason == "tool_use"
+            ? message.Content.Select(b => b.Value).OfType<BetaToolUseBlock>().Select(b => new ToolCall(b.Name, b.Input)).ToList()
+            : [], tokens);
+    }
+
     public async Task<WrittenAnswer> WriteAsync(string question, IReadOnlyList<Passage> passages, CancellationToken cancellationToken)
     {
         var content = passages.Select(p => (BetaContentBlockParam)new BetaSearchResultBlockParam
@@ -26,14 +48,32 @@ public class ClaudeAnswerWriter(AnthropicClient client, string model, ILogger<Cl
         }).ToList();
         content.Add(new BetaTextBlockParam { Text = question });
 
-        var request = new MessageCreateParams
+        var (message, tokens) = await SendAsync(new MessageCreateParams
         {
             Model = model,
             MaxTokens = MaxTokens,
             System = AnswerInstructions.Text,
             OutputConfig = new BetaOutputConfig { Effort = Effort.Medium },
             Messages = [new BetaUserMessageParam { Content = content }]
-        };
+        }, cancellationToken);
+
+        if (message.StopReason == "refusal")
+        {
+            logger.LogWarning("{Model} refused a question", model);
+            return new WrittenAnswer(null, [], Simulated: false, tokens);
+        }
+        if (message.StopReason != "end_turn")
+            throw new HttpRequestException($"The answer of Claude is not complete: {message.StopReason?.Raw()}");
+
+        var texts = message.Content.Select(b => b.Value).OfType<BetaTextBlock>().ToList();
+        var cited = texts.SelectMany(t => t.Citations ?? [])
+            .Select(c => c.Value).OfType<BetaCitationSearchResultLocation>()
+            .Select(c => (int)c.SearchResultIndex);
+        return GroundedAnswer.From(string.Concat(texts.Select(t => t.Text)), cited, passages, logger) with { Tokens = tokens };
+    }
+
+    private async Task<(BetaMessage Message, AnswerTokens Tokens)> SendAsync(MessageCreateParams request, CancellationToken cancellationToken)
+    {
         // A question refused by the safety checks is answered by another model. Haiku does not have this.
         if (!model.Contains("haiku", StringComparison.OrdinalIgnoreCase))
             request = request with { Betas = ["server-side-fallback-2026-07-01"], Fallbacks = new Default() };
@@ -52,18 +92,6 @@ public class ClaudeAnswerWriter(AnthropicClient client, string model, ILogger<Cl
         logger.LogInformation("Answer of {Model}: {InputTokens} tokens read, {OutputTokens} written",
             model, tokens.Read, tokens.Written);
 
-        if (message.StopReason == "refusal")
-        {
-            logger.LogWarning("{Model} refused a question", model);
-            return new WrittenAnswer(null, [], Simulated: false, tokens);
-        }
-        if (message.StopReason != "end_turn")
-            throw new HttpRequestException($"The answer of Claude is not complete: {message.StopReason?.Raw()}");
-
-        var texts = message.Content.Select(b => b.Value).OfType<BetaTextBlock>().ToList();
-        var cited = texts.SelectMany(t => t.Citations ?? [])
-            .Select(c => c.Value).OfType<BetaCitationSearchResultLocation>()
-            .Select(c => (int)c.SearchResultIndex);
-        return GroundedAnswer.From(string.Concat(texts.Select(t => t.Text)), cited, passages, logger) with { Tokens = tokens };
+        return (message, tokens);
     }
 }

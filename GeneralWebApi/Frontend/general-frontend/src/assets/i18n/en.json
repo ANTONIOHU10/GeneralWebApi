@@ -2400,6 +2400,13 @@
     },
     "welcome": "What would you like to know?",
     "settings": "For the next question",
-    "settingsNote": "Only admins see this tab. In the other one the assistant looks as it does for everybody and uses the configured search."
+    "settingsNote": "Only admins see this tab. In the other one the assistant looks as it does for everybody and uses the configured search.",
+    "data": {
+      "own": "Your data in the system. It was not sent to the model.",
+      "all": "All your leave",
+      "more": "The latest {{shown}} of {{total}}",
+      "none": "No leave request matches",
+      "open": "Open my leave"
+    }
   }
 }

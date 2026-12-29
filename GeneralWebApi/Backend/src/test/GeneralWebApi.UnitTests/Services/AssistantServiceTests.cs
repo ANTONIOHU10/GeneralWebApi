@@ -1,7 +1,11 @@
+using System.Text.Json;
 using FluentAssertions;
 using GeneralWebApi.Application.Configuration;
 using GeneralWebApi.Application.Services.Assistant;
+using GeneralWebApi.Application.Services.Assistant.Tools;
+using GeneralWebApi.Domain.Enums;
 using GeneralWebApi.DTOs.Assistant;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
 
@@ -19,7 +23,7 @@ public class AssistantServiceTests
     [InlineData(null, "user")]
     public async Task Ask_SearchesOnlyWhatTheRoleCanRead(string? role, string expected)
     {
-        await Service().AskAsync(new AskAssistantDto { Question = "Raise?" }, role);
+        await Service().AskAsync(new AskAssistantDto { Question = "Raise?" }, new(1, role));
 
         _search.Role.Should().Be(expected);
     }
@@ -27,7 +31,7 @@ public class AssistantServiceTests
     [Fact]
     public async Task Ask_WithoutAChoice_UsesTheConfiguration()
     {
-        await Service(SearchStrategy.Hybrid, 4).AskAsync(new AskAssistantDto { Question = " Raise? " }, "User");
+        await Service(SearchStrategy.Hybrid, 4).AskAsync(new AskAssistantDto { Question = " Raise? " }, new(1, "User"));
 
         (_search.Strategy, _search.Count, _search.Question).Should().Be((SearchStrategy.Hybrid, 4, "Raise?"));
     }
@@ -35,7 +39,7 @@ public class AssistantServiceTests
     [Fact]
     public async Task Ask_AnAdminChoosesTheSearchAndSeesWhatWasFound()
     {
-        var answer = await Service().AskAsync(new AskAssistantDto { Question = "Raise?", Search = "keywords", Passages = 2 }, "Admin");
+        var answer = await Service().AskAsync(new AskAssistantDto { Question = "Raise?", Search = "keywords", Passages = 2 }, new(1, "Admin"));
 
         (_search.Strategy, _search.Count).Should().Be((SearchStrategy.Keywords, 2));
         answer.Run!.Search.Should().Be("Keywords");
@@ -50,7 +54,7 @@ public class AssistantServiceTests
     [InlineData("Manager", null, null, true)]
     public async Task Ask_OthersCannotChoose(string role, string? search, int? passages, bool onlySearch)
     {
-        var ask = () => Service().AskAsync(new AskAssistantDto { Question = "Raise?", Search = search, Passages = passages, OnlySearch = onlySearch }, role);
+        var ask = () => Service().AskAsync(new AskAssistantDto { Question = "Raise?", Search = search, Passages = passages, OnlySearch = onlySearch }, new(1, role));
 
         await ask.Should().ThrowAsync<UnauthorizedAccessException>();
         _search.Question.Should().BeNull();
@@ -58,7 +62,7 @@ public class AssistantServiceTests
 
     [Fact]
     public async Task Ask_OthersDoNotSeeTheRun() =>
-        (await Service().AskAsync(new AskAssistantDto { Question = "Raise?" }, "Manager")).Run.Should().BeNull();
+        (await Service().AskAsync(new AskAssistantDto { Question = "Raise?" }, new(1, "Manager"))).Run.Should().BeNull();
 
     [Theory]
     [InlineData("", null, null)]
@@ -69,7 +73,7 @@ public class AssistantServiceTests
     [InlineData("Raise?", null, 11)]
     public async Task Ask_RefusesWhatIsNotAllowed(string question, string? search, int? passages)
     {
-        var ask = () => Service().AskAsync(new AskAssistantDto { Question = question, Search = search, Passages = passages }, "Admin");
+        var ask = () => Service().AskAsync(new AskAssistantDto { Question = question, Search = search, Passages = passages }, new(1, "Admin"));
 
         await ask.Should().ThrowAsync<InvalidOperationException>();
     }
@@ -79,7 +83,7 @@ public class AssistantServiceTests
     {
         _search.Found = [];
 
-        var answer = await Service().AskAsync(new AskAssistantDto { Question = "Raise?" }, "User");
+        var answer = await Service().AskAsync(new AskAssistantDto { Question = "Raise?" }, new(1, "User"));
 
         answer.Answer.Should().BeNull();
         answer.Sources.Should().BeEmpty();
@@ -93,7 +97,7 @@ public class AssistantServiceTests
         _search.Found = _search.Found.Take(found).ToList();
         var writer = new Mock<IAnswerWriter>(MockBehavior.Strict); // Fails when it is called
 
-        var answer = await Service(writer: writer.Object).AskAsync(new AskAssistantDto { Question = "Raise?", OnlySearch = onlySearch }, "Admin");
+        var answer = await Service(writer: writer.Object).AskAsync(new AskAssistantDto { Question = "Raise?", OnlySearch = onlySearch }, new(1, "Admin"));
 
         answer.Answer.Should().BeNull();
         answer.Run!.Passages.Should().HaveCount(found);
@@ -112,8 +116,66 @@ public class AssistantServiceTests
         keywords.Search("raise", "user", 1).Should().BeEmpty();
     }
 
-    private AssistantService Service(SearchStrategy search = SearchStrategy.Vectors, int passages = 5, IAnswerWriter? writer = null) =>
-        new(_search, writer ?? new SimulatedAnswerWriter(), Options.Create(new AssistantSettings { Search = search, Passages = passages }));
+    [Fact]
+    public async Task Ask_ShowsWhatAToolFindsForTheUser()
+    {
+        var tool = new RecordingTool([Role.User]);
+
+        var answer = await Service(writer: Choosing("tool", "tool"), tools: tool).AskAsync(new AskAssistantDto { Question = "My leave?" }, new(7, "User"));
+
+        answer.ToolResults.Should().ContainSingle("the same tool is used once").Which.Tool.Should().Be("tool");
+        tool.User.Should().Be(new AssistantUser(7, "User"));
+        answer.Answer.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData("tool", "User")] // Of another role
+    [InlineData("tool", null)]
+    [InlineData("unknown", "Admin")]
+    public async Task Ask_AToolThatTheUserDoesNotHave_IsNotUsed(string chosen, string? role)
+    {
+        var tool = new RecordingTool([Role.Admin]);
+        var writer = Choosing(chosen);
+
+        var answer = await Service(writer: writer, tools: tool).AskAsync(new AskAssistantDto { Question = "My leave?" }, new(7, role));
+
+        answer.ToolResults.Should().BeEmpty();
+        answer.Answer.Should().Be("From the passages");
+        tool.User.Should().BeNull();
+        writer.Offered.Should().HaveCount(role == "Admin" ? 1 : 0);
+    }
+
+    private static ChoosingWriter Choosing(params string[] names) => new(names);
+
+    private sealed class ChoosingWriter(string[] names) : IAnswerWriter
+    {
+        public IReadOnlyList<ToolDefinition> Offered { get; private set; } = [];
+
+        public Task<ToolChoice> ChooseToolsAsync(string question, IReadOnlyList<ToolDefinition> tools, CancellationToken cancellationToken)
+        {
+            Offered = tools;
+            return Task.FromResult(new ToolChoice(names.Select(n => new ToolCall(n, new Dictionary<string, JsonElement>())).ToList()));
+        }
+
+        public Task<WrittenAnswer> WriteAsync(string question, IReadOnlyList<Passage> passages, CancellationToken cancellationToken) =>
+            Task.FromResult(new WrittenAnswer("From the passages", passages, false));
+    }
+
+    private sealed class RecordingTool(Role[] roles) : IAssistantTool
+    {
+        public AssistantUser? User { get; private set; }
+        public ToolDefinition Definition { get; } = new("tool", "", new Dictionary<string, JsonElement>());
+        public IReadOnlyList<Role> Roles => roles;
+
+        public Task<AssistantToolResultDto> RunAsync(IReadOnlyDictionary<string, JsonElement> arguments, AssistantUser user, CancellationToken cancellationToken)
+        {
+            User = user;
+            return Task.FromResult(new AssistantToolResultDto { Tool = "tool" });
+        }
+    }
+
+    private AssistantService Service(SearchStrategy search = SearchStrategy.Vectors, int passages = 5, IAnswerWriter? writer = null, params IAssistantTool[] tools) =>
+        new(_search, writer ?? new SimulatedAnswerWriter(), new AssistantTools(tools, NullLogger<AssistantTools>.Instance), Options.Create(new AssistantSettings { Search = search, Passages = passages }));
 
     private sealed class RecordingSearch : IAssistantSearch, IRetriever
     {

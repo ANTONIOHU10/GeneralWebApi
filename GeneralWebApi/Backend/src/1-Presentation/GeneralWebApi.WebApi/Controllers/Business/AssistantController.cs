@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace GeneralWebApi.WebApi.Controllers.Business;
 
 /// <summary>
-/// Answers questions from the policies of the company that the user can read
+/// Answers questions from the policies of the company that the user can read, or with the own data of the user
 /// </summary>
 [ApiController]
 [Route("api/v1/assistant")]
@@ -33,7 +33,12 @@ public class AssistantController : ControllerBase
     {
         try
         {
-            var result = await _mediator.Send(new AskAssistantQuery { Asked = asked, Role = User.FindFirstValue(ClaimTypes.Role) }, cancellationToken);
+            var result = await _mediator.Send(new AskAssistantQuery
+            {
+                Asked = asked,
+                UserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!),
+                Role = User.FindFirstValue(ClaimTypes.Role)
+            }, cancellationToken);
             return Ok(ApiResponse<AssistantAnswerDto>.SuccessResult(result, "Question answered successfully"));
         }
         catch (UnauthorizedAccessException ex)

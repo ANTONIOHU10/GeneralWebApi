@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Subject } from 'rxjs';
 import { AssistantService } from '@core/services/assistant.service';
 import { AuthService } from '@core/services/auth.service';
@@ -7,6 +8,7 @@ import {
   AssistantQuestion,
   Search,
 } from 'app/contracts/assistant/assistant.model';
+import { LeaveRequest } from 'app/contracts/leave/leave.model';
 import { provideTranslationKeys } from '../../../testing/translation';
 import { AssistantComponent } from './assistant.component';
 
@@ -22,6 +24,7 @@ function answer(search?: Search): AssistantAnswer {
     answer: passage.text,
     simulated: true,
     sources: [passage],
+    toolResults: [],
     run: search ? { search, passages: [passage] } : null,
   };
 }
@@ -40,6 +43,7 @@ describe('AssistantComponent', () => {
       imports: [AssistantComponent],
       providers: [
         provideTranslationKeys(),
+        provideRouter([]),
         { provide: AuthService, useValue: { getRolesFromToken: () => [role] } },
         {
           provide: AssistantService,
@@ -130,6 +134,39 @@ describe('AssistantComponent', () => {
 
     page.view.set('admin');
     expect(shown()).toContain('assistant.compare');
+  });
+
+  it('shows the own data that a tool found instead of an answer', () => {
+    create('User');
+    page.ask('Was my leave refused?');
+    const result = {
+      tool: 'get_my_leave_requests',
+      hasEmployee: true,
+      balances: null,
+      requests: [
+        {
+          id: 1,
+          type: 'Annual',
+          status: 'Rejected',
+          startDate: '2026-03-02',
+          endDate: '2026-03-02',
+        } as LeaveRequest,
+      ],
+      totalRequests: 12,
+      status: 'Rejected',
+      type: null,
+      year: 2026,
+    };
+    requests[0].reply.next({
+      ...answer(),
+      answer: null,
+      sources: [],
+      toolResults: [result],
+    });
+
+    expect(shown()).toContain('leave.statuses.Rejected · 2026');
+    expect(shown()).toContain('assistant.data.more');
+    expect(shown()).not.toContain('assistant.nothing');
   });
 
   it('asks the same again after an error', () => {

@@ -5,6 +5,7 @@ using GeneralWebApi.AnswerModels;
 using GeneralWebApi.AnswerModels.Extensions;
 using GeneralWebApi.Application.Configuration;
 using GeneralWebApi.Application.Services.Assistant;
+using GeneralWebApi.Application.Services.Assistant.Tools;
 using GeneralWebApi.Embeddings;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -53,13 +54,17 @@ public static class AnswerRun
             : throw new InvalidOperationException("The embedding model is not there: use -- download, or --search Keywords");
         var retriever = Retriever(settings.Search, model);
 
-        var heldOut = configuration["set"] switch
+        var set = configuration["set"] switch
         {
-            null => false,
-            "held-out" => true,
-            var set => throw new InvalidOperationException($"--set {set}: only held-out is possible")
+            null => QuestionSet.Usual,
+            "held-out" => QuestionSet.HeldOut,
+            "tools" => QuestionSet.Tools,
+            var other => throw new InvalidOperationException($"--set {other}: only held-out and tools are possible")
         };
-        var all = EvaluationData.LoadQuestions(heldOut).Where(q => q.Tool == null).ToList();
+        var heldOut = set == QuestionSet.HeldOut;
+        // Like on the site, also for the questions about rules: a tool must not be used for them
+        ToolDefinition[] tools = [MyLeaveBalanceTool.Tool, MyLeaveRequestsTool.Tool];
+        var all = EvaluationData.LoadQuestions(set).Where(q => q.Tool == null || tools.Any(t => t.Name == q.Tool)).ToList();
         var simulated = settings.Answers.Provider == AnswerProvider.Simulated;
         var questions = Choose(all, configuration.GetValue("questions", simulated ? all.Count : FewQuestions));
         var name = settings.Answers.Provider switch
@@ -68,12 +73,12 @@ public static class AnswerRun
             AnswerProvider.OpenAiCompatible => settings.Answers.OpenAiCompatible.Model,
             var provider => provider.ToString()
         };
-        Console.WriteLine($"{name}, {retriever.Name}, {settings.Passages} passages, {questions.Count} of {all.Count} {(heldOut ? "held-out " : "")}questions\n");
+        Console.WriteLine($"{name}, {retriever.Name}, {settings.Passages} passages, {questions.Count} of {all.Count} {(set == QuestionSet.Usual ? "" : $"{configuration["set"]} ")}questions\n");
 
         var results = new List<AnswerResult>();
         foreach (var question in questions)
         {
-            var result = await AnswerEvaluator.AskAsync(question, retriever, writer, settings.Passages);
+            var result = await AnswerEvaluator.AskAsync(question, retriever, writer, settings.Passages, tools);
             results.Add(result);
             var unreachable = results.Count == 1 && result.Outcome == AnswerOutcome.Failed;
             // Who reads the held-out questions starts to improve for them
@@ -88,19 +93,19 @@ public static class AnswerRun
         Console.WriteLine();
         foreach (var outcome in Enum.GetValues<AnswerOutcome>())
             Console.WriteLine($"  {outcome,-12}{results.Count(r => r.Outcome == outcome)}/{results.Count}");
-        var tokens = results.Select(r => r.Answer?.Tokens).OfType<AnswerTokens>().ToList();
+        var tokens = results.SelectMany(r => new[] { r.Choice?.Tokens, r.Answer?.Tokens }).OfType<AnswerTokens>().ToList();
         Console.WriteLine($"\n  {results.Average(r => r.Time.TotalSeconds):0.0} s for each answer, tokens read {tokens.Sum(t => t.Read)}, written {tokens.Sum(t => t.Written)}");
         Console.WriteLine("  Only facts and sources are checked: read the answers too, above all where the question wants a yes or no.");
         if (questions.Count < all.Count)
             Console.WriteLine($"  All questions: --questions {all.Count}");
-        Console.WriteLine($"  Saved: {Save(name, retriever.Name, settings.Passages, heldOut, results)}");
+        Console.WriteLine($"  Saved: {Save(name, retriever.Name, settings.Passages, configuration["set"], results)}");
     }
 
     /// <summary>Keeps the instructions too, because the results are only valid for them</summary>
-    private static string Save(string model, string search, int passages, bool heldOut, List<AnswerResult> results)
+    private static string Save(string model, string search, int passages, string? set, List<AnswerResult> results)
     {
         Directory.CreateDirectory(ResultsFolder);
-        var path = Path.Combine(ResultsFolder, $"{DateTime.Now:yyyy-MM-dd-HHmmss}{(heldOut ? "-held-out" : "")}.json");
+        var path = Path.Combine(ResultsFolder, $"{DateTime.Now:yyyy-MM-dd-HHmmss}{(set == null ? "" : $"-{set}")}.json");
         File.WriteAllText(path, JsonSerializer.Serialize(new
         {
             model,
@@ -109,11 +114,13 @@ public static class AnswerRun
             right = results.Count(r => r.Outcome == AnswerOutcome.Right),
             questions = results.Count,
             instructions = AnswerInstructions.Text,
+            toolInstructions = AnswerInstructions.ForTools(),
             results = results.Select(r => new
             {
                 r.Question.Id,
                 r.Outcome,
                 answer = r.Answer?.Text,
+                tools = r.Choice?.Calls,
                 sources = r.Answer?.Sources.Select(p => $"{p.Policy.Id}/{p.Heading}"),
                 seconds = Math.Round(r.Time.TotalSeconds, 1),
                 r.Error
@@ -139,10 +146,13 @@ public static class AnswerRun
         return Enumerable.Range(0, count).Select(i => all[count == 1 ? 0 : i * (all.Count - 1) / (count - 1)]).ToList();
     }
 
+    private static string? Tools(ToolChoice? choice) =>
+        choice is { Calls.Count: > 0 } ? string.Join(", ", choice.Calls.Select(c => $"{c.Name} {JsonSerializer.Serialize(c.Arguments)}")) : null;
+
     private static void Print(AnswerResult result)
     {
         Console.WriteLine($"{result.Outcome,-12}{result.Question.Id}: {result.Question.Text}");
-        Console.WriteLine($"            answer:   {result.Error ?? result.Answer?.Text?.ReplaceLineEndings(" ") ?? "none"}");
+        Console.WriteLine($"            answer:   {result.Error ?? result.Answer?.Text?.ReplaceLineEndings(" ") ?? Tools(result.Choice) ?? "none"}");
         if (result.Outcome != AnswerOutcome.Right || result.Answer?.Text != null)
             Console.WriteLine($"            expected: {result.Question.Answer}");
         if (result.Answer?.Sources is { Count: > 0 } sources)

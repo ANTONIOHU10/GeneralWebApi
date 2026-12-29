@@ -1,3 +1,5 @@
+using GeneralWebApi.DTOs.Leave;
+
 namespace GeneralWebApi.DTOs.Assistant;
 
 public class AskAssistantDto
@@ -25,8 +27,33 @@ public class AssistantAnswerDto
     /// <summary>The passages that the answer is based on</summary>
     public List<AssistantPassageDto> Sources { get; set; } = [];
 
+    /// <summary>Data of the user, when the question was about it. No model has read it.</summary>
+    public List<AssistantToolResultDto> ToolResults { get; set; } = [];
+
     /// <summary>How the answer was found, only for admins</summary>
     public AssistantRunDto? Run { get; set; }
+}
+
+/// <summary>What one tool found: which of the lists is there depends on the tool</summary>
+public class AssistantToolResultDto
+{
+    public string Tool { get; set; } = string.Empty;
+
+    /// <summary>False when the account is not linked to an employee, so there is no data</summary>
+    public bool HasEmployee { get; set; }
+
+    public List<LeaveBalanceDto>? Balances { get; set; }
+
+    /// <summary>The latest ones</summary>
+    public List<LeaveRequestDto>? Requests { get; set; }
+
+    /// <summary>Also those that are not in the list</summary>
+    public int TotalRequests { get; set; }
+
+    /// <summary>The filters of the requests that the model chose, null for all</summary>
+    public string? Status { get; set; }
+    public string? Type { get; set; }
+    public int? Year { get; set; }
 }
 
 public class AssistantRunDto

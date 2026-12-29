@@ -23,6 +23,7 @@ import {
   TabItem,
 } from '../../Shared/components/base';
 import { createTranslator } from '../../Shared/utils/translator';
+import { AssistantDataComponent } from './assistant-data/assistant-data.component';
 import { AssistantService } from '@core/services/assistant.service';
 import { AuthService } from '@core/services/auth.service';
 import {
@@ -60,6 +61,7 @@ interface Turn {
   imports: [
     FormsModule,
     NgTemplateOutlet,
+    AssistantDataComponent,
     BaseButtonComponent,
     BaseErrorComponent,
     BaseSelectComponent,

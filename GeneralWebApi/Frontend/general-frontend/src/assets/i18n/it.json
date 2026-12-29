@@ -2400,6 +2400,13 @@
     },
     "welcome": "Che cosa vuoi sapere?",
     "settings": "Per la prossima domanda",
-    "settingsNote": "Solo gli admin vedono questa scheda. Nell'altra l'assistente appare come a tutti e usa la ricerca configurata."
+    "settingsNote": "Solo gli admin vedono questa scheda. Nell'altra l'assistente appare come a tutti e usa la ricerca configurata.",
+    "data": {
+      "own": "I tuoi dati nel sistema. Non sono stati inviati al modello.",
+      "all": "Tutte le tue assenze",
+      "more": "Le ultime {{shown}} di {{total}}",
+      "none": "Nessuna richiesta corrispondente",
+      "open": "Apri le mie assenze"
+    }
   }
 }

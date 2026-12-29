@@ -1,0 +1,53 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/assistant/assistant-data/assistant-data.component.html -->
+<p class="text">{{ t('assistant.data.own') }}</p>
+<section>
+  @if (!result().hasEmployee) {
+    <p class="text">{{ t('leave.notLinkedDescription') }}</p>
+  } @else {
+    @for (balance of result().balances; track balance.year) {
+      <div class="balance">
+        <span>{{ t('leave.balance.title', { year: balance.year }) }}</span>
+        <strong>{{
+          t('leave.balance.left', { days: formatDays(balance.remainingDays) })
+        }}</strong>
+        <span class="note">{{
+          t('leave.balance.note', {
+            entitled: balance.entitledDays,
+            used: formatDays(balance.usedDays),
+            pending: formatDays(balance.pendingDays),
+          })
+        }}</span>
+      </div>
+    }
+
+    @if (result().requests; as requests) {
+      <h4>{{ filters() }}</h4>
+      <ul>
+        @for (request of requests; track request.id) {
+          <li>
+            <span class="period">{{ formatPeriod(request) }}</span>
+            <span class="note">{{ t('leave.types.' + request.type) }}</span>
+            <app-base-badge
+              [text]="t('leave.statuses.' + request.status)"
+              [variant]="variants[request.status]"
+              shape="status"
+            ></app-base-badge>
+          </li>
+        } @empty {
+          <li class="note">{{ t('assistant.data.none') }}</li>
+        }
+      </ul>
+      @if (result().totalRequests > requests.length) {
+        <p class="note">
+          {{
+            t('assistant.data.more', {
+              shown: requests.length,
+              total: result().totalRequests,
+            })
+          }}
+        </p>
+      }
+    }
+    <a routerLink="/private/leave">{{ t('assistant.data.open') }}</a>
+  }
+</section>

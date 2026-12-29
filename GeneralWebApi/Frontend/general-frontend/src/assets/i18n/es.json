@@ -2400,6 +2400,13 @@
     },
     "welcome": "¿Qué quieres saber?",
     "settings": "Para la próxima pregunta",
-    "settingsNote": "Solo los administradores ven esta pestaña. En la otra, el asistente se ve como para todos y usa la búsqueda configurada."
+    "settingsNote": "Solo los administradores ven esta pestaña. En la otra, el asistente se ve como para todos y usa la búsqueda configurada.",
+    "data": {
+      "own": "Tus datos en el sistema. No se han enviado al modelo.",
+      "all": "Todas tus ausencias",
+      "more": "Las últimas {{shown}} de {{total}}",
+      "none": "Ninguna solicitud coincide",
+      "open": "Abrir mis ausencias"
+    }
   }
 }

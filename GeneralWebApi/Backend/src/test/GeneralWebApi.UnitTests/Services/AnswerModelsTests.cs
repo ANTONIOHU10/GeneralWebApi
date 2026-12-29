@@ -7,6 +7,7 @@ using GeneralWebApi.AnswerModels;
 using GeneralWebApi.AnswerModels.Extensions;
 using GeneralWebApi.Application.Configuration;
 using GeneralWebApi.Application.Services.Assistant;
+using GeneralWebApi.Application.Services.Assistant.Tools;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -117,6 +118,61 @@ public class AnswerModelsTests
         await write.Should().ThrowAsync<HttpRequestException>();
     }
 
+    [Fact]
+    public async Task Claude_ChoosesATool()
+    {
+        _service.Reply = Claude("""{"type":"tool_use","id":"toolu_1","name":"get_my_leave_requests","input":{"year":2025}}""", "tool_use");
+
+        var choice = await ClaudeWriter().ChooseToolsAsync("My leave in 2025?", Tools, default);
+
+        CheckTheCall(choice);
+        var sent = _service.Sent.GetProperty("tools")[0];
+        sent.GetProperty("name").GetString().Should().Be("get_my_leave_requests");
+        sent.GetProperty("input_schema").GetProperty("properties").GetProperty("year").GetProperty("type").GetString().Should().Be("integer");
+    }
+
+    [Fact]
+    public async Task OpenAiCompatible_ChoosesATool()
+    {
+        _service.Reply = ChatCall("""{"year":2025}""");
+
+        var choice = await OpenAiWriter().ChooseToolsAsync("My leave in 2025?", Tools, default);
+
+        CheckTheCall(choice);
+        var sent = _service.Sent.GetProperty("tools")[0].GetProperty("function");
+        sent.GetProperty("name").GetString().Should().Be("get_my_leave_requests");
+        sent.GetProperty("parameters").GetProperty("properties").GetProperty("year").GetProperty("type").GetString().Should().Be("integer");
+    }
+
+    [Fact]
+    public async Task WithoutNeedOfATool_NoneIsChosen()
+    {
+        _service.Reply = Chat("NO_TOOL");
+        (await OpenAiWriter().ChooseToolsAsync("How many days?", Tools, default)).Calls.Should().BeEmpty();
+
+        _service.Reply = Claude("""{"type":"text","text":"NO_TOOL"}""");
+        (await ClaudeWriter().ChooseToolsAsync("How many days?", Tools, default)).Calls.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task OpenAiCompatible_ArgumentsThatCannotBeRead_AreAnErrorOfTheService()
+    {
+        _service.Reply = ChatCall("{year");
+
+        var write = () => OpenAiWriter().ChooseToolsAsync("My leave in 2025?", Tools, default);
+
+        await write.Should().ThrowAsync<HttpRequestException>();
+    }
+
+    private static readonly ToolDefinition[] Tools = [MyLeaveRequestsTool.Tool];
+
+    private static void CheckTheCall(ToolChoice choice)
+    {
+        var call = choice.Calls.Should().ContainSingle().Subject;
+        call.Name.Should().Be("get_my_leave_requests");
+        call.Arguments["year"].GetInt32().Should().Be(2025);
+    }
+
     [Theory]
     [InlineData(AnswerProvider.Simulated, typeof(SimulatedAnswerWriter))]
     [InlineData(AnswerProvider.Claude, typeof(ClaudeAnswerWriter))]
@@ -162,6 +218,11 @@ public class AnswerModelsTests
     {
         choices = new[] { new { message = new { role = "assistant", content }, finish_reason = finishReason } },
         usage = new { prompt_tokens = 10, completion_tokens = 5 }
+    });
+
+    private static string ChatCall(string arguments) => JsonSerializer.Serialize(new
+    {
+        choices = new[] { new { message = new { role = "assistant", content = "", tool_calls = new[] { new { id = "1", type = "function", function = new { name = "get_my_leave_requests", arguments } } } }, finish_reason = "tool_calls" } }
     });
 
     private sealed class FakeService : HttpMessageHandler

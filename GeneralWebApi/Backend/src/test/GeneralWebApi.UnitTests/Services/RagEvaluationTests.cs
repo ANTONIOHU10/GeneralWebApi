@@ -1,5 +1,7 @@
+using System.Text.Json;
 using FluentAssertions;
 using GeneralWebApi.Application.Services.Assistant;
+using GeneralWebApi.Application.Services.Assistant.Tools;
 using GeneralWebApi.RagEvaluation;
 
 namespace GeneralWebApi.UnitTests.Services;
@@ -8,13 +10,13 @@ public class RagEvaluationTests
 {
     private static readonly DateOnly Today = new(2026, 12, 28);
     private static readonly List<Policy> Policies = EvaluationData.LoadPolicies();
-    private static readonly List<Question> HeldOut = EvaluationData.LoadQuestions(heldOut: true);
-    private static readonly List<Question> Questions = [.. EvaluationData.LoadQuestions(), .. HeldOut];
+    private static readonly List<Question> HeldOut = EvaluationData.LoadQuestions(QuestionSet.HeldOut);
+    private static readonly List<Question> Questions = [.. EvaluationData.LoadQuestions(), .. HeldOut, .. EvaluationData.LoadQuestions(QuestionSet.Tools)];
 
     [Fact]
     public void Questions_AreCompleteAndNamedOnce()
     {
-        Questions.Should().HaveCount(90);
+        Questions.Should().HaveCount(113);
         HeldOut.Should().HaveCount(30);
         Questions.Select(q => q.Id).Should().OnlyHaveUniqueItems();
         Questions.Select(q => (q.Role, q.Text)).Should().OnlyHaveUniqueItems();
@@ -114,6 +116,21 @@ public class RagEvaluationTests
         AnswerEvaluator.Score(question, found, new WrittenAnswer(text, [Passage(source, "worth")], false)).Should().Be(expected);
     }
 
+    [Theory]
+    [InlineData("tool", "2025", "tool", AnswerOutcome.Right)]
+    [InlineData("tool", "2024", "tool", AnswerOutcome.WrongTool)]
+    [InlineData("tool", null, "tool", AnswerOutcome.WrongTool)]
+    [InlineData("other", "2025", "tool", AnswerOutcome.WrongTool)]
+    [InlineData("tool", "2025", null, AnswerOutcome.WrongTool)]
+    [InlineData(null, null, "tool", AnswerOutcome.WrongTool)]
+    public void Score_ChecksTheToolAndItsArguments(string? used, string? year, string? expected, AnswerOutcome outcome)
+    {
+        var question = Ask() with { Tool = expected, Arguments = new Dictionary<string, string> { ["year"] = "2025" } };
+        var arguments = year == null ? [] : new Dictionary<string, JsonElement> { ["year"] = JsonSerializer.SerializeToElement(year) };
+
+        AnswerEvaluator.ScoreTool(question, used == null ? [] : [new ToolCall(used, arguments)]).Should().Be(outcome);
+    }
+
     [Fact]
     public void Score_WithoutEvidence_AnyAnswerIsInvented()
     {
@@ -125,7 +142,7 @@ public class RagEvaluationTests
     [InlineData(3, 3)]
     [InlineData(1, 1)]
     [InlineData(0, 1)]
-    [InlineData(100, 88)]
+    [InlineData(100, 96)]
     public void Choose_TakesDifferentQuestions(int count, int expected)
     {
         var chosen = AnswerRun.Choose(Questions.Where(q => q.Tool == null).ToList(), count);
