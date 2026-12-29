@@ -40,6 +40,14 @@ End-to-end tests are in `e2e/` (Playwright; first run `npx playwright install ch
 
 Git hooks (husky, enabled by `npm install` in this folder) run on every commit: ESLint and Prettier on the staged frontend files, commitlint on the message.
 
+## Tests
+
+- While working, run only the tests of the changed code (`--filter`). Run all unit tests once, at the end.
+- Run Testcontainers tests only when queries or saving change, and e2e tests only when a tested flow changes or before a push.
+- Add a test only for a rule, a permission, a calculation, concurrency or a fixed bug. No tests for code that only forwards a call.
+- Extend an existing test or use `[Theory]` before adding a new one. A new e2e test needs the agreement of the user.
+- Before the end of a task, stop the servers, browsers and containers that you started, by their own id. Never stop all `dotnet` or `node` processes: others can belong to the user or to another session. `.claude/settings.json` makes MSBuild end its processes after a build.
+
 ## Backend layout (`GeneralWebApi/Backend/src`)
 
 - `1-Presentation`: `GeneralWebApi.WebApi` (controllers, middleware, `Program.cs`), `GeneralWebApi.Contracts` (auth requests/responses, validators, `ApiResponse<T>`)
