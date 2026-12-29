@@ -15,6 +15,7 @@ import {
   transition,
   animate,
 } from '@angular/animations';
+import { TranslatePipe } from '@core/pipes/translate.pipe';
 import {
   NotificationData,
   NotificationAction,
@@ -23,7 +24,7 @@ import {
 @Component({
   selector: 'app-base-notification',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslatePipe],
   templateUrl: './base-notification.component.html',
   styleUrls: ['./base-notification.component.scss'],
   animations: [

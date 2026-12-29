@@ -13,10 +13,7 @@ import {
   BaseLoadingComponent,
   LoadingConfig,
 } from '../base-loading/base-loading.component';
-import {
-  BaseErrorComponent,
-  ErrorConfig,
-} from '../base-error/base-error.component';
+import { BaseErrorComponent } from '../base-error/base-error.component';
 import {
   BaseEmptyComponent,
   EmptyConfig,
@@ -24,7 +21,6 @@ import {
 
 export interface AsyncStateConfig {
   loading?: Partial<LoadingConfig>;
-  error?: Partial<ErrorConfig>;
   empty?: Partial<EmptyConfig>;
 }
 
@@ -130,20 +126,6 @@ export class BaseAsyncStateComponent<T> implements OnInit, OnDestroy {
       centered: true,
       fullHeight: false,
       ...this.config?.loading,
-    };
-  }
-
-  get defaultErrorConfig(): ErrorConfig {
-    return {
-      type: 'error',
-      size: 'md',
-      showIcon: true,
-      showRetryButton: !!this.onRetry,
-      showDismissButton: false,
-      retryButtonText: 'Retry',
-      centered: true,
-      fullWidth: false,
-      ...this.config?.error,
     };
   }
 

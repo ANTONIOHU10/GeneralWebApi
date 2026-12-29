@@ -24,6 +24,16 @@
       <app-breadcrumb></app-breadcrumb>
     </app-header>
 
+    <!-- Always there, so that a screen reader says when the text appears -->
+    <div class="app-private-layout__offline" role="status">
+      @if (offline()) {
+        <p>
+          <span class="material-icons" aria-hidden="true">wifi_off</span>
+          {{ 'serviceUnavailable.offline' | translate }}
+        </p>
+      }
+    </div>
+
     <!-- Page Content -->
     <main class="app-private-layout__content">
       <div class="page-content">

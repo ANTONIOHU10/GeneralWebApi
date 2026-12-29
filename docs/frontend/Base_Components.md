@@ -438,45 +438,12 @@ export class MyComponent {
 
 #### BaseErrorComponent
 
-错误状态显示组件，支持多种错误类型和操作按钮。
+加载或操作失败时的提示，只有图标是红色。默认居中显示在空出来的位置；`inline` 是一行，放在失败的内容旁边（如聊天消息、卡片）。重试按钮的文字自动翻译，没有可重试的操作时用 `[showRetry]="false"`。
 
-```typescript
-import { BaseErrorComponent, ErrorConfig } from '@shared/components/base';
+```html
+<app-base-error [message]="error()!" (retry)="load()"></app-base-error>
 
-@Component({
-  template: `
-    <app-base-error
-      [message]="errorMessage"
-      [config]="errorConfig"
-      (retry)="onRetry()"
-      (dismiss)="onDismiss()"
-    >
-    </app-base-error>
-  `,
-  imports: [BaseErrorComponent],
-})
-export class MyComponent {
-  errorMessage = 'Failed to load data';
-
-  errorConfig: ErrorConfig = {
-    type: 'error',
-    size: 'md',
-    showIcon: true,
-    showRetryButton: true,
-    showDismissButton: false,
-    retryButtonText: 'Retry',
-    centered: true,
-    fullWidth: false,
-  };
-
-  onRetry() {
-    console.log('Retrying...');
-  }
-
-  onDismiss() {
-    console.log('Dismissed');
-  }
-}
+<app-base-error inline [message]="error()!" [showRetry]="false"></app-base-error>
 ```
 
 #### BaseEmptyComponent

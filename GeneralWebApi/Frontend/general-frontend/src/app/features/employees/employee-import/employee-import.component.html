@@ -43,7 +43,11 @@
   </div>
 
   @if (problemText()) {
-    <p class="problem" role="alert">{{ problemText() }}</p>
+    <app-base-error
+      inline
+      [message]="problemText()!"
+      [showRetry]="false"
+    ></app-base-error>
   }
 
   @if (list.all().length) {

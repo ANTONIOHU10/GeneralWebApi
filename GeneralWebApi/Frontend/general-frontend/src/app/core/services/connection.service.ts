@@ -1,5 +1,5 @@
 // Path: GeneralWebApi/Frontend/general-frontend/src/app/core/services/connection.service.ts
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpContextToken } from '@angular/common/http';
 import { Location } from '@angular/common';
 import { Router } from '@angular/router';
@@ -24,6 +24,14 @@ export class ConnectionService {
   private runtimeConfig = inject(RuntimeConfigService);
 
   static readonly ERROR_PAGE = '/service-unavailable';
+
+  /** The browser has no network. It says nothing about the server */
+  readonly offline = signal(!navigator.onLine);
+
+  constructor() {
+    window.addEventListener('offline', () => this.offline.set(true));
+    window.addEventListener('online', () => this.offline.set(false));
+  }
 
   /**
    * Status 0 means no answer at all. When the backend is down, a proxy in front of it

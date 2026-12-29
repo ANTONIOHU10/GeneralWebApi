@@ -2,84 +2,35 @@
 @use '../../../../../styles/core/variable' as *;
 @use '../../../../../styles/core/mixin' as *;
 
-.base-notification {
-  position: relative;
-  margin-bottom: $spacing-3;
-  border-radius: var(--border-radius-lg);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
-  transition: all $duration-200 $ease-in-out;
-
-  // Base styles
-  &--clickable {
-    cursor: pointer;
-
-    &:hover {
-      box-shadow: var(--shadow-md);
-    }
-  }
-
-  &--hovered {
-    box-shadow: var(--shadow-md);
-  }
-
-  &--dismissed {
-    animation: slideOutRight 0.3s ease-in forwards;
-  }
-
-  // Priority styles - minimal
-  &--critical {
-    border-color: var(--color-error);
-  }
-
-  &--high {
-    border-color: var(--color-warning);
-  }
-
-  &--normal {
-    border-color: transparent;
-  }
-
-  &--low {
-    opacity: 0.8;
-  }
-}
-
 .notification {
   background: var(--bg-surface);
   color: var(--text-primary);
   min-height: 60px;
   border: 1px solid var(--border-primary);
+  border-radius: $border-radius-lg;
+  box-shadow: var(--shadow-lg);
   transition: all $duration-200 $ease-in-out;
 
-  // Minimal type-specific styles - only left border for status indication
+  // Only the icon has the color of the type
   &--success {
-    border-left: 3px solid var(--color-success);
-
     .notification__icon {
       color: var(--color-success);
     }
   }
 
   &--error {
-    border-left: 3px solid var(--color-error);
-
     .notification__icon {
       color: var(--color-error);
     }
   }
 
   &--warning {
-    border-left: 3px solid var(--color-warning);
-
     .notification__icon {
       color: var(--color-warning);
     }
   }
 
   &--info {
-    border-left: 3px solid var(--color-info);
-
     .notification__icon {
       color: var(--color-info);
     }
@@ -119,7 +70,8 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: $spacing-2;
+  margin-bottom: $spacing-1;
+  padding-right: $spacing-6; // The close button
   gap: $spacing-2;
 }
 
@@ -135,8 +87,7 @@
   font-size: $font-size-sm;
   line-height: $line-height-normal;
   color: var(--text-secondary);
-  margin-bottom: $spacing-3;
-  word-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 // Actions
@@ -144,6 +95,7 @@
   display: flex;
   gap: $spacing-2;
   flex-wrap: wrap;
+  margin-top: $spacing-3;
 }
 
 .notification__action {

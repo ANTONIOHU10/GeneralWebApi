@@ -61,7 +61,11 @@
       <p role="status">{{ t(texts().discarded) }}</p>
     }
     @case ('failed') {
-      <p class="bad" role="alert">{{ error() }}</p>
+      <app-base-error
+        inline
+        [message]="error() ?? ''"
+        [showRetry]="false"
+      ></app-base-error>
       <a [routerLink]="texts().link">{{ t(texts().open) }}</a>
     }
     @default {

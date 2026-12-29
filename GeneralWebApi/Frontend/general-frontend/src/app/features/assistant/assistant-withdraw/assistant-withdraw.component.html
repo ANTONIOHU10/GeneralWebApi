@@ -22,7 +22,11 @@
             </p>
           }
           @case ('failed') {
-            <p class="bad" role="alert">{{ card.error }}</p>
+            <app-base-error
+              inline
+              [message]="card.error ?? ''"
+              [showRetry]="false"
+            ></app-base-error>
           }
           @default {
             <div class="actions">

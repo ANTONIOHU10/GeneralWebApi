@@ -109,11 +109,6 @@ export type {
   LoadingType,
 } from './base-loading/base-loading.component';
 export type {
-  ErrorConfig,
-  ErrorType,
-  ErrorSize,
-} from './base-error/base-error.component';
-export type {
   EmptyConfig,
   EmptySize,
   EmptyType,

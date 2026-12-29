@@ -170,11 +170,13 @@ export class AssistantChatService {
 
   private send(id: number, asked: AssistantQuestion): void {
     const start = performance.now();
-    const took = () => Math.round(performance.now() - start);
     this.assistantService.ask(asked).subscribe({
-      next: answer => this.change(id, { loading: false, answer, took: took() }),
+      next: answer => {
+        const took = Math.round(performance.now() - start);
+        this.change(id, { loading: false, answer, took });
+      },
       error: (error: Error) =>
-        this.change(id, { loading: false, error: error.message, took: took() }),
+        this.change(id, { loading: false, error: error.message }),
     });
   }
 

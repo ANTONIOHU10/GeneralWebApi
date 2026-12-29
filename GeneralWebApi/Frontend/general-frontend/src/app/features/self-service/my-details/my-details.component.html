@@ -101,11 +101,7 @@
       </div>
     }
   } @else if (error()) {
-    <app-base-error
-      [message]="error()!"
-      [retryButtonText]="'common.retry' | translate"
-      (retry)="load()"
-    ></app-base-error>
+    <app-base-error [message]="error()!" (retry)="load()"></app-base-error>
   } @else {
     <app-base-loading
       [message]="'common.loading' | translate"

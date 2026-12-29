@@ -115,11 +115,7 @@
       }
     </section>
   } @else if (loadError()) {
-    <app-base-error
-      [message]="loadError()!"
-      [retryButtonText]="'common.retry' | translate"
-      (retry)="load()"
-    ></app-base-error>
+    <app-base-error [message]="loadError()!" (retry)="load()"></app-base-error>
   } @else {
     <app-base-loading
       [message]="'common.loading' | translate"

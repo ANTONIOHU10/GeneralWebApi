@@ -8,6 +8,7 @@
   [@slideIn]
   [class.notification--hovered]="isHovered"
   [class.notification--dismissed]="isDismissed"
+  [attr.role]="notification.type === 'error' ? 'alert' : 'status'"
   [tabindex]="notification.clickable ? 0 : -1"
   (click)="onNotificationClick()"
   (keydown.enter)="onNotificationClick()"
@@ -70,7 +71,7 @@
       class="notification__close"
       (click)="closeNotification(); $event.stopPropagation()"
       type="button"
-      aria-label="Close notification"
+      [attr.aria-label]="'common.close' | translate"
     >
       <span class="material-icons">close</span>
     </button>
@@ -81,7 +82,7 @@
       class="notification__dismiss"
       (click)="dismissNotification(); $event.stopPropagation()"
       type="button"
-      aria-label="Dismiss notification"
+      [attr.aria-label]="'common.close' | translate"
     >
       <span class="material-icons">clear</span>
     </button>

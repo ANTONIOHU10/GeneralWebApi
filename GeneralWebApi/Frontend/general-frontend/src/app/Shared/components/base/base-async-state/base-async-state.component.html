@@ -12,7 +12,7 @@
   <app-base-error
     *ngIf="!state.loading && state.error"
     [message]="state.error"
-    [config]="defaultErrorConfig"
+    [showRetry]="!!onRetry"
     (retry)="handleRetry()"
   ></app-base-error>
 

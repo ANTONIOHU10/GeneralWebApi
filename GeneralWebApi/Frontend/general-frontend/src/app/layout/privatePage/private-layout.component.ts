@@ -15,6 +15,7 @@ import { TranslatePipe } from '@core/pipes/translate.pipe';
 import { Employee } from 'app/contracts/employees/employee.model';
 import { User } from 'app/users/user.model';
 import { AuthService } from '@core/services/auth.service';
+import { ConnectionService } from '@core/services/connection.service';
 import { UserService } from '@core/services/user.service';
 import { EmployeeService } from '@core/services/employee.service';
 import { LocaleService } from '@core/services/locale.service';
@@ -53,6 +54,8 @@ export class PrivateLayoutComponent implements OnInit, OnDestroy {
   private employeeService = inject(EmployeeService);
   private router = inject(Router);
   private localeService = inject(LocaleService);
+
+  protected offline = inject(ConnectionService).offline;
   private themeService = inject(ThemeService);
 
   // Teardown subject for subscriptions

@@ -323,10 +323,6 @@ details p {
   color: var(--text-secondary);
 }
 
-.bad {
-  color: $error-600;
-}
-
 @media (max-width: $breakpoint-lg) {
   .page.with-settings {
     grid-template-columns: minmax(0, 1fr);

@@ -9,7 +9,10 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { BaseButtonComponent } from '../../../Shared/components/base';
+import {
+  BaseButtonComponent,
+  BaseErrorComponent,
+} from '../../../Shared/components/base';
 import { createTranslator } from '../../../Shared/utils/translator';
 import { LocaleService } from '@core/services/locale.service';
 import { AssistantToolResult } from 'app/contracts/assistant/assistant.model';
@@ -42,7 +45,12 @@ const TASK: typeof LEAVE = {
 @Component({
   selector: 'app-assistant-proposal',
   standalone: true,
-  imports: [NgTemplateOutlet, RouterLink, BaseButtonComponent],
+  imports: [
+    NgTemplateOutlet,
+    RouterLink,
+    BaseButtonComponent,
+    BaseErrorComponent,
+  ],
   templateUrl: './assistant-proposal.component.html',
   styleUrl: './assistant-proposal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

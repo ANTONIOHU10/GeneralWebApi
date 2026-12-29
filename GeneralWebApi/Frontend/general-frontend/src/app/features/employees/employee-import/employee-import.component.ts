@@ -12,6 +12,7 @@ import { filter, finalize } from 'rxjs/operators';
 import {
   BaseBadgeComponent,
   BaseButtonComponent,
+  BaseErrorComponent,
   BasePaginationComponent,
   BaseTableComponent,
   PaginationConfig,
@@ -56,6 +57,7 @@ const FIELD_LABELS: Record<string, string> = {
   imports: [
     BaseBadgeComponent,
     BaseButtonComponent,
+    BaseErrorComponent,
     BasePaginationComponent,
     BaseTableComponent,
     TranslatePipe,

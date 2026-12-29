@@ -54,8 +54,8 @@
             <p class="searching">{{ t('assistant.searching') }}</p>
           } @else if (turn.error || turn.interrupted) {
             <app-base-error
+              inline
               [message]="turn.error ?? t('assistant.interrupted')"
-              [retryButtonText]="t('common.retry')"
               (retry)="retry(turn)"
             ></app-base-error>
           } @else if (turn.answer?.toolResults?.length) {
@@ -117,7 +117,7 @@
             <div class="answer">{{ t('assistant.nothing') }}</div>
           }
         </div>
-        @if (!turn.loading && turn.took !== undefined) {
+        @if (turn.answer && turn.took !== undefined) {
           <p class="took">
             {{ t('assistant.took', { seconds: formatSeconds(turn.took) }) }}
           </p>
@@ -162,7 +162,11 @@
                   ></ng-container>
                 </section>
                 @if (turn.compareError) {
-                  <p class="bad" role="alert">{{ turn.compareError }}</p>
+                  <app-base-error
+                    inline
+                    [message]="turn.compareError"
+                    [showRetry]="false"
+                  ></app-base-error>
                 }
                 <app-base-button
                   variant="outline"

@@ -18,6 +18,30 @@
     flex-direction: column;
   }
 
+  &__offline {
+    position: sticky;
+    top: $header-height;
+    z-index: 10; // Above the page, below the menus of the header
+
+    p {
+      display: flex;
+      align-items: center;
+      gap: $spacing-2;
+      margin: 0;
+      padding: $spacing-2 $spacing-8;
+      border-bottom: 1px solid var(--border-primary);
+      background:
+        linear-gradient(var(--color-warning-50) 0 0), var(--bg-surface); // The first one is see-through in the dark theme
+      font-size: $font-size-sm;
+      color: var(--text-primary);
+    }
+
+    .material-icons {
+      font-size: var(--font-size-lg);
+      color: var(--color-warning);
+    }
+  }
+
   &__content {
     flex: 1;
     min-width: 0;

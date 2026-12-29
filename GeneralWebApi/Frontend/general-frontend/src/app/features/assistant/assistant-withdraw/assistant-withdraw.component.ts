@@ -11,7 +11,10 @@ import { RouterLink } from '@angular/router';
 import { LocaleService } from '@core/services/locale.service';
 import { AssistantToolResult } from 'app/contracts/assistant/assistant.model';
 import { LeaveRequest } from 'app/contracts/leave/leave.model';
-import { BaseButtonComponent } from '../../../Shared/components/base';
+import {
+  BaseButtonComponent,
+  BaseErrorComponent,
+} from '../../../Shared/components/base';
 import { createTranslator } from '../../../Shared/utils/translator';
 import { formatFullDay } from '../../leave/leave-period';
 import { Card, withdrawalKey } from '../assistant-chat.service';
@@ -21,7 +24,7 @@ import { getDays } from '../assistant-view/tool-view';
 @Component({
   selector: 'app-assistant-withdraw',
   standalone: true,
-  imports: [RouterLink, BaseButtonComponent],
+  imports: [RouterLink, BaseButtonComponent, BaseErrorComponent],
   templateUrl: './assistant-withdraw.component.html',
   styleUrl: '../assistant-proposal/assistant-proposal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
