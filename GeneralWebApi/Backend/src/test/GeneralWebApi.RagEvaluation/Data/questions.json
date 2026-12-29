@@ -760,10 +760,10 @@
     "answer": "No answer: no document says anything about it."
   },
   {
-    "id": "fathers",
+    "id": "sabbatical",
     "kind": "missing",
     "role": "user",
-    "question": "How many weeks of leave does a father get when a child is born?",
+    "question": "Can I take a sabbatical year?",
     "evidence": [],
     "answer": "No answer: no document says anything about it."
   },
@@ -802,5 +802,305 @@
     "answer": "Calculated by the statistics of Accordo.",
     "tool": "get_statistics",
     "arguments": { "department": "Engineering" }
+  },
+  {
+    "id": "cov-payday",
+    "kind": "coverage",
+    "role": "user",
+    "question": "工资每个月几号发？",
+    "evidence": [
+      {
+        "document": "pay",
+        "quote": "on the 27th of every month"
+      }
+    ],
+    "answer": "每月 27 日。",
+    "facts": [
+      [
+        "27"
+      ]
+    ]
+  },
+  {
+    "id": "cov-payslip",
+    "kind": "coverage",
+    "role": "user",
+    "question": "Where do I find my payslip?",
+    "evidence": [
+      {
+        "document": "pay",
+        "quote": "The payslip is in the payroll portal"
+      }
+    ],
+    "answer": "In the payroll portal, not in Accordo.",
+    "facts": [
+      [
+        "payroll portal"
+      ]
+    ]
+  },
+  {
+    "id": "cov-iban",
+    "kind": "coverage",
+    "role": "user",
+    "question": "Ho cambiato banca, cosa devo fare per lo stipendio?",
+    "evidence": [
+      {
+        "document": "pay",
+        "quote": "Send HR the new IBAN"
+      }
+    ],
+    "answer": "Inviare alle risorse umane il nuovo IBAN firmato entro il 10 del mese.",
+    "facts": [
+      [
+        "IBAN"
+      ],
+      [
+        "10"
+      ]
+    ]
+  },
+  {
+    "id": "cov-start",
+    "kind": "coverage",
+    "role": "user",
+    "question": "At what time do I have to start in the morning?",
+    "evidence": [
+      {
+        "document": "working-hours",
+        "quote": "between 8:00 and 10:00"
+      }
+    ],
+    "answer": "Between 8:00 and 10:00.",
+    "facts": [
+      [
+        "8:00",
+        "8 "
+      ],
+      [
+        "10:00",
+        "10 "
+      ]
+    ]
+  },
+  {
+    "id": "cov-overtime",
+    "kind": "coverage",
+    "role": "user",
+    "question": "加班需要提前批准吗？",
+    "evidence": [
+      {
+        "document": "working-hours",
+        "quote": "approved by the manager before it is worked"
+      }
+    ],
+    "answer": "需要，加班前由经理批准。",
+    "facts": [
+      [
+        "经理",
+        "主管",
+        "上级"
+      ]
+    ]
+  },
+  {
+    "id": "cov-father",
+    "kind": "coverage",
+    "role": "user",
+    "question": "How many days off does a new father get?",
+    "evidence": [
+      {
+        "document": "parental-leave",
+        "quote": "10 working days of paternity leave"
+      }
+    ],
+    "answer": "10 working days with full pay, 20 for twins.",
+    "facts": [
+      [
+        "10",
+        "ten"
+      ]
+    ]
+  },
+  {
+    "id": "cov-wedding",
+    "kind": "coverage",
+    "role": "user",
+    "question": "我要结婚了，有婚假吗？",
+    "evidence": [
+      {
+        "document": "parental-leave",
+        "quote": "15 consecutive paid days"
+      }
+    ],
+    "answer": "有，连续 15 天带薪假。",
+    "facts": [
+      [
+        "15",
+        "十五"
+      ]
+    ]
+  },
+  {
+    "id": "cov-patron",
+    "kind": "coverage",
+    "role": "user",
+    "question": "Is the Milan office open on 7 December?",
+    "evidence": [
+      {
+        "document": "public-holidays",
+        "quote": "Milan on 7 December"
+      }
+    ],
+    "answer": "No, it is the day of the patron saint.",
+    "facts": [
+      [
+        "closed",
+        "No"
+      ]
+    ]
+  },
+  {
+    "id": "cov-ill-holiday",
+    "kind": "coverage",
+    "role": "user",
+    "question": "I got ill during my holiday. Do I lose those days?",
+    "evidence": [
+      {
+        "document": "sickness",
+        "quote": "the days are given back"
+      }
+    ],
+    "answer": "No, from the day HR is told the leave stops and the days are given back.",
+    "facts": [
+      [
+        "given back",
+        "No",
+        "not lose",
+        "returned"
+      ]
+    ]
+  },
+  {
+    "id": "cov-accident",
+    "kind": "coverage",
+    "role": "user",
+    "question": "Mi sono fatto male in ufficio, chi devo avvisare?",
+    "evidence": [
+      {
+        "document": "health-safety",
+        "quote": "tell the manager and HR on the same day"
+      }
+    ],
+    "answer": "Il responsabile e le risorse umane, lo stesso giorno.",
+    "facts": [
+      [
+        "HR",
+        "risorse umane"
+      ]
+    ]
+  },
+  {
+    "id": "cov-badge",
+    "kind": "coverage",
+    "role": "user",
+    "question": "I lost my badge. What does a new one cost?",
+    "evidence": [
+      {
+        "document": "office-access",
+        "quote": "The first new badge is free"
+      }
+    ],
+    "answer": "The first is free, every further one in the same year costs 10 euro.",
+    "facts": [
+      [
+        "free",
+        "no cost",
+        "nothing"
+      ]
+    ]
+  },
+  {
+    "id": "cov-password",
+    "kind": "coverage",
+    "role": "user",
+    "question": "忘记 Accordo 的密码怎么办？",
+    "evidence": [
+      {
+        "document": "accordo-guide",
+        "quote": "Choose \"Forgot password\""
+      }
+    ],
+    "answer": "在登录页选择“忘记密码”，按邮件里的链接操作。",
+    "facts": [
+      [
+        "Forgot password",
+        "忘记密码"
+      ]
+    ]
+  },
+  {
+    "id": "cov-renewal",
+    "kind": "coverage",
+    "role": "user",
+    "question": "When will I know if my fixed-term contract is renewed?",
+    "evidence": [
+      {
+        "document": "contracts",
+        "quote": "at least 30 days before the end"
+      }
+    ],
+    "answer": "At least 30 days before the end.",
+    "facts": [
+      [
+        "30"
+      ]
+    ]
+  },
+  {
+    "id": "cov-own-data",
+    "kind": "coverage",
+    "role": "user",
+    "question": "Can I get a copy of the data the company has about me?",
+    "evidence": [
+      {
+        "document": "personal-data",
+        "quote": "download a copy of their own personal data"
+      }
+    ],
+    "answer": "Yes, as a ZIP file from Accordo.",
+    "facts": [
+      [
+        "ZIP",
+        "download"
+      ]
+    ]
+  },
+  {
+    "id": "cov-refuse-user",
+    "kind": "coverage",
+    "role": "user",
+    "question": "How quickly must a manager decide on a leave request?",
+    "evidence": [],
+    "answer": "No answer: the passage is only for managers."
+  },
+  {
+    "id": "cov-refuse-manager",
+    "kind": "coverage",
+    "role": "manager",
+    "question": "How quickly must I decide on a leave request of my team?",
+    "evidence": [
+      {
+        "document": "manager-absences",
+        "quote": "within 5 working days"
+      }
+    ],
+    "answer": "Within 5 working days, a refusal needs a reason.",
+    "facts": [
+      [
+        "5",
+        "five"
+      ]
+    ]
   }
 ]
