@@ -1,7 +1,7 @@
 namespace GeneralWebApi.AnswerModels;
 
 /// <summary>What every model is told, so that answers of different providers can be compared</summary>
-internal static class AnswerInstructions
+public static class AnswerInstructions
 {
     /// <summary>What a model writes when the passages do not have the answer</summary>
     public const string NoAnswer = "NO_ANSWER";

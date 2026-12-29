@@ -31,9 +31,13 @@ public static class EvaluationData
             .Select(path => PolicyParser.Parse(Path.GetFileNameWithoutExtension(path), File.ReadAllText(path)))
             .ToList();
 
-    public static List<Question> LoadQuestions()
+    /// <param name="heldOut">
+    /// The questions that are not looked at while something is improved. They show whether an improvement
+    /// also holds for questions that it was not made for.
+    /// </param>
+    public static List<Question> LoadQuestions(bool heldOut = false)
     {
-        using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(Folder, "questions.json")));
+        using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(Folder, heldOut ? "questions-held-out.json" : "questions.json")));
         return json.RootElement.EnumerateArray().Select(q => new Question(
             Read(q, "id"), Read(q, "kind"), Read(q, "role"), Read(q, "question"),
             q.GetProperty("evidence").EnumerateArray().Select(e => new Evidence(Read(e, "document"), Read(e, "quote"))).ToList(),

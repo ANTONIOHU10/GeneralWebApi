@@ -1,3 +1,7 @@
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using GeneralWebApi.AnswerModels;
 using GeneralWebApi.AnswerModels.Extensions;
 using GeneralWebApi.Application.Configuration;
 using GeneralWebApi.Application.Services.Assistant;
@@ -15,6 +19,15 @@ public static class AnswerRun
 {
     // A real model can cost money, so it answers all the questions only when somebody asks for it
     private const int FewQuestions = 3;
+
+    // Not in git
+    private static readonly string ResultsFolder = Path.Combine(ModelDownload.Backend, "evaluations");
+    private static readonly JsonSerializerOptions Json = new()
+    {
+        WriteIndented = true,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping, // Readable Chinese
+        Converters = { new JsonStringEnumConverter() }
+    };
 
     public static async Task RunAsync(string[] args)
     {
@@ -40,7 +53,13 @@ public static class AnswerRun
             : throw new InvalidOperationException("The embedding model is not there: use -- download, or --search Keywords");
         var retriever = Retriever(settings.Search, model);
 
-        var all = EvaluationData.LoadQuestions().Where(q => q.Tool == null).ToList();
+        var heldOut = configuration["set"] switch
+        {
+            null => false,
+            "held-out" => true,
+            var set => throw new InvalidOperationException($"--set {set}: only held-out is possible")
+        };
+        var all = EvaluationData.LoadQuestions(heldOut).Where(q => q.Tool == null).ToList();
         var simulated = settings.Answers.Provider == AnswerProvider.Simulated;
         var questions = Choose(all, configuration.GetValue("questions", simulated ? all.Count : FewQuestions));
         var name = settings.Answers.Provider switch
@@ -49,18 +68,23 @@ public static class AnswerRun
             AnswerProvider.OpenAiCompatible => settings.Answers.OpenAiCompatible.Model,
             var provider => provider.ToString()
         };
-        Console.WriteLine($"{name}, {retriever.Name}, {settings.Passages} passages, {questions.Count} of {all.Count} questions\n");
+        Console.WriteLine($"{name}, {retriever.Name}, {settings.Passages} passages, {questions.Count} of {all.Count} {(heldOut ? "held-out " : "")}questions\n");
 
         var results = new List<AnswerResult>();
         foreach (var question in questions)
         {
             var result = await AnswerEvaluator.AskAsync(question, retriever, writer, settings.Passages);
             results.Add(result);
-            Print(result);
+            var unreachable = results.Count == 1 && result.Outcome == AnswerOutcome.Failed;
+            // Who reads the held-out questions starts to improve for them
+            if (!heldOut || unreachable) Print(result);
             // A wrong key or address fails for every question
-            if (results.Count == 1 && result.Outcome == AnswerOutcome.Failed) return;
+            if (unreachable) return;
         }
 
+        Console.WriteLine();
+        foreach (var kind in results.GroupBy(r => r.Question.Kind))
+            Console.WriteLine($"  {kind.Key,-12}{kind.Count(r => r.Outcome == AnswerOutcome.Right)}/{kind.Count()}");
         Console.WriteLine();
         foreach (var outcome in Enum.GetValues<AnswerOutcome>())
             Console.WriteLine($"  {outcome,-12}{results.Count(r => r.Outcome == outcome)}/{results.Count}");
@@ -69,6 +93,33 @@ public static class AnswerRun
         Console.WriteLine("  Only facts and sources are checked: read the answers too, above all where the question wants a yes or no.");
         if (questions.Count < all.Count)
             Console.WriteLine($"  All questions: --questions {all.Count}");
+        Console.WriteLine($"  Saved: {Save(name, retriever.Name, settings.Passages, heldOut, results)}");
+    }
+
+    /// <summary>Keeps the instructions too, because the results are only valid for them</summary>
+    private static string Save(string model, string search, int passages, bool heldOut, List<AnswerResult> results)
+    {
+        Directory.CreateDirectory(ResultsFolder);
+        var path = Path.Combine(ResultsFolder, $"{DateTime.Now:yyyy-MM-dd-HHmmss}{(heldOut ? "-held-out" : "")}.json");
+        File.WriteAllText(path, JsonSerializer.Serialize(new
+        {
+            model,
+            search,
+            passages,
+            right = results.Count(r => r.Outcome == AnswerOutcome.Right),
+            questions = results.Count,
+            instructions = AnswerInstructions.Text,
+            results = results.Select(r => new
+            {
+                r.Question.Id,
+                r.Outcome,
+                answer = r.Answer?.Text,
+                sources = r.Answer?.Sources.Select(p => $"{p.Policy.Id}/{p.Heading}"),
+                seconds = Math.Round(r.Time.TotalSeconds, 1),
+                r.Error
+            })
+        }, Json));
+        return path;
     }
 
     private static IRetriever Retriever(SearchStrategy search, IEmbeddingModel? model)

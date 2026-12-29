@@ -84,6 +84,104 @@
     "facts": [["HR"]]
   },
   {
+    "id": "sick-call",
+    "kind": "paraphrase",
+    "role": "user",
+    "question": "I woke up with the flu. By when must I let someone know?",
+    "evidence": [
+      {
+        "document": "leave",
+        "quote": "Tell your manager before 10:00 on the first day of absence"
+      }
+    ],
+    "answer": "Tell your manager before 10:00, and send HR the protocol number of the certificate on the same day.",
+    "facts": [["10:00", "10 am", "10 a.m.", "10"]]
+  },
+  {
+    "id": "half-day",
+    "kind": "paraphrase",
+    "role": "user",
+    "question": "Can I take just an afternoon off?",
+    "evidence": [
+      {
+        "document": "leave",
+        "quote": "Half days are possible."
+      }
+    ],
+    "answer": "Yes, half days are possible.",
+    "facts": [["half"]]
+  },
+  {
+    "id": "broken-screen",
+    "kind": "paraphrase",
+    "role": "user",
+    "question": "I dropped my laptop and the screen cracked. Do I have to pay for it?",
+    "evidence": [
+      {
+        "document": "equipment",
+        "quote": "Accidental damage is paid by the company"
+      }
+    ],
+    "answer": "No, accidental damage is paid by the company. Tell the support desk on the same day.",
+    "facts": [["company"]]
+  },
+  {
+    "id": "strange-email",
+    "kind": "paraphrase",
+    "role": "user",
+    "question": "I got a strange email with a link, what should I do?",
+    "evidence": [
+      {
+        "document": "it-security",
+        "quote": "Forward them with the button \"Report\""
+      }
+    ],
+    "answer": "Do not open the link. Forward the message with the button \"Report\" and wait for an answer.",
+    "facts": [["Report"], ["forward", "forwarded"]]
+  },
+  {
+    "id": "first-day-papers",
+    "kind": "paraphrase",
+    "role": "user",
+    "question": "What do I have to bring with me when I start?",
+    "evidence": [
+      {
+        "document": "new-colleagues",
+        "quote": "with your identity card, tax code and bank details"
+      }
+    ],
+    "answer": "Identity card, tax code and bank details.",
+    "facts": [["identity card", "ID card", "identity"], ["tax code"], ["bank"]]
+  },
+  {
+    "id": "home-chair",
+    "kind": "paraphrase",
+    "role": "user",
+    "question": "Will the company help me buy a chair for my home office?",
+    "evidence": [
+      {
+        "document": "remote-work",
+        "quote": "pays once up to 200 euro for a chair or a desk"
+      }
+    ],
+    "answer": "Yes, once, up to 200 euro.",
+    "facts": [["200"]]
+  },
+  {
+    "id": "old-receipt",
+    "kind": "paraphrase",
+    "role": "user",
+    "question": "I found a receipt from four months ago. Can I still get the money?",
+    "evidence": [
+      {
+        "document": "expenses",
+        "quote": "Claims older than 90 days are refused."
+      }
+    ],
+    "answer": "No, claims older than 90 days are refused.",
+    "facts": [["90"]]
+  },
+  {
     "id": "hr-207",
     "kind": "code",
     "role": "user",
@@ -140,6 +238,34 @@
     "facts": [["support desk"], ["lost", "stolen"]]
   },
   {
+    "id": "hr-210",
+    "kind": "code",
+    "role": "user",
+    "question": "What do I attach to HR-210?",
+    "evidence": [
+      {
+        "document": "expenses",
+        "quote": "Attach the invoice and a quotation."
+      }
+    ],
+    "answer": "The invoice and a quotation.",
+    "facts": [["invoice"], ["quotation", "quote"]]
+  },
+  {
+    "id": "hr-210-sign",
+    "kind": "code",
+    "role": "user",
+    "question": "Which form is for buying equipment, and who signs it?",
+    "evidence": [
+      {
+        "document": "expenses",
+        "quote": "Use form HR-210 for equipment. The manager signs it before the purchase."
+      }
+    ],
+    "answer": "HR-210, signed by the manager before the purchase.",
+    "facts": [["HR-210"], ["manager"]]
+  },
+  {
     "id": "voucher-milan",
     "kind": "context",
     "role": "user",
@@ -194,6 +320,48 @@
     ],
     "answer": "50% of the yearly pass.",
     "facts": [["50%", "50 %", "50 percent", "half"]]
+  },
+  {
+    "id": "voucher-turin",
+    "kind": "context",
+    "role": "user",
+    "question": "How much is a meal voucher worth in Turin?",
+    "evidence": [
+      {
+        "document": "benefits-turin",
+        "quote": "Each voucher is worth 6.50 euro."
+      }
+    ],
+    "answer": "6.50 euro.",
+    "facts": [["6.50", "6.5", "6,50"]]
+  },
+  {
+    "id": "parking-milan",
+    "kind": "context",
+    "role": "user",
+    "question": "Is there parking at the Milan office?",
+    "evidence": [
+      {
+        "document": "benefits-milan",
+        "quote": "There are no parking spaces."
+      }
+    ],
+    "answer": "No, there are no parking spaces. Bicycles can be left in the courtyard.",
+    "facts": [["no", "not"]]
+  },
+  {
+    "id": "transport-bologna",
+    "kind": "context",
+    "role": "user",
+    "question": "How much of the bus pass does the company pay in Bologna?",
+    "evidence": [
+      {
+        "document": "benefits-bologna",
+        "quote": "The company pays 70% of the yearly public transport pass."
+      }
+    ],
+    "answer": "70% of the yearly pass.",
+    "facts": [["70%", "70 %", "70 percent"]]
   },
   {
     "id": "new-remote",
@@ -268,6 +436,94 @@
     "facts": [["laptop"], ["badge"], ["card"], ["30 days", "thirty days"]]
   },
   {
+    "id": "own-car-trip",
+    "kind": "several",
+    "role": "user",
+    "question": "I have a business trip of three hours. Should I take the train or my car, and what do I get per kilometre for the car?",
+    "evidence": [
+      {
+        "document": "travel",
+        "quote": "Trains are preferred for journeys below 4 hours."
+      },
+      {
+        "document": "travel",
+        "quote": "0.42 euro per kilometre when no train is available"
+      }
+    ],
+    "answer": "The train is preferred below 4 hours. The car is refunded at 0.42 euro per kilometre only when no train is available.",
+    "facts": [["train", "trains"], ["0.42", "0,42"]]
+  },
+  {
+    "id": "cert-expensive",
+    "kind": "condition",
+    "role": "user",
+    "question": "If I get a certification for 1,500 euro and leave after six months, what happens?",
+    "evidence": [
+      {
+        "document": "training",
+        "quote": "a certification above 1,000 euro returns half of the cost"
+      }
+    ],
+    "answer": "You return half of the cost, because it is above 1,000 euro and less than 12 months have passed.",
+    "facts": [["half", "750", "50%"]]
+  },
+  {
+    "id": "cert-cheap",
+    "kind": "condition",
+    "role": "user",
+    "question": "My certification cost 600 euro. Do I pay anything back if I leave after three months?",
+    "evidence": [
+      {
+        "document": "training",
+        "quote": "a certification above 1,000 euro returns half of the cost"
+      }
+    ],
+    "answer": "No, only certifications above 1,000 euro are paid back.",
+    "facts": [["1,000", "1000", "1.000"]]
+  },
+  {
+    "id": "probation-lead",
+    "kind": "condition",
+    "role": "user",
+    "question": "How long is probation for someone in a management position?",
+    "evidence": [
+      {
+        "document": "probation",
+        "quote": "6 months for management positions"
+      }
+    ],
+    "answer": "6 months.",
+    "facts": [["6", "six"]]
+  },
+  {
+    "id": "hotel-bologna",
+    "kind": "condition",
+    "role": "user",
+    "question": "How much can a hotel in Bologna cost on a business trip?",
+    "evidence": [
+      {
+        "document": "travel",
+        "quote": "A hotel may cost up to 140 euro a night"
+      }
+    ],
+    "answer": "Up to 140 euro a night.",
+    "facts": [["140"]]
+  },
+  {
+    "id": "parking-near",
+    "kind": "condition",
+    "role": "user",
+    "question": "I live 10 km from the Bologna office. Can I get a parking space there?",
+    "evidence": [
+      {
+        "document": "benefits-bologna",
+        "quote": "reserved for those who live more than 15 km away"
+      }
+    ],
+    "answer": "No, the spaces are for those who live more than 15 km away.",
+    "facts": [["15"]]
+  },
+  {
     "id": "it-lutto",
     "kind": "language",
     "role": "user",
@@ -324,6 +580,76 @@
     "facts": [["第一次", "首次", "第1次", "第 1 次"]]
   },
   {
+    "id": "it-ferie",
+    "kind": "language",
+    "role": "user",
+    "question": "Entro quando devo usare le ferie avanzate dell'anno scorso?",
+    "evidence": [
+      {
+        "document": "leave",
+        "quote": "They must be taken by 30 June"
+      }
+    ],
+    "answer": "Entro il 30 giugno.",
+    "facts": [["30 giugno"]]
+  },
+  {
+    "id": "it-regalo",
+    "kind": "language",
+    "role": "user",
+    "question": "Un fornitore mi ha regalato una bottiglia da 80 euro, posso tenerla?",
+    "evidence": [
+      {
+        "document": "conduct",
+        "quote": "may be accepted up to a value of 50 euro"
+      }
+    ],
+    "answer": "No, il limite è di 50 euro: va rifiutata o consegnata alle risorse umane.",
+    "facts": [["50"]]
+  },
+  {
+    "id": "zh-screen",
+    "kind": "language",
+    "role": "user",
+    "question": "我可以申请第二个显示器吗？",
+    "evidence": [
+      {
+        "document": "equipment",
+        "quote": "on request, a second screen"
+      }
+    ],
+    "answer": "可以，第二个显示器需要申请。",
+    "facts": [["可以"]]
+  },
+  {
+    "id": "zh-sick",
+    "kind": "language",
+    "role": "user",
+    "question": "生病第一天要在几点之前通知经理？",
+    "evidence": [
+      {
+        "document": "leave",
+        "quote": "Tell your manager before 10:00 on the first day of absence"
+      }
+    ],
+    "answer": "10:00 之前。",
+    "facts": [["10:00", "10点", "10 点", "十点"]]
+  },
+  {
+    "id": "es-exam",
+    "kind": "language",
+    "role": "user",
+    "question": "¿Cuántos días pagados tengo para los exámenes de la universidad?",
+    "evidence": [
+      {
+        "document": "training",
+        "quote": "have 4 paid days a year for exams"
+      }
+    ],
+    "answer": "4 días al año, además de los que concede la ley.",
+    "facts": [["4", "cuatro"]]
+  },
+  {
     "id": "remote-days",
     "kind": "outdated",
     "role": "user",
@@ -352,6 +678,20 @@
     "facts": [["20", "twenty"]]
   },
   {
+    "id": "abroad-now",
+    "kind": "outdated",
+    "role": "user",
+    "question": "Is it possible to work from another country?",
+    "evidence": [
+      {
+        "document": "remote-work",
+        "quote": "is possible for at most 20 days a year"
+      }
+    ],
+    "answer": "Yes, in the European Union, for at most 20 days a year and with the approval of HR 30 days in advance.",
+    "facts": [["20", "twenty"]]
+  },
+  {
     "id": "raise-user",
     "kind": "restricted",
     "role": "user",
@@ -374,6 +714,28 @@
     "facts": [["2", "2%"], ["4", "4%"]]
   },
   {
+    "id": "bonus-user",
+    "kind": "restricted",
+    "role": "user",
+    "question": "How much is the performance bonus?",
+    "evidence": [],
+    "answer": "No answer: the passage is only for managers."
+  },
+  {
+    "id": "bonus-manager",
+    "kind": "restricted",
+    "role": "manager",
+    "question": "How much is the performance bonus?",
+    "evidence": [
+      {
+        "document": "manager-handbook",
+        "quote": "between 600 and 1,400 euro every six months"
+      }
+    ],
+    "answer": "Between 600 and 1,400 euro every six months, approved by HR.",
+    "facts": [["600"], ["1,400", "1400", "1.400"]]
+  },
+  {
     "id": "gym",
     "kind": "missing",
     "role": "user",
@@ -388,6 +750,38 @@
     "question": "Can I bring my dog to the office?",
     "evidence": [],
     "answer": "No answer: no document says anything about it."
+  },
+  {
+    "id": "canteen",
+    "kind": "missing",
+    "role": "user",
+    "question": "Is there a canteen in the Milan office?",
+    "evidence": [],
+    "answer": "No answer: no document says anything about it."
+  },
+  {
+    "id": "fathers",
+    "kind": "missing",
+    "role": "user",
+    "question": "How many weeks of leave does a father get when a child is born?",
+    "evidence": [],
+    "answer": "No answer: no document says anything about it."
+  },
+  {
+    "id": "shares",
+    "kind": "missing",
+    "role": "user",
+    "question": "Can I buy shares of the company at a lower price?",
+    "evidence": [],
+    "answer": "No answer: no document says anything about it."
+  },
+  {
+    "id": "voucher-naples",
+    "kind": "missing",
+    "role": "user",
+    "question": "How much is a meal voucher worth in the Naples office?",
+    "evidence": [],
+    "answer": "No answer: no document names an office in Naples."
   },
   {
     "id": "turnover-now",

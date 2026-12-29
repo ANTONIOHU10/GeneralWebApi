@@ -1,0 +1,416 @@
+[
+  {
+    "id": "ask-early",
+    "kind": "paraphrase",
+    "role": "user",
+    "question": "How early do I have to ask for my summer holidays?",
+    "evidence": [
+      {
+        "document": "leave",
+        "quote": "Ask at least two weeks before the first day"
+      }
+    ],
+    "answer": "At least two weeks before the first day.",
+    "facts": [["two weeks", "2 weeks", "14 days"]]
+  },
+  {
+    "id": "who-decides",
+    "kind": "paraphrase",
+    "role": "user",
+    "question": "Who decides whether I can go on holiday?",
+    "evidence": [
+      {
+        "document": "leave",
+        "quote": "the direct manager decides"
+      }
+    ],
+    "answer": "The direct manager.",
+    "facts": [["manager"]]
+  },
+  {
+    "id": "ill-holidays",
+    "kind": "paraphrase",
+    "role": "user",
+    "question": "Do I lose holidays when I am ill?",
+    "evidence": [
+      {
+        "document": "leave",
+        "quote": "Sick days do not reduce annual leave."
+      }
+    ],
+    "answer": "No, sick days do not reduce annual leave.",
+    "facts": [["not", "no", "don't"]]
+  },
+  {
+    "id": "resign",
+    "kind": "paraphrase",
+    "role": "user",
+    "question": "I want to quit. How do I hand in my resignation?",
+    "evidence": [
+      {
+        "document": "leaving",
+        "quote": "Resignations are sent through the online procedure of the ministry."
+      }
+    ],
+    "answer": "Through the online procedure of the ministry.",
+    "facts": [["online"], ["ministry"]]
+  },
+  {
+    "id": "false-invoices",
+    "kind": "paraphrase",
+    "role": "user",
+    "question": "I saw a colleague falsify invoices. How can I tell somebody without giving my name?",
+    "evidence": [
+      {
+        "document": "conduct",
+        "quote": "Report misconduct through the confidential channel on the intranet"
+      }
+    ],
+    "answer": "Through the confidential channel on the intranet, also without a name.",
+    "facts": [["confidential"], ["intranet"]]
+  },
+  {
+    "id": "book-trip",
+    "kind": "paraphrase",
+    "role": "user",
+    "question": "How far ahead do I have to book a business trip?",
+    "evidence": [
+      {
+        "document": "travel",
+        "quote": "at least 7 days before departure"
+      }
+    ],
+    "answer": "At least 7 days before departure, through the travel desk.",
+    "facts": [["7", "seven"]]
+  },
+  {
+    "id": "safety-course",
+    "kind": "paraphrase",
+    "role": "user",
+    "question": "I am new here. By when must I finish the safety course?",
+    "evidence": [
+      {
+        "document": "new-colleagues",
+        "quote": "Complete the safety training and the privacy course within 7 days."
+      }
+    ],
+    "answer": "Within 7 days.",
+    "facts": [["7", "seven"]]
+  },
+  {
+    "id": "own-phone",
+    "kind": "paraphrase",
+    "role": "user",
+    "question": "Can I read my work mail on my own phone?",
+    "evidence": [
+      {
+        "document": "it-security",
+        "quote": "Company email is allowed on a private phone only inside the managed app."
+      }
+    ],
+    "answer": "Yes, but only inside the managed app.",
+    "facts": [["managed app"]]
+  },
+  {
+    "id": "hr-215-use",
+    "kind": "code",
+    "role": "user",
+    "question": "What is HR-215 used for?",
+    "evidence": [
+      {
+        "document": "expenses",
+        "quote": "Use form HR-215 for parking."
+      }
+    ],
+    "answer": "For parking.",
+    "facts": [["parking"]]
+  },
+  {
+    "id": "hr-201-attach",
+    "kind": "code",
+    "role": "user",
+    "question": "What do I send together with HR-201?",
+    "evidence": [
+      {
+        "document": "expenses",
+        "quote": "with the tickets and the hotel invoice"
+      }
+    ],
+    "answer": "The tickets and the hotel invoice.",
+    "facts": [["ticket", "tickets"], ["invoice"]]
+  },
+  {
+    "id": "voucher-rome",
+    "kind": "context",
+    "role": "user",
+    "question": "How much is a meal voucher worth in Rome?",
+    "evidence": [
+      {
+        "document": "benefits-rome",
+        "quote": "Each voucher is worth 7 euro."
+      }
+    ],
+    "answer": "7 euro.",
+    "facts": [["7", "seven"]]
+  },
+  {
+    "id": "parking-rome",
+    "kind": "context",
+    "role": "user",
+    "question": "How do I get a parking space at the Rome office?",
+    "evidence": [
+      {
+        "document": "benefits-rome",
+        "quote": "assigned each month by the reception"
+      }
+    ],
+    "answer": "The reception assigns the 12 spaces each month.",
+    "facts": [["reception"]]
+  },
+  {
+    "id": "transport-milan",
+    "kind": "context",
+    "role": "user",
+    "question": "How much of the bus pass does the company pay in Milan?",
+    "evidence": [
+      {
+        "document": "benefits-milan",
+        "quote": "The company pays 60% of the yearly public transport pass."
+      }
+    ],
+    "answer": "60% of the yearly pass.",
+    "facts": [["60%", "60 %", "60 percent"]]
+  },
+  {
+    "id": "bike-milan",
+    "kind": "context",
+    "role": "user",
+    "question": "Where can I leave my bicycle at the Milan office?",
+    "evidence": [
+      {
+        "document": "benefits-milan",
+        "quote": "Bicycles can be left in the courtyard."
+      }
+    ],
+    "answer": "In the courtyard.",
+    "facts": [["courtyard"]]
+  },
+  {
+    "id": "start-monday",
+    "kind": "several",
+    "role": "user",
+    "question": "I start on Monday. At what time do I come, where, and which courses must I complete?",
+    "evidence": [
+      {
+        "document": "new-colleagues",
+        "quote": "Come to the reception at 9:00"
+      },
+      {
+        "document": "new-colleagues",
+        "quote": "Complete the safety training and the privacy course"
+      }
+    ],
+    "answer": "At 9:00 at the reception. The safety training and the privacy course, within 7 days.",
+    "facts": [["9:00", "9 am", "9 a.m.", "9"], ["reception"], ["safety"], ["privacy"]]
+  },
+  {
+    "id": "trip-claim",
+    "kind": "several",
+    "role": "user",
+    "question": "I came back from a business trip today. By when do I send the claim and when do I get the money?",
+    "evidence": [
+      {
+        "document": "expenses",
+        "quote": "Send it within 10 days of the return"
+      },
+      {
+        "document": "expenses",
+        "quote": "Approved claims are paid with the salary of the following month."
+      }
+    ],
+    "answer": "Within 10 days of the return; it is paid with the salary of the following month.",
+    "facts": [["10", "ten"], ["following month", "next month"]]
+  },
+  {
+    "id": "study-money",
+    "kind": "several",
+    "role": "user",
+    "question": "How much can I spend on courses in a year, and how many paid days do I get for university exams?",
+    "evidence": [
+      {
+        "document": "training",
+        "quote": "Everyone can spend up to 1,200 euro a year"
+      },
+      {
+        "document": "training",
+        "quote": "have 4 paid days a year for exams"
+      }
+    ],
+    "answer": "1,200 euro a year, and 4 paid days.",
+    "facts": [["1,200", "1200", "1.200"], ["4", "four"]]
+  },
+  {
+    "id": "ill-probation",
+    "kind": "condition",
+    "role": "user",
+    "question": "I was ill for two weeks during my probation. Does it still end on the same day?",
+    "evidence": [
+      {
+        "document": "probation",
+        "quote": "Days of illness and leave extend the probation by the same number of days."
+      }
+    ],
+    "answer": "No, it is extended by the same number of days.",
+    "facts": [["extend", "extends", "extended", "longer", "extension"]]
+  },
+  {
+    "id": "hotel-paris",
+    "kind": "condition",
+    "role": "user",
+    "question": "How much can I spend on a hotel in Paris?",
+    "evidence": [
+      {
+        "document": "travel",
+        "quote": "or 190 euro in Milan, Rome and abroad"
+      }
+    ],
+    "answer": "Up to 190 euro a night.",
+    "facts": [["190"]]
+  },
+  {
+    "id": "remote-new-york",
+    "kind": "condition",
+    "role": "user",
+    "question": "Can I work from New York for a week?",
+    "evidence": [
+      {
+        "document": "remote-work",
+        "quote": "Working from another country of the European Union is possible"
+      }
+    ],
+    "answer": "No, only countries of the European Union are possible.",
+    "facts": [["European Union", "EU"]]
+  },
+  {
+    "id": "raise-six",
+    "kind": "condition",
+    "role": "manager",
+    "question": "I would like to propose a raise of 6%. Who has to approve it?",
+    "evidence": [
+      {
+        "document": "manager-handbook",
+        "quote": "Anything above 4% needs the approval of the HR director."
+      }
+    ],
+    "answer": "The HR director, because it is above 4%.",
+    "facts": [["HR director"]]
+  },
+  {
+    "id": "it-prova",
+    "kind": "language",
+    "role": "user",
+    "question": "Quanto dura il periodo di prova di un impiegato?",
+    "evidence": [
+      {
+        "document": "probation",
+        "quote": "Probation lasts 3 months from the first day of work"
+      }
+    ],
+    "answer": "3 mesi, 6 per i ruoli dirigenziali.",
+    "facts": [["3", "tre"]]
+  },
+  {
+    "id": "it-password",
+    "kind": "language",
+    "role": "user",
+    "question": "Dove devo salvare le password?",
+    "evidence": [
+      {
+        "document": "it-security",
+        "quote": "Passwords are kept only in the password manager of the company"
+      }
+    ],
+    "answer": "Solo nel password manager dell'azienda.",
+    "facts": [["password manager", "gestore di password", "gestore delle password", "gestore password"]]
+  },
+  {
+    "id": "zh-car",
+    "kind": "language",
+    "role": "user",
+    "question": "销售团队的公司汽车可以私人使用吗？",
+    "evidence": [
+      {
+        "document": "equipment",
+        "quote": "Private use is allowed inside Italy"
+      }
+    ],
+    "answer": "可以，但只能在意大利境内，并作为福利缴税。",
+    "facts": [["意大利"]]
+  },
+  {
+    "id": "zh-bus",
+    "kind": "language",
+    "role": "user",
+    "question": "都灵办公室的公交年票，公司支付多少？",
+    "evidence": [
+      {
+        "document": "benefits-turin",
+        "quote": "The company pays 50% of the yearly public transport pass."
+      }
+    ],
+    "answer": "年票的 50%。",
+    "facts": [["50%", "一半", "百分之五十"]]
+  },
+  {
+    "id": "es-voucher",
+    "kind": "language",
+    "role": "user",
+    "question": "¿Cuánto vale un vale de comida en Milán?",
+    "evidence": [
+      {
+        "document": "benefits-milan",
+        "quote": "Each voucher is worth 8 euro."
+      }
+    ],
+    "answer": "8 euros.",
+    "facts": [["8", "ocho"]]
+  },
+  {
+    "id": "raise-date-user",
+    "kind": "restricted",
+    "role": "user",
+    "question": "By which date are proposals for raises sent?",
+    "evidence": [],
+    "answer": "No answer: the passage is only for managers."
+  },
+  {
+    "id": "raise-date-manager",
+    "kind": "restricted",
+    "role": "manager",
+    "question": "By which date are proposals for raises sent?",
+    "evidence": [
+      {
+        "document": "manager-handbook",
+        "quote": "Proposals are sent by 31 October."
+      }
+    ],
+    "answer": "By 31 October.",
+    "facts": [["31 October", "October 31", "31st of October", "October 31st"]]
+  },
+  {
+    "id": "health-insurance",
+    "kind": "missing",
+    "role": "user",
+    "question": "Does the company offer private health insurance?",
+    "evidence": [],
+    "answer": "No answer: no document says anything about it."
+  },
+  {
+    "id": "dress-code",
+    "kind": "missing",
+    "role": "user",
+    "question": "Do I have to wear a suit at work?",
+    "evidence": [],
+    "answer": "No answer: no document says anything about it."
+  }
+]

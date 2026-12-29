@@ -8,13 +8,16 @@ public class RagEvaluationTests
 {
     private static readonly DateOnly Today = new(2026, 12, 28);
     private static readonly List<Policy> Policies = EvaluationData.LoadPolicies();
-    private static readonly List<Question> Questions = EvaluationData.LoadQuestions();
+    private static readonly List<Question> HeldOut = EvaluationData.LoadQuestions(heldOut: true);
+    private static readonly List<Question> Questions = [.. EvaluationData.LoadQuestions(), .. HeldOut];
 
     [Fact]
     public void Questions_AreCompleteAndNamedOnce()
     {
-        Questions.Should().HaveCount(30);
+        Questions.Should().HaveCount(90);
+        HeldOut.Should().HaveCount(30);
         Questions.Select(q => q.Id).Should().OnlyHaveUniqueItems();
+        Questions.Select(q => (q.Role, q.Text)).Should().OnlyHaveUniqueItems();
         Questions.Should().OnlyContain(q => q.Role == "user" || q.Role == "manager");
         Questions.Where(q => q.Tool != null).Should().OnlyContain(q => q.Evidence.Count == 0);
     }
@@ -122,7 +125,7 @@ public class RagEvaluationTests
     [InlineData(3, 3)]
     [InlineData(1, 1)]
     [InlineData(0, 1)]
-    [InlineData(100, 28)]
+    [InlineData(100, 88)]
     public void Choose_TakesDifferentQuestions(int count, int expected)
     {
         var chosen = AnswerRun.Choose(Questions.Where(q => q.Tool == null).ToList(), count);

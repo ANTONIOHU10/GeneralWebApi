@@ -480,3 +480,6 @@ FodyWeavers.xsd
 
 # Models that run on this computer, downloaded by the evaluation of the assistant
 /GeneralWebApi/Backend/models/
+
+# Saved results of the evaluation of the assistant
+/GeneralWebApi/Backend/evaluations/
