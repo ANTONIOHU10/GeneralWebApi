@@ -465,8 +465,9 @@
       "taxCode": "Tax Code"
     },
     "logout": {
-      "confirmTitle": "Confirm Logout",
-      "confirmMessage": "Are you sure you want to logout?",
+      "confirmTitle": "Log out of {{app}}?",
+      "confirmMessage": "Your chat with the assistant will be cleared.",
+      "confirm": "Log out",
       "successTitle": "Logout Successful",
       "successMessage": "You have been logged out successfully"
     }

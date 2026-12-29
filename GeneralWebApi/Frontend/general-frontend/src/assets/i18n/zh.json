@@ -465,8 +465,9 @@
       "taxCode": "税号"
     },
     "logout": {
-      "confirmTitle": "确认退出",
-      "confirmMessage": "您确定要退出登录吗？",
+      "confirmTitle": "退出 {{app}}？",
+      "confirmMessage": "你和助手的聊天记录会被清空。",
+      "confirm": "退出登录",
       "successTitle": "退出成功",
       "successMessage": "您已成功退出登录"
     }

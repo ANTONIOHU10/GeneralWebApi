@@ -233,7 +233,6 @@ export class UserDetailComponent {
         confirmText: this.t('security.reset.button'),
         cancelText: this.t('common.cancel'),
         confirmVariant: 'danger',
-        icon: 'lock_reset',
       })
       .pipe(take(1), filter(Boolean))
       .subscribe(() =>

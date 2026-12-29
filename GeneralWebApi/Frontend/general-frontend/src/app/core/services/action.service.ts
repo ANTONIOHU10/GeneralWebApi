@@ -22,7 +22,6 @@ export interface ActionConfig<TRequest = unknown, TResponse = unknown> {
     confirmText?: string;
     cancelText?: string;
     variant?: 'primary' | 'danger' | 'warning';
-    icon?: string;
   };
 
   // Response handling
@@ -159,7 +158,6 @@ export class ActionService extends BaseHttpService {
         confirmText: config.confirm.confirmText || 'Confirm',
         cancelText: config.confirm.cancelText || 'Cancel',
         confirmVariant: config.confirm.variant || 'primary',
-        icon: config.confirm.icon,
       });
 
       action$ = confirm$.pipe(

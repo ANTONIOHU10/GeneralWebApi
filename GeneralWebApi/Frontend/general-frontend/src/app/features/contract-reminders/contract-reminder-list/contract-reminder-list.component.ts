@@ -310,7 +310,6 @@ export class ContractReminderListComponent {
         confirmText: this.t('contractReminders.renew.openContract'),
         cancelText: this.t('common.cancel'),
         confirmVariant: 'primary',
-        icon: 'warning',
       })
       .pipe(first(), filter(Boolean), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.onRowClick(contract));
@@ -330,7 +329,6 @@ export class ContractReminderListComponent {
         confirmText: this.t('contractReminders.actions.renew'),
         cancelText: this.t('common.cancel'),
         confirmVariant: 'primary',
-        icon: 'autorenew',
       })
       .pipe(
         first(),

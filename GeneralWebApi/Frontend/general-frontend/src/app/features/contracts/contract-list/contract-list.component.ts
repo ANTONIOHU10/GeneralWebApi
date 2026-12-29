@@ -442,7 +442,6 @@ export class ContractListComponent implements OnInit, OnDestroy {
       confirmText: this.translationService.translate('common.delete'),
       cancelText: this.translationService.translate('common.cancel'),
       confirmVariant: 'danger',
-      icon: 'warning',
     });
 
     confirm$

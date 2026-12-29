@@ -23,10 +23,8 @@ export interface ConfirmDialogConfig {
   cancelText?: string;
   confirmVariant?: 'primary' | 'secondary' | 'success' | 'warning' | 'danger';
   cancelVariant?: 'primary' | 'secondary' | 'outline' | 'ghost';
-  icon?: string;
   showCancel?: boolean;
   size?: 'small' | 'medium' | 'large';
-  closable?: boolean;
 }
 
 @Component({
@@ -50,8 +48,7 @@ export class BaseConfirmDialogComponent implements OnInit, OnChanges {
     confirmVariant: 'primary',
     cancelVariant: 'outline',
     showCancel: true,
-    size: 'medium',
-    closable: true,
+    size: 'small',
   };
 
   @Output() confirm = new EventEmitter<void>();
@@ -59,7 +56,7 @@ export class BaseConfirmDialogComponent implements OnInit, OnChanges {
   @Output() dialogClose = new EventEmitter<void>();
 
   modalConfig: ModalConfig = {
-    size: 'medium',
+    size: 'small',
     closable: true,
     backdrop: true,
     keyboard: true,
@@ -104,8 +101,8 @@ export class BaseConfirmDialogComponent implements OnInit, OnChanges {
 
   private updateModalConfig(): void {
     this.modalConfig = {
-      size: this.config.size || 'medium',
-      closable: this.config.closable !== false,
+      size: this.config.size || 'small',
+      closable: true,
       backdrop: true,
       keyboard: true,
       animation: true,
@@ -134,22 +131,5 @@ export class BaseConfirmDialogComponent implements OnInit, OnChanges {
     | 'outline'
     | 'ghost' {
     return this.config.cancelVariant || 'outline';
-  }
-
-  get iconType(): string {
-    if (this.config.icon) {
-      return this.config.icon;
-    }
-    // Default icon based on variant
-    switch (this.config.confirmVariant) {
-      case 'danger':
-        return 'warning';
-      case 'warning':
-        return 'warning';
-      case 'success':
-        return 'check_circle';
-      default:
-        return 'info';
-    }
   }
 }

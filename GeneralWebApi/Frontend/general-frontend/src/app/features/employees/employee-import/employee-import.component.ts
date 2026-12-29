@@ -208,7 +208,6 @@ export class EmployeeImportComponent {
         confirmText: this.importText(),
         cancelText: this.t('common.cancel'),
         confirmVariant: 'primary',
-        icon: 'upload_file',
       })
       .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.save(file, rows));

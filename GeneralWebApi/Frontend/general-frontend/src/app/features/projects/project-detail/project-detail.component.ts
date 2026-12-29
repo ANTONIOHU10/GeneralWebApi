@@ -332,7 +332,6 @@ export class ProjectDetailComponent {
         confirmText: this.t('common.delete'),
         cancelText: this.t('common.cancel'),
         confirmVariant: 'danger',
-        icon: 'warning',
       })
       .pipe(take(1), filter(Boolean), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.saveState.save(request, name, removed));

@@ -240,7 +240,6 @@ export class DialogService {
       confirmText: t('common.delete'),
       cancelText: t('common.cancel'),
       confirmVariant: 'danger',
-      icon: 'warning',
     });
   }
 
@@ -256,7 +255,6 @@ export class DialogService {
       confirmText: 'Save',
       cancelText: 'Cancel',
       confirmVariant: 'primary',
-      icon: 'save',
     });
   }
 
@@ -272,7 +270,6 @@ export class DialogService {
       confirmText: 'Discard',
       cancelText: 'Cancel',
       confirmVariant: 'warning',
-      icon: 'warning',
     });
   }
 }

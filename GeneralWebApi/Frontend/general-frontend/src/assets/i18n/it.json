@@ -465,8 +465,9 @@
       "taxCode": "Codice Fiscale"
     },
     "logout": {
-      "confirmTitle": "Conferma Uscita",
-      "confirmMessage": "Sei sicuro di voler uscire?",
+      "confirmTitle": "Uscire da {{app}}?",
+      "confirmMessage": "La chat con l'assistente verrà cancellata.",
+      "confirm": "Esci",
       "successTitle": "Uscita Riuscita",
       "successMessage": "Sei uscito con successo"
     }

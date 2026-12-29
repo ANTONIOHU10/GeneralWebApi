@@ -31,9 +31,10 @@ export interface ModalConfig {
 export class BaseModalComponent implements OnInit, OnDestroy {
   @Input() isOpen = false;
   @Input() title = '';
-  @Input() icon = '';
   @Input() showHeader = true;
   @Input() showFooter = false;
+  /** For a short question: one block without a line or a close button, because it has a cancel button */
+  @Input() plain = false;
   @Input() config: ModalConfig = {
     size: 'medium',
     closable: true,
@@ -61,6 +62,7 @@ export class BaseModalComponent implements OnInit, OnDestroy {
       this.config.size || 'medium',
       this.config.centered ? 'centered' : '',
       this.config.scrollable ? 'scrollable' : '',
+      this.plain ? 'plain' : '',
       this.customClass,
     ].filter(Boolean);
 

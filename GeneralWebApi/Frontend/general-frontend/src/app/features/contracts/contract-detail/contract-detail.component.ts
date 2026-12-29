@@ -228,7 +228,6 @@ export class ContractDetailComponent {
         confirmText: this.t('common.delete'),
         cancelText: this.t('common.cancel'),
         confirmVariant: 'danger',
-        icon: 'warning',
       })
       .pipe(
         take(1),

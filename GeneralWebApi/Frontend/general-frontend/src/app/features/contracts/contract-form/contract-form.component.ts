@@ -297,7 +297,6 @@ export class ContractFormComponent {
                   confirmText: this.t('contracts.issues.saveAnyway'),
                   cancelText: this.t('common.cancel'),
                   confirmVariant: 'primary',
-                  icon: 'warning',
                 })
                 .pipe(take(1))
             : of(true);

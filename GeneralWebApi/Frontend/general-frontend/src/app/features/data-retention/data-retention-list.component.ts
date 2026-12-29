@@ -85,7 +85,6 @@ export class DataRetentionListComponent {
     confirmText: this.t('dataRetention.hold.action'),
     cancelText: this.t('common.cancel'),
     confirmVariant: 'primary' as const,
-    icon: 'lock',
     required: true,
     maxLength: 500,
     rows: 3,
@@ -158,7 +157,6 @@ export class DataRetentionListComponent {
         confirmText: this.t(`dataRetention.actions.${row.step}`),
         cancelText: this.t('common.cancel'),
         confirmVariant: 'danger',
-        icon: 'warning',
       })
       .pipe(take(1), filter(Boolean))
       .subscribe(() =>

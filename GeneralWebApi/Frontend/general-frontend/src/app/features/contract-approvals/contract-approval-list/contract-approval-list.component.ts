@@ -419,7 +419,7 @@ export class ContractApprovalListComponent implements OnInit, OnDestroy {
       ),
       cancelText: this.translationService.translate('common.cancel'),
       confirmVariant: 'primary' as const,
-      icon: 'check',
+
       required: false,
       maxLength: 500,
       rows: 4,
@@ -448,7 +448,7 @@ export class ContractApprovalListComponent implements OnInit, OnDestroy {
       ),
       cancelText: this.translationService.translate('common.cancel'),
       confirmVariant: 'danger' as const,
-      icon: 'close',
+
       required: true,
       maxLength: 500,
       rows: 4,

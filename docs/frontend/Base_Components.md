@@ -536,7 +536,6 @@ import { BaseModalComponent, ModalConfig } from '@shared/components/base';
     <app-base-modal
       [isOpen]="isModalOpen"
       title="Confirm Action"
-      icon="warning"
       [config]="modalConfig"
       (close)="onModalClose()"
     >

@@ -736,7 +736,6 @@ export class SearchEmployeeComponent implements OnInit {
       confirmText: this.translationService.translate('common.delete'),
       cancelText: this.translationService.translate('common.cancel'),
       confirmVariant: 'danger',
-      icon: 'warning',
     });
 
     confirm$

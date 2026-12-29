@@ -1,48 +1,38 @@
 <!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/Shared/components/base/base-prompt-dialog/base-prompt-dialog.component.html -->
 <app-base-modal
   [isOpen]="isOpen"
+  [title]="config.title || ('common.confirm' | translate)"
   [config]="modalConfig"
+  [plain]="true"
+  [showFooter]="true"
   (closeEvent)="onClose()"
 >
-  <div class="prompt-dialog">
-    <div class="prompt-dialog-header">
-      <div class="prompt-dialog-icon" *ngIf="iconType">
-        <span class="material-icons">{{ iconType }}</span>
-      </div>
-      <h3 class="prompt-dialog-title">
-        {{ config.title || ('common.confirm' | translate) }}
-      </h3>
-    </div>
+  <p class="prompt-dialog-message" *ngIf="config.message">
+    {{ config.message }}
+  </p>
 
-    <div class="prompt-dialog-body">
-      <p class="prompt-dialog-message" *ngIf="config.message">
-        {{ config.message }}
-      </p>
+  <app-base-textarea
+    [label]="config.label || ('common.name' | translate)"
+    [placeholder]="config.placeholder || ('common.description' | translate)"
+    [required]="config.required || false"
+    [rows]="config.rows || 4"
+    [maxLength]="config.maxLength ?? 500"
+    [(ngModel)]="inputValue"
+    [customClass]="'prompt-textarea'"
+  ></app-base-textarea>
 
-      <app-base-textarea
-        [label]="config.label || ('common.name' | translate)"
-        [placeholder]="config.placeholder || ('common.description' | translate)"
-        [required]="config.required || false"
-        [rows]="config.rows || 4"
-        [maxLength]="config.maxLength ?? 500"
-        [(ngModel)]="inputValue"
-        [customClass]="'prompt-textarea'"
-      ></app-base-textarea>
-    </div>
-
-    <div class="prompt-dialog-footer">
-      <app-base-button
-        *ngIf="config.showCancel !== false"
-        [text]="config.cancelText || ('common.cancel' | translate)"
-        [variant]="cancelButtonVariant"
-        (click)="onCancel()"
-      ></app-base-button>
-      <app-base-button
-        [text]="config.confirmText || ('common.confirm' | translate)"
-        [variant]="confirmButtonVariant"
-        [disabled]="!canConfirm"
-        (click)="onConfirm()"
-      ></app-base-button>
-    </div>
+  <div slot="footer" class="prompt-dialog-footer">
+    <app-base-button
+      *ngIf="config.showCancel !== false"
+      [text]="config.cancelText || ('common.cancel' | translate)"
+      [variant]="cancelButtonVariant"
+      (click)="onCancel()"
+    ></app-base-button>
+    <app-base-button
+      [text]="config.confirmText || ('common.confirm' | translate)"
+      [variant]="confirmButtonVariant"
+      [disabled]="!canConfirm"
+      (click)="onConfirm()"
+    ></app-base-button>
   </div>
 </app-base-modal>

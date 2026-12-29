@@ -27,10 +27,8 @@ export interface PromptDialogConfig {
   cancelText?: string;
   confirmVariant?: 'primary' | 'secondary' | 'success' | 'warning' | 'danger';
   cancelVariant?: 'primary' | 'secondary' | 'outline' | 'ghost';
-  icon?: string;
   showCancel?: boolean;
   size?: 'small' | 'medium' | 'large';
-  closable?: boolean;
   required?: boolean;
   maxLength?: number;
   rows?: number;
@@ -61,8 +59,7 @@ export class BasePromptDialogComponent implements OnInit, OnChanges {
     confirmVariant: 'primary',
     cancelVariant: 'outline',
     showCancel: true,
-    size: 'medium',
-    closable: true,
+    size: 'small',
     required: false,
     maxLength: 500,
     rows: 4,
@@ -73,7 +70,7 @@ export class BasePromptDialogComponent implements OnInit, OnChanges {
   @Output() dialogClose = new EventEmitter<void>();
 
   modalConfig: ModalConfig = {
-    size: 'medium',
+    size: 'small',
     closable: true,
     backdrop: true,
     keyboard: true,
@@ -129,8 +126,8 @@ export class BasePromptDialogComponent implements OnInit, OnChanges {
 
   private updateModalConfig(): void {
     this.modalConfig = {
-      size: this.config.size || 'medium',
-      closable: this.config.closable !== false,
+      size: this.config.size || 'small',
+      closable: true,
       backdrop: true,
       keyboard: true,
       animation: true,
@@ -159,23 +156,6 @@ export class BasePromptDialogComponent implements OnInit, OnChanges {
     | 'outline'
     | 'ghost' {
     return this.config.cancelVariant || 'outline';
-  }
-
-  get iconType(): string {
-    if (this.config.icon) {
-      return this.config.icon;
-    }
-    // Default icon based on variant
-    switch (this.config.confirmVariant) {
-      case 'danger':
-        return 'warning';
-      case 'warning':
-        return 'warning';
-      case 'success':
-        return 'check_circle';
-      default:
-        return 'info';
-    }
   }
 
   get canConfirm(): boolean {

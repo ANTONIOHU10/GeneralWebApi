@@ -108,7 +108,6 @@ export class MyDetailsComponent {
         confirmText: this.t('leave.withdraw'),
         cancelText: this.t('common.cancel'),
         confirmVariant: 'danger',
-        icon: 'undo',
       })
       .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
       .subscribe(() =>

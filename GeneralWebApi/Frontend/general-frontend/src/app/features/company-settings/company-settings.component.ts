@@ -204,7 +204,6 @@ export class CompanySettingsComponent {
         confirmText: this.t('common.save'),
         cancelText: this.t('common.cancel'),
         confirmVariant: 'danger',
-        icon: 'warning',
       })
       .pipe(take(1), filter(Boolean), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.save(settings));

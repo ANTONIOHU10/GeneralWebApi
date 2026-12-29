@@ -173,7 +173,7 @@ export class LeaveApprovalListComponent implements OnInit {
     confirmText: this.t('approvals.actions.reject'),
     cancelText: this.t('common.cancel'),
     confirmVariant: 'danger' as const,
-    icon: 'close',
+
     required: true,
     maxLength: 500,
     rows: 4,
@@ -235,7 +235,6 @@ export class LeaveApprovalListComponent implements OnInit {
         confirmText: this.t('approvals.actions.approve'),
         cancelText: this.t('common.cancel'),
         confirmVariant: 'primary',
-        icon: 'check',
       })
       .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
       .subscribe(() =>
@@ -254,7 +253,6 @@ export class LeaveApprovalListComponent implements OnInit {
         confirmText: this.t('leave.approvals.cancelTitle'),
         cancelText: this.t('leave.approvals.keep'),
         confirmVariant: 'danger',
-        icon: 'undo',
       })
       .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
       .subscribe(() =>

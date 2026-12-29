@@ -465,8 +465,9 @@
       "taxCode": "Código Fiscal"
     },
     "logout": {
-      "confirmTitle": "Confirmar Cierre de Sesión",
-      "confirmMessage": "¿Está seguro de que desea cerrar sesión?",
+      "confirmTitle": "¿Cerrar sesión en {{app}}?",
+      "confirmMessage": "Se borrará tu chat con el asistente.",
+      "confirm": "Cerrar sesión",
       "successTitle": "Cierre de Sesión Exitoso",
       "successMessage": "Ha cerrado sesión correctamente"
     }

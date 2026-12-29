@@ -18,6 +18,7 @@ import {
 import { DialogService } from '../../services/dialog.service';
 import { NotificationService } from '../../services/notification.service';
 import { createTranslator } from '../../utils/translator';
+import { RuntimeConfigService } from '@core/config/runtime-config.service';
 import { AuthService } from '@core/services/auth.service';
 import { LocaleService } from '@core/services/locale.service';
 import { TokenService } from '@core/services/token.service';
@@ -96,6 +97,7 @@ export class UserProfileModalComponent {
   private notificationService = inject(NotificationService);
   private dialogService = inject(DialogService);
   private localeService = inject(LocaleService);
+  private appName = inject(RuntimeConfigService).config.appName;
   private t = createTranslator();
   readonly personalData = createPersonalDataExport();
 
@@ -210,12 +212,11 @@ export class UserProfileModalComponent {
   logout(): void {
     this.dialogService
       .confirm({
-        title: this.t('profile.logout.confirmTitle'),
+        title: this.t('profile.logout.confirmTitle', { app: this.appName }),
         message: this.t('profile.logout.confirmMessage'),
-        confirmText: this.t('auth.logout'),
+        confirmText: this.t('profile.logout.confirm'),
         cancelText: this.t('common.cancel'),
-        confirmVariant: 'danger',
-        icon: 'logout',
+        confirmVariant: 'primary',
       })
       .pipe(
         take(1),
