@@ -23,10 +23,10 @@ using var model = ModelDownload.IsReady ? new E5EmbeddingModel(ModelDownload.Fol
 if (model == null) Console.WriteLine("Without vectors: run this program once with -- download\n");
 foreach (var withTitle in new[] { false, true })
 {
-    var keywords = new KeywordRetriever(policies, today, withTitle);
+    var keywords = new KeywordRetriever(policies, () => today, withTitle);
     retrievers.Add(keywords);
     if (model == null) continue;
-    var vectors = new VectorRetriever(model, policies, today, withTitle);
+    var vectors = new VectorRetriever(model, policies, () => today, withTitle);
     retrievers.AddRange([vectors, new HybridRetriever(vectors, keywords)]);
 }
 

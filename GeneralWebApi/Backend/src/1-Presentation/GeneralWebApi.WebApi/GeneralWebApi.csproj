@@ -38,6 +38,8 @@
     <ProjectReference
       Include="..\..\4-Infrastructure\GeneralWebApi.Email\GeneralWebApi.Email.csproj" />
     <ProjectReference
+      Include="..\..\4-Infrastructure\GeneralWebApi.Embeddings\GeneralWebApi.Embeddings.csproj" />
+    <ProjectReference
       Include="..\..\4-Infrastructure\GeneralWebApiMessaging\GeneralWebApiMessaging.csproj" />
   </ItemGroup>
 </Project>

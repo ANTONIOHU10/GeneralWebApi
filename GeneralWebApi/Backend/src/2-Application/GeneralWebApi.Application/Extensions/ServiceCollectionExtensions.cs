@@ -28,6 +28,7 @@ using GeneralWebApi.Application.Features.Permissions.Validators;
 using GeneralWebApi.Application.Services.Contracts.Approvals;
 using GeneralWebApi.Application.Configuration;
 using GeneralWebApi.Application.Services.Outbox;
+using GeneralWebApi.Application.Services.Assistant;
 using GeneralWebApi.Messaging.Services;
 
 namespace GeneralWebApi.Application.Extensions;
@@ -153,6 +154,15 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ILeaveService, LeaveService>();
         services.AddScoped<ICompanySettingsService, CompanySettingsService>();
         services.AddScoped<IPersonalDataService, PersonalDataService>();
+
+        // Assistant; the embedding model is registered by AddEmbeddings
+        services.AddOptions<AssistantSettings>().BindConfiguration(AssistantSettings.SectionName)
+            .Validate(s => Enum.IsDefined(s.Search), $"Assistant:Search must be one of: {string.Join(", ", Enum.GetNames<SearchStrategy>())}")
+            .Validate(s => s.Passages is >= 1 and <= AssistantSettings.MaxPassages, $"Assistant:Passages must be 1 to {AssistantSettings.MaxPassages}")
+            .ValidateOnStart();
+        services.AddSingleton<IAssistantSearch, AssistantSearch>();
+        services.AddSingleton<IAnswerWriter, SimulatedAnswerWriter>();
+        services.AddScoped<IAssistantService, AssistantService>();
 
         // Outbox: sends what other services saved with their changes
         services.AddScoped<IOutboxDispatcher, OutboxDispatcher>();

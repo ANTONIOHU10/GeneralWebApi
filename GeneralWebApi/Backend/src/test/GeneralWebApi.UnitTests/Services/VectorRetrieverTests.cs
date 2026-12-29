@@ -39,7 +39,7 @@ public class VectorRetrieverTests
         retriever.Search("leave", "user", 5).Should().ContainSingle(p => p.Policy.Id == "last-day");
     }
 
-    private static VectorRetriever Retriever(params Policy[] policies) => new(new WordModel(), policies, Today);
+    private static VectorRetriever Retriever(params Policy[] policies) => new(new WordModel(), policies, () => Today);
 
     private static Policy Policy(string id, string text, string access = "all", DateOnly? until = null) =>
         new(id, id, access, until, $"## Part\n{text}");

@@ -40,6 +40,7 @@ public class AuditMiddleware
         "/api/v1/audit-logs", // Don't audit audit log queries
         "/api/v1/company-settings", // Writes its own entry, with the old values
         "/api/v1/employees/import/preview", // Saves nothing, and its answer is full of personal data
+        "/api/v1/assistant", // Changes nothing, and a question can be personal
     };
 
     // Logged without request and response: they consist of passwords, codes and keys

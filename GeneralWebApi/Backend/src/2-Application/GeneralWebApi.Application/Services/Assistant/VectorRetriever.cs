@@ -4,7 +4,7 @@ namespace GeneralWebApi.Application.Services.Assistant;
 /// The passages whose meaning is nearest to the question. Every vector is compared, without an index:
 /// with some thousands of passages this takes milliseconds.
 /// </summary>
-public class VectorRetriever(IEmbeddingModel model, IEnumerable<Policy> policies, DateOnly today, bool withTitle = true) : IRetriever
+public class VectorRetriever(IEmbeddingModel model, IEnumerable<Policy> policies, Func<DateOnly> today, bool withTitle = true) : IRetriever
 {
     private readonly List<(Passage Passage, float[] Vector)> _passages =
         policies.SelectMany(PolicyParser.Split).Select(p => (p, model.EmbedPassage(p.SearchText(withTitle)))).ToList();
@@ -18,8 +18,9 @@ public class VectorRetriever(IEmbeddingModel model, IEnumerable<Policy> policies
     public IReadOnlyList<(Passage Passage, float Score)> SearchWithScores(string question, string role, int count)
     {
         var asked = model.EmbedQuestion(question);
+        var day = today(); // Asked every time: the API runs for longer than a day
         return _passages
-            .Where(p => p.Passage.Policy.CanBeFound(role, today))
+            .Where(p => p.Passage.Policy.CanBeFound(role, day))
             .Select(p => (p.Passage, Score: Dot(asked, p.Vector)))
             .OrderByDescending(p => p.Score)
             .Take(count)

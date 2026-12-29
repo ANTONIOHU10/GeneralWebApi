@@ -36,6 +36,8 @@ public sealed class NoDatabaseWebApplicationFactory : CustomWebApplicationFactor
         builder.UseSetting("Email:Enabled", "false");
         // Otherwise the test host would consume messages from the local development queue
         builder.UseSetting("RabbitMq:Enabled", "false");
+        // The model for Vectors is not in git
+        builder.UseSetting("Assistant:Search", "Keywords");
     }
 }
 
@@ -53,7 +55,7 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     private async Task<HttpStatusCode> SendAsync(string method, string path, string? role) =>
         (await SendAndReadAsync(method, path, role)).Status;
 
-    private async Task<(HttpStatusCode Status, string Body)> SendAndReadAsync(string method, string path, string? role)
+    private async Task<(HttpStatusCode Status, string Body)> SendAndReadAsync(string method, string path, string? role, object? content = null)
     {
         using var client = _factory.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
         using var request = new HttpRequestMessage(new HttpMethod(method), path);
@@ -72,7 +74,7 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
 
         if (method is "POST" or "PUT")
         {
-            request.Content = JsonContent.Create(new { });
+            request.Content = JsonContent.Create(content ?? new { });
         }
 
         using var response = await client.SendAsync(request);
@@ -118,6 +120,7 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
     [InlineData("GET", "/api/v1/employees/1/benefits")]
     [InlineData("GET", "/api/v1/benefits/types")]
     [InlineData("GET", "/api/v1/budgets/2026")]
+    [InlineData("POST", "/api/v1/assistant/questions")]
     [InlineData("GET", "/api/v1/projects")]
     [InlineData("POST", "/api/v1/benefits")]
     [InlineData("GET", "/api/v1/employees/1/history")]
@@ -392,6 +395,25 @@ public sealed class EndpointAuthorizationTests : IClassFixture<NoDatabaseWebAppl
         (await LoginAsync("192.0.2.1")).Should().Be(HttpStatusCode.TooManyRequests);
         (await LoginAsync("192.0.2.2")).Should().Be(HttpStatusCode.Unauthorized);
     }
+
+    [Theory]
+    [InlineData("User", false)]
+    [InlineData("Manager", true)]
+    [InlineData("Admin", true)]
+    public async Task Assistant_FindsTheHandbookForManagersOnlyForThem(string role, bool expected)
+    {
+        var (status, body) = await SendAndReadAsync("POST", "/api/v1/assistant/questions", role, new { question = "yearly pay review raises" });
+
+        status.Should().Be(HttpStatusCode.OK);
+        body.Contains("between 2% and 4%").Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData("User", "Keywords", HttpStatusCode.Forbidden)]
+    [InlineData("Admin", "Keywords", HttpStatusCode.OK)]
+    [InlineData("Admin", "Best", HttpStatusCode.BadRequest)]
+    public async Task Assistant_OnlyAnAdminChoosesTheSearch(string role, string search, HttpStatusCode expected) =>
+        (await SendAndReadAsync("POST", "/api/v1/assistant/questions", role, new { question = "parking", search })).Status.Should().Be(expected);
 
     [Fact]
     public async Task AppName_IsUsedByTheFrontendAndTheEmails()

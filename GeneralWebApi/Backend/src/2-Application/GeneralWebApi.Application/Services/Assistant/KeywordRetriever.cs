@@ -14,9 +14,9 @@ public partial class KeywordRetriever : IRetriever
     private readonly List<(Passage Passage, Dictionary<string, int> Words, int Length)> _passages;
     private readonly Dictionary<string, int> _passagesWithWord;
     private readonly double _averageLength;
-    private readonly DateOnly _today;
+    private readonly Func<DateOnly> _today;
 
-    public KeywordRetriever(IEnumerable<Policy> policies, DateOnly today, bool withTitle = true)
+    public KeywordRetriever(IEnumerable<Policy> policies, Func<DateOnly> today, bool withTitle = true)
     {
         _today = today;
         Name = withTitle ? "Keywords + title" : "Keywords";
@@ -33,8 +33,9 @@ public partial class KeywordRetriever : IRetriever
     public IReadOnlyList<Passage> Search(string question, string role, int count)
     {
         var asked = Words(question).Distinct().ToList();
+        var day = _today(); // Asked every time: the API runs for longer than a day
         return _passages
-            .Where(p => p.Passage.Policy.CanBeFound(role, _today))
+            .Where(p => p.Passage.Policy.CanBeFound(role, day))
             .Select(p => (p.Passage, Score: asked.Sum(word => Score(word, p.Words, p.Length))))
             .Where(p => p.Score > 0)
             .OrderByDescending(p => p.Score)

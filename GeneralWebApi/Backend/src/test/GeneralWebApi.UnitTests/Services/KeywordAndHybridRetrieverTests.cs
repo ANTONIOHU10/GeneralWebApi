@@ -38,7 +38,7 @@ public class KeywordAndHybridRetrieverTests
     {
         var milan = new Policy("milan", "Benefits of the Milan office", "all", null, "## Vouchers\n8 euro");
 
-        new KeywordRetriever([milan], Today, withTitle).Search("Milan", "user", 3).Should().HaveCount(withTitle ? 1 : 0);
+        new KeywordRetriever([milan], () => Today, withTitle).Search("Milan", "user", 3).Should().HaveCount(withTitle ? 1 : 0);
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public class KeywordAndHybridRetrieverTests
     public void Hybrid_WhenOneSearchFindsNothing_KeepsTheOrderOfTheOther() =>
         new HybridRetriever(new Fixed(Passage("a"), Passage("b")), new Fixed()).Search("?", "user", 1).Should().ContainSingle(p => p.Policy.Id == "a");
 
-    private static KeywordRetriever Keywords(params Policy[] policies) => new(policies, Today);
+    private static KeywordRetriever Keywords(params Policy[] policies) => new(policies, () => Today);
 
     private static Policy Policy(string id, string text, string access = "all", DateOnly? until = null) =>
         new(id, id, access, until, $"## Part\n{text}");

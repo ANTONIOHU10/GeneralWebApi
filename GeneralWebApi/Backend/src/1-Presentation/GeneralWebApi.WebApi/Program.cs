@@ -16,6 +16,7 @@ using GeneralWebApi.Application.Extensions;
 using GeneralWebApi.Caching.Extensions;
 using GeneralWebApi.HttpClient.Extensions;
 using GeneralWebApi.Email.Extensions;
+using GeneralWebApi.Embeddings.Extensions;
 using GeneralWebApi.Messaging.Extensions;
 using GeneralWebApi.Middleware;
 using GeneralWebApi.Integration.Services;
@@ -115,6 +116,9 @@ builder.Services.AddEmailService(builder.Configuration);
 
 // add RabbitMQ (MassTransit) for async email; requires broker when RabbitMq:Enabled is true
 builder.Services.AddRabbitMqMessaging(builder.Configuration);
+
+// add the embedding model of the assistant, which runs on this computer
+builder.Services.AddEmbeddings();
 
 // add global exception handling
 builder.Services.AddGlobalExceptionHandling();
