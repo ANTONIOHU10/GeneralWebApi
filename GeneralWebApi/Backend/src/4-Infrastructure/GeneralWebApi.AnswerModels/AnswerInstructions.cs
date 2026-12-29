@@ -20,13 +20,16 @@ public static class AnswerInstructions
     /// <summary>What a model writes when the question needs no tool</summary>
     private const string NoTool = "NO_TOOL";
 
-    /// <summary>With the day, because "last year" chooses what a tool shows</summary>
-    public static string ForTools() => FormattableString.Invariant($"""
+    /// <summary>
+    /// With the month, which "last year" and "on 7 June" need, but without the day: small models then calculate
+    /// "Monday next week" themselves and are often wrong. The tool does it.
+    /// </summary>
+    public static string ForTools(DateOnly today) => FormattableString.Invariant($"""
         You decide whether a question of an employee needs a tool. You do not answer it.
-        The tools show the person who asks their own data in the HR system. They only read: they cannot request, change or cancel anything.
+        The tools are for the person who asks: they show their own data in the HR system, or prepare a leave request that this person then confirms. No tool approves, changes or cancels anything.
         Call the tool when the question is about the own data of this person, also when it only needs this data for a decision.
-        Write only {NoTool} when it is about a rule of the company, about data of another person, about something that no tool shows, or when it wants something to be done.
+        Write only {NoTool} when it is about a rule of the company, about data of another person, or about something that no tool does.
         Give a tool only the arguments that the question names.
-        Today is {DateTime.Today:dddd, yyyy-MM-dd}.
+        It is {today:MMMM yyyy}.
         """);
 }

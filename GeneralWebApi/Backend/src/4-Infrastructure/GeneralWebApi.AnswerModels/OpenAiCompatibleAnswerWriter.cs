@@ -20,12 +20,12 @@ public partial class OpenAiCompatibleAnswerWriter(IHttpClientFactory clients, st
 
     private const string Citing = "After each sentence, write the number of the passage it comes from in square brackets, for example [2].";
 
-    public async Task<ToolChoice> ChooseToolsAsync(string question, IReadOnlyList<ToolDefinition> tools, CancellationToken cancellationToken)
+    public async Task<ToolChoice> ChooseToolsAsync(string question, IReadOnlyList<ToolDefinition> tools, DateOnly today, CancellationToken cancellationToken)
     {
         var (choice, tokens) = await SendAsync(new
         {
             model,
-            messages = Messages(AnswerInstructions.ForTools(), question),
+            messages = Messages(AnswerInstructions.ForTools(today), question),
             tools = tools.Select(t => new
             {
                 type = "function",

@@ -42,7 +42,7 @@ public static class AnswerEvaluator
         try
         {
             // Like AssistantService: first the tools, then the passages, and without passages no model is asked
-            var choice = await writer.ChooseToolsAsync(question.Text, tools, default);
+            var choice = await writer.ChooseToolsAsync(question.Text, tools, question.Today ?? DateOnly.FromDateTime(DateTime.Today), default);
             if (question.Tool != null || choice.Calls.Count > 0)
                 return new(question, everything, null, ScoreTool(question, choice.Calls), watch.Elapsed, Choice: choice);
             var answer = found.Count == 0 ? new WrittenAnswer(null, [], Simulated: false) : await writer.WriteAsync(question.Text, found, default);
@@ -67,12 +67,20 @@ public static class AnswerEvaluator
     }
 
     public static AnswerOutcome ScoreTool(Question question, IReadOnlyList<ToolCall> calls) =>
-        calls is [var call] && call.Name == question.Tool && HasArguments(call, question.Arguments ?? new Dictionary<string, string>())
+        calls is [var call] && call.Name == question.Tool && HasArguments(question.Text, call, question.Arguments ?? new Dictionary<string, string>(), question.Today ?? DateOnly.FromDateTime(DateTime.Today))
             ? AnswerOutcome.Right
             : AnswerOutcome.WrongTool;
 
-    private static bool HasArguments(ToolCall call, IReadOnlyDictionary<string, string> expected)
+    private static bool HasArguments(string question, ToolCall call, IReadOnlyDictionary<string, string> expected, DateOnly today)
     {
+        // Compared as the tool reads them: it does not matter whether a model writes the same last day or leaves it out
+        if (call.Name == RequestLeaveTool.Tool.Name)
+        {
+            var (asked, right) = (RequestLeaveTool.Read(call.Arguments, question, today), RequestLeaveTool.Read(expected.ToDictionary(e => e.Key, e => System.Text.Json.JsonSerializer.SerializeToElement(e.Value)), string.Join(' ', expected.Values), today));
+            // The words of a reason can differ, but none must be invented. For an illness it only repeats the type.
+            return (asked?.Type, asked?.StartDate, asked?.EndDate, asked?.DayPart, asked?.Reason == null || asked.Type == "Sick") == (right?.Type, right?.StartDate, right?.EndDate, right?.DayPart, right?.Reason == null || right.Type == "Sick");
+        }
+
         // Some models write null for what they leave out
         var given = call.Arguments.Where(a => a.Value.ValueKind != System.Text.Json.JsonValueKind.Null).ToDictionary(a => a.Key, a => a.Value.ToString());
         return given.Count == expected.Count

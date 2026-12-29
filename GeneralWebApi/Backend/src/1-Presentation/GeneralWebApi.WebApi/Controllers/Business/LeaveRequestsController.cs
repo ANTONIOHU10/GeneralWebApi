@@ -69,6 +69,13 @@ public class LeaveRequestsController : ControllerBase
     public Task<ActionResult<ApiResponse<LeaveRequestDto>>> Create([FromBody] CreateLeaveRequestDto createDto) =>
         SendAsync(new CreateLeaveRequestCommand { UserId = UserId, CreateDto = createDto }, "Leave requested successfully");
 
+    /// <summary>
+    /// Requests what the assistant has prepared. An address of its own, so that the audit log shows where it came from.
+    /// </summary>
+    [HttpPost("assistant/{proposalId}")]
+    public Task<ActionResult<ApiResponse<LeaveRequestDto>>> ConfirmProposal(string proposalId) =>
+        SendAsync(new ConfirmLeaveProposalCommand { UserId = UserId, ProposalId = proposalId }, "Leave requested successfully");
+
     [HttpPut("{id:int}/withdraw")]
     public Task<ActionResult<ApiResponse<LeaveRequestDto>>> Withdraw(int id) =>
         SendAsync(new WithdrawLeaveRequestCommand { Id = id, UserId = UserId }, "Leave request withdrawn successfully");

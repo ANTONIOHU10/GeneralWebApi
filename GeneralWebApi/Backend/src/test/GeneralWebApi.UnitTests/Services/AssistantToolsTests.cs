@@ -27,7 +27,7 @@ public class AssistantToolsTests
     public async Task Balance_IsTheOneOfTheUser()
     {
         // A user in the arguments must change nothing
-        var result = await new MyLeaveBalanceTool(_mediator.Object).RunAsync(Arguments("""{"userId":1}"""), User, default);
+        var result = await new MyLeaveBalanceTool(_mediator.Object).RunAsync(Arguments("""{"userId":1}"""), "?", User, default);
 
         result.HasEmployee.Should().BeTrue();
         result.Balances.Should().Equal(_leave.Balances);
@@ -69,7 +69,7 @@ public class AssistantToolsTests
     }
 
     private Task<GeneralWebApi.DTOs.Assistant.AssistantToolResultDto> Requests(string arguments) =>
-        new MyLeaveRequestsTool(_mediator.Object).RunAsync(Arguments(arguments), User, default);
+        new MyLeaveRequestsTool(_mediator.Object).RunAsync(Arguments(arguments), "?", User, default);
 
     private static Dictionary<string, JsonElement> Arguments(string json) => JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json)!;
 

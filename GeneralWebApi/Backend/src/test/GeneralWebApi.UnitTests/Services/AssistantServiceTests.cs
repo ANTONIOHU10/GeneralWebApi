@@ -151,7 +151,7 @@ public class AssistantServiceTests
     {
         public IReadOnlyList<ToolDefinition> Offered { get; private set; } = [];
 
-        public Task<ToolChoice> ChooseToolsAsync(string question, IReadOnlyList<ToolDefinition> tools, CancellationToken cancellationToken)
+        public Task<ToolChoice> ChooseToolsAsync(string question, IReadOnlyList<ToolDefinition> tools, DateOnly today, CancellationToken cancellationToken)
         {
             Offered = tools;
             return Task.FromResult(new ToolChoice(names.Select(n => new ToolCall(n, new Dictionary<string, JsonElement>())).ToList()));
@@ -167,7 +167,7 @@ public class AssistantServiceTests
         public ToolDefinition Definition { get; } = new("tool", "", new Dictionary<string, JsonElement>());
         public IReadOnlyList<Role> Roles => roles;
 
-        public Task<AssistantToolResultDto> RunAsync(IReadOnlyDictionary<string, JsonElement> arguments, AssistantUser user, CancellationToken cancellationToken)
+        public Task<AssistantToolResultDto> RunAsync(IReadOnlyDictionary<string, JsonElement> arguments, string question, AssistantUser user, CancellationToken cancellationToken)
         {
             User = user;
             return Task.FromResult(new AssistantToolResultDto { Tool = "tool" });

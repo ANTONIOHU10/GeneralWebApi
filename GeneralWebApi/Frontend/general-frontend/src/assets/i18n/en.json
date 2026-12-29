@@ -2407,6 +2407,14 @@
       "more": "The latest {{shown}} of {{total}}",
       "none": "No leave request matches",
       "open": "Open my leave"
+    },
+    "proposal": {
+      "daysLeft": "Annual leave left afterwards",
+      "check": "Check the days. Nothing is requested until you confirm.",
+      "confirm": "Request leave",
+      "discard": "Discard",
+      "discarded": "Discarded. Nothing was requested.",
+      "noDays": "Say on which days, for example: request a day off on Friday next week."
     }
   }
 }

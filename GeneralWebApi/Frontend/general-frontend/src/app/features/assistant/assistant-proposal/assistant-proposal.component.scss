@@ -1,0 +1,66 @@
+/* Path: GeneralWebApi/Frontend/general-frontend/src/app/features/assistant/assistant-proposal/assistant-proposal.component.scss */
+@use '../../../../styles/core/variable' as *;
+
+section {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+  padding: $spacing-4 $spacing-5;
+  border: 1px solid var(--border-secondary);
+  border-radius: $border-radius-xl;
+  font-size: $font-size-sm;
+  color: var(--text-secondary);
+}
+
+h4,
+p,
+dl,
+dd {
+  margin: 0;
+  font-size: $font-size-sm;
+}
+
+h4 {
+  font-weight: $font-weight-medium;
+}
+
+.days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-1 $spacing-2;
+  font-size: $font-size-xl;
+  color: var(--text-primary);
+}
+
+dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-3 $spacing-6;
+}
+
+dt {
+  color: var(--text-tertiary);
+}
+
+dd {
+  color: var(--text-primary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-3;
+}
+
+.good {
+  color: var(--color-success);
+}
+
+.bad {
+  color: var(--color-error);
+}
+
+a {
+  align-self: flex-start;
+  color: $primary-500;
+}

@@ -54,6 +54,12 @@ public class AssistantToolResultDto
     public string? Status { get; set; }
     public string? Type { get; set; }
     public int? Year { get; set; }
+
+    /// <summary>Leave that is requested only when the user confirms it</summary>
+    public LeavePreviewDto? Proposal { get; set; }
+
+    /// <summary>Why the leave cannot be requested. Without this and a proposal, the question did not say when.</summary>
+    public string? Problem { get; set; }
 }
 
 public class AssistantRunDto

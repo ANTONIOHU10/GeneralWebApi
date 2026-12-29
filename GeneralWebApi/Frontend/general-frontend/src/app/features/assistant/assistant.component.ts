@@ -24,6 +24,7 @@ import {
 } from '../../Shared/components/base';
 import { createTranslator } from '../../Shared/utils/translator';
 import { AssistantDataComponent } from './assistant-data/assistant-data.component';
+import { AssistantProposalComponent } from './assistant-proposal/assistant-proposal.component';
 import { AssistantService } from '@core/services/assistant.service';
 import { AuthService } from '@core/services/auth.service';
 import {
@@ -62,6 +63,7 @@ interface Turn {
     FormsModule,
     NgTemplateOutlet,
     AssistantDataComponent,
+    AssistantProposalComponent,
     BaseButtonComponent,
     BaseErrorComponent,
     BaseSelectComponent,

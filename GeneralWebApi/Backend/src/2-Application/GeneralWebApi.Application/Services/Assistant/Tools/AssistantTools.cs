@@ -26,7 +26,8 @@ public interface IAssistantTool
     /// </summary>
     IReadOnlyList<Role> Roles { get; }
 
-    Task<AssistantToolResultDto> RunAsync(IReadOnlyDictionary<string, JsonElement> arguments, AssistantUser user, CancellationToken cancellationToken);
+    /// <param name="question">To check that the arguments are really from it</param>
+    Task<AssistantToolResultDto> RunAsync(IReadOnlyDictionary<string, JsonElement> arguments, string question, AssistantUser user, CancellationToken cancellationToken);
 }
 
 public interface IAssistantTools
@@ -37,14 +38,14 @@ public interface IAssistantTools
     /// The results go to the person and never back to the model: a model outside does not get personal data,
     /// and none can change a number.
     /// </summary>
-    Task<List<AssistantToolResultDto>> RunAsync(IReadOnlyList<ToolCall> calls, AssistantUser user, CancellationToken cancellationToken);
+    Task<List<AssistantToolResultDto>> RunAsync(IReadOnlyList<ToolCall> calls, string question, AssistantUser user, CancellationToken cancellationToken);
 }
 
 public class AssistantTools(IEnumerable<IAssistantTool> tools, ILogger<AssistantTools> logger) : IAssistantTools
 {
     public IReadOnlyList<ToolDefinition> For(string? role) => Allowed(role).Select(t => t.Definition).ToList();
 
-    public async Task<List<AssistantToolResultDto>> RunAsync(IReadOnlyList<ToolCall> calls, AssistantUser user, CancellationToken cancellationToken)
+    public async Task<List<AssistantToolResultDto>> RunAsync(IReadOnlyList<ToolCall> calls, string question, AssistantUser user, CancellationToken cancellationToken)
     {
         // Checked again: a model can name a tool that it was not offered
         var allowed = Allowed(user.Role).ToDictionary(t => t.Definition.Name);
@@ -53,7 +54,7 @@ public class AssistantTools(IEnumerable<IAssistantTool> tools, ILogger<Assistant
         foreach (var call in calls.DistinctBy(c => c.Name))
         {
             if (allowed.TryGetValue(call.Name, out var tool))
-                results.Add(await tool.RunAsync(call.Arguments, user, cancellationToken));
+                results.Add(await tool.RunAsync(call.Arguments, question, user, cancellationToken));
             else
                 logger.LogWarning("The model chose a tool that the user does not have");
         }

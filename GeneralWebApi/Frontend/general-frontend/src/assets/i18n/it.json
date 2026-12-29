@@ -2407,6 +2407,14 @@
       "more": "Le ultime {{shown}} di {{total}}",
       "none": "Nessuna richiesta corrispondente",
       "open": "Apri le mie assenze"
+    },
+    "proposal": {
+      "daysLeft": "Ferie rimaste dopo la richiesta",
+      "check": "Controlla i giorni. Nulla viene richiesto finché non confermi.",
+      "confirm": "Richiedi assenza",
+      "discard": "Annulla",
+      "discarded": "Annullato. Non è stato richiesto nulla.",
+      "noDays": "Indica i giorni, per esempio: chiedi un giorno di ferie venerdì della prossima settimana."
     }
   }
 }

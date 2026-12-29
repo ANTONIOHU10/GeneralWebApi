@@ -33,8 +33,8 @@ public class AssistantService(IAssistantSearch search, IAnswerWriter writer, IAs
         var found = search.Get(strategy).Search(question, user.Role is "Admin" or "Manager" ? "manager" : "user", passages);
         var available = tools.For(user.Role);
         // A model costs money, so it is asked only when it has something to use or to read
-        var choice = asked.OnlySearch || available.Count == 0 ? new ToolChoice([]) : await writer.ChooseToolsAsync(question, available, cancellationToken);
-        var results = await tools.RunAsync(choice.Calls, user, cancellationToken);
+        var choice = asked.OnlySearch || available.Count == 0 ? new ToolChoice([]) : await writer.ChooseToolsAsync(question, available, DateOnly.FromDateTime(DateTime.Today), cancellationToken);
+        var results = await tools.RunAsync(choice.Calls, question, user, cancellationToken);
         var answer = asked.OnlySearch || results.Count > 0 || found.Count == 0
             ? new WrittenAnswer(null, [], Simulated: false)
             : await writer.WriteAsync(question, found, cancellationToken);

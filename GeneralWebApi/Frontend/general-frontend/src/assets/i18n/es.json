@@ -2407,6 +2407,14 @@
       "more": "Las últimas {{shown}} de {{total}}",
       "none": "Ninguna solicitud coincide",
       "open": "Abrir mis ausencias"
+    },
+    "proposal": {
+      "daysLeft": "Vacaciones restantes después",
+      "check": "Comprueba los días. No se solicita nada hasta que confirmes.",
+      "confirm": "Solicitar ausencia",
+      "discard": "Descartar",
+      "discarded": "Descartado. No se ha solicitado nada.",
+      "noDays": "Indica los días, por ejemplo: solicita un día libre el viernes de la próxima semana."
     }
   }
 }

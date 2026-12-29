@@ -29,6 +29,12 @@ public interface ILeaveService
     Task<List<LeaveBalanceDto>> GetBalancesAsync(int employeeId, int userId, bool isAdmin, CancellationToken cancellationToken = default);
 
     Task<LeaveRequestDto> CreateAsync(int userId, CreateLeaveRequestDto createDto, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The same checks without saving. Null when the account is not linked to an employee.
+    /// </summary>
+    Task<LeavePreviewDto?> PreviewAsync(int userId, CreateLeaveRequestDto createDto, CancellationToken cancellationToken = default);
+
     Task<LeaveRequestDto> WithdrawAsync(int id, int userId, CancellationToken cancellationToken = default);
     Task<LeaveRequestDto> ApproveAsync(int id, int userId, bool isAdmin, CancellationToken cancellationToken = default);
     Task<LeaveRequestDto> RejectAsync(int id, int userId, bool isAdmin, string reason, CancellationToken cancellationToken = default);

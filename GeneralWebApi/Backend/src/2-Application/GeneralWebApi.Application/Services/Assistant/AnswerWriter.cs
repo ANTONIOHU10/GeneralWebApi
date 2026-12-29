@@ -18,7 +18,8 @@ public record ToolChoice(IReadOnlyList<ToolCall> Calls, AnswerTokens? Tokens = n
 /// </summary>
 public interface IAnswerWriter
 {
-    Task<ToolChoice> ChooseToolsAsync(string question, IReadOnlyList<ToolDefinition> tools, CancellationToken cancellationToken);
+    /// <param name="today">What "tomorrow" and "last year" are counted from</param>
+    Task<ToolChoice> ChooseToolsAsync(string question, IReadOnlyList<ToolDefinition> tools, DateOnly today, CancellationToken cancellationToken);
 
     Task<WrittenAnswer> WriteAsync(string question, IReadOnlyList<Passage> passages, CancellationToken cancellationToken);
 }
@@ -29,7 +30,7 @@ public interface IAnswerWriter
 /// </summary>
 public class SimulatedAnswerWriter : IAnswerWriter
 {
-    public Task<ToolChoice> ChooseToolsAsync(string question, IReadOnlyList<ToolDefinition> tools, CancellationToken cancellationToken) =>
+    public Task<ToolChoice> ChooseToolsAsync(string question, IReadOnlyList<ToolDefinition> tools, DateOnly today, CancellationToken cancellationToken) =>
         Task.FromResult(new ToolChoice([]));
 
     public Task<WrittenAnswer> WriteAsync(string question, IReadOnlyList<Passage> passages, CancellationToken cancellationToken) =>

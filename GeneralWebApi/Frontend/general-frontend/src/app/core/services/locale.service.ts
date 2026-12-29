@@ -232,13 +232,15 @@ export class LocaleService {
    */
   formatDay(
     date: Date | string | number,
-    month: 'short' | 'long' = 'short'
+    month: 'short' | 'long' = 'short',
+    weekday?: 'long'
   ): string {
     const dateObj = new Date(date);
     if (isNaN(dateObj.getTime())) {
       return '';
     }
     return dateObj.toLocaleDateString(this.getDateLocale(), {
+      weekday,
       day: 'numeric',
       month,
       year: 'numeric',

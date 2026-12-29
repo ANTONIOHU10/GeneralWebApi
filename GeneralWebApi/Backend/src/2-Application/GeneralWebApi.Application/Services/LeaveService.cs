@@ -101,6 +101,37 @@ public class LeaveService : ILeaveService
         var employeeId = await GetEmployeeIdAsync(userId, cancellationToken)
             ?? throw new InvalidOperationException("Your account is not linked to an employee");
 
+        var saved = await _leaveRepository.AddAsync(await CheckAsync(employeeId, createDto, cancellationToken), cancellationToken);
+        _logger.LogInformation("Leave request {LeaveRequestId} created for employee {EmployeeId}", saved.Id, employeeId);
+
+        var request = await GetRequestAsync(saved.Id, cancellationToken);
+        await NotifyApproversAsync(request, userId, cancellationToken);
+        return MapToDto(request);
+    }
+
+    public async Task<LeavePreviewDto?> PreviewAsync(int userId, CreateLeaveRequestDto createDto, CancellationToken cancellationToken = default)
+    {
+        if (await GetEmployeeIdAsync(userId, cancellationToken) is not int employeeId)
+            return null;
+
+        var request = await CheckAsync(employeeId, createDto, cancellationToken);
+        return new LeavePreviewDto
+        {
+            Type = request.Type,
+            StartDate = request.StartDate,
+            EndDate = request.EndDate,
+            DayPart = request.DayPart,
+            WorkingDays = request.WorkingDays,
+            Reason = request.Reason,
+            DaysLeft = request.Type == LeaveTypes.Annual
+                ? (await GetBalanceDtoAsync(employeeId, request.StartDate.Year, cancellationToken)).RemainingDays - request.WorkingDays
+                : null
+        };
+    }
+
+    /// <returns>The request that can be saved</returns>
+    private async Task<LeaveRequest> CheckAsync(int employeeId, CreateLeaveRequestDto createDto, CancellationToken cancellationToken)
+    {
         var (start, end) = (createDto.StartDate, createDto.EndDate);
         var reason = Clean(createDto.Reason);
         var dayPart = Clean(createDto.DayPart);
@@ -130,7 +161,7 @@ public class LeaveService : ILeaveService
         if (createDto.Type == LeaveTypes.Annual)
             CheckDaysLeft((await GetBalanceDtoAsync(employeeId, start.Year, cancellationToken)).RemainingDays, workingDays, start.Year);
 
-        var saved = await _leaveRepository.AddAsync(new LeaveRequest
+        return new LeaveRequest
         {
             EmployeeId = employeeId,
             Type = createDto.Type,
@@ -139,12 +170,7 @@ public class LeaveService : ILeaveService
             DayPart = dayPart,
             WorkingDays = workingDays,
             Reason = reason
-        }, cancellationToken);
-        _logger.LogInformation("Leave request {LeaveRequestId} created for employee {EmployeeId}", saved.Id, employeeId);
-
-        var request = await GetRequestAsync(saved.Id, cancellationToken);
-        await NotifyApproversAsync(request, userId, cancellationToken);
-        return MapToDto(request);
+        };
     }
 
     public async Task<LeaveRequestDto> WithdrawAsync(int id, int userId, CancellationToken cancellationToken = default)

@@ -4,7 +4,7 @@ using GeneralWebApi.RagEvaluation;
 
 // dotnet run --project src/test/GeneralWebApi.RagEvaluation [-- number of passages]
 // dotnet run --project src/test/GeneralWebApi.RagEvaluation -- download
-// dotnet run --project src/test/GeneralWebApi.RagEvaluation -- answers [--provider Claude] [--questions 58] [--set held-out|tools]
+// dotnet run --project src/test/GeneralWebApi.RagEvaluation -- answers [--provider Claude] [--questions 58] [--set held-out|tools] [--kind request]
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
 

@@ -16,13 +16,13 @@ public class ClaudeAnswerWriter(AnthropicClient client, string model, ILogger<Cl
     // The thinking of the model counts too
     private const int MaxTokens = 8000;
 
-    public async Task<ToolChoice> ChooseToolsAsync(string question, IReadOnlyList<ToolDefinition> tools, CancellationToken cancellationToken)
+    public async Task<ToolChoice> ChooseToolsAsync(string question, IReadOnlyList<ToolDefinition> tools, DateOnly today, CancellationToken cancellationToken)
     {
         var (message, tokens) = await SendAsync(new MessageCreateParams
         {
             Model = model,
             MaxTokens = MaxTokens,
-            System = AnswerInstructions.ForTools(),
+            System = AnswerInstructions.ForTools(today),
             OutputConfig = new BetaOutputConfig { Effort = Effort.Low },
             Tools = tools.Select(t => (BetaToolUnion)new BetaTool
             {

@@ -15,12 +15,13 @@ public record Evidence(string Document, string Quote)
 /// <param name="Evidence">Empty when nothing must be found: there is no answer, or the person cannot see it</param>
 /// <param name="Tool">Set when a tool has the answer, so no document has it</param>
 /// <param name="Arguments">What the tool must get and nothing else. A year can be relative: -1 is last year.</param>
+/// <param name="Today">The day of the question, when its answer depends on it. Otherwise the real one.</param>
 /// <param name="Facts">
 /// What a right answer must contain, each with the ways to write it. Meaning is not checked: a "yes" instead of
 /// a "no" with the same facts is seen only by reading the answers.
 /// </param>
 public record Question(string Id, string Kind, string Role, string Text, IReadOnlyList<Evidence> Evidence, string Answer, string? Tool,
-    IReadOnlyList<IReadOnlyList<string>> Facts, IReadOnlyDictionary<string, string>? Arguments = null);
+    IReadOnlyList<IReadOnlyList<string>> Facts, IReadOnlyDictionary<string, string>? Arguments = null, DateOnly? Today = null);
 
 public enum QuestionSet
 {
@@ -65,7 +66,8 @@ public static class EvaluationData
                 : [],
             q.TryGetProperty("arguments", out var arguments)
                 ? arguments.EnumerateObject().ToDictionary(a => a.Name, a => a.Value.GetString()!)
-                : null)).ToList();
+                : null,
+            q.TryGetProperty("today", out var today) ? DateOnly.ParseExact(today.GetString()!, "yyyy-MM-dd") : null)).ToList();
     }
 
     private static string Read(JsonElement element, string name) => element.GetProperty(name).GetString()!;

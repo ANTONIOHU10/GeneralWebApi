@@ -17,7 +17,7 @@ public class MyLeaveBalanceTool(IMediator mediator) : IAssistantTool
     public ToolDefinition Definition => Tool;
     public IReadOnlyList<Role> Roles => [Role.User, Role.Manager, Role.Admin];
 
-    public async Task<AssistantToolResultDto> RunAsync(IReadOnlyDictionary<string, JsonElement> arguments, AssistantUser user, CancellationToken cancellationToken)
+    public async Task<AssistantToolResultDto> RunAsync(IReadOnlyDictionary<string, JsonElement> arguments, string question, AssistantUser user, CancellationToken cancellationToken)
     {
         var leave = await mediator.Send(new GetMyLeaveQuery { UserId = user.Id }, cancellationToken);
         return new AssistantToolResultDto { Tool = Tool.Name, HasEmployee = leave.HasEmployee, Balances = leave.Balances };
@@ -44,7 +44,7 @@ public class MyLeaveRequestsTool(IMediator mediator) : IAssistantTool
     public ToolDefinition Definition => Tool;
     public IReadOnlyList<Role> Roles => [Role.User, Role.Manager, Role.Admin];
 
-    public async Task<AssistantToolResultDto> RunAsync(IReadOnlyDictionary<string, JsonElement> arguments, AssistantUser user, CancellationToken cancellationToken)
+    public async Task<AssistantToolResultDto> RunAsync(IReadOnlyDictionary<string, JsonElement> arguments, string question, AssistantUser user, CancellationToken cancellationToken)
     {
         // An unknown value is no filter. The answer names the filters, so that the person sees what is shown.
         var status = OneOf(arguments, "status", Statuses);

@@ -63,8 +63,9 @@ public static class AnswerRun
         };
         var heldOut = set == QuestionSet.HeldOut;
         // Like on the site, also for the questions about rules: a tool must not be used for them
-        ToolDefinition[] tools = [MyLeaveBalanceTool.Tool, MyLeaveRequestsTool.Tool];
-        var all = EvaluationData.LoadQuestions(set).Where(q => q.Tool == null || tools.Any(t => t.Name == q.Tool)).ToList();
+        ToolDefinition[] tools = [MyLeaveBalanceTool.Tool, MyLeaveRequestsTool.Tool, RequestLeaveTool.Tool];
+        var all = EvaluationData.LoadQuestions(set).Where(q => q.Tool == null || tools.Any(t => t.Name == q.Tool))
+            .Where(q => configuration["kind"] is not { } kind || q.Kind == kind).ToList();
         var simulated = settings.Answers.Provider == AnswerProvider.Simulated;
         var questions = Choose(all, configuration.GetValue("questions", simulated ? all.Count : FewQuestions));
         var name = settings.Answers.Provider switch
@@ -114,7 +115,7 @@ public static class AnswerRun
             right = results.Count(r => r.Outcome == AnswerOutcome.Right),
             questions = results.Count,
             instructions = AnswerInstructions.Text,
-            toolInstructions = AnswerInstructions.ForTools(),
+            toolInstructions = AnswerInstructions.ForTools(DateOnly.FromDateTime(DateTime.Today)),
             results = results.Select(r => new
             {
                 r.Question.Id,
@@ -151,10 +152,10 @@ public static class AnswerRun
 
     private static void Print(AnswerResult result)
     {
-        Console.WriteLine($"{result.Outcome,-12}{result.Question.Id}: {result.Question.Text}");
+        Console.WriteLine($"{result.Outcome,-12}{result.Question.Id}: {result.Question.Text}{(result.Question.Today is { } day ? FormattableString.Invariant($" ({day:ddd yyyy-MM-dd})") : "")}");
         Console.WriteLine($"            answer:   {result.Error ?? result.Answer?.Text?.ReplaceLineEndings(" ") ?? Tools(result.Choice) ?? "none"}");
         if (result.Outcome != AnswerOutcome.Right || result.Answer?.Text != null)
-            Console.WriteLine($"            expected: {result.Question.Answer}");
+            Console.WriteLine($"            expected: {(result.Question.Arguments is { } arguments ? JsonSerializer.Serialize(arguments) : result.Question.Answer)}");
         if (result.Answer?.Sources is { Count: > 0 } sources)
             Console.WriteLine($"            sources:  {string.Join(", ", sources.Select(p => $"{p.Policy.Id}/{p.Heading}"))}");
     }

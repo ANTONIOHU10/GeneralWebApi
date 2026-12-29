@@ -1,0 +1,68 @@
+<!-- Path: GeneralWebApi/Frontend/general-frontend/src/app/features/assistant/assistant-proposal/assistant-proposal.component.html -->
+<section>
+  @if (result().proposal; as proposal) {
+    <h4>{{ t('leave.types.' + proposal.type) }}</h4>
+    <div class="days">
+      @for (day of days(); track day; let last = $last) {
+        <strong>{{ day }}{{ last ? '' : ' –' }}</strong>
+      }
+      @if (proposal.dayPart) {
+        <strong>{{ t('leave.dayParts.' + proposal.dayPart) }}</strong>
+      }
+    </div>
+    <dl>
+      <div>
+        <dt>{{ t('leave.columns.workingDays') }}</dt>
+        <dd>{{ formatDays(proposal.workingDays) }}</dd>
+      </div>
+      @if (proposal.daysLeft !== null) {
+        <div>
+          <dt>{{ t('assistant.proposal.daysLeft') }}</dt>
+          <dd>{{ formatDays(proposal.daysLeft) }}</dd>
+        </div>
+      }
+      @if (proposal.reason) {
+        <div>
+          <dt>{{ t('leave.form.reason') }}</dt>
+          <dd>{{ proposal.reason }}</dd>
+        </div>
+      }
+    </dl>
+
+    @switch (state()) {
+      @case ('requested') {
+        <p class="good" role="status">{{ t('leave.requested') }}</p>
+        <a routerLink="/private/leave">{{ t('assistant.data.open') }}</a>
+      }
+      @case ('discarded') {
+        <p role="status">{{ t('assistant.proposal.discarded') }}</p>
+      }
+      @case ('failed') {
+        <p class="bad" role="alert">{{ error() }}</p>
+        <a routerLink="/private/leave">{{ t('assistant.data.open') }}</a>
+      }
+      @default {
+        <p>{{ t('assistant.proposal.check') }}</p>
+        <div class="actions">
+          <app-base-button
+            [text]="t('assistant.proposal.confirm')"
+            [loading]="state() === 'sending'"
+            [disabled]="state() === 'sending'"
+            (buttonClick)="confirm()"
+          ></app-base-button>
+          <app-base-button
+            variant="outline"
+            [text]="t('assistant.proposal.discard')"
+            [disabled]="state() === 'sending'"
+            (buttonClick)="state.set('discarded')"
+          ></app-base-button>
+        </div>
+      }
+    }
+  } @else if (!result().hasEmployee) {
+    <p>{{ t('leave.notLinkedDescription') }}</p>
+  } @else {
+    <p>{{ result().problem ?? t('assistant.proposal.noDays') }}</p>
+    <a routerLink="/private/leave">{{ t('assistant.data.open') }}</a>
+  }
+</section>

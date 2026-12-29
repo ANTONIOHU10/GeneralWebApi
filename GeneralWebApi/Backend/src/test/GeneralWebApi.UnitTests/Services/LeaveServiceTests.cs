@@ -47,6 +47,23 @@ public sealed class LeaveServiceTests : IDisposable
 
     public void Dispose() => _context.Dispose();
 
+    [Fact]
+    public async Task Preview_ChecksWithoutSaving()
+    {
+        var request = new CreateLeaveRequestDto { Type = "Annual", StartDate = Monday, EndDate = Monday.AddDays(4), Reason = " Trip " };
+
+        var preview = (await _sut.PreviewAsync(Worker, request))!;
+
+        (preview.WorkingDays, preview.Reason).Should().Be((5m, "Trip"));
+        _context.Set<LeaveRequest>().Should().BeEmpty();
+        _notifications.VerifyNoOtherCalls();
+        preview.DaysLeft.Should().Be((await _sut.GetMineAsync(Worker)).Balances.Concat(await _sut.GetBalancesAsync(2, Admin, true)).First(b => b.Year == 2027).RemainingDays - 5);
+
+        await _sut.CreateAsync(Worker, request);
+        await FluentActions.Awaiting(() => _sut.PreviewAsync(Worker, request)).Should().ThrowAsync<InvalidOperationException>(); // Overlaps
+        (await _sut.PreviewAsync(Unlinked, request)).Should().BeNull();
+    }
+
     [Theory]
     [InlineData(1, 1, 1)] // Monday
     [InlineData(1, 5, 5)] // Monday to Friday

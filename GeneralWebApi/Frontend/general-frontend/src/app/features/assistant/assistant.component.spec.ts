@@ -156,6 +156,8 @@ describe('AssistantComponent', () => {
       status: 'Rejected',
       type: null,
       year: 2026,
+      proposal: null,
+      problem: null,
     };
     requests[0].reply.next({
       ...answer(),

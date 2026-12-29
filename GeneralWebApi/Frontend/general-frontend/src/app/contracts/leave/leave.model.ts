@@ -68,6 +68,20 @@ export interface CreateLeaveRequest {
   reason?: string;
 }
 
+/** What the assistant has prepared */
+export interface LeavePreview {
+  /** Confirms it, once and for a short time */
+  id: string;
+  type: LeaveType;
+  startDate: string;
+  endDate: string;
+  dayPart: DayPart | null;
+  workingDays: number;
+  reason: string | null;
+  /** Annual leave after this request, null for other types */
+  daysLeft: number | null;
+}
+
 /** One page of a list of leave */
 export interface LeaveListQuery {
   /** Part of the name of the employee */

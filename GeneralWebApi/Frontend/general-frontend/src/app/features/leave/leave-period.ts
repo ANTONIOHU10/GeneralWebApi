@@ -23,6 +23,14 @@ export function formatPeriod(
     : `${start} – ${localeService.formatDay(toLocalDay(endDate))}`;
 }
 
+/** Friday, 8 January 2027: to check a day that somebody else has written */
+export function formatFullDay(
+  day: string,
+  localeService: LocaleService
+): string {
+  return localeService.formatDay(toLocalDay(day), 'long', 'long');
+}
+
 /** Holidays in a period that are not on a weekend */
 export function getHolidays(
   startDate: string,

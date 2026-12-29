@@ -1,4 +1,4 @@
-import { LeaveBalance, LeaveRequest } from '../leave/leave.model';
+import { LeaveBalance, LeavePreview, LeaveRequest } from '../leave/leave.model';
 
 /** Same values as SearchStrategy in the API */
 export const SEARCHES = ['Vectors', 'Keywords', 'Hybrid'] as const;
@@ -40,6 +40,10 @@ export interface AssistantToolResult {
   status: string | null;
   type: string | null;
   year: number | null;
+  /** Leave that is requested only when the person confirms it */
+  proposal: LeavePreview | null;
+  /** Why it cannot be requested. Without this and a proposal, the days are missing. */
+  problem: string | null;
 }
 
 export interface AssistantAnswer {

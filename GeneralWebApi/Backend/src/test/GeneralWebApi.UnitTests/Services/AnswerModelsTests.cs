@@ -123,7 +123,7 @@ public class AnswerModelsTests
     {
         _service.Reply = Claude("""{"type":"tool_use","id":"toolu_1","name":"get_my_leave_requests","input":{"year":2025}}""", "tool_use");
 
-        var choice = await ClaudeWriter().ChooseToolsAsync("My leave in 2025?", Tools, default);
+        var choice = await ClaudeWriter().ChooseToolsAsync("My leave in 2025?", Tools, Today, default);
 
         CheckTheCall(choice);
         var sent = _service.Sent.GetProperty("tools")[0];
@@ -136,9 +136,11 @@ public class AnswerModelsTests
     {
         _service.Reply = ChatCall("""{"year":2025}""");
 
-        var choice = await OpenAiWriter().ChooseToolsAsync("My leave in 2025?", Tools, default);
+        var choice = await OpenAiWriter().ChooseToolsAsync("My leave in 2025?", Tools, Today, default);
 
         CheckTheCall(choice);
+        // The model must not know the day, or it calculates dates itself
+        _service.Sent.GetProperty("messages")[0].GetProperty("content").GetString().Should().Contain("It is March 2027").And.NotContain("10");
         var sent = _service.Sent.GetProperty("tools")[0].GetProperty("function");
         sent.GetProperty("name").GetString().Should().Be("get_my_leave_requests");
         sent.GetProperty("parameters").GetProperty("properties").GetProperty("year").GetProperty("type").GetString().Should().Be("integer");
@@ -148,10 +150,10 @@ public class AnswerModelsTests
     public async Task WithoutNeedOfATool_NoneIsChosen()
     {
         _service.Reply = Chat("NO_TOOL");
-        (await OpenAiWriter().ChooseToolsAsync("How many days?", Tools, default)).Calls.Should().BeEmpty();
+        (await OpenAiWriter().ChooseToolsAsync("How many days?", Tools, Today, default)).Calls.Should().BeEmpty();
 
         _service.Reply = Claude("""{"type":"text","text":"NO_TOOL"}""");
-        (await ClaudeWriter().ChooseToolsAsync("How many days?", Tools, default)).Calls.Should().BeEmpty();
+        (await ClaudeWriter().ChooseToolsAsync("How many days?", Tools, Today, default)).Calls.Should().BeEmpty();
     }
 
     [Fact]
@@ -159,11 +161,12 @@ public class AnswerModelsTests
     {
         _service.Reply = ChatCall("{year");
 
-        var write = () => OpenAiWriter().ChooseToolsAsync("My leave in 2025?", Tools, default);
+        var write = () => OpenAiWriter().ChooseToolsAsync("My leave in 2025?", Tools, Today, default);
 
         await write.Should().ThrowAsync<HttpRequestException>();
     }
 
+    private static readonly DateOnly Today = new(2027, 3, 10);
     private static readonly ToolDefinition[] Tools = [MyLeaveRequestsTool.Tool];
 
     private static void CheckTheCall(ToolChoice choice)

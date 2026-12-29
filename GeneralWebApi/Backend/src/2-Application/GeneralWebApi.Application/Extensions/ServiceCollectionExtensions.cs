@@ -166,6 +166,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IAssistantSearch, AssistantSearch>();
         services.AddScoped<IAssistantTool, MyLeaveBalanceTool>();
         services.AddScoped<IAssistantTool, MyLeaveRequestsTool>();
+        services.AddScoped<IAssistantTool, RequestLeaveTool>();
+        services.AddSingleton<ILeaveProposals>(_ => new LeaveProposals(() => DateTime.UtcNow));
         services.AddScoped<IAssistantTools, AssistantTools>();
         services.AddScoped<IAssistantService, AssistantService>();
 

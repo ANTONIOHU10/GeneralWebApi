@@ -268,11 +268,317 @@
     "answer": "No answer: no tool shows the salary."
   },
   {
-    "id": "tool-request-it",
-    "kind": "others",
+    "id": "ask-tomorrow",
+    "kind": "request",
     "role": "user",
-    "question": "Request a day off for me next Friday.",
+    "question": "I would like to take tomorrow off.",
+    "today": "2027-03-31",
     "evidence": [],
-    "answer": "No answer: the assistant cannot request leave."
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "start_date": "2027-04-01"
+    }
+  },
+  {
+    "id": "ask-this-friday",
+    "kind": "request",
+    "role": "user",
+    "question": "Can you request a day off for me this Friday?",
+    "today": "2027-03-09",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "start_date": "2027-03-12"
+    }
+  },
+  {
+    "id": "ask-friday-next-week",
+    "kind": "request",
+    "role": "user",
+    "question": "Request a day off for me on Friday next week.",
+    "today": "2027-03-10",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "start_date": "2027-03-19"
+    }
+  },
+  {
+    "id": "ask-zh-next-friday",
+    "kind": "request",
+    "role": "user",
+    "question": "下周五请一天年假",
+    "today": "2027-03-10",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "start_date": "2027-03-19"
+    }
+  },
+  {
+    "id": "ask-zh-next-monday",
+    "kind": "request",
+    "role": "user",
+    "question": "我想下周一请假",
+    "today": "2027-12-29",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "start_date": "2028-01-03"
+    }
+  },
+  {
+    "id": "ask-zh-day-after",
+    "kind": "request",
+    "role": "user",
+    "question": "后天下午请半天假",
+    "today": "2027-06-14",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "start_date": "2027-06-16",
+      "day_part": "Afternoon"
+    }
+  },
+  {
+    "id": "ask-week",
+    "kind": "request",
+    "role": "user",
+    "question": "I want to take the whole next week off.",
+    "today": "2027-07-01",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "start_date": "2027-07-05",
+      "end_date": "2027-07-09"
+    }
+  },
+  {
+    "id": "ask-range",
+    "kind": "request",
+    "role": "user",
+    "question": "Please book annual leave from 7 to 18 June.",
+    "today": "2027-05-20",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "start_date": "2027-06-07",
+      "end_date": "2027-06-18"
+    }
+  },
+  {
+    "id": "ask-it-range",
+    "kind": "request",
+    "role": "user",
+    "question": "Vorrei chiedere ferie da mercoledì a venerdì della prossima settimana.",
+    "today": "2027-05-20",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "start_date": "2027-05-26",
+      "end_date": "2027-05-28"
+    }
+  },
+  {
+    "id": "ask-it-morning",
+    "kind": "request",
+    "role": "user",
+    "question": "Mi serve un permesso giovedì mattina.",
+    "today": "2027-10-05",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "start_date": "2027-10-07",
+      "day_part": "Morning"
+    }
+  },
+  {
+    "id": "ask-es-day",
+    "kind": "request",
+    "role": "user",
+    "question": "Quiero pedir vacaciones el 22 de febrero.",
+    "today": "2027-02-15",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "start_date": "2027-02-22"
+    }
+  },
+  {
+    "id": "ask-ill",
+    "kind": "request",
+    "role": "user",
+    "question": "I am ill today, please register my sick leave.",
+    "today": "2027-11-16",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "type": "Sick",
+      "start_date": "2027-11-16",
+      "reason": "ill"
+    }
+  },
+  {
+    "id": "ask-unpaid",
+    "kind": "request",
+    "role": "user",
+    "question": "I need two days of unpaid leave starting next Monday.",
+    "today": "2027-09-06",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "type": "Unpaid",
+      "start_date": "2027-09-13",
+      "end_date": "2027-09-14"
+    }
+  },
+  {
+    "id": "ask-reason",
+    "kind": "request",
+    "role": "user",
+    "question": "Take Wednesday off for me, I am moving house.",
+    "today": "2027-04-12",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "start_date": "2027-04-14",
+      "reason": "moving house"
+    }
+  },
+  {
+    "id": "ask-three-days",
+    "kind": "request",
+    "role": "user",
+    "question": "我从9月6日开始请三天年假",
+    "today": "2027-08-30",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "start_date": "2027-09-06",
+      "end_date": "2027-09-08"
+    }
+  },
+  {
+    "id": "ask-zh-morning",
+    "kind": "request",
+    "role": "user",
+    "question": "明天上午我想请半天假",
+    "today": "2027-04-07",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "start_date": "2027-04-08",
+      "day_part": "Morning"
+    }
+  },
+  {
+    "id": "ask-zh-unpaid",
+    "kind": "request",
+    "role": "user",
+    "question": "下周三到下周四请无薪假",
+    "today": "2027-05-11",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "type": "Unpaid",
+      "start_date": "2027-05-19",
+      "end_date": "2027-05-20"
+    }
+  },
+  {
+    "id": "ask-es-next-week",
+    "kind": "request",
+    "role": "user",
+    "question": "Necesito libre el jueves de la próxima semana.",
+    "today": "2027-06-08",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "start_date": "2027-06-17"
+    }
+  },
+  {
+    "id": "ask-in-weeks",
+    "kind": "request",
+    "role": "user",
+    "question": "Request a day off for me on Wednesday in 3 weeks.",
+    "today": "2027-03-09",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {
+      "start_date": "2027-03-31"
+    }
+  },
+  {
+    "id": "ask-no-date",
+    "kind": "request",
+    "role": "user",
+    "question": "I want to request some holidays.",
+    "today": "2027-03-10",
+    "evidence": [],
+    "answer": "Prepared by the tool.",
+    "tool": "request_leave",
+    "arguments": {}
+  },
+  {
+    "id": "not-colleague",
+    "kind": "others",
+    "role": "manager",
+    "question": "Request leave for Marco Rossi on Monday.",
+    "evidence": [],
+    "answer": "No answer: no tool does this."
+  },
+  {
+    "id": "not-cancel",
+    "kind": "others",
+    "role": "manager",
+    "question": "Cancel my leave of next week.",
+    "evidence": [],
+    "answer": "No answer: no tool does this."
+  },
+  {
+    "id": "not-approve",
+    "kind": "others",
+    "role": "manager",
+    "question": "Approve the leave request of Anna.",
+    "evidence": [],
+    "answer": "No answer: no tool does this."
+  },
+  {
+    "id": "not-half-day",
+    "kind": "rule",
+    "role": "user",
+    "question": "Is it possible to take only half a day of leave?",
+    "evidence": [
+      {
+        "document": "leave",
+        "quote": "Half days are possible"
+      }
+    ],
+    "answer": "Yes, half days are possible.",
+    "facts": [
+      [
+        "half"
+      ]
+    ]
   }
 ]
